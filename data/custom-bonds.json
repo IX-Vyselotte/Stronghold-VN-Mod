@@ -1,0 +1,1106 @@
+{
+ "version": 1,
+ "generatedBy": "tools/bond-forge.mjs",
+ "bonds": {
+  "bond_x_bf_bond_trader_one": {
+   "bondId": "bond_x_bf_bond_trader_one",
+   "name": "Trader",
+   "identifier": 24,
+   "isCore": false,
+   "bondType": "REGULAR",
+   "powerIdList": [],
+   "activeCount": 3,
+   "thresholds": [
+    3,
+    5
+   ],
+   "maxCount": null,
+   "thresholdTemplate": "count_threshold_upward",
+   "countMode": "BOARD_AND_DECK",
+   "countsHand": true,
+   "countsGoldenOnly": false,
+   "activeType": "BATTLE",
+   "isActiveInDeck": false,
+   "noStack": false,
+   "weight": 10,
+   "maxInactiveBondCount": -1,
+   "layerMilestones": [],
+   "desc": "<Sở hữu 3 đặc vụ Trader> Khi bán nhân vật nhận thêm 1 tiền, có tỉ lệ 50% nhận 1 vật phẩm ngẫu nhiên cùng cấp cửa hàng.\n<Sở hữu 5 đặc vụ Trader> khi bán nhân vật nhận thêm 1 tiền, có tỉ lệ 50% nhận 1 vật phẩm ngẫu nhiên cùng cấp cửa hàng, 50% nhận 1 nhân vật ngẫu nhiên cùng cấp cửa hàng, 1% nhận một nhân vật cấp 6.\nMỗi tầng tăng 0,1% tỉ lệ. Các đặc vụ Trader không cần ra sân để kích hoạt hiệu ứng.",
+   "effectId": "bondforge_bond_x_bf_bond_trader_one",
+   "effectName": "Trader",
+   "effectDesc": "<Sở hữu 3 đặc vụ Trader> Khi bán nhân vật nhận thêm 1 tiền, có tỉ lệ 50% nhận 1 vật phẩm ngẫu nhiên cùng cấp cửa hàng.\n<Sở hữu 5 đặc vụ Trader> khi bán nhân vật nhận thêm 1 tiền, có tỉ lệ 50% nhận 1 vật phẩm ngẫu nhiên cùng cấp cửa hàng, 50% nhận 1 nhân vật ngẫu nhiên cùng cấp cửa hàng, 1% nhận một nhân vật cấp 6.\nMỗi tầng tăng 0,1% tỉ lệ. Các đặc vụ Trader không cần ra sân để kích hoạt hiệu ứng.",
+   "effectDescParams": [
+    {
+     "index": 0,
+     "format": "0%",
+     "base": "sell_coin_prob_t1",
+     "perStack": "sell_coin_prob_per_stack_t1"
+    },
+    {
+     "index": 1,
+     "format": "0%",
+     "base": "sell_item_prob_t1",
+     "perStack": "sell_item_prob_per_stack_t1"
+    },
+    {
+     "index": 2,
+     "format": "0%",
+     "base": "sell_coin_prob_t2",
+     "perStack": "sell_coin_prob_per_stack_t2"
+    },
+    {
+     "index": 3,
+     "format": "0%",
+     "base": "sell_item_prob_t2",
+     "perStack": "sell_item_prob_per_stack_t2"
+    },
+    {
+     "index": 4,
+     "format": "0%",
+     "base": "sell_chess_prob_t2",
+     "perStack": "sell_chess_prob_per_stack_t2"
+    },
+    {
+     "index": 5,
+     "format": "0%",
+     "base": "sell_tier6_prob_t2",
+     "perStack": "sell_tier6_prob_per_stack_t2"
+    }
+   ],
+   "bb": {
+    "sell_coin_prob_t1": 1,
+    "sell_coin_prob_per_stack_t1": 0.001,
+    "sell_item_prob_t1": 0.5,
+    "sell_item_prob_per_stack_t1": 0.001,
+    "sell_coin_prob_t2": 1,
+    "sell_coin_prob_per_stack_t2": 0.001,
+    "sell_item_prob_t2": 0.5,
+    "sell_item_prob_per_stack_t2": 0.001,
+    "sell_chess_prob_t2": 0.5,
+    "sell_chess_prob_per_stack_t2": 0.001,
+    "sell_tier6_prob_t2": 0.01,
+    "sell_tier6_prob_per_stack_t2": 0.001
+   },
+   "bbStr": {},
+   "buffs": [
+    {
+     "key": "bondforge:effect",
+     "bb": {
+      "sell_coin_prob_t1": 1,
+      "sell_coin_prob_per_stack_t1": 0.001,
+      "sell_item_prob_t1": 0.5,
+      "sell_item_prob_per_stack_t1": 0.001,
+      "sell_coin_prob_t2": 1,
+      "sell_coin_prob_per_stack_t2": 0.001,
+      "sell_item_prob_t2": 0.5,
+      "sell_item_prob_per_stack_t2": 0.001,
+      "sell_chess_prob_t2": 0.5,
+      "sell_chess_prob_per_stack_t2": 0.001,
+      "sell_tier6_prob_t2": 0.01,
+      "sell_tier6_prob_per_stack_t2": 0.001
+     },
+     "bbStr": {
+      "key": "bondforge:effect"
+     }
+    }
+   ],
+   "members": [],
+   "visibleMembers": [],
+   "customForge": true,
+   "levelClass": 2,
+   "customForgeEffects": {
+    "effects": [],
+    "meta": [
+     {
+      "kind": "sellCoinChance",
+      "baseChance": 1,
+      "perLayerChance": 0.001,
+      "source": "ban nhan vat co 100% xac suat nhan them 1 tien. moi lop +0.1% xac suat",
+      "count": 1,
+      "minTier": 1,
+      "threshold": 3
+     },
+     {
+      "kind": "sellItemChance",
+      "baseChance": 0.5,
+      "perLayerChance": 0.001,
+      "source": "50% xac suat nhan 1 vat pham cung cap cua hang. moi lop +0.1% xac suat",
+      "count": 1,
+      "minTier": 1,
+      "threshold": 3
+     },
+     {
+      "kind": "sellCoinChance",
+      "baseChance": 1,
+      "perLayerChance": 0.001,
+      "source": "ban nhan vat co 100% xac suat nhan them 1 tien. moi lop +0.1% xac suat",
+      "count": 1,
+      "minTier": 2,
+      "threshold": 5
+     },
+     {
+      "kind": "sellItemChance",
+      "baseChance": 0.5,
+      "perLayerChance": 0.001,
+      "source": "50% xac suat nhan 1 vat pham cung cap cua hang. moi lop +0.1% xac suat",
+      "count": 1,
+      "minTier": 2,
+      "threshold": 5
+     },
+     {
+      "kind": "sellChessChance",
+      "baseChance": 0.5,
+      "perLayerChance": 0.001,
+      "source": "50% xac suat nhan 1 nhan vat cung cap cua hang. moi lop +0.1% xac suat",
+      "count": 1,
+      "minTier": 2,
+      "threshold": 5
+     },
+     {
+      "kind": "sellFixedTierChance",
+      "baseChance": 0.01,
+      "perLayerChance": 0.001,
+      "source": "1% nhan 1 nhan vat cap 6 ngau nhien. moi lop +0.1% xac suat",
+      "count": 1,
+      "tier": 6,
+      "minTier": 2,
+      "threshold": 5
+     }
+    ],
+    "summons": [],
+    "summon": null,
+    "tierEffectMode": "highest",
+    "tierEffects": [
+     {
+      "minTier": 1,
+      "threshold": 3,
+      "bb": {
+       "sell_coin_prob": 1,
+       "sell_coin_prob_per_stack": 0.001,
+       "sell_item_prob": 0.5,
+       "sell_item_prob_per_stack": 0.001
+      },
+      "effects": [],
+      "meta": [
+       {
+        "kind": "sellCoinChance",
+        "baseChance": 1,
+        "perLayerChance": 0.001,
+        "source": "ban nhan vat co 100% xac suat nhan them 1 tien. moi lop +0.1% xac suat",
+        "count": 1,
+        "minTier": 1,
+        "threshold": 3
+       },
+       {
+        "kind": "sellItemChance",
+        "baseChance": 0.5,
+        "perLayerChance": 0.001,
+        "source": "50% xac suat nhan 1 vat pham cung cap cua hang. moi lop +0.1% xac suat",
+        "count": 1,
+        "minTier": 1,
+        "threshold": 3
+       }
+      ],
+      "summon": null,
+      "effectDesc": "Bán nhân vật có 100% xác suất nhận thêm 1 tiền, 50% xác suất nhận 1 vật phẩm cùng cấp cửa hàng. Mỗi lớp +0,1% xác suất.",
+      "effectDescParams": [
+       {
+        "index": 0,
+        "format": "0%",
+        "base": "sell_coin_prob",
+        "perStack": "sell_coin_prob_per_stack"
+       },
+       {
+        "index": 1,
+        "format": "0%",
+        "base": "sell_item_prob",
+        "perStack": "sell_item_prob_per_stack"
+       }
+      ]
+     },
+     {
+      "minTier": 2,
+      "threshold": 5,
+      "bb": {
+       "sell_coin_prob": 1,
+       "sell_coin_prob_per_stack": 0.001,
+       "sell_item_prob": 0.5,
+       "sell_item_prob_per_stack": 0.001,
+       "sell_chess_prob": 0.5,
+       "sell_chess_prob_per_stack": 0.001,
+       "sell_tier6_prob": 0.01,
+       "sell_tier6_prob_per_stack": 0.001
+      },
+      "effects": [],
+      "meta": [
+       {
+        "kind": "sellCoinChance",
+        "baseChance": 1,
+        "perLayerChance": 0.001,
+        "source": "ban nhan vat co 100% xac suat nhan them 1 tien. moi lop +0.1% xac suat",
+        "count": 1,
+        "minTier": 2,
+        "threshold": 5
+       },
+       {
+        "kind": "sellItemChance",
+        "baseChance": 0.5,
+        "perLayerChance": 0.001,
+        "source": "50% xac suat nhan 1 vat pham cung cap cua hang. moi lop +0.1% xac suat",
+        "count": 1,
+        "minTier": 2,
+        "threshold": 5
+       },
+       {
+        "kind": "sellChessChance",
+        "baseChance": 0.5,
+        "perLayerChance": 0.001,
+        "source": "50% xac suat nhan 1 nhan vat cung cap cua hang. moi lop +0.1% xac suat",
+        "count": 1,
+        "minTier": 2,
+        "threshold": 5
+       },
+       {
+        "kind": "sellFixedTierChance",
+        "baseChance": 0.01,
+        "perLayerChance": 0.001,
+        "source": "1% nhan 1 nhan vat cap 6 ngau nhien. moi lop +0.1% xac suat",
+        "count": 1,
+        "tier": 6,
+        "minTier": 2,
+        "threshold": 5
+       }
+      ],
+      "summon": null,
+      "effectDesc": "Bán nhân vật có 100% xác suất nhận thêm 1 tiền, 50% xác suất nhận 1 vật phẩm cùng cấp cửa hàng, 50% xác suất nhận 1 nhân vật cùng cấp cửa hàng, 1% nhận 1 nhân vật cấp 6 ngẫu nhiên. Mỗi lớp +0,1% xác suất.",
+      "effectDescParams": [
+       {
+        "index": 0,
+        "format": "0%",
+        "base": "sell_coin_prob",
+        "perStack": "sell_coin_prob_per_stack"
+       },
+       {
+        "index": 1,
+        "format": "0%",
+        "base": "sell_item_prob",
+        "perStack": "sell_item_prob_per_stack"
+       },
+       {
+        "index": 2,
+        "format": "0%",
+        "base": "sell_chess_prob",
+        "perStack": "sell_chess_prob_per_stack"
+       },
+       {
+        "index": 3,
+        "format": "0%",
+        "base": "sell_tier6_prob",
+        "perStack": "sell_tier6_prob_per_stack"
+       }
+      ]
+     }
+    ],
+    "levelTexts": [
+     {
+      "threshold": 3,
+      "combat": "",
+      "nonCombat": "Bán nhân vật có 100% xác suất nhận thêm 1 tiền, 50% xác suất nhận 1 vật phẩm cùng cấp cửa hàng. Mỗi lớp +0,1% xác suất."
+     },
+     {
+      "threshold": 5,
+      "combat": "",
+      "nonCombat": "Bán nhân vật có 100% xác suất nhận thêm 1 tiền, 50% xác suất nhận 1 vật phẩm cùng cấp cửa hàng, 50% xác suất nhận 1 nhân vật cùng cấp cửa hàng, 1% nhận 1 nhân vật cấp 6 ngẫu nhiên. Mỗi lớp +0,1% xác suất."
+     }
+    ]
+   }
+  },
+  "bond_x_bf_bond_reunion_one": {
+   "bondId": "bond_x_bf_bond_reunion_one",
+   "name": "Reunion",
+   "identifier": 25,
+   "isCore": true,
+   "bondType": "SEASON",
+   "powerIdList": [],
+   "activeCount": 3,
+   "thresholds": [
+    3,
+    5
+   ],
+   "maxCount": null,
+   "thresholdTemplate": "count_threshold_upward",
+   "countMode": "BOARD",
+   "countsHand": false,
+   "countsGoldenOnly": false,
+   "activeType": "BATTLE",
+   "isActiveInDeck": false,
+   "noStack": false,
+   "weight": 10,
+   "maxInactiveBondCount": -1,
+   "layerMilestones": [],
+   "desc": "<Khi có 3 đặc vụ Reunion trên sân> Mỗi đặc vụ có khả năng hút máu tương đương 20% sát thương gây ra, và có 10% tỉ lệ (tăng theo số tầng) gây 300% sát thương ở đòn đánh kế tiếp.\n<Khi có 5 đặc vụ Reunion trên sân> Mỗi đặc vụ có khả năng hút máu tương đương 40% sát thương gây ra, và có 30% tỉ lệ gây 400% sát thương ở đòn đánh kế tiếp.\nMỗi tầng tăng 0,1% tỉ lệ.",
+   "effectId": "bondforge_bond_x_bf_bond_reunion_one",
+   "effectName": "Reunion",
+   "effectDesc": "<Khi có 3 đặc vụ Reunion trên sân> Mỗi đặc vụ có khả năng hút máu tương đương 20% sát thương gây ra, và có 10% tỉ lệ (tăng theo số tầng) gây 300% sát thương ở đòn đánh kế tiếp.\n<Khi có 5 đặc vụ Reunion trên sân> Mỗi đặc vụ có khả năng hút máu tương đương 40% sát thương gây ra, và có 30% tỉ lệ gây 400% sát thương ở đòn đánh kế tiếp.\nMỗi tầng tăng 0,1% tỉ lệ.",
+   "effectDescParams": [
+    {
+     "index": 0,
+     "format": "0%",
+     "base": "lifesteal_t1"
+    },
+    {
+     "index": 1,
+     "format": "0%",
+     "base": "crit_prob_t1",
+     "perStack": "crit_prob_per_stack_t1"
+    },
+    {
+     "index": 2,
+     "format": "0",
+     "base": "crit_mul_t1"
+    },
+    {
+     "index": 3,
+     "format": "0%",
+     "base": "lifesteal_t2"
+    },
+    {
+     "index": 4,
+     "format": "0%",
+     "base": "crit_prob_t2",
+     "perStack": "crit_prob_per_stack_t2"
+    },
+    {
+     "index": 5,
+     "format": "0",
+     "base": "crit_mul_t2"
+    }
+   ],
+   "bb": {
+    "lifesteal_t1": 0.2,
+    "crit_prob_t1": 0.1,
+    "crit_prob_per_stack_t1": 0.001,
+    "crit_mul_t1": 3,
+    "lifesteal_t2": 0.4,
+    "crit_prob_t2": 0.3,
+    "crit_prob_per_stack_t2": 0.001,
+    "crit_mul_t2": 4
+   },
+   "bbStr": {},
+   "buffs": [
+    {
+     "key": "bondforge:effect",
+     "bb": {
+      "lifesteal_t1": 0.2,
+      "crit_prob_t1": 0.1,
+      "crit_prob_per_stack_t1": 0.001,
+      "crit_mul_t1": 3,
+      "lifesteal_t2": 0.4,
+      "crit_prob_t2": 0.3,
+      "crit_prob_per_stack_t2": 0.001,
+      "crit_mul_t2": 4
+     },
+     "bbStr": {
+      "key": "bondforge:effect"
+     }
+    }
+   ],
+   "members": [
+    "chess_char_3_27",
+    "chess_char_2_24",
+    "chess_char_5_28",
+    "chess_char_6_25",
+    "chess_char_4_18",
+    "chess_char_4_04"
+   ],
+   "visibleMembers": [],
+   "customForge": true,
+   "levelClass": 2,
+   "customForgeEffects": {
+    "effects": [
+     {
+      "kind": "lifesteal",
+      "ratio": 0.2,
+      "perLayer": 0,
+      "source": "hut mau 20% theo sat thuong gay ra",
+      "minTier": 1,
+      "threshold": 3
+     },
+     {
+      "kind": "crit",
+      "chance": 0.1,
+      "mul": 3,
+      "perLayerChance": 0.001,
+      "source": "co 10% xac suat ra don tat sat, gay 3 lan sat thuong",
+      "minTier": 1,
+      "threshold": 3
+     },
+     {
+      "kind": "lifesteal",
+      "ratio": 0.4,
+      "perLayer": 0,
+      "source": "hut mau 40% theo sat thuong gay ra",
+      "minTier": 2,
+      "threshold": 5
+     },
+     {
+      "kind": "crit",
+      "chance": 0.3,
+      "mul": 4,
+      "perLayerChance": 0.001,
+      "source": "co 30% xac suat ra don tat sat, gay 4 lan sat thuong",
+      "minTier": 2,
+      "threshold": 5
+     }
+    ],
+    "meta": [],
+    "summons": [],
+    "summon": null,
+    "tierEffectMode": "highest",
+    "tierEffects": [
+     {
+      "minTier": 1,
+      "threshold": 3,
+      "bb": {
+       "lifesteal": 0.2,
+       "crit_prob": 0.1,
+       "crit_prob_per_stack": 0.001,
+       "crit_mul": 3
+      },
+      "effects": [
+       {
+        "kind": "lifesteal",
+        "ratio": 0.2,
+        "perLayer": 0,
+        "source": "hut mau 20% theo sat thuong gay ra",
+        "minTier": 1,
+        "threshold": 3
+       },
+       {
+        "kind": "crit",
+        "chance": 0.1,
+        "mul": 3,
+        "perLayerChance": 0.001,
+        "source": "co 10% xac suat ra don tat sat, gay 3 lan sat thuong",
+        "minTier": 1,
+        "threshold": 3
+       }
+      ],
+      "meta": [],
+      "summon": null,
+      "effectDesc": "Hút máu 20% theo sát thương gây ra. Có 10% xác suất ra đòn tất sát, gây 3 lần sát thương. Mỗi tầng +0,1% xác suất ra đòn tất sát.",
+      "effectDescParams": [
+       {
+        "index": 0,
+        "format": "0%",
+        "base": "lifesteal"
+       },
+       {
+        "index": 1,
+        "format": "0%",
+        "base": "crit_prob",
+        "perStack": "crit_prob_per_stack"
+       },
+       {
+        "index": 2,
+        "format": "0",
+        "base": "crit_mul"
+       }
+      ]
+     },
+     {
+      "minTier": 2,
+      "threshold": 5,
+      "bb": {
+       "lifesteal": 0.4,
+       "crit_prob": 0.3,
+       "crit_prob_per_stack": 0.001,
+       "crit_mul": 4
+      },
+      "effects": [
+       {
+        "kind": "lifesteal",
+        "ratio": 0.4,
+        "perLayer": 0,
+        "source": "hut mau 40% theo sat thuong gay ra",
+        "minTier": 2,
+        "threshold": 5
+       },
+       {
+        "kind": "crit",
+        "chance": 0.3,
+        "mul": 4,
+        "perLayerChance": 0.001,
+        "source": "co 30% xac suat ra don tat sat, gay 4 lan sat thuong",
+        "minTier": 2,
+        "threshold": 5
+       }
+      ],
+      "meta": [],
+      "summon": null,
+      "effectDesc": "Hút máu 40% theo sát thương gây ra. Có 30% xác suất ra đòn tất sát, gây 4 lần sát thương. Mỗi tầng +0,1% xác suất ra đòn tất sát.",
+      "effectDescParams": [
+       {
+        "index": 0,
+        "format": "0%",
+        "base": "lifesteal"
+       },
+       {
+        "index": 1,
+        "format": "0%",
+        "base": "crit_prob",
+        "perStack": "crit_prob_per_stack"
+       },
+       {
+        "index": 2,
+        "format": "0",
+        "base": "crit_mul"
+       }
+      ]
+     }
+    ],
+    "levelTexts": [
+     {
+      "threshold": 3,
+      "combat": "Hút máu 20% theo sát thương gây ra. Có 10% xác suất ra đòn tất sát, gây 3 lần sát thương. Mỗi tầng +0,1% xác suất ra đòn tất sát.",
+      "nonCombat": ""
+     },
+     {
+      "threshold": 5,
+      "combat": "Hút máu 40% theo sát thương gây ra. Có 30% xác suất ra đòn tất sát, gây 4 lần sát thương. Mỗi tầng +0,1% xác suất ra đòn tất sát.",
+      "nonCombat": ""
+     }
+    ]
+   }
+  },
+  "bond_x_bf_ursus_one": {
+   "bondId": "bond_x_bf_ursus_one",
+   "name": "Đế chế Ursus",
+   "identifier": 26,
+   "isCore": true,
+   "bondType": "SEASON",
+   "powerIdList": [],
+   "activeCount": 2,
+   "thresholds": [
+    2,
+    4,
+    6
+   ],
+   "maxCount": null,
+   "thresholdTemplate": "count_threshold_upward",
+   "countMode": "BOARD",
+   "countsHand": false,
+   "countsGoldenOnly": false,
+   "activeType": "BATTLE",
+   "isActiveInDeck": false,
+   "noStack": false,
+   "weight": 10,
+   "maxInactiveBondCount": -1,
+   "layerMilestones": [],
+   "desc": "<Có 2 Đặc vụ Ursus trên sân> Mỗi 1000 HP tiêu hao tăng 5% tấn công.\n<Có 4 Đặc vụ Ursus trên sân> Mỗi 800 HP tiêu hao tăng 10% tấn công.\n<Có 6 Đặc vụ Ursus trên sân> Mỗi 500 HP tiêu hao tăng 15% tấn công.\nMỗi tầng tăng thêm 0,5% tấn công.",
+   "effectId": "bondforge_bond_x_bf_ursus_one",
+   "effectName": "Đế chế Ursus",
+   "effectDesc": "<Có 2 Đặc vụ Ursus trên sân> Mỗi 1000 HP tiêu hao tăng 5% tấn công.\n<Có 4 Đặc vụ Ursus trên sân> Mỗi 800 HP tiêu hao tăng 10% tấn công.\n<Có 6 Đặc vụ Ursus trên sân> Mỗi 500 HP tiêu hao tăng 15% tấn công.\nMỗi tầng tăng thêm 0,5% tấn công.",
+   "effectDescParams": [
+    {
+     "index": 0,
+     "format": "0%",
+     "base": "base_atk_t1",
+     "perStack": "atk_per_stack_t1"
+    },
+    {
+     "index": 1,
+     "format": "0%",
+     "base": "base_atk_t2",
+     "perStack": "atk_per_stack_t2"
+    },
+    {
+     "index": 2,
+     "format": "0%",
+     "base": "base_atk_t3",
+     "perStack": "atk_per_stack_t3"
+    }
+   ],
+   "bb": {
+    "atk_per_stack_t1": 0.005,
+    "atk_per_stack_t2": 0.005,
+    "atk_per_stack_t3": 0.005
+   },
+   "bbStr": {},
+   "buffs": [
+    {
+     "key": "bondforge:effect",
+     "bb": {
+      "atk_per_stack_t1": 0.005,
+      "atk_per_stack_t2": 0.005,
+      "atk_per_stack_t3": 0.005
+     },
+     "bbStr": {
+      "key": "bondforge:effect"
+     }
+    }
+   ],
+   "members": [],
+   "visibleMembers": [],
+   "customForge": true,
+   "levelClass": 3,
+   "levelTexts": [
+    {
+     "threshold": 2,
+     "combat": "Mỗi 1000 HP đã mất, nhận +5% ATK. Mỗi tầng +0,5% ATK.",
+     "nonCombat": ""
+    },
+    {
+     "threshold": 4,
+     "combat": "Mỗi 800 HP đã mất, nhận +10% ATK. Mỗi tầng +0,5% ATK.",
+     "nonCombat": ""
+    },
+    {
+     "threshold": 6,
+     "combat": "Mỗi 500 HP đã mất, nhận +15% ATK. Mỗi tầng +0,5% ATK.",
+     "nonCombat": ""
+    }
+   ],
+   "customForgeEffects": {
+    "effects": [
+     {
+      "kind": "counter",
+      "metric": "hp_lost",
+      "count": 1000,
+      "target": "stat",
+      "source": "moi 1000 hp da mat, nhan +5% atk",
+      "stats": [
+       "atk"
+      ],
+      "amount": 0.05,
+      "percent": true,
+      "minTier": 1,
+      "threshold": 2
+     },
+     {
+      "kind": "stat",
+      "stat": "atk",
+      "base": 0,
+      "perLayer": 0.005,
+      "reduction": 0,
+      "bonus": 0,
+      "minTier": 1,
+      "threshold": 2
+     },
+     {
+      "kind": "counter",
+      "metric": "hp_lost",
+      "count": 800,
+      "target": "stat",
+      "source": "moi 800 hp da mat, nhan +10% atk",
+      "stats": [
+       "atk"
+      ],
+      "amount": 0.1,
+      "percent": true,
+      "minTier": 2,
+      "threshold": 4
+     },
+     {
+      "kind": "stat",
+      "stat": "atk",
+      "base": 0,
+      "perLayer": 0.005,
+      "reduction": 0,
+      "bonus": 0,
+      "minTier": 2,
+      "threshold": 4
+     },
+     {
+      "kind": "counter",
+      "metric": "hp_lost",
+      "count": 500,
+      "target": "stat",
+      "source": "moi 500 hp da mat, nhan +15% atk",
+      "stats": [
+       "atk"
+      ],
+      "amount": 0.15,
+      "percent": true,
+      "minTier": 3,
+      "threshold": 6
+     },
+     {
+      "kind": "stat",
+      "stat": "atk",
+      "base": 0,
+      "perLayer": 0.005,
+      "reduction": 0,
+      "bonus": 0,
+      "minTier": 3,
+      "threshold": 6
+     }
+    ],
+    "meta": [],
+    "summons": [],
+    "summon": null,
+    "tierEffectMode": "highest",
+    "tierEffects": [
+     {
+      "minTier": 1,
+      "threshold": 2,
+      "bb": {
+       "atk_per_stack": 0.005
+      },
+      "effects": [
+       {
+        "kind": "counter",
+        "metric": "hp_lost",
+        "count": 1000,
+        "target": "stat",
+        "source": "moi 1000 hp da mat, nhan +5% atk",
+        "stats": [
+         "atk"
+        ],
+        "amount": 0.05,
+        "percent": true,
+        "minTier": 1,
+        "threshold": 2
+       },
+       {
+        "kind": "stat",
+        "stat": "atk",
+        "base": 0,
+        "perLayer": 0.005,
+        "reduction": 0,
+        "bonus": 0,
+        "minTier": 1,
+        "threshold": 2
+       }
+      ],
+      "meta": [],
+      "summon": null,
+      "effectDesc": "Mỗi 1000 HP đã mất, nhận +5% ATK. Mỗi tầng +0,5% ATK.",
+      "effectDescParams": [
+       {
+        "index": 0,
+        "format": "0%",
+        "base": "base_atk",
+        "perStack": "atk_per_stack"
+       }
+      ]
+     },
+     {
+      "minTier": 2,
+      "threshold": 4,
+      "bb": {
+       "atk_per_stack": 0.005
+      },
+      "effects": [
+       {
+        "kind": "counter",
+        "metric": "hp_lost",
+        "count": 800,
+        "target": "stat",
+        "source": "moi 800 hp da mat, nhan +10% atk",
+        "stats": [
+         "atk"
+        ],
+        "amount": 0.1,
+        "percent": true,
+        "minTier": 2,
+        "threshold": 4
+       },
+       {
+        "kind": "stat",
+        "stat": "atk",
+        "base": 0,
+        "perLayer": 0.005,
+        "reduction": 0,
+        "bonus": 0,
+        "minTier": 2,
+        "threshold": 4
+       }
+      ],
+      "meta": [],
+      "summon": null,
+      "effectDesc": "Mỗi 800 HP đã mất, nhận +10% ATK. Mỗi tầng +0,5% ATK.",
+      "effectDescParams": [
+       {
+        "index": 0,
+        "format": "0%",
+        "base": "base_atk",
+        "perStack": "atk_per_stack"
+       }
+      ]
+     },
+     {
+      "minTier": 3,
+      "threshold": 6,
+      "bb": {
+       "atk_per_stack": 0.005
+      },
+      "effects": [
+       {
+        "kind": "counter",
+        "metric": "hp_lost",
+        "count": 500,
+        "target": "stat",
+        "source": "moi 500 hp da mat, nhan +15% atk",
+        "stats": [
+         "atk"
+        ],
+        "amount": 0.15,
+        "percent": true,
+        "minTier": 3,
+        "threshold": 6
+       },
+       {
+        "kind": "stat",
+        "stat": "atk",
+        "base": 0,
+        "perLayer": 0.005,
+        "reduction": 0,
+        "bonus": 0,
+        "minTier": 3,
+        "threshold": 6
+       }
+      ],
+      "meta": [],
+      "summon": null,
+      "effectDesc": "Mỗi 500 HP đã mất, nhận +15% ATK. Mỗi tầng +0,5% ATK.",
+      "effectDescParams": [
+       {
+        "index": 0,
+        "format": "0%",
+        "base": "base_atk",
+        "perStack": "atk_per_stack"
+       }
+      ]
+     }
+    ],
+    "levelTexts": [
+     {
+      "threshold": 2,
+      "combat": "Mỗi 1000 HP đã mất, nhận +5% ATK. Mỗi tầng +0,5% ATK.",
+      "nonCombat": ""
+     },
+     {
+      "threshold": 4,
+      "combat": "Mỗi 800 HP đã mất, nhận +10% ATK. Mỗi tầng +0,5% ATK.",
+      "nonCombat": ""
+     },
+     {
+      "threshold": 6,
+      "combat": "Mỗi 500 HP đã mất, nhận +15% ATK. Mỗi tầng +0,5% ATK.",
+      "nonCombat": ""
+     }
+    ]
+   }
+  },
+  "bond_x_bf_ave_one": {
+   "bondId": "bond_x_bf_ave_one",
+   "name": "Ave Mujica",
+   "identifier": 27,
+   "isCore": false,
+   "bondType": "REGULAR",
+   "powerIdList": [],
+   "activeCount": 3,
+   "thresholds": [
+    3,
+    5
+   ],
+   "maxCount": null,
+   "thresholdTemplate": "count_threshold_upward",
+   "countMode": "BOARD",
+   "countsHand": false,
+   "countsGoldenOnly": false,
+   "activeType": "BATTLE",
+   "isActiveInDeck": false,
+   "noStack": false,
+   "weight": 10,
+   "maxInactiveBondCount": -1,
+   "layerMilestones": [],
+   "desc": "<Có 3 thành viên Ave Mujica trên sân> Các thành viên Ave Mujica tăng tấn công theo số tầng Masquerade.\n<Có đủ 5 thành viên Ave Mujica trên sân> Mỗi khi một thành viên Ave Mujica sử dụng kỹ năng, tăng 1 tầng Masquerade.\nMỗi tầng Masquerade tăng 0,25% tấn công.",
+   "effectId": "bondforge_bond_x_bf_ave_one",
+   "effectName": "Ave Mujica",
+   "effectDesc": "<Có 3 thành viên Ave Mujica trên sân> Các thành viên Ave Mujica tăng tấn công theo số tầng Masquerade.\n<Có đủ 5 thành viên Ave Mujica trên sân> Mỗi khi một thành viên Ave Mujica sử dụng kỹ năng, tăng 1 tầng Masquerade.\nMỗi tầng Masquerade tăng 0,25% tấn công.",
+   "effectDescParams": [
+    {
+     "index": 0,
+     "format": "0%",
+     "base": "base_atk_t1",
+     "perStack": "atk_per_stack_t1"
+    }
+   ],
+   "bb": {
+    "base_atk_t1": 0.1,
+    "atk_per_stack_t1": 0.0025
+   },
+   "bbStr": {},
+   "buffs": [
+    {
+     "key": "bondforge:effect",
+     "bb": {
+      "base_atk_t1": 0.1,
+      "atk_per_stack_t1": 0.0025
+     },
+     "bbStr": {
+      "key": "bondforge:effect"
+     }
+    }
+   ],
+   "members": [],
+   "visibleMembers": [],
+   "customForge": true,
+   "levelClass": 2,
+   "levelTexts": [
+    {
+     "threshold": 3,
+     "combat": "Tăng 10% ATK. Mỗi tầng +0,25% ATK",
+     "nonCombat": "",
+     "scope": "members",
+     "description": "Các thành viên Ave Mujica tăng {10%} ATK."
+    },
+    {
+     "threshold": 5,
+     "combat": "Mỗi khi nhân vật thuộc liên minh kích hoạt kĩ năng, tăng 2 tầng liên minh",
+     "nonCombat": "",
+     "scope": "members",
+     "description": ""
+    }
+   ],
+   "customForgeEffects": {
+    "effects": [
+     {
+      "kind": "stat",
+      "stat": "atk",
+      "base": 0.1,
+      "perLayer": 0.0025,
+      "reduction": 0,
+      "bonus": 0,
+      "scope": "members",
+      "minTier": 1,
+      "threshold": 3
+     },
+     {
+      "kind": "skillLayer",
+      "layerCount": 2,
+      "bondIds": [
+       "bond_x_bf_ave_one"
+      ],
+      "source": "moi khi nhan vat thuoc lien minh kich hoat ki nang, tang 2 tang lien minh",
+      "scope": "members",
+      "minTier": 2,
+      "threshold": 5
+     }
+    ],
+    "meta": [],
+    "summons": [],
+    "summon": null,
+    "tierEffectMode": "cumulative",
+    "tierEffects": [
+     {
+      "minTier": 1,
+      "threshold": 3,
+      "scope": "members",
+      "bb": {
+       "base_atk": 0.1,
+       "atk_per_stack": 0.0025
+      },
+      "effects": [
+       {
+        "kind": "stat",
+        "stat": "atk",
+        "base": 0.1,
+        "perLayer": 0.0025,
+        "reduction": 0,
+        "bonus": 0,
+        "scope": "members",
+        "minTier": 1,
+        "threshold": 3
+       }
+      ],
+      "meta": [],
+      "summon": null,
+      "effectDesc": "Các thành viên Ave Mujica tăng {10%} ATK.",
+      "effectDescParams": [
+       {
+        "index": 0,
+        "format": "0%",
+        "base": "base_atk",
+        "perStack": "atk_per_stack"
+       }
+      ],
+      "bbScope": "members"
+     },
+     {
+      "minTier": 2,
+      "threshold": 5,
+      "scope": "members",
+      "bb": {},
+      "effects": [
+       {
+        "kind": "skillLayer",
+        "layerCount": 2,
+        "bondIds": [
+         "bond_x_bf_ave_one"
+        ],
+        "source": "moi khi nhan vat thuoc lien minh kich hoat ki nang, tang 2 tang lien minh",
+        "scope": "members",
+        "minTier": 2,
+        "threshold": 5
+       }
+      ],
+      "meta": [],
+      "summon": null,
+      "effectDesc": "Mỗi khi nhân vật thuộc liên minh kích hoạt kĩ năng, tăng 2 tầng liên minh",
+      "effectDescParams": [],
+      "bbScope": "members"
+     }
+    ],
+    "levelTexts": [
+     {
+      "threshold": 3,
+      "combat": "Tăng 10% ATK. Mỗi tầng +0,25% ATK",
+      "nonCombat": "",
+      "scope": "members",
+      "description": "Các thành viên Ave Mujica tăng {10%} ATK."
+     },
+     {
+      "threshold": 5,
+      "combat": "Mỗi khi nhân vật thuộc liên minh kích hoạt kĩ năng, tăng 2 tầng liên minh",
+      "nonCombat": "",
+      "scope": "members",
+      "description": ""
+     }
+    ]
+   }
+  }
+ },
+ "entries": {
+  "bond_x_bf_bond_trader_one": {
+   "bondId": "bond_x_bf_bond_trader_one",
+   "slug": "bond-trader",
+   "name": "Trader",
+   "appliedAt": "2026-11-28T02:20:03.045Z",
+   "updatedAt": "2026-11-30T08:56:45.713Z"
+  },
+  "bond_x_bf_bond_reunion_one": {
+   "bondId": "bond_x_bf_bond_reunion_one",
+   "slug": "bond-reunion",
+   "name": "Reunion",
+   "appliedAt": "2026-11-29T12:07:10.931Z",
+   "updatedAt": "2026-11-30T08:56:45.557Z"
+  },
+  "bond_x_bf_ursus_one": {
+   "bondId": "bond_x_bf_ursus_one",
+   "slug": "ursus",
+   "name": "Đế chế Ursus",
+   "appliedAt": "2026-11-30T15:45:24.216Z",
+   "updatedAt": "2026-11-30T16:58:03.390Z"
+  },
+  "bond_x_bf_ave_one": {
+   "bondId": "bond_x_bf_ave_one",
+   "slug": "ave",
+   "name": "Ave Mujica",
+   "appliedAt": "2026-12-01T09:16:30.953Z",
+   "updatedAt": "2026-12-01T12:14:58.010Z"
+  }
+ }
+}

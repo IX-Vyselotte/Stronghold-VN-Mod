@@ -1,0 +1,1 @@
+非战斗效果里写 Bán nhân vật có 15% xác suất nhận thêm 1 vật phẩm cùng cấp cửa hàng. Mỗi lớp +2% xác suất，表示出售干员时有 15% 概率获得 1 个当前商店等级的随机物品，每层再把概率提高 2%（上限 100%）。也可写 50% nhận 1 nhân vật cùng cấp cửa hàng（当前商店等级的干员）或 1% nhận 1 nhân vật cấp 6（写明的固定等级）；同一句的每条概率都随 Mỗi lớp +…% xác suất 提高。必须写出“cùng cấp cửa hàng”或固定等级，否则不翻译；概率由作者写出，卡片按 {0:0%} 自动填入。

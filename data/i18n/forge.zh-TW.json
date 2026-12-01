@@ -1,0 +1,2628 @@
+{
+ "version": 1,
+ "lang": "zh-TW",
+ "meta": {
+  "generator": "tools/bond-forge.mjs"
+ },
+ "names": {
+  "指挥中心": "指揮中心"
+ },
+ "files": {
+  "chess": {
+   "chess_char_2_25_a": {
+    "subProfessionName": "砲手",
+    "trait": {
+     "descRaw": "攻擊造成<@ba.kw>群體物理傷害</>",
+     "desc": "攻擊造成群體物理傷害"
+    },
+    "skill": {
+     "descRaw": "在攻擊範圍內生命值最多的<@ba.vup>3</>個敵人身上放置一枚炸彈；炸彈會在一定延遲後引爆，每個對其周圍的所有敵人造成相當於攻擊力<@ba.vup>z280%</>的物理傷害並令其<$ba.stun>暈眩</><@ba.vup>4</>秒",
+     "desc": "在攻擊範圍內生命值最多的3個敵人身上放置一枚炸彈；炸彈會在一定延遲後引爆，每個對其周圍的所有敵人造成相當於攻擊力z280%的物理傷害並令其暈眩4秒"
+    },
+    "talents": [
+     {
+      "descRaw": "在戰場停留10秒後獲得40%的物理和法術閃避，且不容易成為敵人的攻擊目標",
+      "name": "設伏",
+      "desc": "在戰場停留10秒後獲得40%的物理和法術閃避，且不容易成為敵人的攻擊目標"
+     }
+    ],
+    "module": {
+     "name": "在戰場停留10秒後獲得40%的物理和法術閃避，且不容易成為敵人的攻擊目標|| |在戰場停留10秒後獲得60%的物理和法術閃避，且不容易成為敵人的攻擊目標"
+    },
+    "skills": [
+     {
+      "descRaw": "立即發射一枚榴彈，造成相當於攻擊力<@ba.vup>350%</>的物理傷害，並使命中目標<$ba.stun>暈眩</><@ba.vup>3</>秒",
+      "name": "落井下石",
+      "desc": "立即發射一枚榴彈，造成相當於攻擊力350%的物理傷害，並使命中目標暈眩3秒"
+     },
+     {
+      "descRaw": "下次攻擊變為在攻擊範圍內的一個可放置地塊埋下地雷（持續12 0秒）；地雷在敵人經過時會爆炸，爆炸後對周圍所有敵人造成相當於攻擊力<@ba.vup>280%</>的物理傷害並令其<$ba.stun>暈眩</><@ba.vup>2.2</>秒",
+      "name": "驚嚇盒子",
+      "desc": "下次攻擊變為在攻擊範圍內的一個可放置地塊埋下地雷（持續12 0秒）；地雷在敵人經過時會爆炸，爆炸後對周圍所有敵人造成相當於攻擊力280%的物理傷害並令其暈眩2.2秒"
+     },
+     {
+      "descRaw": "在攻擊範圍內生命值最多的<@ba.vup>3</>個敵人身上放置一枚炸彈；炸彈會在一定延遲後引爆，每個對其周圍的所有敵人造成相當於攻擊力<@ba.vup>z280%</>的物理傷害並令其<$ba.stun>暈眩</><@ba.vup>4</>秒",
+      "desc": "在攻擊範圍內生命值最多的3個敵人身上放置一枚炸彈；炸彈會在一定延遲後引爆，每個對其周圍的所有敵人造成相當於攻擊力z280%的物理傷害並令其暈眩4秒"
+     }
+    ],
+    "_h": "3i70jstbzq6mpm6mp4rxajmz6l3sx9tbzq"
+   },
+   "chess_char_2_25_b": {
+    "subProfessionName": "砲手",
+    "trait": {
+     "descRaw": "攻擊造成<@ba.kw>群體物理傷害</>",
+     "moduleDescRaw": "攻擊時無視敵人<@ba.vup>100</>點的防禦力",
+     "desc": "攻擊造成群體物理傷害",
+     "moduleDesc": "攻擊時無視敵人100點的防禦力"
+    },
+    "skill": {
+     "descRaw": "在攻擊範圍內生命值最多的<@ba.vup>4</>個敵人身上放置一枚炸彈；炸彈會在一定延遲後引爆，每個對其周圍的所有敵人造成相當於攻擊力<@ba.vup>310%</>的物理傷害並令其<$ba.stun>暈眩</><@ba.vup>5</>秒",
+     "desc": "在攻擊範圍內生命值最多的4個敵人身上放置一枚炸彈；炸彈會在一定延遲後引爆，每個對其周圍的所有敵人造成相當於攻擊力310%的物理傷害並令其暈眩5秒"
+    },
+    "talents": [
+     {
+      "descRaw": "在戰場停留8秒後獲得60%的物理和法術閃避，且不容易成為敵人的攻擊目標。未受到傷害時16秒內攻擊力逐漸提升至最高+20％，受到傷害時重置攻擊力",
+      "name": "設伏",
+      "desc": "在戰場停留8秒後獲得60%的物理和法術閃避，且不容易成為敵人的攻擊目標。未受到傷害時16秒內攻擊力逐漸提升至最高+20％，受到傷害時重置攻擊力"
+     },
+     {
+      "descRaw": "攻擊範圍內的敵人在被<$ba.stun>暈眩</>時受到的物理傷害+21%<@ba.talpu>（+3%）</>",
+      "name": "設伏",
+      "desc": "攻擊範圍內的敵人在被暈眩時受到的物理傷害+21%（+3%）"
+     }
+    ],
+    "module": {
+     "name": "在戰場停留10秒後獲得40%的物理和法術閃避，且不容易成為敵人的攻擊目標|| |在戰場停留10秒後獲得60%的物理和法術閃避，且不容易成為敵人的攻擊目標"
+    },
+    "skills": [
+     {
+      "descRaw": "立即發射一枚榴彈，造成相當於攻擊力<@ba.vup>350%</>的物理傷害，並任務中目標<$ba.stun>暈眩</><@ba.vup>3</>秒",
+      "name": "落井下石",
+      "desc": "立即發射一枚榴彈，造成相當於攻擊力350%的物理傷害，並任務中目標暈眩3秒"
+     },
+     {
+      "descRaw": "下次攻擊變為在攻擊範圍內的一個可放置地塊埋下地雷（持續120秒）；地雷在敵人經過時會爆炸，爆炸後對周圍所有敵人造成相當於攻擊力<@ba.vup>280%</>的物理傷害並令其<$ba.stun>暈眩</>Pz</>P4</>Pz</>Pz",
+      "name": "驚嚇盒子",
+      "desc": "下次攻擊變為在攻擊範圍內的一個可放置地塊埋下地雷（持續120秒）；地雷在敵人經過時會爆炸，爆炸後對周圍所有敵人造成相當於攻擊力280%的物理傷害並令其暈眩PzP4PzPz"
+     },
+     {
+      "descRaw": "在攻擊範圍內生命值最多的<@ba.vup>4</>個敵人身上放置一枚炸彈；炸彈會在一定延遲後引爆，每個對其周圍的所有敵人造成相當於攻擊力<@ba.vup>310%</>的物理傷害並令其<$ba.stun>暈眩</><@ba.vup>5</>秒",
+      "desc": "在攻擊範圍內生命值最多的4個敵人身上放置一枚炸彈；炸彈會在一定延遲後引爆，每個對其周圍的所有敵人造成相當於攻擊力310%的物理傷害並令其暈眩5秒"
+     }
+    ],
+    "traitBase": {
+     "descRaw": "攻擊造成<@ba.kw>群體物理傷害</>",
+     "desc": "攻擊造成群體物理傷害"
+    },
+    "talentsBase": [
+     {
+      "descRaw": "在戰場停留10秒後獲得60%的物理和法術閃避，且不容易成為敵人的攻擊目標",
+      "name": "設伏",
+      "desc": "在戰場停留10秒後獲得60%的物理和法術閃避，且不容易成為敵人的攻擊目標"
+     },
+     {
+      "descRaw": "攻擊範圍內的敵人在被<$ba.stun>暈眩</>時受到的物理傷害+21%<@ba.talpu>（+3%）</>",
+      "name": "設伏",
+      "desc": "攻擊範圍內的敵人在被暈眩時受到的物理傷害+21%（+3%）"
+     }
+    ],
+    "modules": [
+     {
+      "name": "刺棱鈍刃",
+      "traitOverride": {
+       "descRaw": "攻擊造成<@ba.kw>群體物理傷害</>",
+       "moduleDescRaw": "攻擊被阻擋的敵人時攻擊力提升至<@ba.kw>110%</>",
+       "desc": "攻擊造成群體物理傷害",
+       "moduleDesc": "攻擊被阻擋的敵人時攻擊力提升至110%"
+      },
+      "talentChanges": [
+       {
+        "descRaw": "攻擊範圍內的敵人在被<$ba.stun>暈眩</>時受到的物理傷害+27%<@ba.talpu>（+3%）</>，擊倒敵人時獲得1點技力",
+        "name": "設伏",
+        "desc": "攻擊範圍內的敵人在被暈眩時受到的物理傷害+27%（+3%），擊倒敵人時獲得1點技力"
+       }
+      ]
+     },
+     {
+      "name": "在戰場停留10秒後獲得40%的物理和法術閃避，且不容易成為敵人的攻擊目標|| |在戰場停留10秒後獲得60%的物理和法術閃避，且不容易成為敵人的攻擊目標",
+      "traitOverride": {
+       "descRaw": "攻擊造成<@ba.kw>群體物理傷害</>",
+       "moduleDescRaw": "攻擊時無視敵人<@ba.vup>100</>點的防禦力",
+       "desc": "攻擊造成群體物理傷害",
+       "moduleDesc": "攻擊時無視敵人100點的防禦力"
+      },
+      "talentChanges": [
+       {
+        "descRaw": "在戰場停留8秒後獲得60%的物理和法術閃避，且不容易成為敵人的攻擊目標。未受到傷害時16秒內攻擊力逐漸提升至最高+20％，受到傷害時重置攻擊力",
+        "name": "設伏",
+        "desc": "在戰場停留8秒後獲得60%的物理和法術閃避，且不容易成為敵人的攻擊目標。未受到傷害時16秒內攻擊力逐漸提升至最高+20％，受到傷害時重置攻擊力"
+       }
+      ]
+     }
+    ],
+    "_h": "3i70w8jsrv6tc2skpmskwgp1i6p4zzajv9tt3szn6tc270js0wpm0wwgp1i6gl70gajsvu0wp15mp470w8jsrvskpmsk"
+   },
+   "chess_char_2_26_a": {
+    "subProfessionName": "鬥士",
+    "trait": {
+     "descRaw": "能夠阻擋一個敵人",
+     "desc": "能夠阻擋一個敵人"
+    },
+    "skill": {
+     "descRaw": "攻擊間隔<@ba.vup>較大幅度減小</>",
+     "name": "Soaring Fists",
+     "desc": "攻擊間隔較大幅度減小"
+    },
+    "talents": [
+     {
+      "descRaw": "攻擊相同目標時每次攻擊可提高自身攻擊力4%<@ba.talpu>（+1%）</>，最多可疊加5層。更換目標會失去先前疊加的效果",
+      "name": "競技專注",
+      "desc": "攻擊相同目標時每次攻擊可提高自身攻擊力4%（+1%），最多可疊加5層。更換目標會失去先前疊加的效果"
+     }
+    ],
+    "module": {
+     "name": "咬緊牙關"
+    },
+    "skills": [
+     {
+      "descRaw": "獲得<@ba.vup>40%</>的物理閃避",
+      "name": "高機動",
+      "desc": "獲得40%的物理閃避"
+     },
+     {
+      "descRaw": "攻擊間隔<@ba.vup>較大幅度減小</>",
+      "name": "Soaring Fists",
+      "desc": "攻擊間隔較大幅度減小"
+     }
+    ],
+    "sourceName": "獵蜂",
+    "_h": "lz3h3h1dq2nsv9s83tssbdrxs21dq2nsnt"
+   },
+   "chess_char_2_26_b": {
+    "subProfessionName": "鬥士",
+    "trait": {
+     "descRaw": "能夠阻擋一個敵人，生命值高於50%時攻擊速度<@ba.vup>+10</>",
+     "desc": "能夠阻擋一個敵人，生命值高於50%時攻擊速度+10"
+    },
+    "skill": {
+     "descRaw": "攻擊間隔<@ba.vup>大幅減少</>",
+     "name": "Soaring Fists",
+     "desc": "攻擊間隔大幅減少"
+    },
+    "talents": [
+     {
+      "descRaw": "攻擊相同目標時每次攻擊可提高自身攻擊力8%<@ba.talpu>（+1%）</>，最多可疊加5層。更換目標會失去先前疊加的效果",
+      "name": "競技專注",
+      "desc": "攻擊相同目標時每次攻擊可提高自身攻擊力8%（+1%），最多可疊加5層。更換目標會失去先前疊加的效果"
+     }
+    ],
+    "module": {
+     "name": "咬緊牙關"
+    },
+    "skills": [
+     {
+      "descRaw": "獲得<@ba.vup>60%</>的物理閃避",
+      "name": "高機動",
+      "desc": "獲得60%的物理閃避"
+     },
+     {
+      "descRaw": "攻擊間隔<@ba.vup>大幅減少</>",
+      "name": "Soaring Fists",
+      "desc": "攻擊間隔大幅減少"
+     }
+    ],
+    "traitBase": {
+     "descRaw": "能夠阻擋一個敵人",
+     "desc": "能夠阻擋一個敵人"
+    },
+    "talentsBase": [
+     {
+      "descRaw": "攻擊相同目標時每次攻擊可提高自身攻擊力6%<@ba.talpu>（+1%）</>，最多可疊加5層。更換目標會失去先前疊加的效果",
+      "name": "競技專注",
+      "desc": "攻擊相同目標時每次攻擊可提高自身攻擊力6%（+1%），最多可疊加5層。更換目標會失去先前疊加的效果"
+     }
+    ],
+    "modules": [
+     {
+      "name": "咬緊牙關",
+      "traitOverride": {
+       "descRaw": "能夠阻擋一個敵人，生命值高於50%時攻擊速度<@ba.vup>+10</>",
+       "desc": "能夠阻擋一個敵人，生命值高於50%時攻擊速度+10"
+      },
+      "talentChanges": [
+       {
+        "descRaw": "攻擊相同目標時每次攻擊可提高自身攻擊力8%<@ba.talpu>（+1%）</>，最多可疊加5層。更換目標會失去先前疊加的效果",
+        "name": "競技專注",
+        "desc": "攻擊相同目標時每次攻擊可提高自身攻擊力8%（+1%），最多可疊加5層。更換目標會失去先前疊加的效果"
+       }
+      ]
+     }
+    ],
+    "sourceName": "獵蜂",
+    "_h": "lz19jq96q21xshs8f1ssbbrxmk96q21x3h3hhzs8xzss19jqshs8f1nt"
+   },
+   "chess_char_5_29_a": {
+    "subProfessionName": "處決者",
+    "trait": {
+     "descRaw": "再部署時間大幅度<@ba.kw>減少</>",
+     "desc": "再部署時間大幅度減少"
+    },
+    "skill": {
+     "descRaw": "部署後第一天賦的生效範圍擴大，弒君者消失在煙霧中，獲得<$ba.invisible>隱匿</>且阻擋數變為0，每<@ba.vup>2</>秒現身對煙霧內的一名地面敵人造成兩次相當於攻擊力<@ba.vup>250%</>的物理傷害並使目標<$ba.stun>暈眩</><@ba.vup>4</>秒（對同一目標<@ba.vup>6</>秒內只會觸發一次）",
+     "name": "烽煙行刑場",
+     "desc": "部署後第一天賦的生效範圍擴大，弒君者消失在煙霧中，獲得隱匿且阻擋數變為0，每2秒現身對煙霧內的一名地面敵人造成兩次相當於攻擊力250%的物理傷害並使目標暈眩4秒（對同一目標6秒內只會觸發一次）"
+    },
+    "talents": [
+     {
+      "descRaw": "技能持續期間在自身周圍產生煙霧，使其中的地面敵人物理與法術命中率-15%",
+      "name": "吞嚥苦厄",
+      "desc": "技能持續期間在自身周圍產生煙霧，使其中的地面敵人物理與法術命中率-15%"
+     }
+    ],
+    "module": {
+     "name": "弒君刃"
+    },
+    "skills": [
+     {
+      "descRaw": "部署後攻擊力<@ba.vup>+80%</>，並獲得<@ba.vup>40%</>物理和法術閃避",
+      "name": "塵煙蔽目",
+      "desc": "部署後攻擊力+80%，並獲得40%物理和法術閃避"
+     },
+     {
+      "descRaw": "部署後<@ba.vup>8</>秒內停止攻擊，自身不容易成為敵人的攻擊目標，第一天賦使地面敵人物理與法術命中率降低的效果提高至<@ba.vup>2</>倍，並在技能結束時對相當於煙霧內的所有地面敵人造成相當於",
+      "name": "硝煙震爆",
+      "desc": "部署後8秒內停止攻擊，自身不容易成為敵人的攻擊目標，第一天賦使地面敵人物理與法術命中率降低的效果提高至2倍，並在技能結束時對相當於煙霧內的所有地面敵人造成相當於"
+     },
+     {
+      "descRaw": "部署後第一天賦的生效範圍擴大，弒君者消失在煙霧中，獲得<$ba.invisible>隱匿</>且阻擋數變為0，每<@ba.vup>2</>秒現身對煙霧內的一名地面敵人造成兩次相當於攻擊力<@ba.vup>250%</>的物理傷害並使目標<$ba.stun>暈眩</><@ba.vup>4</>秒（對同一目標<@ba.vup>6</>秒內只會觸發一次）",
+      "name": "烽煙行刑場",
+      "desc": "部署後第一天賦的生效範圍擴大，弒君者消失在煙霧中，獲得隱匿且阻擋數變為0，每2秒現身對煙霧內的一名地面敵人造成兩次相當於攻擊力250%的物理傷害並使目標暈眩4秒（對同一目標6秒內只會觸發一次）"
+     }
+    ],
+    "sourceName": "弒君者",
+    "_h": "8vhagmlp24a431k631o27harhxak80dzlp24a4w0"
+   },
+   "chess_char_5_29_b": {
+    "subProfessionName": "處決者",
+    "trait": {
+     "descRaw": "再部署時間大幅度<@ba.kw>減少</>",
+     "moduleDescRaw": "撤退時返還<@ba.kw>大量</>此次部署費用",
+     "desc": "再部署時間大幅度減少",
+     "moduleDesc": "撤退時返還大量此次部署費用"
+    },
+    "skill": {
+     "descRaw": "部署後第一Z <@ba.vup>的生效範圍擴大，弒君者消失在煙霧中，獲得隱匿且</>變為0，每2秒現身對煙霧內的一名地面敵人造成兩次相當於<$ba.invisible>190%的物理傷害並使目標</>1.5秒（對同一目標6秒內只會觸發一次）",
+     "name": "烽煙行刑場",
+     "desc": "部署後第一Z 的生效範圍擴大，弒君者消失在煙霧中，獲得隱匿且變為0，每2秒現身對煙霧內的一名地面敵人造成兩次相當於190%的物理傷害並使目標1.5秒（對同一目標6秒內只會觸發一次）"
+    },
+    "talents": [
+     {
+      "descRaw": "技能持續期間在自身周圍產生煙霧，使其中的地面敵人物理與法術命中率-25%",
+      "name": "吞嚥苦厄",
+      "desc": "技能持續期間在自身周圍產生煙霧，使其中的地面敵人物理與法術命中率-25%"
+     },
+     {
+      "descRaw": "對未傷害過自身的地面敵人造成的傷害過物理傷害提升22%<@ba.talpu>（+2）</>",
+      "name": "弒君者威名",
+      "desc": "對未傷害過自身的地面敵人造成的傷害過物理傷害提升22%（+2）"
+     }
+    ],
+    "module": {
+     "name": "弒君刃"
+    },
+    "skills": [
+     {
+      "descRaw": "部署後攻擊力 <@ba.vup>+80%</>，並獲得<@ba.vup>40%</>物理和法術閃避",
+      "name": "塵煙蔽目",
+      "desc": "部署後攻擊力 +80%，並獲得40%物理和法術閃避"
+     },
+     {
+      "descRaw": "在部署後<@ba.vup>8</>8ZzP天賦使地面敵人物理與法術命中率降低的效果提高至<@ba.vup>2.5</>倍，並在技能結束時對煙霧內的所有地面敵人造成相當於攻擊力<@ba.vup>500%</>的物理傷害|部署後<@ba.vup>1使地面敵人物理與法術命中率降低的效果提高至<@ba.vup>2</>倍，並在技能結束時對煙霧內的所有地面敵人造成相當於攻擊力<@ba.vup>350%</>的物理傷害",
+      "name": "硝煙震爆",
+      "desc": "在部署後88ZzP天賦使地面敵人物理與法術命中率降低的效果提高至2.5倍，並在技能結束時對煙霧內的所有地面敵人造成相當於攻擊力500%的物理傷害|部署後1使地面敵人物理與法術命中率降低的效果提高至2倍，並在技能結束時對煙霧內的所有地面敵人造成相當於攻擊力350%的物理傷害"
+     },
+     {
+      "descRaw": "部署後第一Z <@ba.vup>的生效範圍擴大，弒君者消失在煙霧中，獲得隱匿且</>變為0，每2秒現身對煙霧內的一名地面敵人造成兩次相當於<$ba.invisible>190%的物理傷害並使目標</>1.5秒（對同一目標6秒內只會觸發一次）",
+      "name": "烽煙行刑場",
+      "desc": "部署後第一Z 的生效範圍擴大，弒君者消失在煙霧中，獲得隱匿且變為0，每2秒現身對煙霧內的一名地面敵人造成兩次相當於190%的物理傷害並使目標1.5秒（對同一目標6秒內只會觸發一次）"
+     }
+    ],
+    "traitBase": {
+     "descRaw": "再部署時間大幅度<@ba.kw>減少</>",
+     "desc": "再部署時間大幅度減少"
+    },
+    "talentsBase": [
+     {
+      "descRaw": "技能持續期間在自身周圍產生煙霧，使其中的地面敵人物理與法術命中率-20%",
+      "name": "吞嚥苦厄",
+      "desc": "技能持續期間在自身周圍產生煙霧，使其中的地面敵人物理與法術命中率-20%"
+     },
+     {
+      "descRaw": "對未傷害過自身的地面敵人造成的傷害過物理傷害提升22%<@ba.talpu>（+2）</>",
+      "name": "弒君者威名",
+      "desc": "對未傷害過自身的地面敵人造成的傷害過物理傷害提升22%（+2）"
+     }
+    ],
+    "modules": [
+     {
+      "name": "弒君刃",
+      "traitOverride": {
+       "descRaw": "再部署時間大幅度<@ba.kw>減少</>",
+       "moduleDescRaw": "撤退時返還<@ba.kw>大量</>此次部署費用",
+       "desc": "再部署時間大幅度減少",
+       "moduleDesc": "撤退時返還大量此次部署費用"
+      },
+      "talentChanges": [
+       {
+        "descRaw": "技能持續期間在自身周圍產生煙霧，使其中的地面敵人物理與法術命中率-25%",
+        "name": "吞嚥苦厄",
+        "desc": "技能持續期間在自身周圍產生煙霧，使其中的地面敵人物理與法術命中率-25%"
+       }
+      ]
+     },
+     {
+      "name": "木炭畫",
+      "traitOverride": {
+       "descRaw": "再部署時間大幅度<@ba.kw>減少</>",
+       "moduleDescRaw": "周圍四格沒有友方幹員時攻擊力<@ba.kw>+10%</>",
+       "desc": "再部署時間大幅度減少",
+       "moduleDesc": "周圍四格沒有友方幹員時攻擊力+10%"
+      },
+      "talentChanges": [
+       {
+        "descRaw": "對未傷害過自身的地面敵人造成的物理傷害提升37%<@ba.talpu>（+2%）</>且造成的暈眩效果影響時間+50%",
+        "name": "弒君者威名",
+        "desc": "對未傷害過自身的地面敵人造成的物理傷害提升37%（+2%）且造成的暈眩效果影響時間+50%"
+       }
+      ]
+     }
+    ],
+    "sourceName": "弒君者",
+    "_h": "8vha2ogmd2bi2417ock6ocllka9fo293arwjag80zvbi2417hagm25k625llka9fo2ha2ogmd2ock6oc2nhazsgms8wjkallw0"
+   },
+   "chess_char_4_30_a": {
+    "subProfessionName": "鐵衛",
+    "trait": {
+     "descRaw": "能夠阻擋三個敵人",
+     "desc": "能夠阻擋三個敵人"
+    },
+    "skill": {
+     "descRaw": "將周圍敵人<@ba.vup>較大力地</>彈開並<$ba.stun>暈眩</><@ba.vup>3.5</>秒，造成相當於攻擊力<@ba.vup>360%</>的物理傷害",
+     "name": "磁爆錘",
+     "desc": "將周圍敵人較大力地彈開並暈眩3.5秒，造成相當於攻擊力360%的物理傷害"
+    },
+    "talents": [
+     {
+      "descRaw": "有13%（+3%）的幾率抵擋物理和法術傷害。周圍四格內的友方單位獲得一半此效果",
+      "name": "奇蹟力場",
+      "desc": "有13%（+3%）的幾率抵擋物理和法術傷害。周圍四格內的友方單位獲得一半此效果"
+     }
+    ],
+    "module": {
+     "name": "作戰靴"
+    },
+    "skills": [
+     {
+      "descRaw": "防禦力<@ba.vup>+40%</>，天賦效果<@ba.vup>提升至170%</><@ba.rem>技能自動開啟</>",
+      "name": "自動防禦",
+      "desc": "防禦力+40%，天賦效果提升至170%技能自動開啟"
+     },
+     {
+      "descRaw": "將周圍敵人<@ba.vup>較大力地</>彈開並<$ba.stun>暈眩</><@ba.vup>3.5</>秒，造成相當於攻擊力<@ba.vup>360%</>的物理傷害",
+      "name": "磁爆錘",
+      "desc": "將周圍敵人較大力地彈開並暈眩3.5秒，造成相當於攻擊力360%的物理傷害"
+     }
+    ],
+    "sourceName": "可頌",
+    "_h": "11t8t8cqj2ubh9k8sl6ffcxebacqj2ubdg"
+   },
+   "chess_char_4_30_b": {
+    "subProfessionName": "鐵衛",
+    "trait": {
+     "descRaw": "能夠阻擋四個敵人",
+     "desc": "能夠阻擋四個敵人"
+    },
+    "skill": {
+     "descRaw": "將周圍敵人<@ba.vup>大力地</>彈開並<$ba.stun>暈眩</><@ba.vup>4</>秒，造成相當於攻擊力<@ba.vup>480%</>的物理傷害",
+     "name": "磁爆錘",
+     "desc": "將周圍敵人大力地彈開並暈眩4秒，造成相當於攻擊力480%的物理傷害"
+    },
+    "talents": [
+     {
+      "descRaw": "有30%<@ba.talpu>（+3%）</>的幾率抵抗物理和法術傷害。周圍四格內的友方單位獲得一半該效果",
+      "name": "奇蹟力場",
+      "desc": "有30%（+3%）的幾率抵抗物理和法術傷害。周圍四格內的友方單位獲得一半該效果"
+     }
+    ],
+    "module": {
+     "name": "作戰靴"
+    },
+    "skills": [
+     {
+      "descRaw": "防禦力<@ba.vup>+70%</>，天賦效果<@ba.vup>提升至200%</><@ba.rem>技能自動開啟</>",
+      "name": "自動防禦",
+      "desc": "防禦力+70%，天賦效果提升至200%技能自動開啟"
+     },
+     {
+      "descRaw": "將周圍敵人<@ba.vup>大力地</>彈開並<$ba.stun>暈眩</><@ba.vup>4</>秒，造成相當於攻擊力<@ba.vup>480%</>的物理傷害",
+      "name": "磁爆錘",
+      "desc": "將周圍敵人大力地彈開並暈眩4秒，造成相當於攻擊力480%的物理傷害"
+     }
+    ],
+    "traitBase": {
+     "descRaw": "能夠阻擋三個敵人",
+     "desc": "能夠阻擋三個敵人"
+    },
+    "talentsBase": [
+     {
+      "descRaw": "有23%（+3%）的幾率抵擋物理和法術傷害。周圍四格內的友方單位獲得一半此效果",
+      "name": "奇蹟力場",
+      "desc": "有23%（+3%）的幾率抵擋物理和法術傷害。周圍四格內的友方單位獲得一半此效果"
+     }
+    ],
+    "modules": [
+     {
+      "name": "作戰靴",
+      "traitOverride": {
+       "descRaw": "能夠阻擋四個敵人",
+       "desc": "能夠阻擋四個敵人"
+      },
+      "talentChanges": [
+       {
+        "descRaw": "有30%<@ba.talpu>（+3%）</>的幾率抵抗物理和法術傷害。周圍四格內的友方單位獲得一半該效果",
+        "name": "奇蹟力場",
+        "desc": "有30%（+3%）的幾率抵抗物理和法術傷害。周圍四格內的友方單位獲得一半該效果"
+       }
+      ]
+     }
+    ],
+    "sourceName": "可頌",
+    "_h": "11bibilgj2y31ik8xq6fq7xexvlgj2y3t8t8kyk8eq6fbibi1ik8xqdg"
+   },
+   "chess_char_2_22_a": {
+    "subProfessionName": "Marksman",
+    "trait": {
+     "descRaw": "優先攻擊空中單位",
+     "desc": "優先攻擊空中單位"
+    },
+    "skill": {
+     "descRaw": "攻擊力<@ba.vup>+50%</>，獲得<@ba.vup>75%</>的物理和法術閃避",
+     "name": "掩護煙幕",
+     "desc": "攻擊力+50%，獲得75%的物理和法術閃避"
+    },
+    "talents": [
+     {
+      "descRaw": "傑西卡",
+      "name": "快速彈匣",
+      "desc": "傑西卡"
+     }
+    ],
+    "module": {
+     "name": "傑西卡的訂單"
+    },
+    "skills": [
+     {
+      "descRaw": "下次攻擊的攻擊力提高至<@ba.vup>200%</>",
+      "name": "強力擊·β型",
+      "desc": "下次攻擊的攻擊力提高至200%"
+     },
+     {
+      "descRaw": "攻擊力<@ba.vup>+50%</>，獲得<@ba.vup>75%</>的物理和法術閃避",
+      "name": "掩護煙幕",
+      "desc": "攻擊力+50%，獲得75%的物理和法術閃避"
+     }
+    ],
+    "sourceName": "傑西卡的訂單",
+    "_h": "kfcwcwtsagw8xfnnxfb4gt2juwtsagw8yb"
+   },
+   "chess_char_2_22_b": {
+    "subProfessionName": "Marksman",
+    "trait": {
+     "descRaw": "優先攻擊空中單位",
+     "moduleDescRaw": "範圍內存在地面敵人時攻擊速度<@ba.kw>+8</>",
+     "desc": "優先攻擊空中單位",
+     "moduleDesc": "範圍內存在地面敵人時攻擊速度+8"
+    },
+    "skill": {
+     "descRaw": "攻擊力<@ba.vup>+80%</>，獲得<@ba.vup>75%</>的物理和法術閃避",
+     "name": "掩護煙幕",
+     "desc": "攻擊力+80%，獲得75%的物理和法術閃避"
+    },
+    "talents": [
+     {
+      "descRaw": "攻擊速度+16，攻擊力+6%|| |攻擊速度+6",
+      "name": "快速彈匣",
+      "desc": "攻擊速度+16，攻擊力+6%|| |攻擊速度+6"
+     }
+    ],
+    "module": {
+     "name": "傑西卡的訂單"
+    },
+    "skills": [
+     {
+      "descRaw": "下次攻擊的攻擊力提高至<@ba.vup>230%</>",
+      "name": "強力擊·β型",
+      "desc": "下次攻擊的攻擊力提高至230%"
+     },
+     {
+      "descRaw": "攻擊力<@ba.vup>+80%</>，獲得<@ba.vup>75%</>的物理和法術閃避",
+      "name": "掩護煙幕",
+      "desc": "攻擊力+80%，獲得75%的物理和法術閃避"
+     }
+    ],
+    "traitBase": {
+     "descRaw": "優先攻擊空中單位",
+     "desc": "優先攻擊空中單位"
+    },
+    "talentsBase": [
+     {
+      "descRaw": "攻擊速度+12",
+      "name": "快速彈匣",
+      "desc": "攻擊速度+12"
+     }
+    ],
+    "modules": [
+     {
+      "name": "傑西卡的訂單",
+      "traitOverride": {
+       "descRaw": "優先攻擊空中單位",
+       "moduleDescRaw": "範圍內存在地面敵人時攻擊速度<@ba.kw>+8</>",
+       "desc": "優先攻擊空中單位",
+       "moduleDesc": "範圍內存在地面敵人時攻擊速度+8"
+      },
+      "talentChanges": [
+       null,
+       {
+        "descRaw": "攻擊速度+16，攻擊力+6%|| |攻擊速度+6",
+        "name": "快速彈匣",
+        "desc": "攻擊速度+16，攻擊力+6%|| |攻擊速度+6"
+       }
+      ]
+     }
+    ],
+    "sourceName": "傑西卡的訂單",
+    "_h": "kfcw7bcwet11ag67r5nnr5b4lu2j7t11ag67cwcw74nn74b4cw7bcwetr5nnr5yb"
+   },
+   "chess_char_3_24_a": {
+    "subProfessionName": "Merchant",
+    "trait": {
+     "descRaw": "再部署時間<@ba.kw>減少</>，撤退時不返還<@ba.kw>部署費用</>，在場時每3秒<@ba.kw></>Zz退）",
+     "desc": "再部署時間減少，撤退時不返還部署費用，在場時每3秒Zz退）"
+    },
+    "skill": {
+     "descRaw": "攻擊力<@ba.vup>+40%</>，每次攻擊治療周圍一名友方單位相當於造成傷害<@ba.vup>40%</>的生命值\n<@ba.rem>持續時間無限</>",
+     "name": "刺身拼盤",
+     "desc": "攻擊力+40%，每次攻擊治療周圍一名友方單位相當於造成傷害40%的生命值\n持續時間無限"
+    },
+    "talents": [
+     {
+      "descRaw": "攻擊【感染生物】時，攻擊力提升至130%<@ba.talpu>（+5%）</>",
+      "name": "Anatomy Master",
+      "desc": "攻擊【感染生物】時，攻擊力提升至130%（+5%）"
+     }
+    ],
+    "module": {
+     "name": "精鋼刀具套組"
+    },
+    "skills": [
+     {
+      "descRaw": "攻擊力<@ba.vup>+45%</>，攻擊目標失去特殊能力<@ba.vup>1</>秒\n<@ba.rem>持續時間無限</>",
+      "name": "斷螯",
+      "desc": "攻擊力+45%，攻擊目標失去特殊能力1秒\n持續時間無限"
+     },
+     {
+      "descRaw": "攻擊力<@ba.vup>+40%</>，每次攻擊治療周圍一名友方單位相當於造成傷害<@ba.vup>40%</>的生命值\n<@ba.rem>持續時間無限</>",
+      "name": "刺身拼盤",
+      "desc": "攻擊力+40%，每次攻擊治療周圍一名友方單位相當於造成傷害40%的生命值\n持續時間無限"
+     }
+    ],
+    "sourceName": "刺身拼盤",
+    "_h": "7bs1j3z8dyn0rezpwaonq4jps4z8dyn0ws"
+   },
+   "chess_char_3_24_b": {
+    "subProfessionName": "Merchant",
+    "trait": {
+     "descRaw": "再部署時間<@ba.kw>減少</>，撤退時不返還<@ba.kw>部署費用</>，在場時每3秒消耗<@ba.kw>2</>點部署費用（不足時自動撤退）",
+     "desc": "再部署時間減少，撤退時不返還部署費用，在場時每3秒消耗2點部署費用（不足時自動撤退）"
+    },
+    "skill": {
+     "descRaw": "攻擊力<@ba.vup>+60%</>，每次攻擊治療周圍一名友方單位相當於造成傷害<@ba.vup>50%</>的生命值\n<@ba.rem>持續時間無限</>",
+     "name": "刺身拼盤",
+     "desc": "攻擊力+60%，每次攻擊治療周圍一名友方單位相當於造成傷害50%的生命值\n持續時間無限"
+    },
+    "talents": [
+     {
+      "descRaw": "攻擊【感染生物】時，攻擊力提升至160%<@ba.talpu>（+5%）</>",
+      "name": "Anatomy Master",
+      "desc": "攻擊【感染生物】時，攻擊力提升至160%（+5%）"
+     }
+    ],
+    "module": {
+     "name": "精鋼刀具套組"
+    },
+    "skills": [
+     {
+      "descRaw": "攻擊力<@ba.vup>+70%</>，攻擊目標失去特殊能力<@ba.vup>2</>秒\n<@ba.rem>持續時間無限</>",
+      "name": "斷螯",
+      "desc": "攻擊力+70%，攻擊目標失去特殊能力2秒\n持續時間無限"
+     },
+     {
+      "descRaw": "攻擊力<@ba.vup>+60%</>，每次攻擊治療周圍一名友方單位相當於造成傷害<@ba.vup>50%</>的生命值\n<@ba.rem>持續時間無限</>",
+      "name": "刺身拼盤",
+      "desc": "攻擊力+60%，每次攻擊治療周圍一名友方單位相當於造成傷害50%的生命值\n持續時間無限"
+     }
+    ],
+    "traitBase": {
+     "descRaw": "再部署時間<@ba.kw>減少</>，撤退時不返還<@ba.kw>部署費用</>，在場時每3秒<@ba.kw></>Zz退）",
+     "desc": "再部署時間減少，撤退時不返還部署費用，在場時每3秒Zz退）"
+    },
+    "talentsBase": [
+     {
+      "descRaw": "攻擊【感染生物】時，<@ba.talpu>提升至130%（+5%）",
+      "name": "Anatomy Master",
+      "desc": "攻擊【感染生物】時，提升至130%（+5%）"
+     }
+    ],
+    "modules": [
+     {
+      "name": "精鋼刀具套組",
+      "traitOverride": {
+       "descRaw": "再部署時間<@ba.kw>減少</>，撤退時不返還<@ba.kw>部署費用</>，在場時每3秒消耗<@ba.kw>2</>點部署費用（不足時自動撤退）",
+       "desc": "再部署時間減少，撤退時不返還部署費用，在場時每3秒消耗2點部署費用（不足時自動撤退）"
+      },
+      "talentChanges": [
+       {
+        "descRaw": "攻擊【感染生物】時，攻擊力提升至160%<@ba.talpu>（+5%）</>",
+        "name": "Anatomy Master",
+        "desc": "攻擊【感染生物】時，攻擊力提升至160%（+5%）"
+       }
+      ]
+     }
+    ],
+    "sourceName": "刺身拼盤",
+    "_h": "7bbobwc5dy4v7zzpcfoncnjpodc5dy4vs1j3jkzp4sonbobw7zzpcfws"
+   },
+   "chess_char_3_28_a": {
+    "subProfessionName": "重劍手",
+    "trait": {
+     "descRaw": "同时攻击阻挡的<@ba.kw>z所有敵人</>",
+     "desc": "同时攻击阻挡的z所有敵人"
+    },
+    "skill": {
+     "descRaw": "Consumes <@ba.vdown>100</> HP per second and deals <@ba.vup>200</> True damage per second to enemies that have either attacked or been attacked by this unit. Attack Range <@ba.vup>+1</>, Max HP <@ba.vup>+45%</>, ATK <@ba.vup>+90%</>, and each attack restores <@ba.vup>5%</> HP and has a <@ba.vup>25%</> chance to <$ba.stun>stun</> targets for <@ba.vup>4</> seconds",
+     "name": "死境硝煙",
+     "desc": "Consumes 100 HP per second and deals 200 True damage per second to enemies that have either attacked or been attacked by this unit. Attack Range +1, Max HP +45%, ATK +90%, and each attack restores 5% HP and has a 25% chance to stun targets for 4 seconds"
+    },
+    "talents": [
+     {
+      "descRaw": "攻擊敵人時攻擊力提升至105%，若目標處於<$ba.stun>暈眩</>、<$ba.root>束縛</>則改為提升至125%",
+      "name": "及鋒而試",
+      "desc": "攻擊敵人時攻擊力提升至105%，若目標處於暈眩、束縛則改為提升至125%"
+     }
+    ],
+    "module": {
+     "name": "筆跡"
+    },
+    "skills": [
+     {
+      "descRaw": "下次攻擊造成相當於攻擊力<@ba.vup>200%</>的物理傷害，並回復自身<@ba.vup>20%</>的生命",
+      "name": "重鋒不熄",
+      "desc": "下次攻擊造成相當於攻擊力200%的物理傷害，並回復自身20%的生命"
+     },
+     {
+      "descRaw": "被動效果：攻擊力<@ba.vup>+28%</><@ba.rem>主動觸發可以在下列狀態和初始狀態間切換：</>攻擊間隔<@ba.vdown>略微增大</>，阻擋數<@ba.vup>+1</>，攻擊使目標<$ba.stun>暈眩</><@ba.vup>1</>秒",
+      "name": "餘燼重荷",
+      "desc": "被動效果：攻擊力+28%主動觸發可以在下列狀態和初始狀態間切換：攻擊間隔略微增大，阻擋數+1，攻擊使目標暈眩1秒"
+     },
+     {
+      "descRaw": "Consumes <@ba.vdown>100</> HP per second and deals <@ba.vup>200</> True damage per second to enemies that have either attacked or been attacked by this unit. Attack Range <@ba.vup>+1</>, Max HP <@ba.vup>+45%</>, ATK <@ba.vup>+90%</>, and each attack restores <@ba.vup>5%</> HP and has a <@ba.vup>25%</> chance to <$ba.stun>stun</> targets for <@ba.vup>4</> seconds",
+      "name": "死境硝煙",
+      "desc": "Consumes 100 HP per second and deals 200 True damage per second to enemies that have either attacked or been attacked by this unit. Attack Range +1, Max HP +45%, ATK +90%, and each attack restores 5% HP and has a 25% chance to stun targets for 4 seconds"
+     }
+    ],
+    "sourceName": "赫德雷希",
+    "_h": "aoaayeahg7f4gezxaq3i7bc84fy6i083ahg7f4zk"
+   },
+   "chess_char_3_28_b": {
+    "subProfessionName": "重劍手",
+    "trait": {
+     "descRaw": "同时攻击阻挡的<@ba.kw>z所有敵人</>",
+     "moduleDescRaw": "對被阻擋的敵人傷害提升至<@ba.kw>110%</>",
+     "desc": "同时攻击阻挡的z所有敵人",
+     "moduleDesc": "對被阻擋的敵人傷害提升至110%"
+    },
+    "skill": {
+     "descRaw": "Consumes <@ba.vdown>100</> HP per second and deals <@ba.vup>200</> True damage per second to enemies that have either attacked or been attacked by this unit. Attack Range <@ba.vup>+1</>, Max HP <@ba.vup>+60%</>, ATK <@ba.vup>+120%</>, and each attack restores <@ba.vup>5%</> HP and has a <@ba.vup>25%</> chance to <$ba.stun>stun</> targets for <@ba.vup>5</> seconds",
+     "name": "死境硝煙",
+     "desc": "Consumes 100 HP per second and deals 200 True damage per second to enemies that have either attacked or been attacked by this unit. Attack Range +1, Max HP +60%, ATK +120%, and each attack restores 5% HP and has a 25% chance to stun targets for 5 seconds"
+    },
+    "talents": [
+     {
+      "descRaw": "攻擊敵人時攻擊力提升至130%，若目標處於<$ba.stun>暈眩</>、<$ba.root>束縛</>則改為提升至160%，且對阻擋的敵人首次造成傷害時對其造成2.5秒<$ba.stun></>Zz效果",
+      "name": "及鋒而試",
+      "desc": "攻擊敵人時攻擊力提升至130%，若目標處於暈眩、束縛則改為提升至160%，且對阻擋的敵人首次造成傷害時對其造成2.5秒Zz效果"
+     },
+     {
+      "descRaw": "使自身與身後一格的友軍獲得21%Zz%Pz+3%Zz%）（3%Zz%） P1Zz的<$ba.protect>庇護</>",
+      "name": "餘火之氅",
+      "desc": "使自身與身後一格的友軍獲得21%Zz%Pz+3%Zz%）（3%Zz%） P1Zz的庇護"
+     }
+    ],
+    "module": {
+     "name": "筆跡"
+    },
+    "skills": [
+     {
+      "descRaw": "下次攻擊造成相當於攻擊力<@ba.vup>260%</>的物理傷害，並回復自身<@ba.vup>25%</>的生命",
+      "name": "重鋒不熄",
+      "desc": "下次攻擊造成相當於攻擊力260%的物理傷害，並回復自身25%的生命"
+     },
+     {
+      "descRaw": "被動效果：攻擊力<@ba.vup>+40%</><@ba.rem>主動觸發可以在下列狀態和初始狀態間切換：</>攻擊間隔<@ba.vdown>略微增大</>，阻擋數<@ba.vup>+1</>，攻擊使目標<$ba.stun>暈眩</><@ba.vup>1</>秒",
+      "name": "餘燼重荷",
+      "desc": "被動效果：攻擊力+40%主動觸發可以在下列狀態和初始狀態間切換：攻擊間隔略微增大，阻擋數+1，攻擊使目標暈眩1秒"
+     },
+     {
+      "descRaw": "Consumes <@ba.vdown>100</> HP per second and deals <@ba.vup>200</> True damage per second to enemies that have either attacked or been attacked by this unit. Attack Range <@ba.vup>+1</>, Max HP <@ba.vup>+60%</>, ATK <@ba.vup>+120%</>, and each attack restores <@ba.vup>5%</> HP and has a <@ba.vup>25%</> chance to <$ba.stun>stun</> targets for <@ba.vup>5</> seconds",
+      "name": "死境硝煙",
+      "desc": "Consumes 100 HP per second and deals 200 True damage per second to enemies that have either attacked or been attacked by this unit. Attack Range +1, Max HP +60%, ATK +120%, and each attack restores 5% HP and has a 25% chance to stun targets for 5 seconds"
+     }
+    ],
+    "traitBase": {
+     "descRaw": "同时攻击阻挡的<@ba.kw>z所有敵人</>",
+     "desc": "同时攻击阻挡的z所有敵人"
+    },
+    "talentsBase": [
+     {
+      "descRaw": "攻擊敵人時攻擊力攻擊敵人時攻擊力。 z提升至110%，若目標處於<$ba.stun>暈眩</>、<$ba.root>束縛</>則改為提升至140%",
+      "name": "及鋒而試",
+      "desc": "攻擊敵人時攻擊力攻擊敵人時攻擊力。 z提升至110%，若目標處於暈眩、束縛則改為提升至140%"
+     },
+     {
+      "descRaw": "使自身與身後一格的友軍獲得21%Zz%Pz+3%Zz%）（3%Zz%） P1Zz的<$ba.protect>庇護</>",
+      "name": "餘火之氅",
+      "desc": "使自身與身後一格的友軍獲得21%Zz%Pz+3%Zz%）（3%Zz%） P1Zz的庇護"
+     }
+    ],
+    "modules": [
+     {
+      "name": "A New Life",
+      "traitOverride": {
+       "descRaw": "同时攻击阻挡的<@ba.kw>z所有敵人</>",
+       "moduleDescRaw": "受到的治療效果提升<@ba.kw>20%</>",
+       "desc": "同时攻击阻挡的z所有敵人",
+       "moduleDesc": "受到的治療效果提升20%"
+      },
+      "talentChanges": [
+       {
+        "descRaw": "使自身與身後一格的友軍獲得31%<@ba.talpu>（+3%）</>的<$ba.protect>庇護</>，造成的物理傷害",
+        "name": "餘火之氅",
+        "desc": "使自身與身後一格的友軍獲得31%（+3%）的庇護，造成的物理傷害"
+       }
+      ]
+     },
+     {
+      "name": "筆跡",
+      "traitOverride": {
+       "descRaw": "同时攻击阻挡的<@ba.kw>z所有敵人</>",
+       "moduleDescRaw": "對被阻擋的敵人傷害提升至<@ba.kw>110%</>",
+       "desc": "同时攻击阻挡的z所有敵人",
+       "moduleDesc": "對被阻擋的敵人傷害提升至110%"
+      },
+      "talentChanges": [
+       {
+        "descRaw": "攻擊敵人時攻擊力提升至130%，若目標處於<$ba.stun>暈眩</>、<$ba.root>束縛</>則改為提升至160%，且對阻擋的敵人首次造成傷害時對其造成2.5秒<$ba.stun></>Zz效果",
+        "name": "及鋒而試",
+        "desc": "攻擊敵人時攻擊力提升至130%，若目標處於暈眩、束縛則改為提升至160%，且對阻擋的敵人首次造成傷害時對其造成2.5秒Zz效果"
+       }
+      ]
+     }
+    ],
+    "sourceName": "赫德雷希",
+    "_h": "aoaap1yeiryxg7oc92zxagae3p3f3i1cc8qed0i0xtyxg7ocaayeyzzxzvae3p3fkjaas8yekmas3pdx3iaap1yeir92zxagzk"
+   },
+   "chess_char_6_30_a": {
+    "subProfessionName": "領主",
+    "trait": {
+     "descRaw": "可以進行<@ba.kw>遠程攻擊</>，但此時攻擊力降低至80%",
+     "desc": "可以進行遠程攻擊，但此時攻擊力降低至80%"
+    },
+    "skill": {
+     "descRaw": "攻擊範圍擴大，攻擊同時使用<@ba.vup>鋼琴</>與<@ba.vup>風琴</>z音色演奏，各自演奏<@ba.vup>2</>個造成相當於攻擊力<@ba.vup>180%</>物理和法術傷害的音符，且分別追蹤法術抗性和防禦力最高的敵人。\n<@ba.rem><$ba.fever>Fever</>期間<$ba.mujica>Ave Mujica</>成員受到致命傷害時不撤退，<$ba.fever>Fever</>結束後退後</>",
+     "name": "殘月的餘響",
+     "desc": "攻擊範圍擴大，攻擊同時使用鋼琴與風琴z音色演奏，各自演奏2個造成相當於攻擊力180%物理和法術傷害的音符，且分別追蹤法術抗性和防禦力最高的敵人。\nFever期間Ave Mujica成員受到致命傷害時不撤退，Fever結束後退後"
+    },
+    "talents": [
+     {
+      "descRaw": "豐川子可以在<$ba.permanentatk>持續攻擊時持續攻擊音域後持續且可攻擊性音符的音符會消失且會消失。每存在一個音符，<$ba.mujica>Ave Mujica</>成員無視敵人2.5%的防禦力和1.5%法術抗性（最多疊加至10層）",
+      "name": "頌樂音符",
+      "desc": "豐川子可以在持續攻擊時持續攻擊音域後持續且可攻擊性音符的音符會消失且會消失。每存在一個音符，Ave Mujica成員無視敵人2.5%的防禦力和1.5%法術抗性（最多疊加至10層）"
+     },
+     {
+      "descRaw": "對敵人造成傷害時使<$ba.fever>Fever</>+2；其他<$ba.mujica>Ave Mujica</>成員的攻擊範圍若與自身原本攻擊範圍重合，則將其視作攻擊範圍的延伸；攻擊範圍內幹員攻擊速度+9<@ba.talpu>（+4）</>",
+      "name": "毋畏遺忘",
+      "desc": "對敵人造成傷害時使Fever+2；其他Ave Mujica成員的攻擊範圍若與自身原本攻擊範圍重合，則將其視作攻擊範圍的延伸；攻擊範圍內幹員攻擊速度+9（+4）"
+     }
+    ],
+    "module": {
+     "name": "無言的約定"
+    },
+    "skills": [
+     {
+      "descRaw": "演奏出<@ba.vup>8</>個音符。每個音符造成的法術傷害依序從攻擊力的<@ba.vup>80%</>逐漸降低至<@ba.vup>4%</>。\n<@ba.rem>可充能2次，充能至最大层数时自动释放一次</>",
+      "name": "新月的甦醒",
+      "desc": "演奏出8個音符。每個音符造成的法術傷害依序從攻擊力的80%逐漸降低至4%。\n可充能2次，充能至最大层数时自动释放一次"
+     },
+     {
+      "descRaw": "<@ba.rem>可以切換<@ba.vup>鋼琴（初始）</>或<@ba.vup>風琴</>音色演奏：</><@ba.vup>鋼琴</>：攻擊力<@ba.vup>+75%</>，音符飛行速度加快，命中目標後穿過敵人造成<@ba.vup>物理傷害</><@ba.vup>風琴</>：攻擊速度<@ba.vup>+110</>，音符造成<@ba.vup>法術傷害</>且飛行速度減緩\n<@ba.rem><$ba.fever>Fever</>期間變為當前音色的二連擊</>",
+      "name": "滿月的舞會",
+      "desc": "可以切換鋼琴（初始）或風琴音色演奏：鋼琴：攻擊力+75%，音符飛行速度加快，命中目標後穿過敵人造成物理傷害風琴：攻擊速度+110，音符造成法術傷害且飛行速度減緩\nFever期間變為當前音色的二連擊"
+     },
+     {
+      "descRaw": "攻擊範圍擴大，攻擊同時使用<@ba.vup>鋼琴</>與<@ba.vup>風琴</>z音色演奏，各自演奏<@ba.vup>2</>個造成相當於攻擊力<@ba.vup>180%</>物理和法術傷害的音符，且分別追蹤法術抗性和防禦力最高的敵人。\n<@ba.rem><$ba.fever>Fever</>期間<$ba.mujica>Ave Mujica</>成員受到致命傷害時不撤退，<$ba.fever>Fever</>結束後退後</>",
+      "name": "殘月的餘響",
+      "desc": "攻擊範圍擴大，攻擊同時使用鋼琴與風琴z音色演奏，各自演奏2個造成相當於攻擊力180%物理和法術傷害的音符，且分別追蹤法術抗性和防禦力最高的敵人。\nFever期間Ave Mujica成員受到致命傷害時不撤退，Fever結束後退後"
+     }
+    ],
+    "sourceName": "豐川祥子",
+    "_h": "5y69jzme3khrda2eujskvkbxxzi3qauc7oo884me3khr9n"
+   },
+   "chess_char_6_30_b": {
+    "subProfessionName": "領主",
+    "trait": {
+     "descRaw": "可以進行<@ba.kw>遠程攻擊</>，但此時攻擊力降低至80%",
+     "moduleDescRaw": "攻擊範圍內有2名以上敵人時攻擊速度<@ba.vup>+12</>",
+     "desc": "可以進行遠程攻擊，但此時攻擊力降低至80%",
+     "moduleDesc": "攻擊範圍內有2名以上敵人時攻擊速度+12"
+    },
+    "skill": {
+     "descRaw": "攻擊範圍擴大，攻擊同時使用<@ba.vup>鋼琴</>和<@ba.vup>風琴</>音色演奏，各自演奏<@ba.vup>2</>個造成相當於攻擊力<@ba.vup>220%</>個造成相當於攻擊力<@ba.vup>220%</>個造成相當於攻擊力<@ba.vup>220%</>和法力傷害的音符Pz1\n<@ba.rem><$ba.fever>Fever</>期間<$ba.mujica>Ave Mujica</>成員受到致命傷害時不撤退，<$ba.fever>Fever</>結束後退出Z</>",
+     "name": "殘月的餘響",
+     "desc": "攻擊範圍擴大，攻擊同時使用鋼琴和風琴音色演奏，各自演奏2個造成相當於攻擊力220%個造成相當於攻擊力220%個造成相當於攻擊力220%和法力傷害的音符Pz1\nFever期間Ave Mujica成員受到致命傷害時不撤退，Fever結束後退出Z"
+    },
+    "talents": [
+     {
+      "descRaw": "豐川祥子可以<$ba.permanentatk>持續攻擊</>且攻擊會演奏追蹤敵人的音符，音符後消失。每存在一個音符，<$ba.mujica>Ave Mujica</>成員無視敵人5%的防禦力和2.5%法術抗性（最多可疊加12層）；技能期間遠程攻擊音符不再降低攻擊力",
+      "name": "頌樂音符",
+      "desc": "豐川祥子可以持續攻擊且攻擊會演奏追蹤敵人的音符，音符後消失。每存在一個音符，Ave Mujica成員無視敵人5%的防禦力和2.5%法術抗性（最多可疊加12層）；技能期間遠程攻擊音符不再降低攻擊力"
+     },
+     {
+      "descRaw": "對敵人造成傷害時使<$ba.fever>Fever</>+3；其他<$ba.mujica>Ave Mujica</>成員的攻擊範圍若與自身原本攻擊範圍重合，則將其視作攻擊範圍的延伸；攻擊範圍內幹員攻擊速度+16<@ba.talpu>（+4）</>",
+      "name": "毋畏遺忘",
+      "desc": "對敵人造成傷害時使Fever+3；其他Ave Mujica成員的攻擊範圍若與自身原本攻擊範圍重合，則將其視作攻擊範圍的延伸；攻擊範圍內幹員攻擊速度+16（+4）"
+     }
+    ],
+    "module": {
+     "name": "無言的約定"
+    },
+    "skills": [
+     {
+      "descRaw": "演奏出<@ba.vup>8</>個音符。每個音符造成的法術傷害依序從攻擊力的<@ba.vup>100%</>逐漸降低至<@ba.vup>5%</>。\n<@ba.rem>可充能2次，充能至最大層數時自動釋放一次</>",
+      "name": "新月的甦醒",
+      "desc": "演奏出8個音符。每個音符造成的法術傷害依序從攻擊力的100%逐漸降低至5%。\n可充能2次，充能至最大層數時自動釋放一次"
+     },
+     {
+      "descRaw": "<@ba.rem>可以切換<@ba.vup>鋼琴（初始）</>或<@ba.vup>風琴</>音色演奏：</><@ba.vup>鋼琴</>：攻擊力<@ba.vup>+110%</>，音符飛行速度加快，命中目標後穿過敵人造成<@ba.vup>物理傷害</><@ba.vup>風琴</>：攻擊速度<@ba.vup>+140</>，音符造成<@ba.vup>法術傷害</>且飛行速度減緩\n<@ba.rem><$ba.fever>Fever</>期間變成目前音色的二連擊</>",
+      "name": "滿月的舞會",
+      "desc": "可以切換鋼琴（初始）或風琴音色演奏：鋼琴：攻擊力+110%，音符飛行速度加快，命中目標後穿過敵人造成物理傷害風琴：攻擊速度+140，音符造成法術傷害且飛行速度減緩\nFever期間變成目前音色的二連擊"
+     },
+     {
+      "descRaw": "攻擊範圍擴大，攻擊同時使用<@ba.vup>鋼琴</>和<@ba.vup>風琴</>音色演奏，各自演奏<@ba.vup>2</>個造成相當於攻擊力<@ba.vup>220%</>個造成相當於攻擊力<@ba.vup>220%</>個造成相當於攻擊力<@ba.vup>220%</>和法力傷害的音符Pz1\n<@ba.rem><$ba.fever>Fever</>期間<$ba.mujica>Ave Mujica</>成員受到致命傷害時不撤退，<$ba.fever>Fever</>結束後退出Z</>",
+      "name": "殘月的餘響",
+      "desc": "攻擊範圍擴大，攻擊同時使用鋼琴和風琴音色演奏，各自演奏2個造成相當於攻擊力220%個造成相當於攻擊力220%個造成相當於攻擊力220%和法力傷害的音符Pz1\nFever期間Ave Mujica成員受到致命傷害時不撤退，Fever結束後退出Z"
+     }
+    ],
+    "traitBase": {
+     "descRaw": "可以進行<@ba.kw>遠程攻擊</>，但此時攻擊力降低至80%",
+     "desc": "可以進行遠程攻擊，但此時攻擊力降低至80%"
+    },
+    "talentsBase": [
+     {
+      "descRaw": "豐川祥子可以<$ba.permanentatk>持續攻擊</>且攻擊會演奏敵人的音符每存在一個音符，<$ba.mujica>Ave Mujica</>成員無視敵人3%的防禦力和2%法術抗性（最多疊加至10層）",
+      "name": "頌樂音符",
+      "desc": "豐川祥子可以持續攻擊且攻擊會演奏敵人的音符每存在一個音符，Ave Mujica成員無視敵人3%的防禦力和2%法術抗性（最多疊加至10層）"
+     },
+     {
+      "descRaw": "對敵人造成傷害時使<$ba.fever>Fever</>+3；其他<$ba.mujica>Ave Mujica</>成員的攻擊範圍若與自身原本攻擊範圍重合，則將其視作攻擊範圍的延伸；攻擊範圍內幹員攻擊速度+16<@ba.talpu>（+4）</>",
+      "name": "毋畏遺忘",
+      "desc": "對敵人造成傷害時使Fever+3；其他Ave Mujica成員的攻擊範圍若與自身原本攻擊範圍重合，則將其視作攻擊範圍的延伸；攻擊範圍內幹員攻擊速度+16（+4）"
+     }
+    ],
+    "modules": [
+     {
+      "name": "無言的約定",
+      "traitOverride": {
+       "descRaw": "可以進行<@ba.kw>遠程攻擊</>，但此時攻擊力降低至80%",
+       "moduleDescRaw": "攻擊範圍內有2名以上敵人時攻擊速度<@ba.vup>+12</>",
+       "desc": "可以進行遠程攻擊，但此時攻擊力降低至80%",
+       "moduleDesc": "攻擊範圍內有2名以上敵人時攻擊速度+12"
+      },
+      "talentChanges": [
+       {
+        "descRaw": "豐川祥子可以<$ba.permanentatk>持續攻擊</>且攻擊會演奏追蹤敵人的音符，音符後消失。每存在一個音符，<$ba.mujica>Ave Mujica</>成員無視敵人5%的防禦力和2.5%法術抗性（最多可疊加12層）；技能期間遠程攻擊音符不再降低攻擊力",
+        "name": "頌樂音符",
+        "desc": "豐川祥子可以持續攻擊且攻擊會演奏追蹤敵人的音符，音符後消失。每存在一個音符，Ave Mujica成員無視敵人5%的防禦力和2.5%法術抗性（最多可疊加12層）；技能期間遠程攻擊音符不再降低攻擊力"
+       }
+      ]
+     }
+    ],
+    "sourceName": "豐川祥子",
+    "_h": "5y69bjjzp4fp3kp0et2e54xbvkgqxz1dqat0hro80ffp3kp069jzm82eu1xbvkgqxz69bjjzp4et2e549n"
+   },
+   "chess_char_1_25_a": {
+    "subProfessionName": "傀儡師",
+    "trait": {
+     "descRaw": "受到致命傷時不撤退，切換成<替身>作戰（替身阻擋數為0），持續20秒後自身再次替換<替身>",
+     "desc": "受到致命傷時不撤退，切換成<替身>作戰（替身阻擋數為0），持續20秒後自身再次替換<替身>"
+    },
+    "skill": {
+     "descRaw": "攻擊範圍擴大，攻擊間隔略微縮短，每次攻擊變為攻擊力<@ba.vup>90%</>法術傷害的三連發，隨機攻擊範圍內的目標，每次攻擊到敵人也",
+     "name": "破壞與滋養",
+     "desc": "攻擊範圍擴大，攻擊間隔略微縮短，每次攻擊變為攻擊力90%法術傷害的三連發，隨機攻擊範圍內的目標，每次攻擊到敵人也"
+    },
+    "talents": [
+     {
+      "descRaw": "若葉睦和<替身>受到物理和法術傷害的30%轉化為一半的<$ba.dt.apoptosis>凋亡損傷</>；<替身>不攻擊，防禦力+14%<@ba.talpu>（+4%）</>，<$ba.mujica>Ave Mujica</>成員攻擊時有10%的機率使替身持續時間縮短1秒",
+      "name": "另一個“她”",
+      "desc": "若葉睦和<替身>受到物理和法術傷害的30%轉化為一半的凋亡損傷；<替身>不攻擊，防禦力+14%（+4%），Ave Mujica成員攻擊時有10%的機率使替身持續時間縮短1秒"
+     },
+     {
+      "descRaw": "自身受到一次傷害或損傷時使<$ba.fever>Fever</>+2，在場時<$ba.mujica>Ave Mujica</>成員生命上限+5%",
+      "name": "無畏死亡",
+      "desc": "自身受到一次傷害或損傷時使Fever+2，在場時Ave Mujica成員生命上限+5%"
+     }
+    ],
+    "module": {
+     "name": "New Friends"
+    },
+    "skills": [
+     {
+      "descRaw": "防禦力<@ba.vup>+80%</>，阻擋數<@ba.vup>+2</>，更容易成為敵人的攻擊目標；技能期間被擊倒後，<替身>也能阻擋敵人且能阻擋敵人並退替場效果",
+      "name": "多首野獸",
+      "desc": "防禦力+80%，阻擋數+2，更容易成為敵人的攻擊目標；技能期間被擊倒後，<替身>也能阻擋敵人且能阻擋敵人並退替場效果"
+     },
+     {
+      "descRaw": "攻擊範圍擴大，攻擊間隔略微縮短，每次攻擊變為攻擊力<@ba.vup>90%</>法術傷害的三連發，隨機攻擊範圍內的目標，每次攻擊到敵人也",
+      "name": "破壞與滋養",
+      "desc": "攻擊範圍擴大，攻擊間隔略微縮短，每次攻擊變為攻擊力90%法術傷害的三連發，隨機攻擊範圍內的目標，每次攻擊到敵人也"
+     }
+    ],
+    "sourceName": "若葉睦",
+    "_h": "7adgdgjqrwm554n7pnhptza4cz7ttsgrjqrwm5zg"
+   },
+   "chess_char_1_25_b": {
+    "subProfessionName": "傀儡師",
+    "trait": {
+     "descRaw": "受到致命傷時不撤退，切換成<替身>作戰（替身阻擋數為0但生命值<@ba.kw>提升</>），持續20秒後自身再次替換<替身>",
+     "desc": "受到致命傷時不撤退，切換成<替身>作戰（替身阻擋數為0但生命值提升），持續20秒後自身再次替換<替身>"
+    },
+    "skill": {
+     "descRaw": "攻擊範圍擴大，攻擊間隔略微縮短，每次攻擊變為攻擊力<@ba.vup>範圍內的目標，每次攻擊到敵人時自身受到<@ba.vdown>20</>點法術傷害",
+     "name": "破壞與滋養",
+     "desc": "攻擊範圍擴大，攻擊間隔略微縮短，每次攻擊變為攻擊力範圍內的目標，每次攻擊到敵人時自身受到20點法術傷害"
+    },
+    "talents": [
+     {
+      "descRaw": "若葉睦和<替身>受到物理和法術傷害的30%轉化為一半的<$ba.dt.apoptosis>凋亡損傷</>；<替身>不攻擊，防禦力+30%<@ba.talpu>（+4%）</>，<$ba.mujica>Ave Mujica</>員攻擊時有20%的機率使替身持續時間縮短1秒",
+      "name": "另一個“她”",
+      "desc": "若葉睦和<替身>受到物理和法術傷害的30%轉化為一半的凋亡損傷；<替身>不攻擊，防禦力+30%（+4%），Ave Mujica員攻擊時有20%的機率使替身持續時間縮短1秒"
+     },
+     {
+      "descRaw": "自身受到一次傷害或損傷時使<$ba.fever>Fever</>+3，在場時<$ba.mujica>Ave Mujica</>成員生命上限+10%",
+      "name": "無畏死亡",
+      "desc": "自身受到一次傷害或損傷時使Fever+3，在場時Ave Mujica成員生命上限+10%"
+     }
+    ],
+    "module": {
+     "name": "New Friends"
+    },
+    "skills": [
+     {
+      "descRaw": "防禦力<@ba.vup>+120%</>，阻擋數<@ba.vup>+2</>，更容易成為敵人的攻擊目標；技能期間被擊倒後，<ZzPz6Zz。效果，直到<替身>退場",
+      "name": "多首野獸",
+      "desc": "防禦力+120%，阻擋數+2，更容易成為敵人的攻擊目標；技能期間被擊倒後，<ZzPz6Zz。效果，直到<替身>退場"
+     },
+     {
+      "descRaw": "攻擊範圍擴大，攻擊間隔略微縮短，每次攻擊變為攻擊力<@ba.vup>範圍內的目標，每次攻擊到敵人時自身受到<@ba.vdown>20</>點法術傷害",
+      "name": "破壞與滋養",
+      "desc": "攻擊範圍擴大，攻擊間隔略微縮短，每次攻擊變為攻擊力範圍內的目標，每次攻擊到敵人時自身受到20點法術傷害"
+     }
+    ],
+    "traitBase": {
+     "descRaw": "受到致命傷時不撤退，切換成<替身>作戰（替身阻擋數為0），持續20秒後自身再次替換<替身>",
+     "desc": "受到致命傷時不撤退，切換成<替身>作戰（替身阻擋數為0），持續20秒後自身再次替換<替身>"
+    },
+    "talentsBase": [
+     {
+      "descRaw": "若葉睦和<替身>受到物理和法術傷害的30%轉化為一半的<$ba.dt.apoptosis>凋亡損傷</>；<替身>不攻擊，防禦力+24%<@ba.talpu>（+4%）</>，<$ba.mujica>Ave Mujica</>成員攻擊時有20%的機率使秒替身持續時間1",
+      "name": "另一個“她”",
+      "desc": "若葉睦和<替身>受到物理和法術傷害的30%轉化為一半的凋亡損傷；<替身>不攻擊，防禦力+24%（+4%），Ave Mujica成員攻擊時有20%的機率使秒替身持續時間1"
+     },
+     {
+      "descRaw": "自身受到一次傷害或損傷時使<$ba.fever>Fever</>+3，在場時<$ba.mujica>Ave Mujica</>成員生命上限+10%",
+      "name": "無畏死亡",
+      "desc": "自身受到一次傷害或損傷時使Fever+3，在場時Ave Mujica成員生命上限+10%"
+     }
+    ],
+    "modules": [
+     {
+      "name": "New Friends",
+      "traitOverride": {
+       "descRaw": "受到致命傷時不撤退，切換成<替身>作戰（替身阻擋數為0但生命值<@ba.kw>提升</>），持續20秒後自身再次替換<替身>",
+       "desc": "受到致命傷時不撤退，切換成<替身>作戰（替身阻擋數為0但生命值提升），持續20秒後自身再次替換<替身>"
+      },
+      "talentChanges": [
+       {
+        "descRaw": "若葉睦和<替身>受到物理和法術傷害的30%轉化為一半的<$ba.dt.apoptosis>凋亡損傷</>；<替身>不攻擊，防禦力+30%<@ba.talpu>（+4%）</>，<$ba.mujica>Ave Mujica</>員攻擊時有20%的機率使替身持續時間縮短1秒",
+        "name": "另一個“她”",
+        "desc": "若葉睦和<替身>受到物理和法術傷害的30%轉化為一半的凋亡損傷；<替身>不攻擊，防禦力+30%（+4%），Ave Mujica員攻擊時有20%的機率使替身持續時間縮短1秒"
+       }
+      ]
+     }
+    ],
+    "sourceName": "若葉睦",
+    "_h": "7a5nx3tqrw91drn7qwngtz0hcz3atspqtqrw91dgdgngn73xngtz0hcz5nx3drn7qwzg"
+   },
+   "chess_char_3_31_a": {
+    "subProfessionName": "吟遊者",
+    "trait": {
+     "descRaw": "不攻擊，持續恢復範圍內所有友軍<@ba.kw>生命</>（每秒相當於自身攻擊力<@ba.kw>10%</>的生命），自身體不受<$ba.inspire>鼓舞</>影響",
+     "desc": "不攻擊，持續恢復範圍內所有友軍生命（每秒相當於自身攻擊力10%的生命），自身體不受鼓舞影響"
+    },
+    "skill": {
+     "descRaw": "技能期間特性不再恢復生命，每0.3秒對攻擊範圍內隨機一名敵人造成相當於攻擊力<@ba.vup>80%</>的法術傷害並為一名友方治療相當於攻擊力<@ba.vup>20%</>的生命方體攻擊範圍相當於所有其他內華八4Zz20%</>的生命方華尼卡Zz90%</>攻擊力的鼓舞效果",
+     "name": "我悲憫的",
+     "desc": "技能期間特性不再恢復生命，每0.3秒對攻擊範圍內隨機一名敵人造成相當於攻擊力80%的法術傷害並為一名友方治療相當於攻擊力20%的生命方體攻擊範圍相當於所有其他內華八4Zz20%的生命方華尼卡Zz90%攻擊力的鼓舞效果"
+    },
+    "talents": [
+     {
+      "descRaw": "技能未開啟時每4秒治療攻擊範圍內生命最低的友方單位相當於攻擊力35%<@ba.talpu>(+5%)</>的生命；技能期間優先選擇豐川作為2||</>時，<@ba.talpu>+8%（不受攻擊力影響）",
+      "name": "謊言的假面",
+      "desc": "技能未開啟時每4秒治療攻擊範圍內生命最低的友方單位相當於攻擊力35%(+5%)的生命；技能期間優先選擇豐川作為2||時，+8%（不受攻擊力影響）"
+     },
+     {
+      "descRaw": "治療<$ba.mujica>Ave Mujica</>成員時使<$ba.fever>Fever</>+3；攻擊範圍內<$ba.mujica>Ave Mujica</>成員攻擊時，附帶三角初華攻擊力15%的法術傷害",
+      "name": "無畏悲傷",
+      "desc": "治療Ave Mujica成員時使Fever+3；攻擊範圍內Ave Mujica成員攻擊時，附帶三角初華攻擊力15%的法術傷害"
+     }
+    ],
+    "module": {
+     "name": "占卜的意義"
+    },
+    "skills": [
+     {
+      "descRaw": "攻擊範圍擴大，攻擊範圍內所有友方單位獲得相當於三角初華<@ba.vup>40%</>攻擊力與防禦力的<$ba.inspire>鼓舞</>效果，目標受到傷害時三角初華會為其治療<@ba.vup>80</>",
+      "name": "Cogito Ergo",
+      "desc": "攻擊範圍擴大，攻擊範圍內所有友方單位獲得相當於三角初華40%攻擊力與防禦力的鼓舞效果，目標受到傷害時三角初華會為其治療80"
+     },
+     {
+      "descRaw": "技能期間特性不再恢復生命，每0.3秒對攻擊範圍內隨機一名敵人造成相當於攻擊力<@ba.vup>80%</>的法術傷害並為一名友方治療相當於攻擊力<@ba.vup>20%</>的生命方體攻擊範圍相當於所有其他內華八4Zz20%</>的生命方華尼卡Zz90%</>攻擊力的鼓舞效果",
+      "name": "我悲憫的",
+      "desc": "技能期間特性不再恢復生命，每0.3秒對攻擊範圍內隨機一名敵人造成相當於攻擊力80%的法術傷害並為一名友方治療相當於攻擊力20%的生命方體攻擊範圍相當於所有其他內華八4Zz20%的生命方華尼卡Zz90%攻擊力的鼓舞效果"
+     }
+    ],
+    "sourceName": "三角初華",
+    "_h": "z9rj9p57y9tk9u58zymi61s01vqhlun157y9tktl"
+   },
+   "chess_char_3_31_b": {
+    "subProfessionName": "吟遊者",
+    "trait": {
+     "descRaw": "不攻擊，持續恢復範圍內所有友軍<@ba.kw>生命</>（每秒相當於自身攻擊力<@ba.kw>10%</>的生命），自身體不受<$ba.inspire>鼓舞</>影響",
+     "moduleDescRaw": "攻擊範圍內有2名以上其他幹員時，攻擊力+8%（不受技能影響）",
+     "desc": "不攻擊，持續恢復範圍內所有友軍生命（每秒相當於自身攻擊力10%的生命），自身體不受鼓舞影響",
+     "moduleDesc": "攻擊範圍內有2名以上其他幹員時，攻擊力+8%（不受技能影響）"
+    },
+    "skill": {
+     "descRaw": "技能期間特性不再恢復生命，每0.3秒對攻擊範圍內隨機一名敵人造成相當於攻擊力<@ba.vup>100%</>的法術傷害並為一名友方治療相當於攻擊力<@ba.vup>25%</>的生命；攻擊範圍內所有其他友方單位獲得相當於三角初華<@ba.vup>100%</>攻擊力的鼓舞效果",
+     "name": "我悲憫的",
+     "desc": "技能期間特性不再恢復生命，每0.3秒對攻擊範圍內隨機一名敵人造成相當於攻擊力100%的法術傷害並為一名友方治療相當於攻擊力25%的生命；攻擊範圍內所有其他友方單位獲得相當於三角初華100%攻擊力的鼓舞效果"
+    },
+    "talents": [
+     {
+      "descRaw": "</>未開啟時每4秒治療攻擊範圍內生命最低的友方定型單位相當於P<@ba.talpu>25%(+5%)的生命權； 技能未開啟時每4秒治療攻擊範圍內生命最低的友方單位相當於攻擊力25%<@ba.talpu>(+5%)</>的生命；技能期間優先選擇豐川祥子作為治療目標",
+      "name": "謊言的假面",
+      "desc": "未開啟時每4秒治療攻擊範圍內生命最低的友方定型單位相當於P25%(+5%)的生命權； 技能未開啟時每4秒治療攻擊範圍內生命最低的友方單位相當於攻擊力25%(+5%)的生命；技能期間優先選擇豐川祥子作為治療目標"
+     },
+     {
+      "descRaw": "治療<$ba.mujica>Ave Mujica</>成員時使<$ba.fever>Fever</>+5；攻擊範圍內<$ba.mujica>Ave Muji ca</>成員攻擊時，附帶三角初華攻擊力30%的法術傷害",
+      "name": "無畏悲傷",
+      "desc": "治療Ave Mujica成員時使Fever+5；攻擊範圍內Ave Muji ca成員攻擊時，附帶三角初華攻擊力30%的法術傷害"
+     }
+    ],
+    "module": {
+     "name": "占卜的意義"
+    },
+    "skills": [
+     {
+      "descRaw": "攻擊範圍擴大，攻擊範圍內所有友方單位獲得相當於三角初華<@ba.vup>55%</>攻擊力與防禦力的<$ba.inspire>鼓舞</>效果，目標受到傷害時三角初華會為其治療<@ba.vup>100</>點生命",
+      "name": "Cogito Ergo",
+      "desc": "攻擊範圍擴大，攻擊範圍內所有友方單位獲得相當於三角初華55%攻擊力與防禦力的鼓舞效果，目標受到傷害時三角初華會為其治療100點生命"
+     },
+     {
+      "descRaw": "技能期間特性不再恢復生命，每0.3秒對攻擊範圍內隨機一名敵人造成相當於攻擊力<@ba.vup>100%</>的法術傷害並為一名友方治療相當於攻擊力<@ba.vup>25%</>的生命；攻擊範圍內所有其他友方單位獲得相當於三角初華<@ba.vup>100%</>攻擊力的鼓舞效果",
+      "name": "我悲憫的",
+      "desc": "技能期間特性不再恢復生命，每0.3秒對攻擊範圍內隨機一名敵人造成相當於攻擊力100%的法術傷害並為一名友方治療相當於攻擊力25%的生命；攻擊範圍內所有其他友方單位獲得相當於三角初華100%攻擊力的鼓舞效果"
+     }
+    ],
+    "traitBase": {
+     "descRaw": "不攻擊，持續恢復範圍內所有友軍<@ba.kw>生命</>（每秒相當於自身攻擊力<@ba.kw>10%</>的生命），自身體不受<$ba.inspire>鼓舞</>影響",
+     "desc": "不攻擊，持續恢復範圍內所有友軍生命（每秒相當於自身攻擊力10%的生命），自身體不受鼓舞影響"
+    },
+    "talentsBase": [
+     {
+      "descRaw": "技能未開啟時每4秒治療攻擊範圍內生命最低的友方單位相當於攻擊力35%<@ba.talpu>(+5%)</>的生命；技能期間優先選擇豐川祥子作為治療目標",
+      "name": "謊言的假面",
+      "desc": "技能未開啟時每4秒治療攻擊範圍內生命最低的友方單位相當於攻擊力35%(+5%)的生命；技能期間優先選擇豐川祥子作為治療目標"
+     },
+     {
+      "descRaw": "治療<$ba.mujica>Ave Mujica</>成員時使<$ba.fever>Fever</>+5；攻擊範圍內<$ba.mujica>Ave Muji ca</>成員攻擊時，附帶三角初華攻擊力30%的法術傷害",
+      "name": "無畏悲傷",
+      "desc": "治療Ave Mujica成員時使Fever+5；攻擊範圍內Ave Muji ca成員攻擊時，附帶三角初華攻擊力30%的法術傷害"
+     }
+    ],
+    "modules": [
+     {
+      "name": "占卜的意義",
+      "traitOverride": {
+       "descRaw": "不攻擊，持續恢復範圍內所有友軍<@ba.kw>生命</>（每秒相當於自身攻擊力<@ba.kw>10%</>的生命），自身體不受<$ba.inspire>鼓舞</>影響",
+       "moduleDescRaw": "攻擊範圍內有2名以上其他幹員時，攻擊力+8%（不受技能影響）",
+       "desc": "不攻擊，持續恢復範圍內所有友軍生命（每秒相當於自身攻擊力10%的生命），自身體不受鼓舞影響",
+       "moduleDesc": "攻擊範圍內有2名以上其他幹員時，攻擊力+8%（不受技能影響）"
+      },
+      "talentChanges": [
+       null,
+       {
+        "descRaw": "</>未開啟時每4秒治療攻擊範圍內生命最低的友方定型單位相當於P<@ba.talpu>25%(+5%)的生命權； 技能未開啟時每4秒治療攻擊範圍內生命最低的友方單位相當於攻擊力25%<@ba.talpu>(+5%)</>的生命；技能期間優先選擇豐川祥子作為治療目標",
+        "name": "謊言的假面",
+        "desc": "未開啟時每4秒治療攻擊範圍內生命最低的友方定型單位相當於P25%(+5%)的生命權； 技能未開啟時每4秒治療攻擊範圍內生命最低的友方單位相當於攻擊力25%(+5%)的生命；技能期間優先選擇豐川祥子作為治療目標"
+       }
+      ]
+     }
+    ],
+    "sourceName": "三角初華",
+    "_h": "z9rjmo9pmo1by940g458ict161mv1v9eluou1by940rj9pkn58xvt161mv1vrjmo9pmog458ictl"
+   },
+   "chess_char_5_31_a": {
+    "subProfessionName": "Earthshaker",
+    "trait": {
+     "descRaw": "攻擊使目標周圍的其他敵人受到相當於攻擊力<@ba.kw>50%</>的<@ba.kw>群體</>物理傷害",
+     "desc": "攻擊使目標周圍的其他敵人受到相當於攻擊力50%的群體物理傷害"
+    },
+    "skill": {
+     "descRaw": "攻擊範圍<@ba.vup>擴大</>，攻擊變成特殊的八連擊，其中第一、五次攻擊的攻擊力變成<@ba.vup>115%</>；其餘攻擊的攻擊力變成<@ba.vup>10%</>；其餘攻擊的攻擊力變成<@ba.vup>10%</>。隨機攻擊範圍內的目標",
+     "name": "如麥般生長",
+     "desc": "攻擊範圍擴大，攻擊變成特殊的八連擊，其中第一、五次攻擊的攻擊力變成115%；其餘攻擊的攻擊力變成10%；其餘攻擊的攻擊力變成10%。隨機攻擊範圍內的目標"
+    },
+    "talents": [
+     {
+      "descRaw": "祐天寺若麥可以進行<$ba.permanentatk>持續攻擊</>；攻擊時10%機率使敵人獲得6%<$ba.fragile>脆弱</>，持續1.5秒",
+      "name": "雙利手",
+      "desc": "祐天寺若麥可以進行持續攻擊；攻擊時10%機率使敵人獲得6%脆弱，持續1.5秒"
+     },
+     {
+      "descRaw": "在場時每秒使<$ba.fever>Fever</>+3；<$ba.mujica>Ave Mujica</>成員的攻擊力+4%<@ba.talpu>（+1%）</>",
+      "name": "無畏愛意",
+      "desc": "在場時每秒使Fever+3；Ave Mujica成員的攻擊力+4%（+1%）"
+     }
+    ],
+    "module": {
+     "name": "年輕的麥子"
+    },
+    "skills": [
+     {
+      "descRaw": "攻擊變成特殊的三連擊，其中第一次攻擊的攻擊力變成<@ba.vup>147%</>且濺射範圍<@ba.vup>擴大</>；後兩次攻擊的攻擊力變成<@ba.vup>變為<@ba.vup>20%</>",
+      "name": "如焰般熱烈",
+      "desc": "攻擊變成特殊的三連擊，其中第一次攻擊的攻擊力變成147%且濺射範圍擴大；後兩次攻擊的攻擊力變成變為20%"
+     },
+     {
+      "descRaw": "攻擊範圍<@ba.vup>擴大</>，攻擊變成特殊的八連擊，其中第一、五次攻擊的攻擊力變成<@ba.vup>115%</>；其餘攻擊的攻擊力變成<@ba.vup>10%</>；其餘攻擊的攻擊力變成<@ba.vup>10%</>。隨機攻擊範圍內的目標",
+      "name": "如麥般生長",
+      "desc": "攻擊範圍擴大，攻擊變成特殊的八連擊，其中第一、五次攻擊的攻擊力變成115%；其餘攻擊的攻擊力變成10%；其餘攻擊的攻擊力變成10%。隨機攻擊範圍內的目標"
+     }
+    ],
+    "sourceName": "祐天寺若麥",
+    "_h": "bwzvn7b3y5mcu79j6bxfdbeok2q95ojcb3y5mcxf"
+   },
+   "chess_char_5_31_b": {
+    "subProfessionName": "Earthshaker",
+    "trait": {
+     "descRaw": "攻擊使目標周圍的其他敵人受到相當於攻擊力<@ba.kw>50%</>的<@ba.kw>群體</>物理傷害",
+     "moduleDescRaw": "濺射範圍內有大於或等於3個敵人時，使當次攻擊力提升至<@ba.kw>115%</>||",
+     "desc": "攻擊使目標周圍的其他敵人受到相當於攻擊力50%的群體物理傷害",
+     "moduleDesc": "濺射範圍內有大於或等於3個敵人時，使當次攻擊力提升至115%||"
+    },
+    "skill": {
+     "descRaw": "攻擊範圍<@ba.vup>擴大</>，攻擊變成特殊的八連擊，其中第一、五次攻擊的攻擊力變成<@ba.vup>125%</>；其餘攻擊的攻擊力變成<@ba.vup>10%</>10%</>10%</>10%</>10%</>10%</>10%</>10%</>10%</>10%</>10%</>。隨機攻擊範圍內的目標",
+     "name": "如麥般生長",
+     "desc": "攻擊範圍擴大，攻擊變成特殊的八連擊，其中第一、五次攻擊的攻擊力變成125%；其餘攻擊的攻擊力變成10%10%10%10%10%10%10%10%10%10%10%。隨機攻擊範圍內的目標"
+    },
+    "talents": [
+     {
+      "descRaw": "祐天寺若麥可以進行<$ba.permanentatk>持續攻擊</>；攻擊時15%機率使敵人獲得12%<$ba.fragile>脆弱</>，持續3秒",
+      "name": "雙利手",
+      "desc": "祐天寺若麥可以進行持續攻擊；攻擊時15%機率使敵人獲得12%脆弱，持續3秒"
+     },
+     {
+      "descRaw": "在場時每秒使<$ba.fever>Fever</>+3；<$ba.mujica>Ave Mujica</>成員的攻擊力+9%<@ba.talpu>（+1%）</>",
+      "name": "無畏愛意",
+      "desc": "在場時每秒使Fever+3；Ave Mujica成員的攻擊力+9%（+1%）"
+     }
+    ],
+    "module": {
+     "name": "年輕的麥子"
+    },
+    "skills": [
+     {
+      "descRaw": "攻擊變成特殊的三連擊，其中第一次攻擊的攻擊力變成<@ba.vup>160%</>且濺射範圍<@ba.vup>擴大</>；後兩次攻擊的攻擊力變成<@ba.vup>20%</>",
+      "name": "如焰般熱烈",
+      "desc": "攻擊變成特殊的三連擊，其中第一次攻擊的攻擊力變成160%且濺射範圍擴大；後兩次攻擊的攻擊力變成20%"
+     },
+     {
+      "descRaw": "攻擊範圍<@ba.vup>擴大</>，攻擊變成特殊的八連擊，其中第一、五次攻擊的攻擊力變成<@ba.vup>125%</>；其餘攻擊的攻擊力變成<@ba.vup>10%</>10%</>10%</>10%</>10%</>10%</>10%</>10%</>10%</>10%</>10%</>。隨機攻擊範圍內的目標",
+      "name": "如麥般生長",
+      "desc": "攻擊範圍擴大，攻擊變成特殊的八連擊，其中第一、五次攻擊的攻擊力變成125%；其餘攻擊的攻擊力變成10%10%10%10%10%10%10%10%10%10%10%。隨機攻擊範圍內的目標"
+     }
+    ],
+    "traitBase": {
+     "descRaw": "攻擊使目標周圍的其他敵人受到相當於攻擊力<@ba.kw>50%</>的<@ba.kw>群體</>物理傷害",
+     "desc": "攻擊使目標周圍的其他敵人受到相當於攻擊力50%的群體物理傷害"
+    },
+    "talentsBase": [
+     {
+      "descRaw": "祐天寺若麥可以進行<$ba.permanentatk>持續攻擊</>；攻擊時10%機率使敵人獲得8%<$ba.fragile>脆弱</>，持續2秒",
+      "name": "雙利手",
+      "desc": "祐天寺若麥可以進行持續攻擊；攻擊時10%機率使敵人獲得8%脆弱，持續2秒"
+     },
+     {
+      "descRaw": "在場時每秒使<$ba.fever>Fever</>+3；<$ba.mujica>Ave Mujica</>成員的攻擊力+9%<@ba.talpu>（+1%）</>",
+      "name": "無畏愛意",
+      "desc": "在場時每秒使Fever+3；Ave Mujica成員的攻擊力+9%（+1%）"
+     }
+    ],
+    "modules": [
+     {
+      "name": "年輕的麥子",
+      "traitOverride": {
+       "descRaw": "攻擊使目標周圍的其他敵人受到相當於攻擊力<@ba.kw>50%</>的<@ba.kw>群體</>物理傷害",
+       "moduleDescRaw": "濺射範圍內有大於或等於3個敵人時，使當次攻擊力提升至<@ba.kw>115%</>||",
+       "desc": "攻擊使目標周圍的其他敵人受到相當於攻擊力50%的群體物理傷害",
+       "moduleDesc": "濺射範圍內有大於或等於3個敵人時，使當次攻擊力提升至115%||"
+      },
+      "talentChanges": [
+       {
+        "descRaw": "祐天寺若麥可以進行<$ba.permanentatk>持續攻擊</>；攻擊時15%機率使敵人獲得12%<$ba.fragile>脆弱</>，持續3秒",
+        "name": "雙利手",
+        "desc": "祐天寺若麥可以進行持續攻擊；攻擊時15%機率使敵人獲得12%脆弱，持續3秒"
+       }
+      ]
+     }
+    ],
+    "sourceName": "祐天寺若麥",
+    "_h": "bwzviun74e0iy5g3p29j3irkdbm7k23i5oz10iy5g3zvn7k59j6lrkdbm7k2zviun74ep29j3ixf"
+   },
+   "chess_char_2_29_a": {
+    "subProfessionName": "伏擊客",
+    "trait": {
+     "descRaw": "對攻擊範圍內<@ba.kw>所有敵人</>造成傷害\n擁有50%的物理和法術閃避且不容易成為敵人的<@ba.kw>攻擊目標</>",
+     "desc": "對攻擊範圍內所有敵人造成傷害\n擁有50%的物理和法術閃避且不容易成為敵人的攻擊目標"
+    },
+    "skill": {
+     "descRaw": "立即使攻擊範圍內的敵人Z <$ba.fear>恐懼</>1.5秒，每秒對攻擊範圍內的敵人造成攻擊力<@ba.vup>88%</>的法術傷害，第一天賦造成<$ba.sluggish>停頓Z</>的機率提升至<@ba.vup>2</>倍",
+     "name": "無存之所",
+     "desc": "立即使攻擊範圍內的敵人Z 恐懼1.5秒，每秒對攻擊範圍內的敵人造成攻擊力88%的法術傷害，第一天賦造成停頓Z的機率提升至2倍"
+    },
+    "talents": [
+     {
+      "descRaw": "被八幡海鈴傷害的敵人有18%機率被<$ba.sluggish>停頓</>3秒",
+      "name": "應召而至",
+      "desc": "被八幡海鈴傷害的敵人有18%機率被停頓3秒"
+     },
+     {
+      "descRaw": "造成<$ba.sluggish>停頓</>、<$ba.fear>恐懼</>時使<$ba.fever>Fever</>+2；\n在場時，<$ba.mujica>Ave Mujica</>成員對處於<$ba.sluggish>停頓</>、<$ba.fear>恐懼</>的敵人造成的傷害增加8%<@ba.talpu>（+5%）</>",
+      "name": "毋畏恐懼",
+      "desc": "造成停頓、恐懼時使Fever+2；\n在場時，Ave Mujica成員對處於停頓、恐懼的敵人造成的傷害增加8%（+5%）"
+     }
+    ],
+    "module": {
+     "name": "額外訓練"
+    },
+    "skills": [
+     {
+      "descRaw": "發動一次<@ba.vup>5連擊</>，對攻擊範圍內的地面敵人每次造成相當於<@ba.vup>65%</>攻擊力的法術傷害。\n<@ba.rem>其他<$ba.mujica>Ave Mujica</>成員開啟技能時，額外釋放一次</><@ba.rem>可充能2次</>",
+      "name": "顫慄之弦",
+      "desc": "發動一次5連擊，對攻擊範圍內的地面敵人每次造成相當於65%攻擊力的法術傷害。\n其他Ave Mujica成員開啟技能時，額外釋放一次可充能2次"
+     },
+     {
+      "descRaw": "立即使攻擊範圍內的敵人Z <$ba.fear>恐懼</>1.5秒，每秒對攻擊範圍內的敵人造成攻擊力<@ba.vup>88%</>的法術傷害，第一天賦造成<$ba.sluggish>停頓Z</>的機率提升至<@ba.vup>2</>倍",
+      "name": "無存之所",
+      "desc": "立即使攻擊範圍內的敵人Z 恐懼1.5秒，每秒對攻擊範圍內的敵人造成攻擊力88%的法術傷害，第一天賦造成停頓Z的機率提升至2倍"
+     }
+    ],
+    "sourceName": "八幡海鈴",
+    "_h": "sn7ghi3npap7f0s0j07ltqe2rmjdl5943npap7yb"
+   },
+   "chess_char_2_29_b": {
+    "subProfessionName": "伏擊客",
+    "trait": {
+     "descRaw": "對攻擊範圍內<@ba.kw>所有敵人</>造成傷害\n擁有65%的物理和法術閃避且不容易成為敵人的<@ba.kw>攻擊目標</>",
+     "desc": "對攻擊範圍內所有敵人造成傷害\n擁有65%的物理和法術閃避且不容易成為敵人的攻擊目標"
+    },
+    "skill": {
+     "descRaw": "立即使攻擊範圍內的敵人<$ba.fear>恐懼</>1.5秒，每秒對攻擊範圍內的敵人造成攻擊力<@ba.vup>100%</>的法術傷害，第一天賦造成<$ba.sluggish>停頓</>的機率提升至<@ba.vup>2.2</>倍",
+     "name": "無存之所",
+     "desc": "立即使攻擊範圍內的敵人恐懼1.5秒，每秒對攻擊範圍內的敵人造成攻擊力100%的法術傷害，第一天賦造成停頓的機率提升至2.2倍"
+    },
+    "talents": [
+     {
+      "descRaw": "被八幡海鈴傷害的敵人有30%機率被<$ba.sluggish>停頓</>3秒；技能期間，八幡海鈴的攻擊範圍擴大",
+      "name": "應召而至",
+      "desc": "被八幡海鈴傷害的敵人有30%機率被停頓3秒；技能期間，八幡海鈴的攻擊範圍擴大"
+     },
+     {
+      "descRaw": "造成<$ba.sluggish>停頓</>、<$ba.fear>恐懼</>時使<$ba.fever>Fever</>+2；\n在場時，<$ba.mujica>Ave Mujica</>成員對處於<$ba.sluggish>停頓</>、<$ba.fear>恐懼</>的敵人造成的傷害增加15% <@ba.talpu>（+5%）</>",
+      "name": "毋畏恐懼",
+      "desc": "造成停頓、恐懼時使Fever+2；\n在場時，Ave Mujica成員對處於停頓、恐懼的敵人造成的傷害增加15% （+5%）"
+     }
+    ],
+    "module": {
+     "name": "額外訓練"
+    },
+    "skills": [
+     {
+      "descRaw": "發動一次<@ba.vup>5連擊</>，對攻擊範圍內的地面敵人每次造成相當於<@ba.vup>70%</>攻擊力的法術傷害。\n<@ba.rem>其他<$ba.mujica>Ave Mujica</>成員開啟技能時，額外釋放一次</><@ba.rem>可充能2次</>",
+      "name": "顫慄之弦",
+      "desc": "發動一次5連擊，對攻擊範圍內的地面敵人每次造成相當於70%攻擊力的法術傷害。\n其他Ave Mujica成員開啟技能時，額外釋放一次可充能2次"
+     },
+     {
+      "descRaw": "立即使攻擊範圍內的敵人<$ba.fear>恐懼</>1.5秒，每秒對攻擊範圍內的敵人造成攻擊力<@ba.vup>100%</>的法術傷害，第一天賦造成<$ba.sluggish>停頓</>的機率提升至<@ba.vup>2.2</>倍",
+      "name": "無存之所",
+      "desc": "立即使攻擊範圍內的敵人恐懼1.5秒，每秒對攻擊範圍內的敵人造成攻擊力100%的法術傷害，第一天賦造成停頓的機率提升至2.2倍"
+     }
+    ],
+    "traitBase": {
+     "descRaw": "對攻擊範圍內<@ba.kw>所有敵人</>造成傷害\n擁有50%的物理和法術閃避且不容易成為敵人的<@ba.kw>攻擊目標</>",
+     "desc": "對攻擊範圍內所有敵人造成傷害\n擁有50%的物理和法術閃避且不容易成為敵人的攻擊目標"
+    },
+    "talentsBase": [
+     {
+      "descRaw": "被八幡海鈴傷害的敵人有21%機率被<$ba.sluggish>停頓</>3秒；技能期間，八幡海鈴的攻擊範圍擴大",
+      "name": "應召而至",
+      "desc": "被八幡海鈴傷害的敵人有21%機率被停頓3秒；技能期間，八幡海鈴的攻擊範圍擴大"
+     },
+     {
+      "descRaw": "造成<$ba.sluggish>停頓</>、<$ba.fear>恐懼</>時使<$ba.fever>Fever</>+2；\n在場時，<$ba.mujica>Ave Mujica</>成員對處於<$ba.sluggish>停頓</>、<$ba.fear>恐懼</>的敵人造成的傷害增加15% <@ba.talpu>（+5%）</>",
+      "name": "毋畏恐懼",
+      "desc": "造成停頓、恐懼時使Fever+2；\n在場時，Ave Mujica成員對處於停頓、恐懼的敵人造成的傷害增加15% （+5%）"
+     }
+    ],
+    "modules": [
+     {
+      "name": "額外訓練",
+      "traitOverride": {
+       "descRaw": "對攻擊範圍內<@ba.kw>所有敵人</>造成傷害\n擁有65%的物理和法術閃避且不容易成為敵人的<@ba.kw>攻擊目標</>",
+       "desc": "對攻擊範圍內所有敵人造成傷害\n擁有65%的物理和法術閃避且不容易成為敵人的攻擊目標"
+      },
+      "talentChanges": [
+       {
+        "descRaw": "被八幡海鈴傷害的敵人有30%機率被<$ba.sluggish>停頓</>3秒；技能期間，八幡海鈴的攻擊範圍擴大",
+        "name": "應召而至",
+        "desc": "被八幡海鈴傷害的敵人有30%機率被停頓3秒；技能期間，八幡海鈴的攻擊範圍擴大"
+       }
+      ]
+     }
+    ],
+    "sourceName": "八幡海鈴",
+    "_h": "sn0gemampa8m48s0ywz3tq7mrmo3l5kaampa8m7ghis2s0bmz3tq7mrm0gem48s0ywyb"
+   },
+   "chess_char_1_23_a": {
+    "subProfessionName": "Strategist",
+    "trait": {
+     "descRaw": "能夠阻擋兩個敵人，可以支援待部署區的我方單位",
+     "desc": "能夠阻擋兩個敵人，可以支援待部署區的我方單位"
+    },
+    "skill": {
+     "descRaw": "逐漸回复總共<@ba.vup>15</>點部署費用，攻擊力P2Zz 55%</>，每秒恢復<@ba.vup>8%</>的最大生命值；技能開啟時立即使待部署區所有重裝與輔助幹員費用<@ba.vup>-1</>，並且最大生命值<@ba.vup>%</>（生命加成最多疊加<@ba.vup>2</>次，持續至下次撤退）",
+     "name": "萬手成局",
+     "desc": "逐漸回复總共15點部署費用，攻擊力P2Zz 55%，每秒恢復8%的最大生命值；技能開啟時立即使待部署區所有重裝與輔助幹員費用-1，並且最大生命值%（生命加成最多疊加2次，持續至下次撤退）"
+    },
+    "talents": [
+     {
+      "descRaw": "在戰場停留30秒後，僅一次使場上與待部署區的所有重裝和輔助幹員攻擊力+7%<@ba.talpu>（+2%）</>",
+      "name": "慢手有籌資",
+      "desc": "在戰場停留30秒後，僅一次使場上與待部署區的所有重裝和輔助幹員攻擊力+7%（+2%）"
+     }
+    ],
+    "module": {
+     "name": "God’s Thought"
+    },
+    "skills": [
+     {
+      "descRaw": "立即獲得<@ba.vup>10</>點部署費用，並使目前待部署區最右邊的<@ba.vup>1</>P6Zz，並使目前待部署區最右邊的<@ba.vup>1</>Pz6P7ZzZz名Zz6 Zz<@ba.vup>-4</>",
+      "name": "入場安排",
+      "desc": "立即獲得10點部署費用，並使目前待部署區最右邊的1P6Zz，並使目前待部署區最右邊的1Pz6P7ZzZz名Zz6 Zz-4"
+     },
+     {
+      "descRaw": "逐漸回复總共<@ba.vup>15</>點部署費用，攻擊力P2Zz 55%</>，每秒恢復<@ba.vup>8%</>的最大生命值；技能開啟時立即使待部署區所有重裝與輔助幹員費用<@ba.vup>-1</>，並且最大生命值<@ba.vup>%</>（生命加成最多疊加<@ba.vup>2</>次，持續至下次撤退）",
+      "name": "萬手成局",
+      "desc": "逐漸回复總共15點部署費用，攻擊力P2Zz 55%，每秒恢復8%的最大生命值；技能開啟時立即使待部署區所有重裝與輔助幹員費用-1，並且最大生命值%（生命加成最多疊加2次，持續至下次撤退）"
+     }
+    ],
+    "sourceName": "Matsukiri",
+    "_h": "6e3v3voz8ff5pr7kilt2n31x8koz8ff59v"
+   },
+   "chess_char_1_23_b": {
+    "subProfessionName": "Strategist",
+    "trait": {
+     "descRaw": "能夠阻擋兩個敵人，可以支援待部署區的我方單位",
+     "moduleDescRaw": "首次部署時，待部署區<@ba.kw>最左側</>的幹員部署費用<@ba.kw>-4</>",
+     "desc": "能夠阻擋兩個敵人，可以支援待部署區的我方單位",
+     "moduleDesc": "首次部署時，待部署區最左側的幹員部署費用-4"
+    },
+    "skill": {
+     "descRaw": "逐漸回復總共<@ba.vup>15</>點部署費用，攻擊力<@ba.vup>+70%</>10%</>的最大生命值；技能開啟時立即使待部署區所有重裝與輔助幹員費用<@ba.vup>-1</>，並且最大生命值<@ba.vup>+15%</>P</>P<@ba.vup>2</>次，持續至下次撤退）",
+     "name": "萬手成局",
+     "desc": "逐漸回復總共15點部署費用，攻擊力+70%10%的最大生命值；技能開啟時立即使待部署區所有重裝與輔助幹員費用-1，並且最大生命值+15%PP2次，持續至下次撤退）"
+    },
+    "talents": [
+     {
+      "descRaw": "在戰場停留30秒後，僅一次使場上與待部署區的所有重裝和輔助幹員攻擊力+15%<@ba.talpu>（+2%）</>，生命上限+13%",
+      "name": "慢手有籌資",
+      "desc": "在戰場停留30秒後，僅一次使場上與待部署區的所有重裝和輔助幹員攻擊力+15%（+2%），生命上限+13%"
+     }
+    ],
+    "module": {
+     "name": "God’s Thought"
+    },
+    "skills": [
+     {
+      "descRaw": "立即獲得<@ba.vup>10</>點部署費用，並使目前待部署區最右邊的<@ba.vup>1</>P6Zz，並使目前待部署區最右邊的<@ba.vup>1</>Pz6P7ZzZz名Zz6 Zz<@ba.vup>-4</>",
+      "name": "入場安排",
+      "desc": "立即獲得10點部署費用，並使目前待部署區最右邊的1P6Zz，並使目前待部署區最右邊的1Pz6P7ZzZz名Zz6 Zz-4"
+     },
+     {
+      "descRaw": "逐漸回復總共<@ba.vup>15</>點部署費用，攻擊力<@ba.vup>+70%</>10%</>的最大生命值；技能開啟時立即使待部署區所有重裝與輔助幹員費用<@ba.vup>-1</>，並且最大生命值<@ba.vup>+15%</>P</>P<@ba.vup>2</>次，持續至下次撤退）",
+      "name": "萬手成局",
+      "desc": "逐漸回復總共15點部署費用，攻擊力+70%10%的最大生命值；技能開啟時立即使待部署區所有重裝與輔助幹員費用-1，並且最大生命值+15%PP2次，持續至下次撤退）"
+     }
+    ],
+    "traitBase": {
+     "descRaw": "能夠阻擋兩個敵人，可以支援待部署區的我方單位",
+     "desc": "能夠阻擋兩個敵人，可以支援待部署區的我方單位"
+    },
+    "talentsBase": [
+     {
+      "descRaw": "在戰場停留30秒後，僅一次使場上與待部署區的所有重裝和輔助幹員攻擊力+12%<@ba.talpu>（+2%）</>",
+      "name": "慢手有籌資",
+      "desc": "在戰場停留30秒後，僅一次使場上與待部署區的所有重裝和輔助幹員攻擊力+12%（+2%）"
+     }
+    ],
+    "modules": [
+     {
+      "name": "God’s Thought",
+      "traitOverride": {
+       "descRaw": "能夠阻擋兩個敵人，可以支援待部署區的我方單位",
+       "moduleDescRaw": "首次部署時，待部署區<@ba.kw>最左側</>的幹員部署費用<@ba.kw>-4</>",
+       "desc": "能夠阻擋兩個敵人，可以支援待部署區的我方單位",
+       "moduleDesc": "首次部署時，待部署區最左側的幹員部署費用-4"
+      },
+      "talentChanges": [
+       null,
+       {
+        "descRaw": "在戰場停留30秒後，僅一次使場上與待部署區的所有重裝和輔助幹員攻擊力+15%<@ba.talpu>（+2%）</>，生命上限+13%",
+        "name": "慢手有籌資",
+        "desc": "在戰場停留30秒後，僅一次使場上與待部署區的所有重裝和輔助幹員攻擊力+15%（+2%），生命上限+13%"
+       }
+      ]
+     }
+    ],
+    "sourceName": "Matsukiri",
+    "_h": "6e3vqq3vdc008fqc8i7k8gt2n31x8k008fqc3v3vi57kfzt23vqq3vdc8i7k8g9v"
+   },
+   "chess_char_4_31_a": {
+    "subProfessionName": "情報官",
+    "trait": {
+     "descRaw": "<@ba.kw>減少，可使用遠程攻擊",
+     "desc": "減少，可使用遠程攻擊"
+    },
+    "skill": {
+     "descRaw": "攻擊速度<@ba.vup>+25</>，每次攻擊獲得<@ba.vup>1</>點部署費用，並使目標<$ba.sluggish>停頓</><@ba.vup>1ZzP<@ba.vup>1Zz<@ba.vup>1Zz<@ba.vup>1Zz秒",
+     "name": "情報官",
+     "desc": "攻擊速度+25，每次攻擊獲得1點部署費用，並使目標停頓1ZzP1Zz1Zz1Zz秒"
+    },
+    "talents": [
+     {
+      "descRaw": "攻擊速度+7<@ba.talpu>（+2）</>，自身受到傷害後失去該效果",
+      "name": "疾筆撰錄",
+      "desc": "攻擊速度+7（+2），自身受到傷害後失去該效果"
+     }
+    ],
+    "module": {
+     "name": "缺角的權限"
+    },
+    "skills": [
+     {
+      "descRaw": "下次攻擊造成相當於攻擊力<@ba.vup>210%</>的物理傷害，並獲得<@ba.vup>3</>點部署費用|| |下次攻擊造成相當於攻擊力<@ba.vup>280%</>的物理傷害，並獲得<@ba.vup>3</>點部署費用",
+      "name": "||",
+      "desc": "下次攻擊造成相當於攻擊力210%的物理傷害，並獲得3點部署費用|| |下次攻擊造成相當於攻擊力280%的物理傷害，並獲得3點部署費用"
+     },
+     {
+      "descRaw": "攻擊速度<@ba.vup>+25</>，每次攻擊獲得<@ba.vup>1</>點部署費用，並使目標<$ba.sluggish>停頓</><@ba.vup>1ZzP<@ba.vup>1Zz<@ba.vup>1Zz<@ba.vup>1Zz秒",
+      "name": "情報官",
+      "desc": "攻擊速度+25，每次攻擊獲得1點部署費用，並使目標停頓1ZzP1Zz1Zz1Zz秒"
+     }
+    ],
+    "sourceName": "循理歸因",
+    "_h": "oly5q5q0krjzva7sqc3sdsi5nuq0krjzuf"
+   },
+   "chess_char_4_31_b": {
+    "subProfessionName": "情報官",
+    "trait": {
+     "descRaw": "<@ba.kw>減少，可使用遠程攻擊",
+     "moduleDescRaw": "不容易受到敵方攻擊",
+     "desc": "減少，可使用遠程攻擊",
+     "moduleDesc": "不容易受到敵方攻擊"
+    },
+    "skill": {
+     "descRaw": "攻擊速度<@ba.vup>+40</>，每次攻擊獲得<@ba.vup>1</>點部署費用，並使目標<$ba.sluggish>停頓</><@ba.vup>1</>秒",
+     "name": "情報官",
+     "desc": "攻擊速度+40，每次攻擊獲得1點部署費用，並使目標停頓1秒"
+    },
+    "talents": [
+     {
+      "descRaw": "攻擊速度+17<@ba.talpu>（+2）</>，自身受到傷害後失去此效果",
+      "name": "疾筆撰錄",
+      "desc": "攻擊速度+17（+2），自身受到傷害後失去此效果"
+     }
+    ],
+    "module": {
+     "name": "缺角的權限"
+    },
+    "skills": [
+     {
+      "descRaw": "下次攻擊造成相當於攻擊力<@ba.vup>280%</>的物理傷害，並獲得<@ba.vup>3</>點部署費用",
+      "name": "||",
+      "desc": "下次攻擊造成相當於攻擊力280%的物理傷害，並獲得3點部署費用"
+     },
+     {
+      "descRaw": "攻擊速度<@ba.vup>+40</>，每次攻擊獲得<@ba.vup>1</>點部署費用，並使目標<$ba.sluggish>停頓</><@ba.vup>1</>秒",
+      "name": "情報官",
+      "desc": "攻擊速度+40，每次攻擊獲得1點部署費用，並使目標停頓1秒"
+     }
+    ],
+    "traitBase": {
+     "descRaw": "<@ba.kw>減少，可使用遠程攻擊",
+     "desc": "減少，可使用遠程攻擊"
+    },
+    "talentsBase": [
+     {
+      "descRaw": "攻擊速度+12<@ba.talpu>（+2）</>，自身受到傷害後失去此效果",
+      "name": "疾筆撰錄",
+      "desc": "攻擊速度+12（+2），自身受到傷害後失去此效果"
+     }
+    ],
+    "modules": [
+     {
+      "name": "缺角的權限",
+      "traitOverride": {
+       "descRaw": "<@ba.kw>減少，可使用遠程攻擊",
+       "moduleDescRaw": "不容易受到敵方攻擊",
+       "desc": "減少，可使用遠程攻擊",
+       "moduleDesc": "不容易受到敵方攻擊"
+      },
+      "talentChanges": [
+       {
+        "descRaw": "攻擊速度+17<@ba.talpu>（+2）</>，自身受到傷害後失去此效果",
+        "name": "疾筆撰錄",
+        "desc": "攻擊速度+17（+2），自身受到傷害後失去此效果"
+       }
+      ]
+     }
+    ],
+    "sourceName": "循理歸因",
+    "_h": "oly5weq5wewxkrl2qn7sf93sizi5ibwxkrl2y5q5xy7sj83sy5weq5weqn7sf9uf"
+   },
+   "chess_char_2_27_a": {
+    "subProfessionName": "Ritualist",
+    "trait": {
+     "descRaw": "攻擊造成<@ba.kw>法術傷害</>，可以造成<@ba.kw>元素損傷</>",
+     "desc": "攻擊造成法術傷害，可以造成元素損傷"
+    },
+    "skill": {
+     "descRaw": "攻擊範圍擴大，同時攻擊<@ba.vup>2</>個目標，每次攻擊額外附帶相當於攻擊力<@ba.vup>120%</>的物理傷害和攻擊力<@ba.vup>60%</>的<$ba.dt.erosion2>侵蝕損傷</>，範圍內敵人<$ba.dt.erosion2>侵蝕損傷</>冷卻恢復速度<@ba.vup>+25%</>",
+     "name": "靜域迴聲",
+     "desc": "攻擊範圍擴大，同時攻擊2個目標，每次攻擊額外附帶相當於攻擊力120%的物理傷害和攻擊力60%的侵蝕損傷，範圍內敵人侵蝕損傷冷卻恢復速度+25%"
+    },
+    "talents": [
+     {
+      "descRaw": "P0Z z侵蝕損傷</>爆發時攻擊速度+7<@ba.talpu>（+1）</>，最多可疊加3層",
+      "name": "背棄沉默",
+      "desc": "P0Z z侵蝕損傷爆發時攻擊速度+7（+1），最多可疊加3層"
+     }
+    ],
+    "module": {
+     "name": "Yesterday, Today and Tomorrow"
+    },
+    "skills": [
+     {
+      "descRaw": "下一次攻擊造成相當於攻擊力<@ba.vup>85%</>的法術傷害並附帶<@ba.vup>85%</>攻擊力的<$ba.dt.erosion2>侵蝕損傷</>；若目標未受到<$ba.dt.erosion2>的<$ba.dt.erosion2>侵蝕損傷</>；若目標未受到<$ba.dt.erosion2>侵蝕損傷</>，則額外造成相當於攻擊力<@ba.vup>40%</>的法術傷害並附帶<@ba.vup>30%</>攻擊力的<$ba.dt.erosion2>侵蝕損傷</>",
+      "name": "諧波破壞",
+      "desc": "下一次攻擊造成相當於攻擊力85%的法術傷害並附帶85%攻擊力的侵蝕損傷；若目標未受到的侵蝕損傷；若目標未受到侵蝕損傷，則額外造成相當於攻擊力40%的法術傷害並附帶30%攻擊力的侵蝕損傷"
+     },
+     {
+      "descRaw": "攻擊範圍擴大，同時攻擊<@ba.vup>2</>個目標，每次攻擊額外附帶相當於攻擊力<@ba.vup>120%</>的物理傷害和攻擊力<@ba.vup>60%</>的<$ba.dt.erosion2>侵蝕損傷</>，範圍內敵人<$ba.dt.erosion2>侵蝕損傷</>冷卻恢復速度<@ba.vup>+25%</>",
+      "name": "靜域迴聲",
+      "desc": "攻擊範圍擴大，同時攻擊2個目標，每次攻擊額外附帶相當於攻擊力120%的物理傷害和攻擊力60%的侵蝕損傷，範圍內敵人侵蝕損傷冷卻恢復速度+25%"
+     }
+    ],
+    "sourceName": "Botani",
+    "_h": "cpi24yi2qvwka4b51d8ulvk2c8i2qvwkeu"
+   },
+   "chess_char_2_27_b": {
+    "subProfessionName": "Ritualist",
+    "trait": {
+     "descRaw": "攻擊造成<@ba.kw>法術傷害</>，可以造成<@ba.kw>元素損傷</>",
+     "moduleDescRaw": "對精英和領袖敵人造成的元素損傷提升<@ba.kw>18%</>",
+     "desc": "攻擊造成法術傷害，可以造成元素損傷",
+     "moduleDesc": "對精英和領袖敵人造成的元素損傷提升18%"
+    },
+    "skill": {
+     "descRaw": "攻擊範圍擴大，同時攻擊<@ba.vup>2</>個目標，每次攻擊額外附帶相當於攻擊力<@ba.vup>150%</>的物理傷害和攻擊力 z<@ba.vup>65%</>的<$ba.dt.erosion2>侵蝕損傷</>，範圍內敵人<$ba.dt.erosion2>侵蝕損傷</>冷卻恢復速度<@ba.vup>+25%</>",
+     "name": "靜域迴聲",
+     "desc": "攻擊範圍擴大，同時攻擊2個目標，每次攻擊額外附帶相當於攻擊力150%的物理傷害和攻擊力 z65%的侵蝕損傷，範圍內敵人侵蝕損傷冷卻恢復速度+25%"
+    },
+    "talents": [
+     {
+      "descRaw": "攻擊範圍內有敵人<$ba.dt.erosion2>侵蝕損傷</>爆發時攻擊速度+8<@ba.talpu>（+1）</>，最多可疊加4層",
+      "name": "背棄沉默",
+      "desc": "攻擊範圍內有敵人侵蝕損傷爆發時攻擊速度+8（+1），最多可疊加4層"
+     }
+    ],
+    "module": {
+     "name": "Yesterday, Today and Tomorrow"
+    },
+    "skills": [
+     {
+      "descRaw": "下一次攻擊造成相當於攻擊力<@ba.vup>110%</>的法術傷害並附帶<@ba.vup>100%</>攻擊力的<$ba.dt.erosion2>侵蝕損傷</>；若目標未受到<$ba.dt.erosion2>z侵蝕損傷</>，則額外造成相當於攻擊力<@ba.vup>50%</>的法術傷害並附帶<@ba.vup>35%</>攻擊力的<$ba.dt.erosion2>侵蝕損傷</>",
+      "name": "諧波破壞",
+      "desc": "下一次攻擊造成相當於攻擊力110%的法術傷害並附帶100%攻擊力的侵蝕損傷；若目標未受到z侵蝕損傷，則額外造成相當於攻擊力50%的法術傷害並附帶35%攻擊力的侵蝕損傷"
+     },
+     {
+      "descRaw": "攻擊範圍擴大，同時攻擊<@ba.vup>2</>個目標，每次攻擊額外附帶相當於攻擊力<@ba.vup>150%</>的物理傷害和攻擊力 z<@ba.vup>65%</>的<$ba.dt.erosion2>侵蝕損傷</>，範圍內敵人<$ba.dt.erosion2>侵蝕損傷</>冷卻恢復速度<@ba.vup>+25%</>",
+      "name": "靜域迴聲",
+      "desc": "攻擊範圍擴大，同時攻擊2個目標，每次攻擊額外附帶相當於攻擊力150%的物理傷害和攻擊力 z65%的侵蝕損傷，範圍內敵人侵蝕損傷冷卻恢復速度+25%"
+     }
+    ],
+    "traitBase": {
+     "descRaw": "攻擊造成<@ba.kw>法術傷害</>，可以造成<@ba.kw>元素損傷</>",
+     "desc": "攻擊造成法術傷害，可以造成元素損傷"
+    },
+    "talentsBase": [
+     {
+      "descRaw": "攻擊範圍內有敵人<$ba.dt.erosion2>侵蝕損傷</>爆發時攻擊速度+8<@ba.talpu>（+1）Z</>爆發時攻擊速度+8<@ba.talpu>（+1）Z</>",
+      "name": "背棄沉默",
+      "desc": "攻擊範圍內有敵人侵蝕損傷爆發時攻擊速度+8（+1）Z爆發時攻擊速度+8（+1）Z"
+     }
+    ],
+    "modules": [
+     {
+      "name": "Yesterday, Today and Tomorrow",
+      "traitOverride": {
+       "descRaw": "攻擊造成<@ba.kw>法術傷害</>，可以造成<@ba.kw>元素損傷</>",
+       "moduleDescRaw": "對精英和領袖敵人造成的元素損傷提升<@ba.kw>18%</>",
+       "desc": "攻擊造成法術傷害，可以造成元素損傷",
+       "moduleDesc": "對精英和領袖敵人造成的元素損傷提升18%"
+      },
+      "talentChanges": [
+       {
+        "descRaw": "攻擊範圍內有敵人<$ba.dt.erosion2>侵蝕損傷</>爆發時攻擊速度+8<@ba.talpu>（+1）</>，最多可疊加4層",
+        "name": "背棄沉默",
+        "desc": "攻擊範圍內有敵人侵蝕損傷爆發時攻擊速度+8（+1），最多可疊加4層"
+       }
+      ]
+     }
+    ],
+    "sourceName": "Botani",
+    "_h": "cpi25g4yj6xuqvbc14b59t8u1ck2h7xuqvbci24ypyb5cr8ui25g4yj614b59teu"
+   },
+   "chess_char_5_30_a": {
+    "subProfessionName": "鏈癒師",
+    "trait": {
+     "descRaw": "恢復友方單位生命，且會在<@ba.kw>3</>個友方單位間跳躍，每次跳躍治療量降低25%",
+     "desc": "恢復友方單位生命，且會在3個友方單位間跳躍，每次跳躍治療量降低25%"
+    },
+    "skill": {
+     "descRaw": "流失15%當前</>，立即進行一次治療，並使目標每秒受到治療量為35%<@ba.vdown>的增益治療，治療的所有目標獲得迷彩，持續12秒",
+     "name": "「捉迷藏！」",
+     "desc": "流失15%當前，立即進行一次治療，並使目標每秒受到治療量為35%的增益治療，治療的所有目標獲得迷彩，持續12秒"
+    },
+    "talents": [
+     {
+      "descRaw": "受到自身的跳躍治療時，治療量提升至115%<@ba.talpu>（+5%）</>，並額外進行一次不衰減的治療跳躍",
+      "name": "久病良醫",
+      "desc": "受到自身的跳躍治療時，治療量提升至115%（+5%），並額外進行一次不衰減的治療跳躍"
+     }
+    ],
+    "module": {
+     "name": "「睡前故事」"
+    },
+    "skills": [
+     {
+      "descRaw": "攻擊速度<@ba.vup>+55</>，每次治療的跳躍次數<@ba.vup>+1</>",
+      "name": "火鉗秘咒",
+      "desc": "攻擊速度+55，每次治療的跳躍次數+1"
+     },
+     {
+      "descRaw": "流失15%當前</>，立即進行一次治療，並使目標每秒受到治療量為35%<@ba.vdown>的增益治療，治療的所有目標獲得迷彩，持續12秒",
+      "name": "「捉迷藏！」",
+      "desc": "流失15%當前，立即進行一次治療，並使目標每秒受到治療量為35%的增益治療，治療的所有目標獲得迷彩，持續12秒"
+     }
+    ],
+    "sourceName": "烏啾",
+    "_h": "6x7rf7f5ue5ayj2pkfds6yjl28f5ue5az3"
+   },
+   "chess_char_5_30_b": {
+    "subProfessionName": "鏈癒師",
+    "trait": {
+     "descRaw": "恢復友方單位生命，且會在<@ba.kw>3</>個友方單位間跳躍，每次跳躍治療量降低15%",
+     "desc": "恢復友方單位生命，且會在3個友方單位間跳躍，每次跳躍治療量降低15%"
+    },
+    "skill": {
+     "descRaw": "流失<@ba.vdown>15%</>當前生命值，立即進行一次治療，並使目標每秒受到治療量為Z <@ba.vup>26%</>攻擊力的增益治療，治療的所有目標獲得<$ba.camou>迷彩</>，持續<@ba.vup>12</>秒",
+     "name": "「捉迷藏！」",
+     "desc": "流失15%當前生命值，立即進行一次治療，並使目標每秒受到治療量為Z 26%攻擊力的增益治療，治療的所有目標獲得迷彩，持續12秒"
+    },
+    "talents": [
+     {
+      "descRaw": "受到自身的跳躍治療時，治療量提升至135%<@ba.talpu>（+5%）</>，並額外進行一次不衰減的治療跳躍",
+      "name": "久病良醫",
+      "desc": "受到自身的跳躍治療時，治療量提升至135%（+5%），並額外進行一次不衰減的治療跳躍"
+     }
+    ],
+    "module": {
+     "name": "「睡前故事」"
+    },
+    "skills": [
+     {
+      "descRaw": "攻擊速度<@ba.vup>+80</>P3Zz",
+      "name": "火鉗秘咒",
+      "desc": "攻擊速度+80P3Zz"
+     },
+     {
+      "descRaw": "流失<@ba.vdown>15%</>當前生命值，立即進行一次治療，並使目標每秒受到治療量為Z <@ba.vup>26%</>攻擊力的增益治療，治療的所有目標獲得<$ba.camou>迷彩</>，持續<@ba.vup>12</>秒",
+      "name": "「捉迷藏！」",
+      "desc": "流失15%當前生命值，立即進行一次治療，並使目標每秒受到治療量為Z 26%攻擊力的增益治療，治療的所有目標獲得迷彩，持續12秒"
+     }
+    ],
+    "traitBase": {
+     "descRaw": "恢復友方單位生命，且會在<@ba.kw>3</>個友方單位間跳躍，每次跳躍治療量降低25%",
+     "desc": "恢復友方單位生命，且會在3個友方單位間跳躍，每次跳躍治療量降低25%"
+    },
+    "talentsBase": [
+     {
+      "descRaw": "受到自身的跳躍治療時，治療量提升至125%<@ba.talpu>（+5%）</>z，並額外進行一次不衰減的治療跳躍",
+      "name": "久病良醫",
+      "desc": "受到自身的跳躍治療時，治療量提升至125%（+5%）z，並額外進行一次不衰減的治療跳躍"
+     }
+    ],
+    "modules": [
+     {
+      "name": "「睡前故事」",
+      "traitOverride": {
+       "descRaw": "恢復友方單位生命，且會在<@ba.kw>3</>個友方單位間跳躍，每次跳躍治療量降低15%",
+       "desc": "恢復友方單位生命，且會在3個友方單位間跳躍，每次跳躍治療量降低15%"
+      },
+      "talentChanges": [
+       {
+        "descRaw": "受到自身的跳躍治療時，治療量提升至135%<@ba.talpu>（+5%）</>，並額外進行一次不衰減的治療跳躍",
+        "name": "久病良醫",
+        "desc": "受到自身的跳躍治療時，治療量提升至135%（+5%），並額外進行一次不衰減的治療跳躍"
+       }
+      ]
+     }
+    ],
+    "sourceName": "烏啾",
+    "_h": "6xnmv2khuetujx2pv1dsmojlvmkhuetu7rf71g2pkkdsnmv2jx2pv1z3"
+   },
+   "chess_char_3_29_a": {
+    "subProfessionName": "本源鐵衛",
+    "trait": {
+     "descRaw": "能夠阻擋三個敵人，可以造成元素損傷",
+     "desc": "能夠阻擋三個敵人，可以造成元素損傷"
+    },
+    "skill": {
+     "descRaw": "獲得<@ba.vup>5</>層可疊加的防禦力<@ba.vup>+20%</>的增益，受到攻擊後消耗1層，並對周圍所有地面敵人造成損傷相當於攻擊力5\n<@ba.rem>增益最多疊加5層</>",
+     "name": "潰決",
+     "desc": "獲得5層可疊加的防禦力+20%的增益，受到攻擊後消耗1層，並對周圍所有地面敵人造成損傷相當於攻擊力5\n增益最多疊加5層"
+    },
+    "talents": [
+     {
+      "descRaw": "自身受到<$ba.dt.element>元素的損傷</>-7%<@ba.talpu>（+2%）</>，受到的<$ba.dt.erosion>侵蝕損傷</>額外-7%<@ba.talpu>（+2%）</>",
+      "name": "劣質溶劑耐受",
+      "desc": "自身受到元素的損傷-7%（+2%），受到的侵蝕損傷額外-7%（+2%）"
+     }
+    ],
+    "module": {
+     "name": "「漂洗」"
+    },
+    "skills": [
+     {
+      "descRaw": "生命上限<@ba.vup>+70%</>，自身每秒回復<@ba.vup>90</>點點點P<$ba.dt.element>元素損傷<$ba.dt.element>元素損傷<$ba.dt.element>元素損傷<$ba.dt.element>元素損傷<$ba.dt.element>元素損傷<$ba.dt.element>元素損傷<$ba.dt.element>元素損傷<$ba.dt.element>元素損傷<$ba.dt.element>元素損傷</>",
+      "name": "滌淨",
+      "desc": "生命上限+70%，自身每秒回復90點點點P元素損傷元素損傷元素損傷元素損傷元素損傷元素損傷元素損傷元素損傷元素損傷"
+     },
+     {
+      "descRaw": "獲得<@ba.vup>5</>層可疊加的防禦力<@ba.vup>+20%</>的增益，受到攻擊後消耗1層，並對周圍所有地面敵人造成損傷相當於攻擊力5\n<@ba.rem>增益最多疊加5層</>",
+      "name": "潰決",
+      "desc": "獲得5層可疊加的防禦力+20%的增益，受到攻擊後消耗1層，並對周圍所有地面敵人造成損傷相當於攻擊力5\n增益最多疊加5層"
+     }
+    ],
+    "sourceName": "阻擋敵人時，自身造成的元素損傷提升15%",
+    "_h": "3l0g0gvfqrn1n03blne36r09wbvfqrn1vs"
+   },
+   "chess_char_3_29_b": {
+    "subProfessionName": "本源鐵衛",
+    "trait": {
+     "descRaw": "能夠阻擋三個敵人，可以造成元素損傷",
+     "moduleDescRaw": "阻擋敵人時，自身造成的元素損傷提升<@ba.kw>15%</>",
+     "desc": "能夠阻擋三個敵人，可以造成元素損傷",
+     "moduleDesc": "阻擋敵人時，自身造成的元素損傷提升15%"
+    },
+    "skill": {
+     "descRaw": "獲得<@ba.vup>5</>層可疊加的防禦力<@ba.vup>+20%</>的增益，受到攻擊後消耗1層，並對周圍所有地面敵人造成相當於攻擊力<@ba.vup>35%</>侵蝕的<$ba.dt.erosion2><@ba.rem>增益最多疊加5層</>",
+     "name": "潰決",
+     "desc": "獲得5層可疊加的防禦力+20%的增益，受到攻擊後消耗1層，並對周圍所有地面敵人造成相當於攻擊力35%侵蝕的增益最多疊加5層"
+    },
+    "talents": [
+     {
+      "descRaw": "本身受到的<$ba.dt.element>元素損傷</>-15%<@ba.talpu>（+2%）</>，受到的<$ba.dt.erosion>侵蝕損傷</>額外-20%<@ba.talpu>（+2%）</>",
+      "name": "劣質溶劑耐受",
+      "desc": "本身受到的元素損傷-15%（+2%），受到的侵蝕損傷額外-20%（+2%）"
+     }
+    ],
+    "module": {
+     "name": "「漂洗」"
+    },
+    "skills": [
+     {
+      "descRaw": "生命上限<@ba.vup>+100%</>，自身每秒回復<@ba.vup>120</>點<$ba.dt.element>元素損傷</>",
+      "name": "滌淨",
+      "desc": "生命上限+100%，自身每秒回復120點元素損傷"
+     },
+     {
+      "descRaw": "獲得<@ba.vup>5</>層可疊加的防禦力<@ba.vup>+20%</>的增益，受到攻擊後消耗1層，並對周圍所有地面敵人造成相當於攻擊力<@ba.vup>35%</>侵蝕的<$ba.dt.erosion2><@ba.rem>增益最多疊加5層</>",
+      "name": "潰決",
+      "desc": "獲得5層可疊加的防禦力+20%的增益，受到攻擊後消耗1層，並對周圍所有地面敵人造成相當於攻擊力35%侵蝕的增益最多疊加5層"
+     }
+    ],
+    "traitBase": {
+     "descRaw": "能夠阻擋三個敵人，可以造成元素損傷",
+     "desc": "能夠阻擋三個敵人，可以造成元素損傷"
+    },
+    "talentsBase": [
+     {
+      "descRaw": "自身受到的<$ba.dt.element>元素損傷</>-12%<@ba.talpu>（+2%）</>，受到的<$ba.dt.erosion>侵蝕損傷</>額外-12%<@ba.talpu>（+2%）</>",
+      "name": "劣質溶劑耐受",
+      "desc": "自身受到的元素損傷-12%（+2%），受到的侵蝕損傷額外-12%（+2%）"
+     }
+    ],
+    "modules": [
+     {
+      "name": "「漂洗」",
+      "traitOverride": {
+       "descRaw": "能夠阻擋三個敵人，可以造成元素損傷",
+       "moduleDescRaw": "阻擋敵人時，自身造成的元素損傷提升<@ba.kw>15%</>",
+       "desc": "能夠阻擋三個敵人，可以造成元素損傷",
+       "moduleDesc": "阻擋敵人時，自身造成的元素損傷提升15%"
+      },
+      "talentChanges": [
+       {
+        "descRaw": "本身受到的<$ba.dt.element>元素損傷</>-15%<@ba.talpu>（+2%）</>，受到的<$ba.dt.erosion>侵蝕損傷</>額外-20%<@ba.talpu>（+2%）</>",
+        "name": "劣質溶劑耐受",
+        "desc": "本身受到的元素損傷-15%（+2%），受到的侵蝕損傷額外-20%（+2%）"
+       }
+      ]
+     }
+    ],
+    "sourceName": "阻擋敵人時，自身造成的元素損傷提升15%",
+    "_h": "3l0gdy0gssv0qro0a23byde3rr09wtv0qro00g0gxi3bvre30gdy0gssa23bydvs"
+   },
+   "chess_char_6_24_a": {
+    "subProfessionName": "戰術家",
+    "trait": {
+     "descRaw": "可以在攻擊範圍內選擇一次<@ba.kw>戰術點P1Zz來召喚援軍，自身攻擊援軍阻擋的敵人時攻擊力提升至150%",
+     "desc": "可以在攻擊範圍內選擇一次戰術點P1Zz來召喚援軍，自身攻擊援軍阻擋的敵人時攻擊力提升至150%"
+    },
+    "skill": {
+     "descRaw": "<@ba.vup>持續時間內逐漸獲得18點<@ba.vup>，攻擊間隔器原本縮短，鎖定自身和援軍原本攻擊範圍內的敵人進行攻擊，造成可露希爾190%</>的物理傷害並施加持續3秒的5%遲鈍效果（可疊加，最高50%），每攻擊9次後攻擊目標數+1（最多觸發6次）",
+     "desc": "持續時間內逐漸獲得18點，攻擊間隔器原本縮短，鎖定自身和援軍原本攻擊範圍內的敵人進行攻擊，造成可露希爾190%的物理傷害並施加持續3秒的5%遲鈍效果（可疊加，最高50%），每攻擊9次後攻擊目標數+1（最多觸發6次）"
+    },
+    "talents": [
+     {
+      "descRaw": "可以在戰術點召喚指揮中心協助作戰，其被擊敗後會在15秒後自動刷新；戰術點效果範圍隨攜帶技能變化，效果範圍內的友方單位視為自身的援軍",
+      "name": "精準投放",
+      "desc": "可以在戰術點召喚指揮中心協助作戰，其被擊敗後會在15秒後自動刷新；戰術點效果範圍隨攜帶技能變化，效果範圍內的友方單位視為自身的援軍"
+     }
+    ],
+    "module": {
+     "name": "給自己的小獎杯"
+    },
+    "skills": [
+     {
+      "descRaw": "立即使自身的援軍獲得<@ba.vup>1</>層<$ba.shield>護盾</>（不疊加），技能持續時間內逐漸獲得<@ba.vup>3</>z點部署費用；部署後每使用過一次技能，獲得的部署費用<@ba.vup>+1</>（最多提升至<@ba.vup>7</>點）",
+      "name": "遞歸策略",
+      "desc": "立即使自身的援軍獲得1層護盾（不疊加），技能持續時間內逐漸獲得3z點部署費用；部署後每使用過一次技能，獲得的部署費用+1（最多提升至7點）"
+     },
+     {
+      "descRaw": "立即獲得<@ba.vup>7</>點部署費用，持續時間內逐漸獲得<@ba.vup>15</>點部署費用，自身的援軍防禦力<@ba.vup>+45%</>，阻擋數<@ba.vup>+1</>，自身攻擊力<@ba.vup>+55%</>，同時攻擊<@ba.vup><@ba.vup>+55%</>，同時攻擊<@ba.vup>2</>z個目標且能攻擊到自身援軍阻擋的敵人；在戰術點效果範圍內部署幹員時，立即返還部署費用的<@ba.vup>40%</>",
+      "name": "模型擴展",
+      "desc": "立即獲得7點部署費用，持續時間內逐漸獲得15點部署費用，自身的援軍防禦力+45%，阻擋數+1，自身攻擊力+55%，同時攻擊+55%，同時攻擊2z個目標且能攻擊到自身援軍阻擋的敵人；在戰術點效果範圍內部署幹員時，立即返還部署費用的40%"
+     },
+     {
+      "descRaw": "<@ba.vup>持續時間內逐漸獲得18點<@ba.vup>，攻擊間隔器原本縮短，鎖定自身和援軍原本攻擊範圍內的敵人進行攻擊，造成可露希爾190%</>的物理傷害並施加持續3秒的5%遲鈍效果（可疊加，最高50%），每攻擊9次後攻擊目標數+1（最多觸發6次）",
+      "desc": "持續時間內逐漸獲得18點，攻擊間隔器原本縮短，鎖定自身和援軍原本攻擊範圍內的敵人進行攻擊，造成可露希爾190%的物理傷害並施加持續3秒的5%遲鈍效果（可疊加，最高50%），每攻擊9次後攻擊目標數+1（最多觸發6次）"
+     }
+    ],
+    "sourceName": "可露希爾",
+    "_h": "8auajg2h51ll2yll93xxac0gnuojjh2h51n8"
+   },
+   "chess_char_6_24_b": {
+    "subProfessionName": "戰術家",
+    "trait": {
+     "descRaw": "可以在攻擊範圍內選擇一次<@ba.kw>戰術點</>來召喚援軍，援軍受到來自自身阻擋單位的傷害降低<@ba.kw>15%</>，自身攻擊援軍阻擋的敵人時攻擊力提升至150%",
+     "desc": "可以在攻擊範圍內選擇一次戰術點來召喚援軍，援軍受到來自自身阻擋單位的傷害降低15%，自身攻擊援軍阻擋的敵人時攻擊力提升至150%"
+    },
+    "skill": {
+     "descRaw": "技能持續時間內逐漸獲得<@ba.vup>18</>點部署費用，攻擊間隔縮短，鎖定自身和援軍原本攻擊範圍內的敵人進行攻擊，造成可露希爾<@ba.vup>250%</>攻擊力的物理傷害並施加持續<@ba.vup>3</>秒的<@ba.vup>6%</><$ba.slowdown>遲鈍</>效果（可疊加，最高<@ba.vup>60%</>），每攻擊<@ba.vup>9Z</>次後攻擊目標數+1（最多觸發<@ba.vup>6</>次）",
+     "desc": "技能持續時間內逐漸獲得18點部署費用，攻擊間隔縮短，鎖定自身和援軍原本攻擊範圍內的敵人進行攻擊，造成可露希爾250%攻擊力的物理傷害並施加持續3秒的6%遲鈍效果（可疊加，最高60%），每攻擊9Z次後攻擊目標數+1（最多觸發6次）"
+    },
+    "talents": [
+     {
+      "descRaw": "可以在戰術點召喚指揮中心協助作戰，其被擊敗後會在15秒後自動刷新；戰術點效果範圍隨攜帶技能變化，效果範圍內的友方單位視為自身的援軍",
+      "name": "精準投放",
+      "desc": "可以在戰術點召喚指揮中心協助作戰，其被擊敗後會在15秒後自動刷新；戰術點效果範圍隨攜帶技能變化，效果範圍內的友方單位視為自身的援軍"
+     },
+     {
+      "descRaw": "攜帶可露希爾時，<$ba.costlowerbound>部署費用下限</>降低6<@ba.talpu>（+1）</>，【羅德島】幹員攻擊力+8%",
+      "name": "極限調度",
+      "desc": "攜帶可露希爾時，部署費用下限降低6（+1），【羅德島】幹員攻擊力+8%"
+     }
+    ],
+    "module": {
+     "name": "給自己的小獎杯"
+    },
+    "skills": [
+     {
+      "descRaw": "立即使自身的援軍獲得<@ba.vup>1</>層<$ba.shield>護盾</>（不疊加），技能持續時間內逐漸獲得<@ba.vup>3</>z點部署費用；部署後每使用過一次技能，獲得的部署費用<@ba.vup>+1</>（最多提升至<@ba.vup>7</>點）",
+      "name": "遞歸策略",
+      "desc": "立即使自身的援軍獲得1層護盾（不疊加），技能持續時間內逐漸獲得3z點部署費用；部署後每使用過一次技能，獲得的部署費用+1（最多提升至7點）"
+     },
+     {
+      "descRaw": "立即獲得<@ba.vup>10</>點部署費用，持續時間內逐漸獲得<@ba.vup>15</>點部署費用，自身的援軍防禦力<@ba.vup>+60%</>，阻擋數<@ba.vup>+1</>，自身攻擊力<@ba.vup>+80%</>，同時攻擊<@ba.vup>2</>個目標且能攻擊到自身援軍阻擋的敵人；在戰術點效果範圍內部署幹員時，立即返還部署費用的<@ba.vup>40%</>",
+      "name": "模型擴展",
+      "desc": "立即獲得10點部署費用，持續時間內逐漸獲得15點部署費用，自身的援軍防禦力+60%，阻擋數+1，自身攻擊力+80%，同時攻擊2個目標且能攻擊到自身援軍阻擋的敵人；在戰術點效果範圍內部署幹員時，立即返還部署費用的40%"
+     },
+     {
+      "descRaw": "技能持續時間內逐漸獲得<@ba.vup>18</>點部署費用，攻擊間隔縮短，鎖定自身和援軍原本攻擊範圍內的敵人進行攻擊，造成可露希爾<@ba.vup>250%</>攻擊力的物理傷害並施加持續<@ba.vup>3</>秒的<@ba.vup>6%</><$ba.slowdown>遲鈍</>效果（可疊加，最高<@ba.vup>60%</>），每攻擊<@ba.vup>9Z</>次後攻擊目標數+1（最多觸發<@ba.vup>6</>次）",
+      "desc": "技能持續時間內逐漸獲得18點部署費用，攻擊間隔縮短，鎖定自身和援軍原本攻擊範圍內的敵人進行攻擊，造成可露希爾250%攻擊力的物理傷害並施加持續3秒的6%遲鈍效果（可疊加，最高60%），每攻擊9Z次後攻擊目標數+1（最多觸發6次）"
+     }
+    ],
+    "traitBase": {
+     "descRaw": "可以在攻擊範圍內選擇一次<@ba.kw>戰術點P1Zz來召喚援軍，自身攻擊援軍阻擋的敵人時攻擊力提升至150%",
+     "desc": "可以在攻擊範圍內選擇一次戰術點P1Zz來召喚援軍，自身攻擊援軍阻擋的敵人時攻擊力提升至150%"
+    },
+    "talentsBase": [
+     {
+      "descRaw": "可以在戰術點召喚指揮中心協助作戰，其被擊敗後會在15秒後自動刷新；戰術點效果範圍隨攜帶技能變化，效果範圍內的友方單位視為自身的援軍",
+      "name": "精準投放",
+      "desc": "可以在戰術點召喚指揮中心協助作戰，其被擊敗後會在15秒後自動刷新；戰術點效果範圍隨攜帶技能變化，效果範圍內的友方單位視為自身的援軍"
+     },
+     {
+      "descRaw": "攜帶可露希爾時，<$ba.costlowerbound>部署費用下限</>降低4<@ba.talpu>（+1）</>， 【羅德島】幹員攻擊力+4%",
+      "name": "極限調度",
+      "desc": "攜帶可露希爾時，部署費用下限降低4（+1）， 【羅德島】幹員攻擊力+4%"
+     }
+    ],
+    "modules": [
+     {
+      "name": "給自己的小獎杯",
+      "traitOverride": {
+       "descRaw": "可以在攻擊範圍內選擇一次<@ba.kw>戰術點</>來召喚援軍，援軍受到來自自身阻擋單位的傷害降低<@ba.kw>15%</>，自身攻擊援軍阻擋的敵人時攻擊力提升至150%",
+       "desc": "可以在攻擊範圍內選擇一次戰術點來召喚援軍，援軍受到來自自身阻擋單位的傷害降低15%，自身攻擊援軍阻擋的敵人時攻擊力提升至150%"
+      },
+      "talentChanges": [
+       null,
+       {
+        "descRaw": "攜帶可露希爾時，<$ba.costlowerbound>部署費用下限</>降低6<@ba.talpu>（+1）</>，【羅德島】幹員攻擊力+8%",
+        "name": "極限調度",
+        "desc": "攜帶可露希爾時，部署費用下限降低6（+1），【羅德島】幹員攻擊力+8%"
+       }
+      ]
+     }
+    ],
+    "sourceName": "可露希爾",
+    "_h": "8asrxp0gfmll2yllyth5xh93xxac0g11ojas0gfmuajgll2yllnvh5on93srxpyth5xhn8"
+   },
+   "chess_char_6_28_a": {
+    "subProfessionName": "遊擊手",
+    "trait": {
+     "descRaw": "可以使用<$ba.triggereffect>觸發型效果</>協助作戰",
+     "desc": "可以使用觸發型效果協助作戰"
+    },
+    "skill": {
+     "descRaw": "ASPD<@ba.vup>+70</>, attack Physical damage that causes ATK<@ba.vup>190%</>to 4 enemies and makes the target <$ba.stun>Stun</>z<@ba.vup>0.5</>seconds, immediately apply the <$ba.triggereffect>trigger effect</>to another Operator within the range (trigger it instead if it already exists):\nWhen Skill is turned on, itself and the frozen river ATK<@ba.vup>+90%</>(attenuated within <@ba.vup>15</>seconds), and the <$ba.triggereffect>trigger effect</>z is transferred to another Operator with the highest SP ratio within the frozen river's attack range; during the frozen river's Skill, the Operator with this effect will gain <@ba.vup>1</>points every second.",
+     "name": "踽踽獨行之春",
+     "desc": "ASPD+70, attack Physical damage that causes ATK190%to 4 enemies and makes the target Stunz0.5seconds, immediately apply the trigger effectto another Operator within the range (trigger it instead if it already exists):\nWhen Skill is turned on, itself and the frozen river ATK+90%(attenuated within 15seconds), and the trigger effectz is transferred to another Operator with the highest SP ratio within the frozen river's attack range; during the frozen river's Skill, the Operator with this effect will gain 1points every second."
+    },
+    "talents": [
+     {
+      "descRaw": "自身的<$ba.triggereffect>觸發型效果</>觸發時回復1點技力，並為攻擊範圍內一名友方幹員治療攻擊力60 %<@ba.talpu>（+20%）</>的生命",
+      "name": "夜的啞然",
+      "desc": "自身的觸發型效果觸發時回復1點技力，並為攻擊範圍內一名友方幹員治療攻擊力60 %（+20%）的生命"
+     }
+    ],
+    "skills": [
+     {
+      "descRaw": "對範圍內<@ba.vup>2</>名幹員施加<$ba.triggereffect>觸發型效果</>（只選擇未持有此效果的目標）：\n受到攻擊時，獲得相當於凍河<@ba.vup>190%</>攻擊力的<$ba.barrier>屏障</>（在10秒內衰減），並使攻擊者<$ba.stun>暈眩</><@ba.vup>3</>秒",
+      "name": "一無所有之人",
+      "desc": "對範圍內2名幹員施加觸發型效果（只選擇未持有此效果的目標）：\n受到攻擊時，獲得相當於凍河190%攻擊力的屏障（在10秒內衰減），並使攻擊者暈眩3秒"
+     },
+     {
+      "descRaw": "對<@ba.vup>全場</>1名幹員施加<$ba.triggereffect>觸發型效果</>（只選擇未持有此效果的目標）：\n技能可開啟時，在<@ba.vup>15</>秒內攻擊速度<@ba.vup>+35</>，期間技能變為自動開啟",
+      "name": "意圖呼嘯之心",
+      "desc": "對全場1名幹員施加觸發型效果（只選擇未持有此效果的目標）：\n技能可開啟時，在15秒內攻擊速度+35，期間技能變為自動開啟"
+     },
+     {
+      "descRaw": "ASPD<@ba.vup>+70</>, attack Physical damage that causes ATK<@ba.vup>190%</>to 4 enemies and makes the target <$ba.stun>Stun</>z<@ba.vup>0.5</>seconds, immediately apply the <$ba.triggereffect>trigger effect</>to another Operator within the range (trigger it instead if it already exists):\nWhen Skill is turned on, itself and the frozen river ATK<@ba.vup>+90%</>(attenuated within <@ba.vup>15</>seconds), and the <$ba.triggereffect>trigger effect</>z is transferred to another Operator with the highest SP ratio within the frozen river's attack range; during the frozen river's Skill, the Operator with this effect will gain <@ba.vup>1</>points every second.",
+      "name": "踽踽獨行之春",
+      "desc": "ASPD+70, attack Physical damage that causes ATK190%to 4 enemies and makes the target Stunz0.5seconds, immediately apply the trigger effectto another Operator within the range (trigger it instead if it already exists):\nWhen Skill is turned on, itself and the frozen river ATK+90%(attenuated within 15seconds), and the trigger effectz is transferred to another Operator with the highest SP ratio within the frozen river's attack range; during the frozen river's Skill, the Operator with this effect will gain 1points every second."
+     }
+    ],
+    "sourceName": "凍河",
+    "_h": "pp85hooypnesgymumbiqujqdvxrq91oypnes4b"
+   },
+   "chess_char_6_28_b": {
+    "subProfessionName": "遊擊手",
+    "trait": {
+     "descRaw": "可以使用<$ba.triggereffect>觸發型效果</>協助作戰",
+     "desc": "可以使用觸發型效果協助作戰"
+    },
+    "skill": {
+     "descRaw": "ASPD<@ba.vup>+80</>, attack Physical damage that causes ATK<@ba.vup>220%</>to 4 enemies and makes the target <$ba.stun>Stun</><@ba.vup>0.5</>seconds, immediately apply the <$ba.triggereffect>trigger effect</>to another Operator within the range (trigger it instead if it already exists):\nWhen Skill is turned on, itself and the frozen river ATK<@ba.vup>+120%</>(attenuated within <@ba.vup>15</>seconds), and the <$ba.triggereffect>triggered effect</>is transferred to another Operator with the highest SP ratio within the frozen river's attack range; during the frozen river's Skill, the Operator with this effect gains <@ba.vup>1</>points every second. 22Zz",
+     "name": "踽踽獨行之春",
+     "desc": "ASPD+80, attack Physical damage that causes ATK220%to 4 enemies and makes the target Stun0.5seconds, immediately apply the trigger effectto another Operator within the range (trigger it instead if it already exists):\nWhen Skill is turned on, itself and the frozen river ATK+120%(attenuated within 15seconds), and the triggered effectis transferred to another Operator with the highest SP ratio within the frozen river's attack range; during the frozen river's Skill, the Operator with this effect gains 1points every second. 22Zz"
+    },
+    "talents": [
+     {
+      "descRaw": "自身的<$ba.triggereffect>觸發型效果</>觸發時回復2點技力，並為攻擊範圍內一名友方幹員治療攻擊力 z100%<@ba.talpu>（+20%）</>的生命",
+      "name": "夜的啞然",
+      "desc": "自身的觸發型效果觸發時回復2點技力，並為攻擊範圍內一名友方幹員治療攻擊力 z100%（+20%）的生命"
+     },
+     {
+      "descRaw": "施加<$ba.triggereffect>觸發型效果</>後的下次普通攻擊造成範圍傷害，並使目標獲得20%的<$ba.weaken>虛弱</>效果，持續8<@ba.talpu>（+2）Z</>秒，期間每秒受到攻擊力80%的法術傷害",
+      "name": "The Mark of Snow",
+      "desc": "施加觸發型效果後的下次普通攻擊造成範圍傷害，並使目標獲得20%的虛弱效果，持續8（+2）Z秒，期間每秒受到攻擊力80%的法術傷害"
+     }
+    ],
+    "skills": [
+     {
+      "descRaw": "對範圍內<@ba.vup>3</>名幹員施加<$ba.triggereffect>觸發型效果</>（只選擇未持有此效果的目標）：\n受到攻擊時，獲得相當於凍河<@ba.vup>250%</>攻擊力的<$ba.barrier>屏障</>（在10秒內衰減），並使攻擊者<$ba.stun>暈眩</><@ba.vup>3秒P11Zz",
+      "name": "一無所有之人",
+      "desc": "對範圍內3名幹員施加觸發型效果（只選擇未持有此效果的目標）：\n受到攻擊時，獲得相當於凍河250%攻擊力的屏障（在10秒內衰減），並使攻擊者暈眩3秒P11Zz"
+     },
+     {
+      "descRaw": "對<@ba.vup>全場</>1名幹員施加<$ba.triggereffect>觸發型效果</>（只選擇未持有此效果的目標）：\n技能可開啟時，在<@ba.vup>15</>秒內攻擊速度<@ba.vup>+50</>，期間技能變成自動開啟",
+      "name": "意圖呼嘯之心",
+      "desc": "對全場1名幹員施加觸發型效果（只選擇未持有此效果的目標）：\n技能可開啟時，在15秒內攻擊速度+50，期間技能變成自動開啟"
+     },
+     {
+      "descRaw": "ASPD<@ba.vup>+80</>, attack Physical damage that causes ATK<@ba.vup>220%</>to 4 enemies and makes the target <$ba.stun>Stun</><@ba.vup>0.5</>seconds, immediately apply the <$ba.triggereffect>trigger effect</>to another Operator within the range (trigger it instead if it already exists):\nWhen Skill is turned on, itself and the frozen river ATK<@ba.vup>+120%</>(attenuated within <@ba.vup>15</>seconds), and the <$ba.triggereffect>triggered effect</>is transferred to another Operator with the highest SP ratio within the frozen river's attack range; during the frozen river's Skill, the Operator with this effect gains <@ba.vup>1</>points every second. 22Zz",
+      "name": "踽踽獨行之春",
+      "desc": "ASPD+80, attack Physical damage that causes ATK220%to 4 enemies and makes the target Stun0.5seconds, immediately apply the trigger effectto another Operator within the range (trigger it instead if it already exists):\nWhen Skill is turned on, itself and the frozen river ATK+120%(attenuated within 15seconds), and the triggered effectis transferred to another Operator with the highest SP ratio within the frozen river's attack range; during the frozen river's Skill, the Operator with this effect gains 1points every second. 22Zz"
+     }
+    ],
+    "sourceName": "凍河",
+    "_h": "pp85hobxpna7q0mubna6d8okecujl378rqm6bxpna74b"
+   },
+   "chess_char_3_30_a": {
+    "subProfessionName": "instructor",
+    "trait": {
+     "descRaw": "可以攻擊到<@ba.kw>較遠敵人</>，攻擊自身未阻擋的敵人時攻擊力提升至120%",
+     "desc": "可以攻擊到較遠敵人，攻擊自身未阻擋的敵人時攻擊力提升至120%"
+    },
+    "skill": {
+     "descRaw": "攻擊力Z <@ba.vup>+50%</>，攻擊距離延長，天賦效果提升至<@ba.vup>1.7</>倍，每次攻擊使目標更容易受到友方攻擊且使其受到<$ba.sluggish>停頓</>效果，持續<@ba.vup>2Zz||P7Zz2Zz||P. 8Zz<@ba.vup>+80%</>，攻擊距離延長，天賦效果提升至<@ba.vup>2</>倍，每次攻擊使目標更容易受到友方攻擊且使其受到<$ba.sluggish>停頓</>效果，持續<@ba.vup>2|P7Zz||",
+     "name": "只為我的答案",
+     "desc": "攻擊力Z +50%，攻擊距離延長，天賦效果提升至1.7倍，每次攻擊使目標更容易受到友方攻擊且使其受到停頓效果，持續2Zz||P7Zz2Zz||P. 8Zz+80%，攻擊距離延長，天賦效果提升至2倍，每次攻擊使目標更容易受到友方攻擊且使其受到停頓效果，持續2|P7Zz||"
+    },
+    "talents": [
+     {
+      "descRaw": "周圍8格內所有幹員攻擊力+5%，\n自身攻擊範圍內存在精英及領袖敵人時周圍所有幹員攻擊力額外+4%<@ba.talpu>（+2%）</>且自身優先攻擊攻擊力最高的精英及領袖敵人",
+      "name": "只為我的答案",
+      "desc": "周圍8格內所有幹員攻擊力+5%，\n自身攻擊範圍內存在精英及領袖敵人時周圍所有幹員攻擊力額外+4%（+2%）且自身優先攻擊攻擊力最高的精英及領袖敵人"
+     }
+    ],
+    "module": {
+     "name": "來自昨天"
+    },
+    "skills": [
+     {
+      "descRaw": "下次攻擊造成相當於攻擊力<@ba.vup>145%</>的物理傷害，並連續攻擊兩次",
+      "name": "先聲奪人",
+      "desc": "下次攻擊造成相當於攻擊力145%的物理傷害，並連續攻擊兩次"
+     },
+     {
+      "descRaw": "攻擊力Z <@ba.vup>+50%</>，攻擊距離延長，天賦效果提升至<@ba.vup>1.7</>倍，每次攻擊使目標更容易受到友方攻擊且使其受到<$ba.sluggish>停頓</>效果，持續<@ba.vup>2Zz||P7Zz2Zz||P. 8Zz<@ba.vup>+80%</>，攻擊距離延長，天賦效果提升至<@ba.vup>2</>倍，每次攻擊使目標更容易受到友方攻擊且使其受到<$ba.sluggish>停頓</>效果，持續<@ba.vup>2|P7Zz||",
+      "name": "只為我的答案",
+      "desc": "攻擊力Z +50%，攻擊距離延長，天賦效果提升至1.7倍，每次攻擊使目標更容易受到友方攻擊且使其受到停頓效果，持續2Zz||P7Zz2Zz||P. 8Zz+80%，攻擊距離延長，天賦效果提升至2倍，每次攻擊使目標更容易受到友方攻擊且使其受到停頓效果，持續2|P7Zz||"
+     }
+    ],
+    "sourceName": "奧爾佳",
+    "_h": "2s8iviuueskt7kolh22pkfiubwuuesktal"
+   },
+   "chess_char_3_30_b": {
+    "subProfessionName": "instructor",
+    "trait": {
+     "descRaw": "可以攻擊到較遠敵人，攻擊自身未阻擋的敵人時<@ba.kw>提升至120%",
+     "desc": "可以攻擊到較遠敵人，攻擊自身未阻擋的敵人時提升至120%"
+    },
+    "skill": {
+     "descRaw": "攻擊力<@ba.vup>+80%</>，攻擊距離延長，天賦效果提升至<@ba.vup>2</>倍，每次攻擊使目標更容易受到友方攻擊且使其受到<$ba.sluggish>停頓</>效果，持續<@ba.vup>秒",
+     "name": "只為我的答案",
+     "desc": "攻擊力+80%，攻擊距離延長，天賦效果提升至2倍，每次攻擊使目標更容易受到友方攻擊且使其受到停頓效果，持續秒"
+    },
+    "talents": [
+     {
+      "descRaw": "周圍8格內所有幹員攻擊力+5%，\n自體攻擊範圍內存在精英及領袖敵人時周圍所有幹員攻擊力額外+12%<@ba.talpu>（+2%）</>且自身優先攻擊攻擊力最高的精英及領袖敵人",
+      "name": "只為我的答案",
+      "desc": "周圍8格內所有幹員攻擊力+5%，\n自體攻擊範圍內存在精英及領袖敵人時周圍所有幹員攻擊力額外+12%（+2%）且自身優先攻擊攻擊力最高的精英及領袖敵人"
+     }
+    ],
+    "module": {
+     "name": "來自昨天"
+    },
+    "skills": [
+     {
+      "descRaw": "下次攻擊造成相當於攻擊力<@ba.vup>175%</>的物理傷害，並連續攻擊兩次|| |交叉施壓",
+      "name": "先聲奪人",
+      "desc": "下次攻擊造成相當於攻擊力175%的物理傷害，並連續攻擊兩次|| |交叉施壓"
+     },
+     {
+      "descRaw": "攻擊力<@ba.vup>+80%</>，攻擊距離延長，天賦效果提升至<@ba.vup>2</>倍，每次攻擊使目標更容易受到友方攻擊且使其受到<$ba.sluggish>停頓</>效果，持續<@ba.vup>秒",
+      "name": "只為我的答案",
+      "desc": "攻擊力+80%，攻擊距離延長，天賦效果提升至2倍，每次攻擊使目標更容易受到友方攻擊且使其受到停頓效果，持續秒"
+     }
+    ],
+    "traitBase": {
+     "descRaw": "可以攻擊到<@ba.kw>較遠敵人</>，攻擊自身未阻擋的敵人時攻擊力提升至120%",
+     "desc": "可以攻擊到較遠敵人，攻擊自身未阻擋的敵人時攻擊力提升至120%"
+    },
+    "talentsBase": [
+     {
+      "descRaw": "周圍8格內所有幹員攻擊力+5%，\n自身攻擊範圍內存在精英及領袖敵人時周圍所有幹員攻擊力額外+7%<@ba.talpu>（+2%）</>且自身優先攻擊攻擊力最高的精英及領袖敵人",
+      "name": "只為我的答案",
+      "desc": "周圍8格內所有幹員攻擊力+5%，\n自身攻擊範圍內存在精英及領袖敵人時周圍所有幹員攻擊力額外+7%（+2%）且自身優先攻擊攻擊力最高的精英及領袖敵人"
+     }
+    ],
+    "modules": [
+     {
+      "name": "來自昨天",
+      "traitOverride": {
+       "descRaw": "可以攻擊到較遠敵人，攻擊自身未阻擋的敵人時<@ba.kw>提升至120%",
+       "desc": "可以攻擊到較遠敵人，攻擊自身未阻擋的敵人時提升至120%"
+      },
+      "talentChanges": [
+       {
+        "descRaw": "周圍8格內所有幹員攻擊力+5%，\n自體攻擊範圍內存在精英及領袖敵人時周圍所有幹員攻擊力額外+12%<@ba.talpu>（+2%）</>且自身優先攻擊攻擊力最高的精英及領袖敵人",
+        "name": "只為我的答案",
+        "desc": "周圍8格內所有幹員攻擊力+5%，\n自體攻擊範圍內存在精英及領袖敵人時周圍所有幹員攻擊力額外+12%（+2%）且自身優先攻擊攻擊力最高的精英及領袖敵人"
+       }
+      ]
+     }
+    ],
+    "sourceName": "奧爾佳",
+    "_h": "2scz2xrfese4r1ol2z2pt2iu87rfese48ivim9ol2v2pcz2xr1ol2zal"
+   },
+   "chess_char_6_26_a": {
+    "subProfessionName": "本源近衛",
+    "trait": {
+     "descRaw": "能夠阻擋兩個敵人，可以造成<@ba.kw>元素傷害</>",
+     "desc": "能夠阻擋兩個敵人，可以造成元素傷害"
+    },
+    "skill": {
+     "descRaw": "攻擊力<@ba.vup>+120%</>；停止攻擊以持續引導場地進入以下狀態：每<@ba.vup>2.67</>秒在5行範圍內，朝向部署方向召喚“簇火”，“簇火”碰到敵人時爆炸造成攻擊力<@ba.vup>175.0%</>的範圍法術傷害；若目標處於<$ba.dt.burning2>灼燃損傷</>爆發期間則改為造成元素傷害\n<$ba.overdrive>過載</>：「簇火」生成間隔縮短至<@ba.vup>2</>秒，範圍擴展最多13行\n被同波次的多個「簇火」命中時，後續「簇火」造成的傷害降低至<@ba.vup>15%</><@ba.rem>該技能可隨時主動關閉</>",
+     "name": "Coron of the Sun",
+     "desc": "攻擊力+120%；停止攻擊以持續引導場地進入以下狀態：每2.67秒在5行範圍內，朝向部署方向召喚“簇火”，“簇火”碰到敵人時爆炸造成攻擊力175.0%的範圍法術傷害；若目標處於灼燃損傷爆發期間則改為造成元素傷害\n過載：「簇火」生成間隔縮短至2秒，範圍擴展最多13行\n被同波次的多個「簇火」命中時，後續「簇火」造成的傷害降低至15%該技能可隨時主動關閉"
+    },
+    "talents": [
+     {
+      "descRaw": "攻擊造成法術傷害；造成法術傷害時附帶8%<@ba.talpu>（+2%）</>的<$ba.dt.burning2>灼燃損傷</>；停止攻擊3秒後法術和元素傷害逐漸提升（最高提升12% <@ba.talpu>（+3%）</>，每次攻擊時衰減）",
+      "name": "絕不妥協",
+      "desc": "攻擊造成法術傷害；造成法術傷害時附帶8%（+2%）的灼燃損傷；停止攻擊3秒後法術和元素傷害逐漸提升（最高提升12% （+3%），每次攻擊時衰減）"
+     }
+    ],
+    "skills": [
+     {
+      "descRaw": "對目標所在地塊上的所有地面敵人造成攻擊力<@ba.vup>490%</>的法術傷害，並造成<@ba.vup>2.5</>秒<$ba.fear>恐懼</>",
+      "name": "Shining White Night",
+      "desc": "對目標所在地塊上的所有地面敵人造成攻擊力490%的法術傷害，並造成2.5秒恐懼"
+     },
+     {
+      "descRaw": "獲得<@ba.vup>90%</>的<$ba.protect>庇護</>（持續<@ba.vup>0.2</>秒後逐漸降低），對攻擊來源造成塔露拉攻擊力</>秒後逐漸降低），對攻擊來源造成塔露拉攻擊力<@ba.vup>230%量<@ba.vup>5%</>的生命值；之後<@ba.vup>5.0</>秒內攻擊所有阻擋的敵人，攻擊力Z <@ba.vup>+47%</>和防禦力<@ba.vup>+47%</>（可疊加<@ba.vup>5</>層）\n<@ba.rem>受到攻擊後觸發，可充能5次</>",
+      "name": "閡斷驟雪",
+      "desc": "獲得90%的庇護（持續0.2秒後逐漸降低），對攻擊來源造成塔露拉攻擊力秒後逐漸降低），對攻擊來源造成塔露拉攻擊力230%量5%的生命值；之後5.0秒內攻擊所有阻擋的敵人，攻擊力Z +47%和防禦力+47%（可疊加5層）\n受到攻擊後觸發，可充能5次"
+     },
+     {
+      "descRaw": "攻擊力<@ba.vup>+120%</>；停止攻擊以持續引導場地進入以下狀態：每<@ba.vup>2.67</>秒在5行範圍內，朝向部署方向召喚“簇火”，“簇火”碰到敵人時爆炸造成攻擊力<@ba.vup>175.0%</>的範圍法術傷害；若目標處於<$ba.dt.burning2>灼燃損傷</>爆發期間則改為造成元素傷害\n<$ba.overdrive>過載</>：「簇火」生成間隔縮短至<@ba.vup>2</>秒，範圍擴展最多13行\n被同波次的多個「簇火」命中時，後續「簇火」造成的傷害降低至<@ba.vup>15%</><@ba.rem>該技能可隨時主動關閉</>",
+      "name": "Coron of the Sun",
+      "desc": "攻擊力+120%；停止攻擊以持續引導場地進入以下狀態：每2.67秒在5行範圍內，朝向部署方向召喚“簇火”，“簇火”碰到敵人時爆炸造成攻擊力175.0%的範圍法術傷害；若目標處於灼燃損傷爆發期間則改為造成元素傷害\n過載：「簇火」生成間隔縮短至2秒，範圍擴展最多13行\n被同波次的多個「簇火」命中時，後續「簇火」造成的傷害降低至15%該技能可隨時主動關閉"
+     }
+    ],
+    "sourceName": "Tallulah",
+    "_h": "j5fz7dg9ru8zsv8jfuafjtqvczp6iig9ru8zfi"
+   },
+   "chess_char_6_26_b": {
+    "subProfessionName": "本源近衛",
+    "trait": {
+     "descRaw": "能夠阻擋兩個敵人，可以造成<@ba.kw>元素傷害</>",
+     "desc": "能夠阻擋兩個敵人，可以造成元素傷害"
+    },
+    "skill": {
+     "descRaw": "攻擊力<@ba.vup>+140%</>；停止攻擊以持續引導場地進入以下狀態：每<@ba.vup>2.67</>秒在5行範圍內，朝部署方向召喚“簇火”， 「簇火」碰到敵人時爆炸造成攻擊力<@ba.vup>250.0%</>的範圍法術傷害；若目標處於<$ba.dt.burning2>灼燃損傷</>爆發期間則改為造成元素傷害\n<$ba.overdrive>過載</>：「簇火」生成間隔縮短至<@ba.vup>2</>秒，範圍擴展最多13行\n被同波次的多個「簇火」命中時，後續「簇火」造成的傷害降低至<@ba.vup>15%</><@ba.rem>此技能可隨時主動關閉</>",
+     "name": "Coron of the Sun",
+     "desc": "攻擊力+140%；停止攻擊以持續引導場地進入以下狀態：每2.67秒在5行範圍內，朝部署方向召喚“簇火”， 「簇火」碰到敵人時爆炸造成攻擊力250.0%的範圍法術傷害；若目標處於灼燃損傷爆發期間則改為造成元素傷害\n過載：「簇火」生成間隔縮短至2秒，範圍擴展最多13行\n被同波次的多個「簇火」命中時，後續「簇火」造成的傷害降低至15%此技能可隨時主動關閉"
+    },
+    "talents": [
+     {
+      "descRaw": "攻擊造成法術傷害；造成法術傷害時附帶13%<@ba.talpu>（+2%）</>的<$ba.dt.burning2>灼燃損傷</>；停止攻擊3秒後法術和元素傷害逐漸提升（最高提升18%<@ba.talpu>（+3%）</>，每次攻擊時衰減）",
+      "name": "絕不妥協",
+      "desc": "攻擊造成法術傷害；造成法術傷害時附帶13%（+2%）的灼燃損傷；停止攻擊3秒後法術和元素傷害逐漸提升（最高提升18%（+3%），每次攻擊時衰減）"
+     },
+     {
+      "descRaw": "在場時，全場敵人<$ba.dt.burning2>灼燃損傷</>爆發後5秒內，於可通行地面留下持續4<@ba.talpu>（+1）</>秒的「足跡」（最多25格），每0.3秒造成塔露拉攻擊力15%<@ba.talpu>（+3%）</>的法術傷害",
+      "name": "I am the flame",
+      "desc": "在場時，全場敵人灼燃損傷爆發後5秒內，於可通行地面留下持續4（+1）秒的「足跡」（最多25格），每0.3秒造成塔露拉攻擊力15%（+3%）的法術傷害"
+     }
+    ],
+    "skills": [
+     {
+      "descRaw": "對目標所在地塊上的所有地面敵人造成攻擊力<@ba.vup>600%</>的法術傷害，並造成<@ba.vup>3.0</>秒<$ba.fear>恐懼</>",
+      "name": "Shining White Night",
+      "desc": "對目標所在地塊上的所有地面敵人造成攻擊力600%的法術傷害，並造成3.0秒恐懼"
+     },
+     {
+      "descRaw": "獲得<@ba.vup>90%</>的<$ba.protect>庇護</>（持續Z <@ba.vup>0.2</>秒後逐漸降低），對攻擊來源造成塔露拉攻擊力<@ba.vup>300%</>的範圍法術傷害，並治療塔露拉相當於傷害量<@ba.vup>5%</>的生命值；之後<@ba.vup>5.0</>秒內攻擊所有阻擋的敵人，攻擊力<@ba.vup>+60%</>和防禦力<@ba.vup>+60%</>（可疊加<@ba.vup>5</>層）\n<@ba.rem>受到攻擊後觸發，可充能5次</>",
+      "name": "閡斷驟雪",
+      "desc": "獲得90%的庇護（持續Z 0.2秒後逐漸降低），對攻擊來源造成塔露拉攻擊力300%的範圍法術傷害，並治療塔露拉相當於傷害量5%的生命值；之後5.0秒內攻擊所有阻擋的敵人，攻擊力+60%和防禦力+60%（可疊加5層）\n受到攻擊後觸發，可充能5次"
+     },
+     {
+      "descRaw": "攻擊力<@ba.vup>+140%</>；停止攻擊以持續引導場地進入以下狀態：每<@ba.vup>2.67</>秒在5行範圍內，朝部署方向召喚“簇火”， 「簇火」碰到敵人時爆炸造成攻擊力<@ba.vup>250.0%</>的範圍法術傷害；若目標處於<$ba.dt.burning2>灼燃損傷</>爆發期間則改為造成元素傷害\n<$ba.overdrive>過載</>：「簇火」生成間隔縮短至<@ba.vup>2</>秒，範圍擴展最多13行\n被同波次的多個「簇火」命中時，後續「簇火」造成的傷害降低至<@ba.vup>15%</><@ba.rem>此技能可隨時主動關閉</>",
+      "name": "Coron of the Sun",
+      "desc": "攻擊力+140%；停止攻擊以持續引導場地進入以下狀態：每2.67秒在5行範圍內，朝部署方向召喚“簇火”， 「簇火」碰到敵人時爆炸造成攻擊力250.0%的範圍法術傷害；若目標處於灼燃損傷爆發期間則改為造成元素傷害\n過載：「簇火」生成間隔縮短至2秒，範圍擴展最多13行\n被同波次的多個「簇火」命中時，後續「簇火」造成的傷害降低至15%此技能可隨時主動關閉"
+     }
+    ],
+    "sourceName": "Tallulah",
+    "_h": "j5fz7djrruox958jvsvkt279kwjtewr7p66mjrruoxfi"
+   },
+   "chess_char_5_26_a": {
+    "subProfessionName": "Merchant",
+    "trait": {
+     "descRaw": "再部署時間<@ba.kw>減少</>，撤退時不返還<@ba.kw>部署費用</>，在場時每3秒<@ba.kw></>Zz退）",
+     "desc": "再部署時間減少，撤退時不返還部署費用，在場時每3秒Zz退）"
+    },
+    "skill": {
+     "descRaw": "技能開啟時，攻擊力<@ba.vup>+60%</>，且以下三種效果中隨機獲得一種：每次攻擊使目標攻擊速度 <@ba.vup>-35</>（持續<@ba.vup>5</>秒不疊加）；攻擊速度<@ba.vup>+28</>；獲得<@ba.vup>+50%</>的物理閃避，阻擋數P8Zz+50%</>的物理閃避，阻擋數1P1\n<@ba.rem>技能持續時間無限，可主動關閉技能</>；",
+     "name": "陰晴圓缺",
+     "desc": "技能開啟時，攻擊力+60%，且以下三種效果中隨機獲得一種：每次攻擊使目標攻擊速度 -35（持續5秒不疊加）；攻擊速度+28；獲得+50%的物理閃避，阻擋數P8Zz+50%的物理閃避，阻擋數1P1\n技能持續時間無限，可主動關閉技能；"
+    },
+    "talents": [
+     {
+      "descRaw": "如果4秒內沒有主動攻擊過，下一次攻擊的攻擊力提升至130%<@ba.talpu>（+5%）</>並<$ba.stun>暈眩</>目標3秒",
+      "name": "Unexpected Strike",
+      "desc": "如果4秒內沒有主動攻擊過，下一次攻擊的攻擊力提升至130%（+5%）並暈眩目標3秒"
+     }
+    ],
+    "module": {
+     "name": "「簷下聽雨」"
+    },
+    "skills": [
+     {
+      "descRaw": "主動開啟：當生命低於<@ba.vup>20%</>時自身停止攻擊且不阻擋敵人，更不容易受到敵人的攻擊，每秒回復<@ba.vup>12%</>的生命值\n被動效果：<@ba.rem>攜帶此技能時阻擋數+1</>；",
+      "name": "陰晴圓缺",
+      "desc": "主動開啟：當生命低於20%時自身停止攻擊且不阻擋敵人，更不容易受到敵人的攻擊，每秒回復12%的生命值\n被動效果：攜帶此技能時阻擋數+1；"
+     },
+     {
+      "descRaw": "技能開啟時，攻擊力<@ba.vup>+60%</>，且以下三種效果中隨機獲得一種：每次攻擊使目標攻擊速度 <@ba.vup>-35</>（持續<@ba.vup>5</>秒不疊加）；攻擊速度<@ba.vup>+28</>；獲得<@ba.vup>+50%</>的物理閃避，阻擋數P8Zz+50%</>的物理閃避，阻擋數1P1\n<@ba.rem>技能持續時間無限，可主動關閉技能</>；",
+      "name": "陰晴圓缺",
+      "desc": "技能開啟時，攻擊力+60%，且以下三種效果中隨機獲得一種：每次攻擊使目標攻擊速度 -35（持續5秒不疊加）；攻擊速度+28；獲得+50%的物理閃避，阻擋數P8Zz+50%的物理閃避，阻擋數1P1\n技能持續時間無限，可主動關閉技能；"
+     }
+    ],
+    "sourceName": "烏有",
+    "_h": "7bs1j3a3mxkzdm8h20w5oe7anua3mxkzhi"
+   },
+   "chess_char_5_26_b": {
+    "subProfessionName": "Merchant",
+    "trait": {
+     "descRaw": "再部署時間<@ba.kw>減少</>，撤退時不返還<@ba.kw>部署費用</>，在場時每3秒消耗<@ba.kw>2</>點部署費用（不足時自動撤退）",
+     "desc": "再部署時間減少，撤退時不返還部署費用，在場時每3秒消耗2點部署費用（不足時自動撤退）"
+    },
+    "skill": {
+     "descRaw": "技能開啟時，攻擊力<@ba.vup>+60%</>，且以下三種效果中隨機獲得一種：每次攻擊使目標攻擊速度<@ba.vup>-35</>（持續<@ba.vup>5</>秒不疊加）；攻擊速度<@ba.vup>+28</>；獲得<@ba.vup>+50%</>的物理閃避，阻擋數<@ba.vup>+1</><@ba.rem>技能持續時間無限，可主動關閉技能</>；",
+     "name": "陰晴圓缺",
+     "desc": "技能開啟時，攻擊力+60%，且以下三種效果中隨機獲得一種：每次攻擊使目標攻擊速度-35（持續5秒不疊加）；攻擊速度+28；獲得+50%的物理閃避，阻擋數+1技能持續時間無限，可主動關閉技能；"
+    },
+    "talents": [
+     {
+      "descRaw": "如果3秒內沒有主動攻擊過，下一次攻擊的攻擊力提升至180%<@ba.talpu>（+5% ）</>並<$ba.stun>暈眩</>目標5秒",
+      "name": "Unexpected Strike",
+      "desc": "如果3秒內沒有主動攻擊過，下一次攻擊的攻擊力提升至180%（+5% ）並暈眩目標5秒"
+     }
+    ],
+    "module": {
+     "name": "「簷下聽雨」"
+    },
+    "skills": [
+     {
+      "descRaw": "主動開啟：當生命低於<@ba.vup>20%</>時自身停止攻擊且不阻擋敵人，更不容易受到敵人的攻擊，每秒回復<@ba.vup>15%</>15%</>15%</>15%</>15%的</>15%\n被動效果：<@ba.rem>攜帶此技能時阻擋數+1</>；",
+      "name": "陰晴圓缺",
+      "desc": "主動開啟：當生命低於20%時自身停止攻擊且不阻擋敵人，更不容易受到敵人的攻擊，每秒回復15%15%15%15%15%的15%\n被動效果：攜帶此技能時阻擋數+1；"
+     },
+     {
+      "descRaw": "技能開啟時，攻擊力<@ba.vup>+60%</>，且以下三種效果中隨機獲得一種：每次攻擊使目標攻擊速度<@ba.vup>-35</>（持續<@ba.vup>5</>秒不疊加）；攻擊速度<@ba.vup>+28</>；獲得<@ba.vup>+50%</>的物理閃避，阻擋數<@ba.vup>+1</><@ba.rem>技能持續時間無限，可主動關閉技能</>；",
+      "name": "陰晴圓缺",
+      "desc": "技能開啟時，攻擊力+60%，且以下三種效果中隨機獲得一種：每次攻擊使目標攻擊速度-35（持續5秒不疊加）；攻擊速度+28；獲得+50%的物理閃避，阻擋數+1技能持續時間無限，可主動關閉技能；"
+     }
+    ],
+    "traitBase": {
+     "descRaw": "再部署時間<@ba.kw>減少</>，撤退時不返還<@ba.kw>部署費用</>，在場時每3秒<@ba.kw></>Zz退）",
+     "desc": "再部署時間減少，撤退時不返還部署費用，在場時每3秒Zz退）"
+    },
+    "talentsBase": [
+     {
+      "descRaw": "如果4秒內沒有主動攻擊過，下一次攻擊的攻擊力提升至155%<@ba.talpu>（+5%）</>並<$ba.stun>暈眩</>目標4秒",
+      "name": "Unexpected Strike",
+      "desc": "如果4秒內沒有主動攻擊過，下一次攻擊的攻擊力提升至155%（+5%）並暈眩目標4秒"
+     }
+    ],
+    "modules": [
+     {
+      "name": "「簷下聽雨」",
+      "traitOverride": {
+       "descRaw": "再部署時間<@ba.kw>減少</>，撤退時不返還<@ba.kw>部署費用</>，在場時每3秒消耗<@ba.kw>2</>點部署費用（不足時自動撤退）",
+       "desc": "再部署時間減少，撤退時不返還部署費用，在場時每3秒消耗2點部署費用（不足時自動撤退）"
+      },
+      "talentChanges": [
+       {
+        "descRaw": "如果3秒內沒有主動攻擊過，下一次攻擊的攻擊力提升至180%<@ba.talpu>（+5% ）</>並<$ba.stun>暈眩</>目標5秒",
+        "name": "Unexpected Strike",
+        "desc": "如果3秒內沒有主動攻擊過，下一次攻擊的攻擊力提升至180%（+5% ）並暈眩目標5秒"
+       }
+      ]
+     }
+    ],
+    "sourceName": "烏有",
+    "_h": "7bbobwxemxak188hguw58j7av5xemxaks1j3rs8hx4w5bobw188hguhi"
+   }
+  },
+  "garrisons": {
+   "garrison_x_bf_char_113_cqbw_01": {
+    "descRaw": "<戰鬥中>每擊倒2名單位時，使已啟動的【Reunion】【奧術】層數+1",
+    "desc": "<戰鬥中>每擊倒2名單位時，使已啟動的【Reunion】【奧術】層數+1",
+    "eventTypeDesc": "持續疊加",
+    "_h": "9494mz"
+   },
+   "garrison_x_bf_char_137_brownb_01": {
+    "descRaw": "<戰鬥中>開啟技能時，使已啟動的【Ursus】【迅捷】層數+2",
+    "desc": "<戰鬥中>開啟技能時，使已啟動的【Ursus】【迅捷】層數+2",
+    "eventTypeDesc": "持續疊加",
+    "_h": "zizimz"
+   },
+   "garrison_x_bf_char_1502_crosly_01": {
+    "descRaw": "<戰鬥中>首次開啟技能時，使已啟動的【Reunion】【突襲】層數+5",
+    "desc": "<戰鬥中>首次開啟技能時，使已啟動的【Reunion】【突襲】層數+5",
+    "eventTypeDesc": "持續疊加",
+    "_h": "q4q4mz"
+   },
+   "garrison_x_bf_char_235_jesica_01": {
+    "descRaw": "<戰鬥中>每擊倒10名單位時，使已啟動的【Trader】【精準】層數+1",
+    "desc": "<戰鬥中>每擊倒10名單位時，使已啟動的【Trader】【精準】層數+1",
+    "eventTypeDesc": "持續疊加",
+    "_h": "g5g5mz"
+   },
+   "garrison_x_bf_char_272_strong_01": {
+    "descRaw": "<戰鬥中>每擊倒3名單位時，使已啟動的【Trader】【炎】層數+1",
+    "desc": "<戰鬥中>每擊倒3名單位時，使已啟動的【Trader】【炎】層數+1",
+    "eventTypeDesc": "持續疊加",
+    "_h": "qtqtmz"
+   },
+   "garrison_x_bf_char_4088_hodrer_01": {
+    "descRaw": "<戰鬥中>每損失100點生命，本幹員攻擊力+10%",
+    "desc": "<戰鬥中>每損失100點生命，本幹員攻擊力+10%",
+    "eventTypeDesc": "作戰能力",
+    "_h": "smsm3p"
+   },
+   "garrison_x_bf_char_4088_hodrer_02": {
+    "descRaw": "<戰鬥中>每擊倒5名單位時，使已啟動的【Reunion】【不屈】【堅守】層數+3",
+    "desc": "<戰鬥中>每擊倒5名單位時，使已啟動的【Reunion】【不屈】【堅守】層數+3",
+    "eventTypeDesc": "持續疊加",
+    "_h": "ujujmz"
+   },
+   "garrison_x_bf_char_4182_oblvns_01": {
+    "descRaw": "<休整期結束時>使已激活的【Ave Mujica】層數+5",
+    "desc": "<休整期結束時>使已激活的【Ave Mujica】層數+5",
+    "eventTypeDesc": "持續疊加",
+    "_h": "ddddmz"
+   },
+   "garrison_x_bf_char_4183_mortis_01": {
+    "descRaw": "<戰鬥中>每損失500點生命，使已啟動的【Ave Mujica】層數+2",
+    "desc": "<戰鬥中>每損失500點生命，使已啟動的【Ave Mujica】層數+2",
+    "eventTypeDesc": "持續疊加",
+    "_h": "t7t7mz"
+   },
+   "garrison_x_bf_char_4184_dolris_01": {
+    "descRaw": "<戰鬥中>開啟技能時，使已啟動的【Ave Mujica】【靈巧】層數+2",
+    "desc": "<戰鬥中>開啟技能時，使已啟動的【Ave Mujica】【靈巧】層數+2",
+    "eventTypeDesc": "持續疊加",
+    "_h": "8f8fmz"
+   },
+   "garrison_x_bf_char_4185_amoris_01": {
+    "descRaw": "<戰鬥中>【Ave Mujica】每疊10層，本幹員攻擊速度+4",
+    "desc": "<戰鬥中>【Ave Mujica】每疊10層，本幹員攻擊速度+4",
+    "eventTypeDesc": "作戰能力",
+    "_h": "4h4h3p"
+   },
+   "garrison_x_bf_char_4186_tmoris_01": {
+    "descRaw": "<獲得時>【Ave Mujica】層數+3（已啟動盟約）",
+    "desc": "<獲得時>【Ave Mujica】層數+3（已啟動盟約）",
+    "eventTypeDesc": "單次疊加",
+    "_h": "8e8ejf"
+   },
+   "garrison_x_bf_char_4199_makiri_01": {
+    "descRaw": "<獲得時>【Trader】【投資人】層數+1（無需啟動盟約）",
+    "desc": "<獲得時>【Trader】【投資人】層數+1（無需啟動盟約）",
+    "eventTypeDesc": "單次疊加",
+    "_h": "enenjf"
+   },
+   "garrison_x_bf_char_4208_wintim_01": {
+    "descRaw": "<戰鬥中>【Ursus】【突襲】每疊加10層，本幹員攻擊速度+3",
+    "desc": "<戰鬥中>【Ursus】【突襲】每疊加10層，本幹員攻擊速度+3",
+    "eventTypeDesc": "作戰能力",
+    "_h": "44443p"
+   },
+   "garrison_x_bf_char_4223_botany_01": {
+    "descRaw": "<休息期結束時>使已激活的【Ursus】【助力】層數+1",
+    "desc": "<休息期結束時>使已激活的【Ursus】【助力】層數+1",
+    "eventTypeDesc": "持續疊加",
+    "_h": "hzhzmz"
+   },
+   "garrison_x_bf_char_4224_turdus_01": {
+    "descRaw": "<取得時>【Ursus】層數+10（無啟動盟約）",
+    "desc": "<取得時>【Ursus】層數+10（無啟動盟約）",
+    "eventTypeDesc": "單次疊加",
+    "_h": "k1k1jf"
+   },
+   "garrison_x_bf_char_4225_tanya_01": {
+    "descRaw": "<戰鬥中>【Ursus】【堅守】每疊加10層，本幹員防禦力+5%",
+    "desc": "<戰鬥中>【Ursus】【堅守】每疊加10層，本幹員防禦力+5%",
+    "eventTypeDesc": "作戰能力",
+    "_h": "gggg3p"
+   },
+   "garrison_x_bf_char_4228_closur_01": {
+    "descRaw": "<獲得時>【Trader】層數+2（無需啟動盟約）",
+    "desc": "<獲得時>【Trader】層數+2（無需啟動盟約）",
+    "eventTypeDesc": "單次疊加",
+    "_h": "eqeqjf"
+   },
+   "garrison_x_bf_char_4244_tocka_01": {
+    "descRaw": "<休整期結束時>使已啟動的【Ursus】【靈巧】層數+10",
+    "desc": "<休整期結束時>使已啟動的【Ursus】【靈巧】層數+10",
+    "eventTypeDesc": "持續疊加",
+    "_h": "bhbhmz"
+   },
+   "garrison_x_bf_char_4245_alga_01": {
+    "descRaw": "<戰鬥中>每擊倒5名單位時，使已啟動的【Ursus】【不屈】【迅捷】層數+1",
+    "desc": "<戰鬥中>每擊倒5名單位時，使已啟動的【Ursus】【不屈】【迅捷】層數+1",
+    "eventTypeDesc": "持續疊加",
+    "_h": "i3i3mz"
+   },
+   "garrison_x_bf_char_4247_oxi_01": {
+    "descRaw": "<戰鬥中>【Reunion】本回合新增3層，本幹員攻擊力+5%",
+    "desc": "<戰鬥中>【Reunion】本回合新增3層，本幹員攻擊力+5%",
+    "eventTypeDesc": "作戰能力",
+    "_h": "rlrl3p"
+   },
+   "garrison_x_bf_char_4247_oxi_02": {
+    "descRaw": "<戰鬥中>【Reunion】戰鬥內新增10層，本幹員攻擊力+10%",
+    "desc": "<戰鬥中>【Reunion】戰鬥內新增10層，本幹員攻擊力+10%",
+    "eventTypeDesc": "作戰能力",
+    "_h": "fvfv3p"
+   },
+   "garrison_x_bf_char_4207_branch_01": {
+    "descRaw": "<休息整期結束時>使已啟動的【Ursus】【堅守】層數+1",
+    "desc": "<休息整期結束時>使已啟動的【Ursus】【堅守】層數+1",
+    "eventTypeDesc": "持續疊加",
+    "_h": "ststmz"
+   }
+  },
+  "tokens": {
+   "token_10066_closur_ourbase": {
+    "descRaw": "不攻擊，能夠阻擋兩個敵人，只能部署在召喚者攻擊範圍內",
+    "name": "指揮中心",
+    "desc": "不攻擊，能夠阻擋兩個敵人，只能部署在召喚者攻擊範圍內",
+    "variants": {
+     "chess_char_6_24_a": {
+      "trait": {
+       "descRaw": "不攻擊，能夠阻擋兩個敵人，只能部署在召喚者攻擊範圍內",
+       "desc": "不攻擊，能夠阻擋兩個敵人，只能部署在召喚者攻擊範圍內"
+      },
+      "skill": {
+       "name": "支援範圍"
+      },
+      "talents": [
+       {
+        "descRaw": "效果範圍隨可露希爾攜帶技能變化，範圍內的友方單位視為可露希爾的援軍",
+        "name": "廣域覆蓋",
+        "desc": "效果範圍隨可露希爾攜帶技能變化，範圍內的友方單位視為可露希爾的援軍"
+       }
+      ],
+      "bySkill": {
+       "0": {
+        "skill": {
+         "name": "支援範圍"
+        }
+       },
+       "1": {
+        "skill": {
+         "name": "支援範圍"
+        }
+       }
+      }
+     },
+     "chess_char_6_24_b": {
+      "trait": {
+       "descRaw": "不攻擊，能夠阻擋兩個敵人，只能部署在召喚者攻擊範圍內",
+       "desc": "不攻擊，能夠阻擋兩個敵人，只能部署在召喚者攻擊範圍內"
+      },
+      "skill": {
+       "name": "支援範圍"
+      },
+      "talents": [
+       {
+        "descRaw": "效果範圍隨可露希爾攜帶技能變化，範圍內的友方單位視為可露希爾的援軍",
+        "name": "廣域覆蓋",
+        "desc": "效果範圍隨可露希爾攜帶技能變化，範圍內的友方單位視為可露希爾的援軍"
+       }
+      ],
+      "bySkill": {
+       "0": {
+        "skill": {
+         "name": "支援範圍"
+        }
+       },
+       "1": {
+        "skill": {
+         "name": "支援範圍"
+        }
+       }
+      },
+      "byModule": {
+       "none": {
+        "trait": {
+         "descRaw": "不攻擊，能夠阻擋兩個敵人，只能部署在召喚者攻擊範圍內",
+         "desc": "不攻擊，能夠阻擋兩個敵人，只能部署在召喚者攻擊範圍內"
+        },
+        "talents": [
+         {
+          "descRaw": "效果範圍隨可露希爾攜帶技能變化，範圍內的友方單位視為可露希爾的援軍",
+          "name": "廣域覆蓋",
+          "desc": "效果範圍隨可露希爾攜帶技能變化，範圍內的友方單位視為可露希爾的援軍"
+         }
+        ]
+       }
+      }
+     }
+    },
+    "_h": "k6ilk6k6k6ntpxp7pxntntk6k6ntpxp7pxntntk6k6pxp7px"
+   }
+  }
+ }
+}

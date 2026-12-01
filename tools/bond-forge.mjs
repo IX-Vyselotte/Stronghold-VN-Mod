@@ -1,0 +1,623 @@
+#!/usr/bin/env node
+// tools/bond-forge.mjs — on-demand writer behind the browser Bond Forge.
+// It adds a small overlay of custom bonds to data/bonds.json (so the Operator Forge's /meta sees them
+// immediately), persists it in data/custom-bonds.json so `npm run build-data` cannot drop it, patches
+// the asset manifest for the icon, and writes one data/i18n/forge.<lang>.json per language.
+// Import-safe: no CLI side effects. All mutations are atomic, with a timestamped backup.
+
+import { readFile, readdir, writeFile, mkdir, rename, rm } from 'node:fs/promises';
+import { existsSync, readFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { buildRecordOverlay } from '../shared/i18nData.js';
+// [src: shared/plugins/limits.js PLUGIN_GAIN_COUNT_MAX] Safety cap on a single grant loop, not a game rule.
+import { PLUGIN_GAIN_COUNT_MAX } from '../shared/plugins/limits.js';
+
+export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const DATA = path.join(ROOT, 'data');
+const LANGS = ['vi', 'en', 'ja', 'ko', 'zh-TW'];
+const CUSTOM = path.join(DATA, 'custom-bonds.json');
+const BONDS = path.join(DATA, 'bonds.json');
+// Slugs use hyphens; bondId() turns them into underscores, so both appear in generated ids.
+const ID_RE = /^bond_x_bf_[a-z0-9][a-z0-9_-]{1,31}_one$/;
+const SLUG_RE = /^[a-z0-9][a-z0-9-]{1,31}$/;
+// [FORGE] Every written sale probability, including same-tier and fixed-tier operator rewards.
+const SALE_CHANCE_KINDS = new Set([
+  'sellCoinChance', 'sellItemChance', 'sellChessChance', 'sellFixedTierChance',
+]);
+
+const readJson = async (p, fallback) => {
+  try { return JSON.parse(await readFile(p, 'utf8')); }
+  catch (e) { if (e.code === 'ENOENT') return fallback; throw e; }
+};
+const writeJson = async (p, value, indent = 0) => {
+  await mkdir(path.dirname(p), { recursive: true });
+  const tmp = `${p}.tmp-${process.pid}`;
+  await writeFile(tmp, JSON.stringify(value, null, indent) + '\n');
+  await rename(tmp, p);
+};
+const uniq = (a) => [...new Set((Array.isArray(a) ? a : []).filter((x) => typeof x === 'string' && x))];
+const num = (v, d = null) => (Number.isFinite(Number(v)) && v !== '' && v != null ? Number(v) : d);
+/** Membership ids may come from the authored bond, the live bond and the Operator Forge overlay; keep all of them. */
+const mergedMembership = (records) => ({
+  members: uniq(records.flatMap((r) => (Array.isArray(r?.members) ? r.members : []))),
+  visibleMembers: uniq(records.flatMap((r) => (Array.isArray(r?.visibleMembers) ? r.visibleMembers : []))),
+});
+
+export const bondId = (slug) => `bond_x_bf_${String(slug).replaceAll('-', '_')}_one`;
+export const validSlug = (slug) => SLUG_RE.test(String(slug || ''));
+export const languages = () => [...LANGS];
+
+/** Read back the plain-language translations this tool wrote into the aggregate data overlays. */
+async function translationsFor(id, record, root = ROOT) {
+  const out = {};
+  for (const lang of LANGS) {
+    const file = path.join(root, 'data', 'i18n', `forge.${lang}.json`);
+    if (!existsSync(file)) continue;
+    const overlay = await readJson(file, {});
+    const name = overlay.names?.[record?.name] || (lang === 'vi' ? record?.name : '');
+    const desc = overlay.names?.[record?.desc] || overlay.names?.[record?.effectDesc]
+      || (lang === 'vi' ? (record?.desc || '') : '');
+    out[lang] = { name: String(name || ''), desc: String(desc || '') };
+  }
+  return out;
+}
+
+async function backupFiles(root, files) {
+  const backup = path.join(root, '.cache', 'bond-forge', 'backups', new Date().toISOString().replace(/[:.]/g, '-'));
+  await mkdir(backup, { recursive: true });
+  for (const [name, p] of Object.entries(files)) {
+    if (existsSync(p)) await writeFile(path.join(backup, `${name}.json`), await readFile(p));
+  }
+  return backup;
+}
+
+/** Everything the tool needs to render its initial state. */
+export async function listBonds({ root = ROOT } = {}) {
+  const [bonds, custom, tokens, manifest] = await Promise.all([
+    readJson(path.join(root, 'data', 'bonds.json'), {}),
+    readJson(path.join(root, 'data', 'custom-bonds.json'), {}),
+    readJson(path.join(root, 'data', 'tokens.json'), {}),
+    readJson(path.join(root, 'data', 'assets.json'), {}),
+  ]);
+  const list = Object.values(bonds).map((b) => ({
+    id: b.bondId, name: b.name || b.effectName || b.bondId,
+    type: b.bondType || null, core: !!b.isCore,
+    thresholds: Array.isArray(b.thresholds) ? b.thresholds : [],
+    custom: b.customForge === true,
+  })).sort((a, b) => String(a.id).localeCompare(String(b.id)));
+  // The custom list is a separate, editable catalogue; the flat `custom` id list stays for older callers.
+  const customList = await Promise.all(Object.entries(custom.bonds || {}).map(async ([id, b]) => ({
+    id, name: b.name || b.effectName || id,
+    slug: custom.entries?.[id]?.slug || String(id).replace(/^bond_x_bf_/, '').replace(/_one$/, '').replaceAll('_', '-'),
+    type: b.bondType || null, core: !!b.isCore,
+    thresholds: Array.isArray(b.thresholds) ? b.thresholds : [],
+    activationMode: b.maxCount != null ? 'exact' : 'upward',
+    appliedAt: custom.entries?.[id]?.appliedAt || null,
+    updatedAt: custom.entries?.[id]?.updatedAt || null,
+    icon: typeof manifest?.bonds?.[id] === 'string' ? manifest.bonds[id] : null,
+    i18n: await translationsFor(id, b, root),
+  })));
+  customList.sort((a, b) => String(a.id).localeCompare(String(b.id)));
+  // Only summons already in data/tokens.json can be spawned; never invent a token id.
+  const tokenList = Object.values(tokens).filter((t) => t && (t.tokenId || t.id))
+    .map((t) => ({ id: t.tokenId || t.id, name: t.name || t.tokenId || t.id }))
+    .sort((a, b) => String(a.id).localeCompare(String(b.id)));
+  return { bonds: list, custom: Object.keys(custom.bonds || {}), customList, tokens: tokenList };
+}
+
+/** Full record + authored translations for one forge bond, used by the Edit form. */
+export async function getBondForEdit(id, { root = ROOT } = {}) {
+  if (!ID_RE.test(String(id || ''))) throw Object.assign(new Error('invalid bond id'), { status: 400 });
+  const custom = await readJson(path.join(root, 'data', 'custom-bonds.json'), {});
+  const record = custom.bonds?.[id];
+  if (!record) throw Object.assign(new Error('bond was not made by the Bond Forge'), { status: 404 });
+  const manifest = await readJson(path.join(root, 'data', 'assets.json'), {});
+  return {
+    id, record,
+    icon: typeof manifest?.bonds?.[id] === 'string' ? manifest.bonds[id] : null,
+    i18n: await translationsFor(id, record, root),
+  };
+}
+
+/**
+ * Validate a form submission before any file is touched. Throws with `.status = 400`.
+ * Numbers all come from the author; nothing here invents a game value.
+ */
+export function validateSpec(spec = {}) {
+  const bad = (msg) => Object.assign(new Error(msg), { status: 400 });
+  const ownId = bondId(spec.slug);
+  let bondCatalog = null;
+  /** Layer targets must be ids already in the authoritative data, or this bond's own generated id. */
+  const knownBondId = (id) => {
+    if (typeof id !== 'string' || !id) return false;
+    if (id === ownId) return true;
+    if (!bondCatalog) {
+      try { bondCatalog = JSON.parse(readFileSync(path.join(DATA, 'bonds.json'), 'utf8')); }
+      catch { bondCatalog = {}; }
+    }
+    return !!bondCatalog[id];
+  };
+  /** Author-side values only: every listed number was written in the effect text, never inferred here. */
+  const checkEffects = (list) => {
+    for (const e of Array.isArray(list) ? list : []) {
+      if (!e || typeof e.kind !== 'string') throw bad('invalid forge effect');
+      // [FORGE] HP-loss / kill counters are Forge-only. The browser took every id from /meta (or generated this
+      // bond's own id); the server re-checks it against data/bonds.json before a record is written.
+      // [FORGE] Alliance-layer stat scaling is Forge-only; the step, percent/flat value and alliance ids were written
+      // in the author's sentence and re-checked here against the authoritative bond data before a record is saved.
+      if (e.kind === 'layerStat') {
+        if (!['current', 'permanent', 'round', 'battle'].includes(e.mode)) throw bad('invalid layer stat mode');
+        if (!Number.isInteger(num(e.step)) || num(e.step) <= 0) throw bad('layer stat step must be a positive integer');
+        if (!Array.isArray(e.stats) || !e.stats.length
+          || e.stats.some((s) => !['atk', 'hp', 'def', 'aspd'].includes(s))) throw bad('layer stat needs authored ATK / HP / DEF / ASPD stats');
+        if (!Number.isFinite(num(e.amount)) || num(e.amount) <= 0) throw bad('layer stat amount must be > 0');
+        if (typeof e.percent !== 'boolean') throw bad('layer stat percent must be authored');
+        if (e.percent && e.stats.includes('aspd')) throw bad('ASPD layer stat is a flat value, not a percentage');
+        if (!e.percent && e.stats.some((s) => s !== 'aspd')) throw bad('ATK / HP / DEF layer stats need percentages');
+        if (!Array.isArray(e.bondIds) || !e.bondIds.length) throw bad('layer stat needs an alliance id');
+        for (const id of e.bondIds) if (!knownBondId(id)) throw bad(`unknown alliance id ${id}`);
+        continue;
+      }
+      if (e.kind === 'skillLayer') {
+        if (!Number.isInteger(num(e.layerCount)) || num(e.layerCount) <= 0) throw bad('skill layer count must be a positive integer');
+        if (!Array.isArray(e.bondIds) || !e.bondIds.length) throw bad('skill layers need an alliance id');
+        for (const id of e.bondIds) if (!knownBondId(id)) throw bad(`unknown alliance id ${id}`);
+        continue;
+      }
+      if (e.kind === 'counter') {
+        if (!['hp_lost', 'kill'].includes(e.metric)) throw bad('invalid counter metric');
+        if (!Number.isInteger(num(e.count)) || num(e.count) <= 0) throw bad('counter step must be a positive integer');
+        if (!['stat', 'layer'].includes(e.target)) throw bad('invalid counter target');
+        if (e.idleExpire != null && (!Number.isFinite(num(e.idleExpire)) || num(e.idleExpire) <= 0)) {
+          throw bad('counter idle expiry must be a positive number');
+        }
+        if (e.target === 'stat') {
+          if (!Array.isArray(e.stats) || !e.stats.length
+            || e.stats.some((s) => !['atk', 'hp', 'def', 'aspd'].includes(s))) throw bad('counter needs authored ATK / HP / DEF / ASPD stats');
+          if (!Number.isFinite(num(e.amount)) || num(e.amount) <= 0) throw bad('counter amount must be > 0');
+          if (typeof e.percent !== 'boolean') throw bad('counter percent must be authored');
+          if (e.percent && e.stats.includes('aspd')) throw bad('ASPD counter is a flat value, not a percentage');
+          if (!e.percent && e.stats.some((s) => s !== 'aspd')) throw bad('ATK / HP / DEF counters need percentages');
+        } else {
+          if (e.idleExpire != null) throw bad('counter idle expiry applies to stats only');
+          if (!Number.isInteger(num(e.layerCount)) || num(e.layerCount) <= 0) throw bad('counter layer count must be a positive integer');
+          if (!Array.isArray(e.bondIds) || !e.bondIds.length) throw bad('counter layers need an alliance id');
+          for (const id of e.bondIds) if (!knownBondId(id)) throw bad(`unknown alliance id ${id}`);
+        }
+        continue;
+      }
+      if (e.amount != null && (!Number.isFinite(Number(e.amount)) || Number(e.amount) < 0)) throw bad('invalid forge effect amount');
+      // A minus sign the author wrote is a legitimate debuff/increase; only non-numbers are rejected.
+      for (const k of ['reduction', 'base', 'perLayer', 'bonus', 'ratio']) {
+        if (e[k] != null && !Number.isFinite(Number(e[k]))) throw bad(`invalid forge effect number ${k}`);
+      }
+      if (e.chance != null && (!Number.isFinite(Number(e.chance)) || Number(e.chance) < 0 || Number(e.chance) > 1)) throw bad('forge chance must be 0..1');
+      // [FORGE] Lifesteal: both percentages come from the author's text; the runtime caps their layer-scaled sum at 1.
+      if (e.kind === 'lifesteal') {
+        if (!Number.isFinite(num(e.ratio)) || num(e.ratio) < 0 || num(e.ratio) > 1) throw bad('lifesteal ratio must be 0..1');
+        if (!Number.isFinite(num(e.perLayer)) || num(e.perLayer) < 0 || num(e.perLayer) > 1) throw bad('lifesteal perLayer must be 0..1');
+      }
+      // [FORGE] Crit ("đòn tất sát") multiplies attack damage; the multiplier is authored, never inferred.
+      if (e.kind === 'crit') {
+        if (!Number.isFinite(num(e.mul)) || num(e.mul) <= 0) throw bad('crit multiplier must be > 0');
+        if (e.perLayerChance != null && (!Number.isFinite(num(e.perLayerChance)) || num(e.perLayerChance) < 0 || num(e.perLayerChance) > 1)) throw bad('crit perLayerChance must be 0..1');
+      }
+      // [FORGE] A per-layer stat chance keeps the authored chance and gain; neither is copied from game data.
+      if (e.kind === 'statChance') {
+        if (typeof e.stat !== 'string' || !e.stat) throw bad('stat chance needs a stat');
+        if (!Number.isFinite(num(e.amount)) || num(e.amount) <= 0) throw bad('stat chance amount must be > 0');
+        if (e.perLayerChance != null && (!Number.isFinite(num(e.perLayerChance)) || num(e.perLayerChance) < 0 || num(e.perLayerChance) > 1)) throw bad('stat chance perLayerChance must be 0..1');
+      }
+      // [FORGE] Periodic directional firestorm: [ASSUMED] user OK 2026-11-28 — no shipped bond record covers a
+      // periodic directional firestorm/heatwave. Every number, damage type and direction come from the authored
+      // sentence; damage scales by deployed alliance members' current ATK at each volley.
+      if (e.kind === 'firestorm') {
+        if (!Number.isFinite(num(e.duration)) || num(e.duration) <= 0) throw bad('firestorm duration must be > 0');
+        if (!Number.isFinite(num(e.interval)) || num(e.interval) <= 0) throw bad('firestorm interval must be > 0');
+        if (!Number.isFinite(num(e.atkScale)) || num(e.atkScale) <= 0) throw bad('firestorm atkScale must be > 0');
+        if (!['arts', 'phys', 'true', 'elemental'].includes(e.damageType)) throw bad('firestorm damageType is invalid');
+        if (e.damageType === 'elemental' && typeof e.element !== 'string') throw bad('firestorm elemental needs element');
+        if (!['deploy', 'RIGHT', 'LEFT', 'UP', 'DOWN'].includes(e.direction)) throw bad('firestorm direction is invalid');
+      }
+    }
+  };
+  let tokens = null;
+  const checkSummon = (summon) => {
+    if (!summon) return;
+    if (!/^token_[a-z0-9_]+$/.test(String(summon.tokenId || ''))) throw bad('summon needs a token_ id from data/tokens.json');
+    if (!tokens) {
+      try { tokens = JSON.parse(readFileSync(path.join(DATA, 'tokens.json'), 'utf8')); }
+      catch { tokens = {}; } // missing tokens means no valid summon
+    }
+    if (!tokens[summon.tokenId]) throw bad(`unknown summon token ${summon.tokenId}`);
+    if (!Number.isInteger(summon.count) || summon.count < 1 || summon.count > 16) throw bad('summon count must be 1..16');
+    if (!Number.isFinite(Number(summon.share)) || Number(summon.share) < 0 || Number(summon.share) > 10) throw bad('summon share must be 0..10');
+  };
+  // [FORGE] Non-combat milestones: no number is synthesised; both fields must have been written by the author.
+  const checkMeta = (list) => {
+    if (list == null) return;
+    if (!Array.isArray(list)) throw bad('invalid non-combat effects');
+    for (const e of list) {
+      if (!e || typeof e.kind !== 'string') throw bad('invalid non-combat effect kind');
+      const count = num(e.count);
+      if (!Number.isInteger(count) || count < 1 || count > PLUGIN_GAIN_COUNT_MAX) throw bad(`non-combat count must be 1..${PLUGIN_GAIN_COUNT_MAX}`);
+      // [FORGE] Sale chances have no layer milestone: `base + perLayer × layers`, both authored. The reward
+      // kind only decides which ctx helper grants it; a fixed operator tier is the number in the sentence.
+      if (SALE_CHANCE_KINDS.has(e.kind)) {
+        if (!Number.isFinite(num(e.baseChance)) || num(e.baseChance) < 0 || num(e.baseChance) > 1) throw bad('sale chance must be 0..1');
+        const per = e.perLayerChance == null ? 0 : num(e.perLayerChance);
+        if (!Number.isFinite(per) || per < 0 || per > 1) throw bad('sale chance per layer must be 0..1');
+        if (e.kind === 'sellFixedTierChance'
+          && (!Number.isInteger(num(e.tier)) || num(e.tier) <= 0)) throw bad('sale fixed tier must be a positive integer');
+        continue;
+      }
+      if (!['coin', 'randomItem', 'randomChess'].includes(e.kind)) throw bad('invalid non-combat effect kind');
+      // [src: docs/DATA.md BOND_LAYER_CAP] layers never exceed 999.
+      const layer = num(e.layer);
+      if (!Number.isInteger(layer) || layer < 1 || layer > 999) throw bad('non-combat layer must be 1..999');
+    }
+  };
+  if (!validSlug(spec.slug)) throw bad('invalid id: use 2-32 lowercase letters, digits or hyphens');
+  // [FORGE] `exact` is the Solo-shaped downward rule generalised to any author-chosen count:
+  // [src: data/bonds.json soloShip activeParamList ["1","2"] → thresholds [1], maxCount 1].
+  const activationMode = spec.activationMode === 'exact' ? 'exact' : 'upward';
+  const thresholds = (spec.thresholds || []).map((v) => num(v)).filter((v) => Number.isInteger(v) && v > 0);
+  if (activationMode === 'exact') {
+    if (thresholds.length !== 1) throw bad('exact mode needs exactly one activation count');
+  } else {
+    if (thresholds.length < 2 || thresholds.length > 16) throw bad('need 2..16 activation thresholds');
+    if (thresholds.some((v, i) => i && v <= thresholds[i - 1])) throw bad('thresholds must increase');
+  }
+  const countMode = ['BOARD', 'BOARD_AND_DECK', 'BOARD_ALL_CHESS'].includes(spec.countMode) ? spec.countMode : 'BOARD';
+  // The browser form sends both `name` and i18n.vi.name; accept either so API callers need not duplicate it.
+  const name = spec.i18n?.vi?.name || spec.name;
+  if (typeof name !== 'string' || !name.trim()) throw bad('name is required');
+  const effect = spec.effect && typeof spec.effect === 'object' ? spec.effect : {};
+  if (!effect.buffs || !effect.buffs.length) throw bad('effect could not be compiled — check the_description');
+  const forge = effect.customForgeEffects || {};
+  // [FORGE] Author-side tier selection. Absent keeps cumulative so legacy records are untouched; any other value is
+  // rejected instead of falling through to an invented rule.
+  if (forge.tierEffectMode != null && !['cumulative', 'highest'].includes(forge.tierEffectMode)) {
+    throw bad('tier effect mode must be cumulative or highest');
+  }
+  // Legacy (flat) records stay valid; tiered records additionally carry one payload per authored level.
+  checkEffects(forge.effects);
+  checkMeta(forge.meta);
+  checkSummon(forge.summon);
+  if (forge.summons != null && !Array.isArray(forge.summons)) throw bad('invalid summon list');
+  for (const s of forge.summons || []) checkSummon(s);
+  if (spec.levelClass != null && (!Number.isInteger(spec.levelClass) || spec.levelClass < 1
+      || spec.levelClass > 16 || spec.levelClass !== thresholds.length)) {
+    throw bad('level classification must match the activation thresholds');
+  }
+  if (spec.levelTexts != null && (!Array.isArray(spec.levelTexts) || spec.levelTexts.length !== thresholds.length)) {
+    throw bad('level text count must match the activation thresholds');
+  }
+  if (forge.tierEffects != null) {
+    if (!Array.isArray(forge.tierEffects) || forge.tierEffects.length !== thresholds.length) {
+      throw bad('level effect count must match the activation thresholds');
+    }
+    for (const [i, tier] of forge.tierEffects.entries()) {
+      if (!tier || typeof tier !== 'object') throw bad('invalid level effect');
+      if (tier.minTier !== i + 1) throw bad('level effects must be ordered from tier 1');
+      if (tier.threshold != null && tier.threshold !== thresholds[i]) throw bad('level threshold does not match activation thresholds');
+      if (tier.scope != null && !['members', 'field'].includes(tier.scope)) throw bad('level scope must be members or field');
+      if (tier.effectDesc != null && typeof tier.effectDesc !== 'string') throw bad('level effect description must be text');
+      checkEffects(tier.effects);
+      checkMeta(tier.meta);
+      checkSummon(tier.summon);
+    }
+  }
+  for (const lang of ['vi', 'en']) {
+    const e = spec.i18n?.[lang];
+    if (!e || typeof e.name !== 'string' || !e.name.trim()) throw bad(`${lang} name is required`);
+  }
+  for (const lang of LANGS) {
+    const e = spec.i18n?.[lang];
+    if (e && typeof e === 'object' && (typeof e.name !== 'string' || typeof e.desc !== 'string')) throw bad(`${lang} translation needs name and desc`);
+  }
+  return {
+    id: bondId(spec.slug), thresholds, countMode,
+    isCore: !!spec.isCore, bondType: spec.isCore ? 'SEASON' : 'REGULAR',
+    activationMode,
+    thresholdTemplate: activationMode === 'exact' ? 'count_threshold_downward' : 'count_threshold_upward',
+    maxCount: activationMode === 'exact' ? thresholds[0] : null,
+  };
+}
+
+/** Build the full data record from a validated spec and the current identifier range. */
+export function buildRecord(spec, validated, bonds, { identifier: keepIdentifier = null, preserve = null } = {}) {
+  const ids = Object.keys(bonds || {});
+  const identifier = keepIdentifier ?? 1 + ids.reduce((m, id) => Math.max(m, num(bonds[id]?.identifier, 0) || 0), 0);
+  // An edit replaces the authored effect, not the identifier or the memberships other tools appended.
+  const members = preserve
+    ? uniq([...(Array.isArray(spec.members) ? spec.members : []), ...(preserve.members || [])])
+    : uniq(Array.isArray(spec.members) ? spec.members : []);
+  const effect = spec.effect;
+  return {
+    bondId: validated.id,
+    name: spec.i18n.vi.name,
+    identifier,
+    isCore: validated.isCore,
+    bondType: validated.bondType,
+    powerIdList: [],
+    activeCount: validated.thresholds[0],
+    thresholds: validated.thresholds,
+    // [src: data/bonds.json yanShip.maxCount=null, soloShip.maxCount=1] exact mode is the Solo-shaped ceiling.
+    maxCount: validated.maxCount,
+    thresholdTemplate: validated.thresholdTemplate,
+    countMode: validated.countMode,
+    countsHand: validated.countMode === 'BOARD_AND_DECK',
+    countsGoldenOnly: validated.countMode === 'BOARD_ALL_CHESS',
+    activeType: 'BATTLE',
+    isActiveInDeck: false,
+    noStack: false,
+    // [src: data/bonds.json weight] 19 of the 23 shipped bonds use 10; the draft pool needs weight > 0
+    // (server/match/pool.js needs it before a bond can be offered).
+    weight: 10,
+    maxInactiveBondCount: -1,
+    layerMilestones: [],
+    desc: spec.i18n.vi.desc || '',
+    effectId: `bondforge_${validated.id}`,
+    effectName: spec.i18n.vi.name,
+    effectDesc: spec.i18n.vi.desc || spec.desc || '',
+    effectDescParams: effect.effectDescParams || [],
+    bb: effect.bb || {},
+    bbStr: {},
+    buffs: effect.buffs || [],
+    members,
+    // The Operator Forge fills this when it adds a chess piece; an edit keeps what the forge already appended.
+    visibleMembers: preserve ? uniq(preserve.visibleMembers || []) : [],
+    customForge: true,
+    // [FORGE] The author's level classification and review text are kept for later inspection; the structured
+    // `customForgeEffects` is what the runtime executes. Old records simply lack these two fields.
+    ...(spec.levelClass != null ? { levelClass: spec.levelClass } : {}),
+    ...(Array.isArray(spec.levelTexts) ? { levelTexts: spec.levelTexts } : {}),
+    // [FORGE] SP / summon actions are not official bb keys; custom.js reads them by this namespaced field.
+    customForgeEffects: effect.customForgeEffects || {},
+  };
+}
+
+function overlayFor(lang, record, i18n, root = ROOT, previous = null) {
+  const file = path.join(root, 'data', 'i18n', `forge.${lang}.json`);
+  return { lang, file, value: async () => {
+    const old = await readJson(file, { version: 1, lang, meta: { generator: 'tools/bond-forge.mjs' }, names: {}, files: {} });
+    // On an edit the old source strings belong to this same bond; drop them so a renamed bond cannot leave a stale
+    // translation behind for another record. A string shared with another bond is rebuilt by that bond's own write.
+    const stale = new Set([previous?.name, previous?.desc, previous?.effectDesc, previous?.effectName].filter(Boolean));
+    const names = {};
+    for (const [k, v] of Object.entries(old.names || {})) if (!stale.has(k)) names[k] = v;
+    const entry = i18n[lang];
+    if (entry?.name) names[record.name] = entry.name;
+    if (entry?.desc && record.desc) names[record.desc] = entry.desc;
+    if (record.effectDesc && entry?.desc) names[record.effectDesc] = entry.desc;
+    // data.lookup('bonds', id) reads files.bonds[id], not names: patch every text leaf of our record.
+    // buildRecordOverlay hashes the source strings (here the Vietnamese the author wrote), so a later
+    // edit to the record makes a stale overlay harmless rather than overwriting unrelated text.
+    const leaves = [];
+    if (entry?.name) {
+      leaves.push({ path: ['name'], zh: record.name, en: entry.name });
+      leaves.push({ path: ['effectName'], zh: record.effectName, en: entry.name });
+    }
+    if (entry?.desc) {
+      if (record.desc) leaves.push({ path: ['desc'], zh: record.desc, en: entry.desc });
+      if (record.effectDesc) leaves.push({ path: ['effectDesc'], zh: record.effectDesc, en: entry.desc });
+    }
+    const overlay = buildRecordOverlay(leaves);
+    const files = { ...(old.files || {}) };
+    if (files.bonds && previous) {
+      files.bonds = { ...files.bonds };
+      delete files.bonds[record.bondId];
+    }
+    if (overlay) {
+      files.bonds = { ...(files.bonds || {}), [record.bondId]: overlay };
+    }
+    return { ...old, version: 1, lang, meta: { generator: 'tools/bond-forge.mjs' }, names, files };
+  } };
+}
+
+/**
+ * Cache-busting icon path: the first 12 hex digits of the icon bytes' SHA-256 sit in the filename. An edit of the same
+ * format therefore gets a *new URL*, so neither the browser's immutable `/assets/~<hash>/…` cache nor an APK's staged
+ * copy can keep showing the old picture while the server's hash index catches up. `bond/<id>.<ext>` (no hash) is the
+ * legacy name; it stays readable and is removed when that bond is edited again.
+ * @param {string} id @param {Buffer} bytes @param {string} ext
+ */
+export function bondIconPath(id, bytes, ext) {
+  const hash = createHash('sha256').update(bytes).digest('hex').slice(0, 12);
+  return `bond/${id}.${hash}.${ext}`;
+}
+
+/** Remove every earlier icon file of one bond, keeping `keepRel` (the new or still-current one). */
+async function removeStaleBondIcons(id, keepRel, assetsDir) {
+  const dir = path.join(assetsDir, 'bond');
+  let names = [];
+  try { names = await readdir(dir); } catch (e) { if (e.code !== 'ENOENT') throw e; }
+  const keep = keepRel ? path.posix.basename(keepRel) : '';
+  for (const name of names) {
+    if (!name.startsWith(`${id}.`) || name === keep) continue;
+    if (!/\.(png|jpe?g|webp)$/.test(name) || name.includes('..')) continue;
+    await rm(path.join(dir, name), { force: true });
+  }
+}
+
+/** Validate and write one icon; returns the patched manifest bonds map and the written asset path. */
+async function writeBondIcon(icon, id, assetsDir, manifest) {
+  const bonds = { ...(manifest?.bonds || {}) };
+  if (!icon?.data) return { bonds, iconFiles: {}, rel: null };
+  const ext = /data:image\/(png|jpeg|webp)/.exec(String(icon.data))?.[1] === 'jpeg' ? 'jpg'
+    : (/data:image\/(png|webp)/.exec(String(icon.data))?.[1] || 'png');
+  const bytes = Buffer.from(String(icon.data).slice(String(icon.data).indexOf(',') + 1), 'base64');
+  if (!bytes.length || bytes.length > 4 * 1024 * 1024) throw Object.assign(new Error('icon must be 1 byte..4 MiB'), { status: 400 });
+  const magic = ext === 'png' ? bytes.subarray(0, 4).equals(Buffer.from([137, 80, 78, 71]))
+    : ext === 'webp' ? bytes.toString('ascii', 0, 4) === 'RIFF'
+      : bytes.subarray(0, 3).equals(Buffer.from([255, 216, 255]));
+  if (!magic) throw Object.assign(new Error('icon must be PNG / JPEG / WebP'), { status: 400 });
+  const rel = bondIconPath(id, bytes, ext);
+  const target = path.join(assetsDir, rel);
+  await mkdir(path.dirname(target), { recursive: true });
+  const tmp = `${target}.tmp-${process.pid}`;
+  await writeFile(tmp, bytes);
+  await rename(tmp, target);
+  bonds[id] = `/assets/${rel}`;
+  return { bonds, iconFiles: { [id]: `/assets/${rel}` }, rel };
+}
+
+/**
+ * Commit a bond. `icon` is `{name, data}` (a base64 data URL) or `{wiki: 'File:…', data}` after the
+ * server has fetched it. Returns the files written.
+ */
+export async function applyBond(spec, icon = null, { root = ROOT } = {}) {
+  const dataDir = path.join(root, 'data');
+  const assetsDir = path.join(root, 'public', 'assets');
+  const customFile = path.join(dataDir, 'custom-bonds.json');
+  const bondsFile = path.join(dataDir, 'bonds.json');
+  const manifestFile = path.join(dataDir, 'assets.json');
+  const [bonds, custom, manifest] = await Promise.all([
+    readJson(bondsFile, {}), readJson(customFile, {}), readJson(manifestFile, {}),
+  ]);
+  const validated = validateSpec(spec);
+  const record = buildRecord(spec, validated, bonds);
+  const backup = await backupFiles(root, { bonds: bondsFile, custom: customFile, assets: manifestFile });
+
+  const nextCustom = {
+    version: 1,
+    generatedBy: 'tools/bond-forge.mjs',
+    bonds: { ...(custom.bonds || {}), [validated.id]: record },
+    entries: {
+      ...(custom.entries || {}),
+      [validated.id]: { bondId: validated.id, slug: spec.slug, name: record.name, appliedAt: new Date().toISOString() },
+    },
+  };
+  const nextBonds = { ...(bonds || {}), [validated.id]: record };
+  const writtenIcon = await writeBondIcon(icon, validated.id, assetsDir, manifest);
+  const nextManifest = { ...(manifest || {}), bonds: writtenIcon.bonds };
+  const iconFiles = writtenIcon.iconFiles;
+  if (writtenIcon.rel) nextManifest.stats = { ...(manifest.stats || {}), bonds: Object.keys(writtenIcon.bonds).length };
+
+  const overlays = LANGS.map((lang) => overlayFor(lang, record, spec.i18n || {}, root));
+  const written = [];
+  await writeJson(bondsFile, nextBonds, 0); written.push('data/bonds.json');
+  await writeJson(customFile, nextCustom, 1); written.push('data/custom-bonds.json');
+  await writeJson(manifestFile, nextManifest, 0); written.push('data/assets.json');
+  for (const o of overlays) {
+    if (o.file.startsWith(root) && !existsSync(o.file)) {
+      // Create only languages the author actually filled; registry.js then advertises their overlay URL.
+      if (!spec.i18n?.[path.basename(o.file, '.json').replace('forge.', '')]) continue;
+    }
+    await writeJson(o.file, await o.value(), 1);
+    written.push(path.relative(root, o.file).replaceAll('\\', '/'));
+  }
+  return { id: validated.id, name: record.name, backup, files: written, icons: iconFiles };
+}
+
+/**
+ * Replace one forge bond in place. The slug (and therefore the bond id), identifier and live membership lists are
+ * stable: an edit changes the authored name, thresholds, effect and translations, not the key other records point at.
+ * The authored catalogue stays free of generated ids; the live record keeps them.
+ */
+export async function updateBond(id, spec, icon = null, { root = ROOT } = {}) {
+  if (!ID_RE.test(String(id || ''))) throw Object.assign(new Error('invalid bond id'), { status: 400 });
+  const dataDir = path.join(root, 'data');
+  const assetsDir = path.join(root, 'public', 'assets');
+  const customFile = path.join(dataDir, 'custom-bonds.json');
+  const bondsFile = path.join(dataDir, 'bonds.json');
+  const manifestFile = path.join(dataDir, 'assets.json');
+  const customOperatorsFile = path.join(dataDir, 'custom-operators.json');
+  const [bonds, custom, manifest, customOperators] = await Promise.all([
+    readJson(bondsFile, {}), readJson(customFile, {}), readJson(manifestFile, {}),
+    readJson(customOperatorsFile, {}),
+  ]);
+  const previous = custom.bonds?.[id];
+  if (!previous) throw Object.assign(new Error('bond was not made by the Bond Forge'), { status: 404 });
+  const validated = validateSpec(spec);
+  if (validated.id !== id) throw Object.assign(new Error('the bond id is stable; edit this bond in place'), { status: 400 });
+  const record = buildRecord(spec, validated, bonds, { identifier: previous.identifier, preserve: previous });
+  // The Operator Forge appends memberships to the live bond and its own overlay, not to the authored catalogue.
+  // Keep those ids in the live record, but leave the catalogue author-owned so a later operator removal can still
+  // delete them through the Operator Forge overlay instead of resurrecting them on a rebuild.
+  const liveRecord = { ...record, ...mergedMembership([record, bonds?.[id], customOperators?.bonds?.[id]]) };
+  const overlayFiles = Object.fromEntries(LANGS.map((lang) => [lang, path.join(dataDir, 'i18n', `forge.${lang}.json`)]));
+  const backup = await backupFiles(root, {
+    bonds: bondsFile, custom: customFile, assets: manifestFile, ...overlayFiles,
+  });
+
+  const nextCustom = {
+    ...custom,
+    version: custom.version || 1,
+    generatedBy: 'tools/bond-forge.mjs',
+    bonds: { ...(custom.bonds || {}), [id]: record },
+    entries: {
+      ...(custom.entries || {}),
+      [id]: { ...(custom.entries?.[id] || {}), bondId: id, slug: spec.slug, name: record.name, updatedAt: new Date().toISOString() },
+    },
+  };
+  const nextBonds = { ...(bonds || {}), [id]: liveRecord };
+  const writtenIcon = await writeBondIcon(icon, id, assetsDir, manifest);
+  const nextManifest = { ...(manifest || {}), bonds: writtenIcon.bonds };
+  if (writtenIcon.rel) nextManifest.stats = { ...(manifest.stats || {}), bonds: Object.keys(writtenIcon.bonds).length };
+  // The icon's name now carries its bytes' hash, so a changed picture is a new URL even with the same format.
+  // A blank icon field means no icon change: every existing file stays where it is.
+  if (writtenIcon.rel) await removeStaleBondIcons(id, writtenIcon.rel, assetsDir);
+
+  const overlays = LANGS.map((lang) => overlayFor(lang, record, spec.i18n || {}, root, previous));
+  const written = [];
+  await writeJson(bondsFile, nextBonds, 0); written.push('data/bonds.json');
+  await writeJson(customFile, nextCustom, 1); written.push('data/custom-bonds.json');
+  await writeJson(manifestFile, nextManifest, 0); written.push('data/assets.json');
+  for (const o of overlays) {
+    if (!existsSync(o.file) && (!spec.i18n?.[o.lang] || !spec.i18n[o.lang].name && !spec.i18n[o.lang].desc)) continue;
+    await writeJson(o.file, await o.value(), 1);
+    written.push(path.relative(root, o.file).replaceAll('\\', '/'));
+  }
+  return { id, name: record.name, backup, files: written, icons: writtenIcon.iconFiles, updated: true };
+}
+
+/** Remove a bond made by this tool (official bonds are never touched). */
+export async function deleteBond(id, { root = ROOT } = {}) {
+  if (!ID_RE.test(String(id || ''))) throw Object.assign(new Error('invalid bond id'), { status: 400 });
+  const dataDir = path.join(root, 'data');
+  const customFile = path.join(dataDir, 'custom-bonds.json');
+  const bondsFile = path.join(dataDir, 'bonds.json');
+  const manifestFile = path.join(dataDir, 'assets.json');
+  const [bonds, custom, manifest] = await Promise.all([
+    readJson(bondsFile, {}), readJson(customFile, {}), readJson(manifestFile, {}),
+  ]);
+  if (!custom.bonds?.[id]) throw Object.assign(new Error('bond was not made by the Bond Forge'), { status: 404 });
+  const record = custom.bonds[id];
+  const overlayFiles = Object.fromEntries(LANGS.map((lang) => [lang, path.join(dataDir, 'i18n', `forge.${lang}.json`)]));
+  const backup = await backupFiles(root, {
+    bonds: bondsFile, custom: customFile, assets: manifestFile, ...overlayFiles,
+  });
+  const nextBonds = { ...bonds };
+  delete nextBonds[id];
+  const nextCustom = { ...custom, bonds: { ...custom.bonds }, entries: { ...custom.entries } };
+  delete nextCustom.bonds[id]; delete nextCustom.entries[id];
+  const nextManifest = { ...manifest, bonds: { ...(manifest.bonds || {}) } };
+  delete nextManifest.bonds[id];
+  nextManifest.stats = { ...(manifest.stats || {}), bonds: Object.keys(nextManifest.bonds).length };
+  await Promise.all([
+    writeJson(bondsFile, nextBonds, 0), writeJson(customFile, nextCustom, 1), writeJson(manifestFile, nextManifest, 0),
+  ]);
+  // Drop this bond's translations too, so a later bond reusing a name cannot inherit a stale one.
+  const sourceTexts = new Set([record.name, record.desc, record.effectDesc, record.effectName].filter(Boolean));
+  for (const lang of LANGS) {
+    const file = path.join(dataDir, 'i18n', `forge.${lang}.json`);
+    if (!existsSync(file)) continue;
+    const old = await readJson(file, {});
+    const names = {};
+    for (const [k, v] of Object.entries(old.names || {})) if (!sourceTexts.has(k)) names[k] = v;
+    const files = { ...(old.files || {}) };
+    if (files.bonds) {
+      files.bonds = { ...files.bonds };
+      delete files.bonds[id];
+    }
+    await writeJson(file, { ...old, names, files }, 1);
+  }
+  await removeStaleBondIcons(id, null, path.join(root, 'public', 'assets'));
+  return { id, deleted: true, backup };
+}
+
+export default applyBond;

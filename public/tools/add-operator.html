@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Add Operator</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/css/components.css">
+<style>
+  :root { color-scheme: dark; --bg:#101513; --panel:#17201c; --line:#2c3a35; --ink:#dbe6e1; --dim:#8ea39a; --mint:#4ed8af; --warn:#e6b85c; --bad:#ff7a7a; }
+  * { box-sizing:border-box }
+  body { margin:0; min-height:100vh; background:var(--bg); color:var(--ink); font:14px/1.5 system-ui,"Noto Sans SC",sans-serif; }
+  header { padding:18px 24px; border-bottom:1px solid var(--line); display:flex; align-items:center; gap:16px; flex-wrap:wrap }
+  header h1 { margin:0; font-size:20px; letter-spacing:2px; color:var(--mint) }
+  header a { color:var(--dim); text-decoration:none; margin-left:auto; font-size:13px }
+  header a + a { margin-left:0 }
+  header a:hover { color:var(--mint) }
+  main { max-width:1180px; margin:0 auto; padding:22px; display:grid; grid-template-columns:minmax(320px,1fr) minmax(360px,1.1fr); gap:18px }
+  @media (max-width:860px) { main { grid-template-columns:1fr } }
+  .card { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:18px }
+  .card h2 { margin:0 0 14px; font-size:14px; letter-spacing:1px; text-transform:uppercase; color:var(--mint) }
+  label.field { display:block; margin-bottom:14px }
+  label.field > span { display:block; color:var(--dim); margin-bottom:5px; font-size:12px }
+   label.field.check { display:flex; align-items:center; gap:8px; margin-bottom:10px }
+   label.field.check > span { margin:0 }
+  input[type=text],input[type=number],select { width:100%; padding:8px 10px; border:1px solid var(--line); border-radius:6px; background:#0e1411; color:var(--ink); font:inherit }
+  input:focus,select:focus { outline:none; border-color:var(--mint) }
+  .row { display:flex; gap:10px }
+  .row > * { flex:1 }
+  button { border:1px solid var(--mint); background:transparent; color:var(--mint); border-radius:6px; padding:8px 14px; cursor:pointer; font:inherit; font-weight:600 }
+  button:hover:not(:disabled) { background:#1c3029 }
+  button:disabled { opacity:.35; cursor:not-allowed }
+  button.primary { background:var(--mint); color:#062019 }
+  .btnbar { display:flex; gap:10px; margin-top:6px; flex-wrap:wrap }
+  .suggest { border:1px solid var(--line); border-radius:6px; margin-top:-10px; margin-bottom:12px; max-height:170px; overflow:auto; display:none }
+  .suggest div { padding:6px 10px; cursor:pointer }
+  .suggest div:hover { background:#20362e }
+  details { border-top:1px solid var(--line); padding-top:10px; margin-top:10px }
+  summary { cursor:pointer; color:var(--dim); font-size:12px }
+  .authored-garrison { border-top:1px dashed var(--line); margin-top:12px; padding-top:10px }
+  .chips { display:flex; flex-wrap:wrap; gap:6px; margin-top:8px }
+  .chip { border:1px solid var(--line); border-radius:99px; padding:4px 10px; font-size:12px; cursor:pointer; user-select:none }
+  .chip.on { border-color:var(--mint); color:var(--mint); background:#183028 }
+  .preview { display:grid; gap:10px }
+  .kv { display:grid; grid-template-columns:120px 1fr; gap:8px; padding:8px 0; border-bottom:1px dashed var(--line) }
+  .kv:last-child { border-bottom:0 }
+  .kv b { color:var(--dim); font-weight:500; font-size:12px }
+  .pill { display:inline-block; padding:1px 7px; border-radius:99px; background:#20362e; color:var(--mint); font-size:11px; margin-left:6px }
+  .warn { color:var(--warn); font-size:12px; margin:6px 0 }
+  .err { color:var(--bad); font-size:12px; margin:6px 0; white-space:pre-wrap }
+  pre#log { background:#0b100e; border:1px solid var(--line); border-radius:6px; padding:10px; max-height:180px; overflow:auto; font:11px/1.5 ui-monospace,monospace; white-space:pre-wrap; color:var(--dim) }
+  .ok { color:var(--mint); padding:10px; border:1px solid var(--mint); border-radius:6px; margin-top:10px }
+  pre.attr-result { background:#0b100e; border:1px solid var(--line); border-radius:6px; padding:10px; max-height:240px; overflow:auto; font:11px/1.5 ui-monospace,monospace; white-space:pre-wrap; color:var(--ink); margin:8px 0 0 }
+   .apk-panel { border:1px solid var(--line); border-radius:6px; padding:10px; margin:10px 0 }
+  .apk-progress { border:1px solid var(--line); border-radius:6px; padding:10px; margin:10px 0 }
+  .apk-bar { height:6px; border-radius:99px; background:#0e1411; overflow:hidden; margin:6px 0 }
+  .apk-bar span { display:block; height:100%; width:0; background:var(--mint); transition:width .3s }
+  .apk-steps { margin:6px 0 0; color:var(--dim); font-size:11px; white-space:pre-wrap }
+  .muted { color:var(--dim); font-size:12px }
+  .card.wide { grid-column:1 / -1 }
+  .added { display:grid; gap:8px }
+  .added[hidden] { display:none }
+  .list-head { display:flex; align-items:baseline; gap:12px }
+  .list-head h2 { margin-bottom:14px }
+  button.list-toggle { padding:4px 10px; font-size:12px; margin-bottom:14px }
+  .added-row { display:flex; align-items:center; gap:12px; border:1px solid var(--line); border-radius:6px; padding:9px 11px; background:#121a16 }
+  .added-row .who { font-weight:600 }
+  .added-row .info { color:var(--dim); font-size:11px; flex:1 }
+  button.danger { border-color:var(--bad); color:var(--bad); padding:5px 10px; font-size:12px }
+  button.danger:hover:not(:disabled) { background:#351717 }
+  code { color:var(--ink); font-family:ui-monospace,monospace }
+</style>
+</head>
+<body>
+<header>
+  <h1 id="title" data-i18n="添加干员">Add Operator</h1>
+  <span class="muted" id="subtitle" data-i18n="从 arknights.wiki.gg 添加干员；生成数据并同步到游戏">Add operators from arknights.wiki.gg</span>
+  <label style="margin:0;width:auto"><span id="lang-l" data-i18n="语言">Language</span>
+    <select id="lang" style="width:auto"><option value="zh">中文</option><option value="vi">Tiếng Việt</option><option value="en">English</option><option value="ja">日本語</option><option value="ko">한국어</option><option value="zh-TW">繁體中文</option></select>
+  </label>
+  <a id="bond-link" href="/tools/add-bond.html" data-i18n="前往盟约工坊 →">Open Bond Forge →</a>
+  <a href="/" id="back" data-i18n="返回">←</a>
+</header>
+<main>
+  <section class="card">
+    <h2 id="source-h" data-i18n="1 · 来源与选项">1 · Source &amp; options</h2>
+    <label class="field"><span id="query-l" data-i18n="维基页面名称（可含括号、·、特殊字符）">Wiki page name</span>
+      <input id="query" type="text" autocomplete="off">
+    </label>
+    <div id="suggest" class="suggest"></div>
+    <div class="row">
+      <label class="field"><span id="tier-l" data-i18n="阶数">Tier</span><select id="tier"></select></label>
+      <label class="field"><span id="skill-l" data-i18n="技能">Skill</span><select id="skill"><option value=""></option></select></label>
+    </div>
+    <label class="field"><span id="module-l" data-i18n="模块">Module</span><select id="module"><option value=""></option></select></label>
+    <label class="field check"><input id="voices" type="checkbox"><span id="voices-l" data-i18n="从 arknights.wiki.gg 获取战斗语音（JP / CN / EN / KR）">Retrieve battle voice lines from arknights.wiki.gg (JP / CN / EN / KR)</span></label>
+    <label class="field"><span id="voice-lang-l" data-i18n="语音语言">Voice language</span><select id="voice-lang" disabled></select></label>
+    <label class="field check"><input id="voice-variety" type="checkbox" disabled><span id="voice-variety-l" data-i18n="战斗语音使用维基全部台词">Use every wiki dialogue line for battle voices</span></label>
+    <details>
+      <summary id="tribes-s" data-i18n="阵营羁绊（SEASON；可多选，留空自动推断）">Origin bonds</summary>
+      <div id="tribes" class="chips"></div>
+    </details>
+    <details>
+      <summary id="systems-s" data-i18n="效果羁绊（REGULAR；可多选，留空自动推断）">Effect bonds</summary>
+      <div id="systems" class="chips"></div>
+    </details>
+    <details>
+      <summary id="garrisons-s" data-i18n="驻守（可多选，留空自动）">Garrisons</summary>
+      <div class="authored-garrison">
+        <h3 id="attr-translate-h" data-i18n="属性翻译（只需越南语输入）">Attribute translation</h3>
+        <label class="field"><span id="attr-translate-l" data-i18n="越南语属性文本（每行一句）">Vietnamese text, one effect per line</span>
+          <textarea id="attr-translate-text" rows="4" placeholder="<When obtained> +5 Tầng cho Liên minh [Yan] (không cần các Liên minh đang hoạt động)"></textarea>
+        </label>
+        <p id="attr-translate-help" class="muted" data-i18n="按已有属性译文的写法输入；盟约名从已加载数据中识别，重名时请在下方选择。数字必须写在句子里。"></p>
+        <details id="attr-guide">
+          <summary id="attr-guide-s" data-i18n="属性写法索引（点开查看）">Attribute syntax index</summary>
+          <p id="attr-guide-general" data-i18n="每行写一句越南语：先写触发与计数，再写效果。所有数字与百分比都由作者写在句子里；盟约名只从已加载的数据中识别，手写 ID 不会被接受。"></p>
+          <p id="attr-guide-stat" data-i18n="HP 已损失 / 击倒敌人增加属性：Khi vào trận, mỗi N HP đã mất, Đặc vụ này nhận +P% ATK（或 HP / DEF）；换成 A ASPD 则写 +A ASPD，不加百分号。"></p>
+          <p id="attr-guide-layer" data-i18n="HP 已损失增加盟约层数：Khi vào trận, mỗi N HP đã mất, +L Tầng cho Liên minh [Tên] đang hoạt động。击倒敌人增加层数使用已有记录：Cứ mỗi E kẻ địch bị tiêu diệt, +L Tầng cho Liên minh [Tên] đang hoạt động。"></p>
+          <p id="attr-guide-layer-stat" data-i18n="按联盟层数增加属性：当前总层数写“Cứ mỗi N tầng Liên minh [Tên], Đặc vụ này nhận +P% ATK”；本回合新增层数只在本回合有效写“Sau mỗi vòng, mỗi N tầng Liên minh [Tên] được cộng thêm trong vòng này, ATK +P%”；新增层数永久累计写“Sau mỗi vòng, mỗi N tầng Liên minh [Tên] được cộng thêm vĩnh viễn, ATK +P%”；战斗内新增层数写“Khi vào trận, mỗi N tầng Liên minh [Tên] được cộng thêm trong trận, ATK +P%”。ATK / HP / DEF 用百分比，ASPD 写数值不加 %；新增层数的句子必须写明作用范围，没写会被拒绝。"></p>
+          <p id="attr-guide-shipped" data-i18n="更多有原版记录的写法：休整期结束时 +N Tầng cho Liên minh [Tên] đang hoạt động；&lt;In battle&gt; Khi kích hoạt kỹ năng / Khi kích hoạt kỹ năng lần đầu, +N Tầng cho Liên minh [Tên] đang hoạt động（只有“首次”才写每场上限，普通开启不写）；Tốc độ hồi SP +R/giây；&lt;When sold&gt; Nhận C lần Làm mới miễn phí 或 Nhận thêm C Tiền vào Giai đoạn nghỉ ngơi tiếp theo。数字都由作者写出，盟约名只从已加载数据中识别。"></p>
+          <p id="attr-guide-temp" data-i18n="临时增伤：在属性句末加“, tạm thời, huỷ bỏ sau khi không ở trạng thái giao tranh trong S giây”。造成或承受伤害会刷新计时；S 秒内都没有才移除增益并重置层数。临时只用于属性；“tạm thời”没有秒数会被拒绝。"></p>
+          <p id="attr-guide-rules" data-i18n="一行只写一个效果；属性只支持 ATK / HP / DEF 的百分比或 ASPD 数值；层数与百分比必须是正整数。未识别的句子、重名未选择、以及一行同时写属性和层数都会被拒绝。"></p>
+        </details>
+        <label class="field"><span id="garrison-alliance-l" data-i18n="关联盟约（仅从已加载的数据中选择）">Linked alliance (from loaded data)</span>
+          <select id="garrison-alliance"></select>
+        </label>
+        <div class="btnbar">
+          <button id="attr-translate" data-i18n="翻译">Translate</button>
+          <button id="attr-translate-use" data-i18n="填入驻守" disabled>Use result</button>
+        </div>
+        <pre id="attr-translate-result" class="attr-result" data-testid="attr-translate-result"></pre>
+      </div>
+      <div id="garrisons" class="chips"></div>
+    </details>
+    <div class="btnbar">
+      <button id="preview" class="primary" data-i18n="预览" data-testid="forge-preview">Preview</button>
+      <button id="apply" data-i18n="应用" data-testid="forge-apply" disabled>Apply</button>
+      <button id="cancel-edit" data-i18n="取消" data-testid="forge-cancel-edit" hidden>Cancel</button>
+      <button id="export-apk" data-i18n="导出并安装 APK" data-testid="forge-export-apk">Build &amp; install APK</button>
+      <button id="save-apk" data-i18n="保存 APK 到文件夹" data-testid="forge-save-apk" disabled>Lưu APK vào thư mục</button>
+    </div>
+    <div class="apk-panel">
+      <label class="field"><span id="apk-device-l" data-i18n="安装目标设备">Install target</span>
+        <select id="apk-device" data-testid="forge-apk-device"></select>
+      </label>
+      <div class="btnbar">
+        <button id="apk-refresh" data-i18n="刷新设备列表" data-testid="forge-apk-refresh">Refresh devices</button>
+        <label class="field check"><input id="apk-install" type="checkbox" checked data-testid="forge-apk-install">
+          <span id="apk-install-l" data-i18n="构建后自动安装到所选设备">Install on the selected device after export</span></label>
+      </div>
+      <p id="apk-device-status" class="muted"></p>
+    </div>
+    <div id="apk-progress" class="apk-progress" hidden>
+      <p id="apk-phase" class="muted"></p>
+      <div class="apk-bar"><span id="apk-bar"></span></div>
+      <p id="apk-eta" class="muted"></p>
+      <pre id="apk-steps" class="apk-steps"></pre>
+    </div>
+    <p id="apk-status" class="ok" hidden></p>
+    <p id="error" class="err"></p>
+    <pre id="log"></pre>
+  </section>
+
+  <section class="card">
+    <h2 id="result-h" data-i18n="2 · 预览结果">2 · Preview</h2>
+    <div id="result" class="preview"><p class="muted" id="result-empty" data-i18n="先选择干员再预览：工具会读取维基与官方数据、下载头像/立绘/Spine 并生成普通/精英卡牌。">Choose an operator and preview.</p></div>
+    <div id="done" class="ok" hidden></div>
+  </section>
+
+  <section class="card wide">
+    <div class="list-head">
+      <h2 id="added-h" data-i18n="3 · 已添加干员">3 · Added operators</h2>
+      <button id="added-toggle" type="button" class="list-toggle" data-testid="forge-added-toggle" aria-expanded="true"></button>
+    </div>
+    <label class="field"><span id="entry-filter-l" data-i18n="查找已添加干员">Find an added operator</span>
+      <input id="entry-filter" type="text" autocomplete="off" data-testid="forge-entry-filter">
+    </label>
+    <div id="added" class="added" data-testid="forge-added"></div>
+  </section>
+
+  <section class="card wide">
+    <div class="list-head">
+      <h2 id="shipped-h" data-i18n="4 · 官方干员（保留原 ID）">4 · Shipped operators (ids preserved)</h2>
+      <button id="shipped-toggle" type="button" class="list-toggle" data-testid="forge-shipped-toggle" aria-expanded="true"></button>
+    </div>
+    <label class="field"><span id="shipped-filter-l" data-i18n="查找官方干员">Find a shipped operator</span>
+      <input id="shipped-filter" type="text" autocomplete="off" data-testid="forge-shipped-filter">
+    </label>
+    <div id="shipped" class="added" data-testid="forge-shipped"></div>
+  </section>
+</main>
+<script type="module" src="./add-operator.js"></script>
+</body>
+</html>
