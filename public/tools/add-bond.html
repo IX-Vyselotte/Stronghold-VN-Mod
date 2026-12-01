@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bond Forge · 盟约工坊</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/css/components.css">
+<style>
+  :root { color-scheme:dark; --bg:#101513; --panel:#17201c; --line:#2c3a35; --ink:#dbe6e1; --dim:#8ea39a; --mint:#4ed8af; --warn:#e6b85c; --bad:#ff7a7a; }
+  * { box-sizing:border-box }
+  body { margin:0; min-height:100vh; background:var(--bg); color:var(--ink); font:14px/1.5 system-ui,"Noto Sans SC",sans-serif; }
+  header { padding:18px 24px; border-bottom:1px solid var(--line); display:flex; align-items:center; gap:16px; flex-wrap:wrap }
+  header h1 { margin:0; font-size:20px; letter-spacing:2px; color:var(--mint) }
+  header a { color:var(--dim); text-decoration:none; margin-left:auto; font-size:13px }
+  header a:hover { color:var(--mint) }
+  main { max-width:1180px; margin:0 auto; padding:22px; display:grid; grid-template-columns:minmax(320px,1fr) minmax(380px,1.1fr); gap:18px }
+  @media (max-width:860px) { main { grid-template-columns:1fr } }
+  .card { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:18px }
+  .card h2 { margin:0 0 14px; font-size:15px; color:var(--mint) }
+  label { display:block; margin:10px 0 4px; color:var(--dim); font-size:12px }
+  input,select,textarea { width:100%; background:#0f1714; color:var(--ink); border:1px solid var(--line); border-radius:6px; padding:8px 10px; font:inherit }
+  textarea { min-height:90px; resize:vertical }
+  .row { display:flex; gap:10px; align-items:end }
+  .row > * { flex:1 }
+  .actions { display:flex; gap:10px; flex-wrap:wrap; margin-top:16px }
+  button, .btn { background:#23342d; color:var(--ink); border:1px solid var(--line); border-radius:6px; padding:8px 14px; cursor:pointer; font:inherit }
+  button:hover, .btn:hover { border-color:var(--mint) }
+  button.primary { background:#1c483b; border-color:var(--mint) }
+  button:disabled { opacity:.5; cursor:not-allowed }
+  .drop { margin-top:8px; border:1px dashed var(--line); border-radius:8px; padding:16px; text-align:center; color:var(--dim) }
+  .drop.over { border-color:var(--mint); color:var(--mint) }
+  #icon-preview { max-width:96px; max-height:96px; display:block; margin:10px auto 0 }
+  pre { white-space:pre-wrap; word-break:break-word; background:#0f1714; border:1px solid var(--line); border-radius:6px; padding:10px; max-height:320px; overflow:auto; font:12px/1.45 ui-monospace,monospace }
+  #error { color:var(--bad); min-height:20px }
+  .muted { color:var(--dim) }
+  #log { white-space:pre-wrap; min-height:64px; max-height:220px; overflow:auto; margin-top:10px; color:var(--dim); font:12px/1.5 ui-monospace,monospace }
+  .list-head { display:flex; align-items:baseline; gap:12px }
+  .list-head h2 { margin-bottom:14px }
+  button.list-toggle { padding:5px 10px; font-size:12px; margin-bottom:14px }
+  #bond-list[hidden] { display:none }
+  .bond-row { display:flex; align-items:center; gap:8px; border:1px solid var(--line); border-radius:6px; padding:8px 10px; margin:6px 0; background:#121a16 }
+  .bond-row .name { font-weight:600 }
+  .bond-row .id { color:var(--dim); font-size:11px; flex:1; word-break:break-all }
+  .bond-row button { padding:5px 10px; font-size:12px }
+  .bond-row button.danger { border-color:var(--bad); color:var(--bad) }
+</style>
+</head>
+<body>
+<header>
+  <h1 id="title" data-i18n="盟约工坊">Bond Forge</h1>
+  <span class="muted" id="subtitle" data-i18n="制作自己的盟约，并在添加干员工具中选择它">Create a bond, then pick it in the Operator Forge</span>
+  <label style="margin:0;width:auto"><span data-i18n="语言">Language</span>
+    <select id="lang" style="width:auto"><option value="zh">中文</option><option value="vi">Tiếng Việt</option><option value="en">English</option><option value="ja">日本語</option><option value="ko">한국어</option><option value="zh-TW">繁體中文</option></select>
+  </label>
+  <a id="operator-link" href="/tools/add-operator.html" data-i18n="前往添加干员 →">Open Operator Forge →</a>
+</header>
+<main>
+  <section class="card">
+    <h2 data-i18n="1 · 基本信息">1 · Identity</h2>
+    <label for="slug" data-i18n="标识（小写字母/数字/-，2–32 字）">Slug (2–32 lowercase letters, digits or -)</label>
+    <input id="slug" placeholder="my-bond">
+    <div class="row">
+      <div><label for="name-vi" data-i18n="名称（越南语，必填）">Name (Vietnamese, required)</label><input id="name-vi"></div>
+      <div><label for="name-en" data-i18n="名称（英语，必填）">Name (English, required)</label><input id="name-en"></div>
+    </div>
+    <label for="desc-vi" data-i18n="描述（越南语）">Description (Vietnamese)</label>
+    <textarea id="desc-vi"></textarea>
+    <label for="desc-en" data-i18n="描述（英语）">Description (English)</label>
+    <textarea id="desc-en"></textarea>
+    <details><summary data-i18n="其他语言（可选）">Other languages (optional)</summary>
+      <div class="row">
+        <div><label for="name-ja">日本語</label><input id="name-ja"></div>
+        <div><label for="name-ko">한국어</label><input id="name-ko"></div>
+        <div><label for="name-zh-TW">繁體中文</label><input id="name-zh-TW"></div>
+      </div>
+      <div class="row">
+        <div><label for="desc-ja">日本語 · desc</label><textarea id="desc-ja"></textarea></div>
+        <div><label for="desc-ko">한국어 · desc</label><textarea id="desc-ko"></textarea></div>
+        <div><label for="desc-zh-TW">繁體中文 · desc</label><textarea id="desc-zh-TW"></textarea></div>
+      </div>
+    </details>
+
+    <h2 data-i18n="2 · 激活条件">2 · Activation</h2>
+    <div class="row">
+      <div><label for="activation-mode" data-i18n="激活方式">Activation mode</label><select id="activation-mode"><option value="upward" data-i18n="递增（达到人数逐级提升）">Upward tiers</option><option value="exact" data-i18n="恰好人数（Solo 式，超过即失效）">Exact count (Solo-style)</option></select></div>
+      <div><label for="exact-count" data-i18n="精确人数">Exact operators</label><input id="exact-count" type="number" min="1" value="1" disabled></div>
+      <div><label for="count-mode" data-i18n="计数方式">Count mode</label><select id="count-mode"><option value="BOARD">BOARD</option><option value="BOARD_AND_DECK">BOARD_AND_DECK</option><option value="BOARD_ALL_CHESS">BOARD_ALL_CHESS</option></select></div>
+    </div>
+    <div class="row">
+      <div><label for="basic" data-i18n="基础模式：干员数">Basic mode: operators</label><input id="basic" type="number" min="1" max="100" value="3"></div>
+      <div><label for="enhanced" data-i18n="增强模式：干员数">Enhanced mode: operators</label><input id="enhanced" type="number" min="2" max="100" value="6"></div>
+      <div><label for="tiers" data-i18n="所有级别人数（逗号分隔，2–16 级；例：3,6,9）">All tiers (comma separated, 2–16; e.g. 3,6,9)</label><input id="tiers" placeholder="3,6,9"></div>
+      <div><label for="level-count" data-i18n="盟约级数分类（决定下方字段数量）">Alliance level classification (sets the field count below)</label><select id="level-count"></select></div>
+      <div><label for="tier-effect-mode" data-i18n="等级效果生效方式">Tier effect mode</label><select id="tier-effect-mode"><option value="cumulative" data-i18n="累积所有已达等级">All reached levels (cumulative)</option><option value="highest" data-i18n="仅最高已达等级">Highest reached level only</option></select></div>
+    </div>
+    <label for="bond-type" data-i18n="盟约分类（SEASON / REGULAR）">Alliance classification</label>
+    <select id="bond-type">
+      <option value="REGULAR" data-i18n="附加盟约（Add-on Alliance，REGULAR）">Liên minh phụ thêm (Add-on Alliance, REGULAR)</option>
+      <option value="SEASON" data-i18n="核心盟约（Core Alliance，SEASON）">Liên minh cốt lõi (Core Alliance, SEASON)</option>
+    </select>
+    <label for="members" data-i18n="成员 charId（逗号分隔，可留空；添加干员时会补上）">Members (charId, comma separated; optional)</label>
+    <input id="members" placeholder="char_102_texas, char_101_sora">
+
+    <h2 data-i18n="3 · 效果文本 → 结构化代码">3 · Effect text → structured code</h2>
+    <p><a href="#effect-guide" data-i18n="效果写法索引 →">Effect syntax index →</a></p>
+    <p class="muted" data-i18n="每一级各有一对“战斗 / 非战斗”输入框；3,6,9 共三级，因此有 3 对字段。达到某级时，该级及之前各级的效果会累加。留空表示该级没有新增效果。">One combat / non-combat pair per alliance level: `3,6,9` has three levels and therefore three pairs. Reaching a level keeps that level and every lower one active. A blank pair adds no effect.</p>
+    <div id="level-effects"></div>
+    <label for="summon-token" data-i18n="召唤物（只在描述含“Triệu hồi”时使用；仅可选数据表中已有的 token）">Summon token (only used when the text says “Triệu hồi”; only tokens already in the data are offered)</label>
+    <select id="summon-token"><option value="" data-i18n="不选择">None</option></select>
+    <label for="counter-alliance" data-i18n="计数句里的同名盟约（仅从已加载数据中选择）">Ambiguous alliance in a counter line (choose only from loaded data)</label>
+    <select id="counter-alliance"><option value="" data-i18n="自动选择">Auto</option></select>
+    <details id="firestorm-fields">
+      <summary data-i18n="周期性火风暴属性（填写后可插入句子）">Periodic firestorm attributes (fill to insert a sentence)</summary>
+      <div class="row">
+        <div><label for="firestorm-duration" data-i18n="持续秒数">Duration (seconds)</label><input id="firestorm-duration" type="number" min="0" step="0.01" placeholder="36"></div>
+        <div><label for="firestorm-interval" data-i18n="重新召唤间隔（秒）">Re-summon after (seconds)</label><input id="firestorm-interval" type="number" min="0" step="0.01" placeholder="2.67"></div>
+        <div><label for="firestorm-atk" data-i18n="伤害：联盟角色 ATK 百分比">Damage (% ATK of alliance characters)</label><input id="firestorm-atk" type="number" min="0" step="0.01" placeholder="175"></div>
+      </div>
+      <div class="row">
+        <div><label for="firestorm-type" data-i18n="伤害类型">Damage type</label><select id="firestorm-type"><option value="arts" data-i18n="法术">Arts</option><option value="phys" data-i18n="物理">Physical</option><option value="true" data-i18n="真实">True</option><option value="elemental" data-i18n="元素灼燃">Elemental Burn</option></select></div>
+        <div><label for="firestorm-direction" data-i18n="方向 / 从哪一侧">Direction / from which side</label><select id="firestorm-direction"><option value="deploy" data-i18n="部署方向">Deployment direction</option><option value="RIGHT" data-i18n="从左到右">Left to right</option><option value="LEFT" data-i18n="从右到左">Right to left</option><option value="DOWN" data-i18n="从上到下">Top to bottom</option><option value="UP" data-i18n="从下到上">Bottom to top</option></select></div>
+        <div><label for="firestorm-level" data-i18n="插入到第几级战斗效果">Insert into combat level</label><select id="firestorm-level"></select></div>
+      </div>
+      <div class="actions"><button id="firestorm-insert" type="button" data-i18n="插入火风暴句子">Insert firestorm sentence</button></div>
+      <p class="muted" id="firestorm-preview"></p>
+    </details>
+    <div class="actions"><button id="compile" type="button" class="primary" data-i18n="Phiên dịch sang mã hiệu ứng">Phiên dịch sang mã hiệu ứng</button></div>
+    <p class="muted" data-i18n="战斗效果支持：ATK / DEF / HP / ASPD、RES、穿甲/穿抗、受伤/造成伤害、吸血（按伤害回血）、每层概率提升属性（Mỗi lớp có …% xác suất tăng …% ATK）、概率暴击（… đòn tất sát … ×N）、SP 回复 / SP 消耗、周期性火风暴（Bão lửa … kéo dài … giây, tái triệu hồi mỗi … giây, …% ATK của các đặc vụ thuộc Liên minh này, sát thương …, hướng …），以及数据表中的召唤物。非战斗效果支持：Mỗi N lớp nhận … tiền / vật phẩm cùng cấp cửa hàng / nhân vật cùng cấp cửa hàng，以及 Bán nhân vật có … xác suất nhận thêm … tiền / … vật phẩm cùng cấp cửa hàng / … nhân vật cùng cấp cửa hàng / … nhân vật cấp T. Mỗi lớp +…% xác suất 会提高每一条出售概率（100% 仍封顶）；“Mỗi lớp…” 表示每层；未识别的句子会列出而不猜测。">Combat: ATK / DEF / HP / ASPD, RES, DEF/RES ignore, damage taken/dealt, lifesteal (heal from damage dealt), per-layer chance to raise a stat, chance-based crit (×N), SP gain/cost, periodic firestorms (Bão lửa … kéo dài … giây, tái triệu hồi mỗi … giây, …% ATK của các đặc vụ thuộc Liên minh này, sát thương …, hướng …) and data tokens. Non-combat: “Mỗi N lớp nhận … tiền / vật phẩm cùng cấp cửa hàng / nhân vật cùng cấp cửa hàng” and “Bán nhân vật có … xác suất nhận thêm … tiền / … vật phẩm cùng cấp cửa hàng / … nhân vật cùng cấp cửa hàng / … nhân vật cấp T. Mỗi lớp +…% xác suất”. That last clause raises every sale chance (100% stays capped); “Mỗi lớp…” means per layer; unrecognised sentences are reported, never guessed.</p>
+    <details id="effect-guide">
+      <summary data-i18n="效果写法索引（点开查看）">Effect syntax index (expand)</summary>
+      <p><a href="#guide-general">1</a> · <a href="#guide-layer">2</a> · <a href="#guide-lifesteal">3</a> · <a href="#guide-coin">4</a> · <a href="#guide-shop">5</a> · <a href="#guide-summon">6</a> · <a href="#guide-sale">7</a> · <a href="#guide-saleitem">8</a> · <a href="#guide-statchance">9</a> · <a href="#guide-crit">10</a> · <a href="#guide-levels">11</a> · <a href="#guide-firestorm">12</a> · <a href="#guide-attr">13</a></p>
+      <h3 id="guide-general" data-i18n="1 · 一般规则">1 · General rules</h3>
+      <p data-i18n="每句用句点结束。作者写的 + / -（或 Giảm）会被保留；不会替你猜数字或符号。">End each sentence with a period. A written + / - (or Giảm) is kept; no number or sign is inferred.</p>
+      <h3 id="guide-layer" data-i18n="2 · 按层数递增">2 · Per layer</h3>
+      <p data-i18n="战斗效果里写 Mỗi lớp +0.9% ATK，表示每层再加 0.9% ATK（例：Tăng 30% ATK. Mỗi lớp +0.9% ATK）。">In the combat field, Mỗi lớp +0.9% ATK adds 0.9% ATK per layer (e.g. Tăng 30% ATK. Mỗi lớp +0.9% ATK).</p>
+      <h3 id="guide-lifesteal" data-i18n="3 · 吸血">3 · Lifesteal</h3>
+      <p data-i18n="战斗效果里写 Hút máu 20% theo sát thương gây ra，表示每次造成伤害后按实际伤害的 20% 回复自身生命；写 Mỗi lớp +1% 则每层再加 1%（例：Hút máu 20% theo sát thương gây ra. Mỗi lớp +1%.）。这是作者自定的工坊效果，数值不取自装备表；只有盟约激活且有干员在场时生效。">In the combat field, “Hút máu 20% theo sát thương gây ra” heals the dealer for 20% of the damage it actually deals; “Mỗi lớp +1%” adds 1% per layer (e.g. “Hút máu 20% theo sát thương gây ra. Mỗi lớp +1%.”). This is an author-written forge effect: its numbers are not taken from the equipment table. It runs only while the alliance is active and an operator is on the field.</p>
+      <h3 id="guide-coin" data-i18n="4 · 按层数获得资金">4 · Coins per layer milestone</h3>
+      <p data-i18n="非战斗效果里写 Mỗi 10 lớp nhận 2 tiền，表示每达到 10 层获得 2 资金；不需要干员在场。">In the non-combat field, Mỗi 10 lớp nhận 2 tiền grants 2 funds every 10 layers, with no operator on the field.</p>
+      <h3 id="guide-shop" data-i18n="5 · 同等级商店奖励">5 · Same-tier shop rewards</h3>
+      <p data-i18n="写 Mỗi 20 lớp nhận ngẫu nhiên 1 vật phẩm cùng cấp cửa hàng 或 … 1 nhân vật cùng cấp cửa hàng；等级取当前商店等级。写入的句子必须自带数字和“cùng cấp cửa hàng”。">Write Mỗi 20 lớp nhận ngẫu nhiên 1 vật phẩm cùng cấp cửa hàng, or … 1 nhân vật cùng cấp cửa hàng; the tier is the current shop level. The sentence must state its numbers and “cùng cấp cửa hàng”.</p>
+      <h3 id="guide-summon" data-i18n="6 · 召唤物">6 · Summons</h3>
+      <p data-i18n="召唤句必须写出已有的 token_ id（从下拉框选一个或自行填写数据表中的 id），例如 Triệu hồi token_10000_silent_healrb, số lượng 2, ATK/HP 30%。">A summon must name an existing token_ id (pick one from the dropdown or use an id from the data), e.g. Triệu hồi token_10000_silent_healrb, số lượng 2, ATK/HP 30%.</p>
+      <h3 id="guide-sale" data-i18n="7 · Bán nhân vật nhận thêm tiền theo xác suất">7 · Sell chance for extra coins</h3>
+      <p data-i18n="非战斗效果里写 Bán nhân vật có 10% xác suất nhận thêm 2 tiền. Mỗi lớp +1% xác suất，表示出售干员时有 10% 概率额外获得 2 资金，每层再把概率提高 1%（上限 100%）。同一句可用逗号列出多条奖励；Mỗi lớp +…% xác suất 会提高每条出售概率，不会加到吸血或普通属性百分比上。概率由作者写出，卡片按 {0:0%} 的编号自动填入数值，无需手填。">In the non-combat field, “Bán nhân vật có 10% xác suất nhận thêm 2 tiền. Mỗi lớp +1% xác suất” gives a 10% chance to gain 2 extra funds when you sell an operator, and adds 1% per layer (capped at 100%). One sentence can list several comma-separated rewards; the per-layer clause raises every sale chance and never a lifesteal or plain stat percentage. The author writes both percentages; the card fills the {0:0%} index automatically from the live layer count, so nothing is typed by hand.</p>
+      <h3 id="guide-saleitem" data-i18n="8 · Bán nhân vật nhận thêm vật phẩm theo xác suất">8 · Sell chance for same-tier items</h3>
+      <p data-i18n="bond_forge_sale_item_instruction">In the non-combat field, “Bán nhân vật có 15% xác suất nhận thêm 1 vật phẩm cùng cấp cửa hàng. Mỗi lớp +2% xác suất” gives a 15% chance to gain one random item of the current shop tier when you sell an operator, adding 2% per layer (capped at 100%). You can also write “50% nhận 1 nhân vật cùng cấp cửa hàng” (an operator of the current shop tier) or “1% nhận 1 nhân vật cấp 6” (that exact authored tier); every chance in the sentence grows with the per-layer clause. “cùng cấp cửa hàng” or a written fixed tier must be present or the sentence is not compiled; both percentages are authored and the card fills {0:0%} automatically.</p>
+      <h3 id="guide-statchance" data-i18n="9 · Mỗi lớp có xác suất tăng chỉ số">9 · Per-layer chance to raise a stat</h3>
+      <p data-i18n="战斗效果里写 Mỗi lớp có 20% xác suất tăng 5% ATK，表示每层独立掷一次 20% 概率，命中就永久保留 5% ATK；已掷过的层不会在刷新增益时重掷。ATK / DEF / HP / ASPD / RES / 穿甲 / 穿抗都可以写。概率写在 {0:0%}，每次命中的数值写在 {1:0%}，都由作者自定。">In the combat field, “Mỗi lớp có 20% xác suất tăng 5% ATK” rolls 20% once per layer and keeps the 5% ATK on a hit; layers already rolled are never re-rolled when the buff refreshes. ATK / DEF / HP / ASPD / RES / DEF ignore / RES ignore are supported. The chance fills {0:0%} and the gain fills {1:0%}, both authored.</p>
+      <h3 id="guide-crit" data-i18n="10 · Đòn tất sát（chí mạng）nhân sát thương">10 · Lethal strike (crit) damage multiplier</h3>
+      <p data-i18n="战斗效果里写 Có 25% xác suất ra đòn tất sát, gây 3 lần sát thương（或 gây ×3），表示每次普通攻击有 25% 概率把本次伤害乘以 3；倍数和概率都完全由作者写出，不取自游戏表。卡片按 {0:0%} 与 {1} 自动填入概率与倍数（编号以编译输出为准）。">In the combat field, “Có 25% xác suất ra đòn tất sát, gây 3 lần sát thương” (or “gây ×3”) gives each normal attack a 25% chance to deal 3× damage. Both the chance and the multiplier are authored, never copied from game data. The card fills them in {0:0%} and {1} (use the indices printed by the compiler).</p>
+      <h3 id="guide-levels" data-i18n="11 · 按盟约级别分别编写">11 · Write one pair per alliance level</h3>
+      <p data-i18n="在“所有级别人数”写下 3,6,9 会得到 3 组字段：第 1 组在达到 3 人时生效，第 2 组在达到 6 人时生效，第 3 组在达到 9 人时生效；到达第 3 级时，3 组效果一起生效（累加）。“盟约级数分类”只决定字段组数，必须与人数列表个数一致。每组的写法与上面 1–10 条完全相同；未识别的句子按组号列出，不会猜测。">Writing `3,6,9` in All tiers produces three field pairs: pair 1 applies at 3 operators, pair 2 at 6, pair 3 at 9; at tier 3 all three apply together (cumulative). The level-classification select only sets how many pairs exist and must match the tier list length. Each pair uses rules 1–10 above; unrecognised sentences are reported with their level number and never guessed.</p>
+      <h3 id="guide-firestorm" data-i18n="12 · 周期性火风暴 / 簇火">12 · Periodic firestorm / heatwave</h3>
+      <p data-i18n="战斗效果里可写一条周期性火风暴句：写明持续秒数、每隔几秒重新召唤、伤害为属于该联盟角色 ATK 的百分比、伤害类型（物理 / 法术 / 真实 / 元素灼燃）、以及方向（从部署方向 / 从左到右 / 从右到左 / 从上到下 / 从下到上）。示例：Bão lửa, kéo dài 36 giây, tái triệu hồi mỗi 2.67 giây, gây sát thương bằng 175% ATK của các đặc vụ thuộc Liên minh này, sát thương pháp, hướng triển khai. 所有数字、类型与方向都由作者写出，不从游戏数据推断。">In the combat field, write one periodic firestorm sentence with duration seconds, re-summon interval seconds, damage as X% ATK of characters belonging to this alliance, damage type (physical / arts / true / elemental burn), and direction (deployment direction / left to right / right to left / top to bottom / bottom to top). Example: Bão lửa, kéo dài 36 giây, tái triệu hồi mỗi 2.67 giây, gây sát thương bằng 175% ATK của các đặc vụ thuộc Liên minh này, sát thương pháp, hướng triển khai. All numbers, type and direction are authored; nothing is inferred from game data.</p>
+      <h3 id="guide-attr" data-i18n="13 · 属性 / 驻守计数（两个工坊通用）">13 · Attribute / garrison counters (both forges)</h3>
+      <p data-i18n="计数句现在可直接写在本页的战斗效果框里，两个工坊共用同一套写法；同名盟约用上方下拉框确定。">Counter sentences now work directly in this page’s combat field; both forges share the same wording. Use the dropdown above for a duplicate alliance name.</p>
+      <p id="operator-guide-link-wrap"><a id="operator-guide-link" href="/tools/add-operator.html" data-i18n="打开添加干员的属性写法 →">Open the Operator Forge attribute guide →</a></p>
+      <p data-i18n="每行写一句越南语：先写触发与计数，再写效果。所有数字与百分比都由作者写在句子里；盟约名只从已加载的数据中识别，手写 ID 不会被接受。"></p>
+      <p data-i18n="HP 已损失 / 击倒敌人增加属性：Khi vào trận, mỗi N HP đã mất, Đặc vụ này nhận +P% ATK（或 HP / DEF）；换成 A ASPD 则写 +A ASPD，不加百分号。"></p>
+      <p data-i18n="HP 已损失增加盟约层数：Khi vào trận, mỗi N HP đã mất, +L Tầng cho Liên minh [Tên] đang hoạt động。击倒敌人增加层数使用已有记录：Cứ mỗi E kẻ địch bị tiêu diệt, +L Tầng cho Liên minh [Tên] đang hoạt động。"></p>
+      <p data-i18n="按联盟层数增加属性：当前总层数写“Cứ mỗi N tầng Liên minh [Tên], Đặc vụ này nhận +P% ATK”；本回合新增层数只在本回合有效写“Sau mỗi vòng, mỗi N tầng Liên minh [Tên] được cộng thêm trong vòng này, ATK +P%”；新增层数永久累计写“Sau mỗi vòng, mỗi N tầng Liên minh [Tên] được cộng thêm vĩnh viễn, ATK +P%”；战斗内新增层数写“Khi vào trận, mỗi N tầng Liên minh [Tên] được cộng thêm trong trận, ATK +P%”。ATK / HP / DEF 用百分比，ASPD 写数值不加 %；新增层数的句子必须写明作用范围，没写会被拒绝。"></p>
+      <p data-i18n="更多有原版记录的写法：休整期结束时 +N Tầng cho Liên minh [Tên] đang hoạt động；&lt;In battle&gt; Khi kích hoạt kỹ năng / Khi kích hoạt kỹ năng lần đầu, +N Tầng cho Liên minh [Tên] đang hoạt động（只有“首次”才写每场上限，普通开启不写）；Tốc độ hồi SP +R/giây；&lt;When sold&gt; Nhận C lần Làm mới miễn phí 或 Nhận thêm C Tiền vào Giai đoạn nghỉ ngơi tiếp theo。数字都由作者写出，盟约名只从已加载数据中识别。"></p>
+      <p data-i18n="这些驻守属性写法只适用于添加干员的工坊；盟约工坊只使用上面两套共用计数写法。"></p>
+      <p data-i18n="临时增伤：在属性句末加“, tạm thời, huỷ bỏ sau khi không ở trạng thái giao tranh trong S giây”。造成或承受伤害会刷新计时；S 秒内都没有才移除增益并重置层数。临时只用于属性；“tạm thời”没有秒数会被拒绝。"></p>
+      <p data-i18n="一行只写一个效果；属性只支持 ATK / HP / DEF 的百分比或 ASPD 数值；层数与百分比必须是正整数。未识别的句子、重名未选择、以及一行同时写属性和层数都会被拒绝。"></p>
+          <h3 id="guide-skill-layer">14 · Skill-triggered alliance layers</h3>
+      <p>Mỗi khi nhân vật thuộc liên minh kích hoạt kĩ năng, tăng N tầng liên minh. N phải là số nguyên dương do người dùng tự điền; liên minh được lấy từ tên trong dữ liệu hoặc liên minh đang tạo.</p>
+</details>
+    <pre id="compiled" data-i18n="尚未翻译。">Nothing compiled yet.</pre>
+  </section>
+
+  <section class="card">
+    <h2 data-i18n="4 · 图标">4 · Icon</h2>
+    <div id="drop" class="drop" data-i18n="把 PNG / JPEG / WebP 拖到这里，或点击选择">Drop a PNG / JPEG / WebP here, or click to choose</div>
+    <input id="file" type="file" accept=".png,.jpg,.jpeg,.webp" hidden>
+    <img id="icon-preview" alt="">
+    <label for="wiki-file" data-i18n="或从 arknights.wiki.gg 取图：输入 File:… 页面名">Or fetch from arknights.wiki.gg: enter a File:… page name</label>
+    <div class="row"><input id="wiki-file" placeholder="File:Example icon.png"><button id="wiki-icon" type="button" data-i18n="从维基获取">Fetch icon</button></div>
+
+    <h2 data-i18n="5 · 写入 / 检查">5 · Apply / check</h2>
+    <div class="actions">
+      <button id="preview" type="button" data-i18n="预览记录">Preview record</button>
+      <button id="apply" type="button" class="primary" data-i18n="创建盟约">Create bond</button>
+      <button id="cancel-edit" type="button" data-i18n="取消编辑" hidden>Cancel edit</button>
+      <button id="remove" type="button" data-i18n="删除我的盟约">Delete my bond</button>
+    </div>
+    <div class="list-head">
+      <h2 data-i18n="我的盟约">My alliances</h2>
+      <button id="bond-list-toggle" type="button" class="list-toggle" data-testid="bond-list-toggle" aria-expanded="true"></button>
+    </div>
+    <p class="muted" data-i18n="这里只列出本工具创建的盟约；编辑会保留标识与成员，删除会移除记录与图标。">Only bonds made by this tool appear here; editing keeps the id and members, deleting removes the record and icon.</p>
+    <div id="bond-list" data-testid="bond-list"></div>
+    <p id="error"></p>
+    <h2 data-i18n="输出">Output</h2>
+    <pre id="result" data-i18n="尚未写入。">Nothing written yet.</pre>
+    <div id="log"></div>
+  </section>
+</main>
+<script type="module" src="./add-bond.js"></script>
+</body>
+</html>

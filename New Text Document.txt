@@ -1,0 +1,1 @@
+curl http://localhost:20128/v1/chat/completions \ -H "Content-Type: application/json" \ -H "Authorization: Bearer sk-e1c36387320e0fc1-mf9htk-321469d9" \ -d '{  "model": "A9", "messages": [{"rol ": "user", "content": "Hello"}] }'

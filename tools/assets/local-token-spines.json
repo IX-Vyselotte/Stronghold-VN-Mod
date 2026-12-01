@@ -1,0 +1,3428 @@
+{
+  "about": "Spine metadata of the token (summon) models only the local client has (tools/local-extract/extract.py TOKEN_SPINES); data/assets.json tokens[id].spineLocal. Written by node tools/fetch-assets.mjs --local-spines (docs/ASSETS.md \"Token models from the local client\").",
+  "models": {
+    "token_10002_kalts_mon3tr": {
+      "skel": "token_10002_kalts_mon3tr.skel",
+      "atlas": "token_10002_kalts_mon3tr.atlas",
+      "textures": [
+        "token_10002_kalts_mon3tr.png"
+      ],
+      "pma": false,
+      "anims": {
+        "idle": "Idle",
+        "deploy": "Start",
+        "attack": {
+          "begin": null,
+          "loop": "Attack",
+          "end": null
+        },
+        "attackDown": null,
+        "skill": {
+          "begin": null,
+          "loop": "Skill",
+          "end": null,
+          "index": 0,
+          "idle": null
+        },
+        "die": "Die",
+        "move": null,
+        "stun": null
+      },
+      "animations": {
+        "Attack": 0.933,
+        "Default": 0,
+        "Die": 1,
+        "Idle": 1.333,
+        "Skill": 1,
+        "Skill_2": 1.267,
+        "Start": 1.667
+      },
+      "events": [
+        "OnAttack",
+        "OnStart"
+      ],
+      "hits": {
+        "Attack": [
+          0.233
+        ],
+        "Skill": [
+          0.367
+        ],
+        "Skill_2": [
+          0.667
+        ]
+      },
+      "bounds": {
+        "x": -518.63,
+        "y": 13.1,
+        "width": 744.033,
+        "height": 561.75
+      },
+      "extents": {
+        "Attack": [
+          -303,
+          -600,
+          557,
+          -30
+        ],
+        "Default": [
+          -238,
+          -551,
+          228,
+          -61
+        ],
+        "Die": [
+          -375,
+          -599,
+          255,
+          29
+        ],
+        "Idle": [
+          -243,
+          -573,
+          239,
+          -56
+        ],
+        "Skill": [
+          -523,
+          -707,
+          505,
+          -30
+        ],
+        "Skill_2": [
+          -413,
+          -734,
+          352,
+          35
+        ],
+        "Start": [
+          -411,
+          -671,
+          361,
+          27
+        ]
+      }
+    },
+    "token_10003_cgbird_bird": {
+      "skel": "token_10003_cgbird_bird.skel",
+      "atlas": "token_10003_cgbird_bird.atlas",
+      "textures": [
+        "token_10003_cgbird_bird.png"
+      ],
+      "pma": false,
+      "anims": {
+        "idle": "Idle",
+        "deploy": "Start",
+        "attack": {
+          "begin": null,
+          "loop": "Idle",
+          "end": null,
+          "via": "idle"
+        },
+        "attackDown": null,
+        "skill": {
+          "begin": null,
+          "loop": "Idle",
+          "end": null,
+          "via": "attack",
+          "index": 0,
+          "idle": null
+        },
+        "die": null,
+        "move": null,
+        "stun": null
+      },
+      "animations": {
+        "Default": 0,
+        "Idle": 0,
+        "Start": 1.333
+      },
+      "events": [],
+      "hits": {},
+      "bounds": {
+        "x": -234.162,
+        "y": -25.869,
+        "width": 383.475,
+        "height": 357
+      },
+      "extents": {
+        "Default": [
+          -102,
+          -332,
+          100,
+          26
+        ],
+        "Idle": [
+          -150,
+          -320,
+          150,
+          25
+        ],
+        "Start": [
+          -494,
+          -2578,
+          483,
+          33
+        ]
+      }
+    },
+    "token_10005_mgllan_drone1": {
+      "skel": "token_10005_mgllan_drone1.skel",
+      "atlas": "token_10005_mgllan_drone1.atlas",
+      "textures": [
+        "token_10005_mgllan_drone1.png"
+      ],
+      "pma": false,
+      "anims": {
+        "idle": "Idle",
+        "deploy": "Start",
+        "attack": {
+          "begin": null,
+          "loop": "Idle",
+          "end": null,
+          "via": "idle"
+        },
+        "attackDown": null,
+        "skill": {
+          "begin": null,
+          "loop": "Idle",
+          "end": null,
+          "via": "attack",
+          "index": 0,
+          "idle": null
+        },
+        "die": "Die",
+        "move": null,
+        "stun": null
+      },
+      "animations": {
+        "Default": 0,
+        "Die": 0.5,
+        "Idle": 1,
+        "Start": 0.5
+      },
+      "events": [
+        "OnAttack",
+        "OnStart"
+      ],
+      "hits": {},
+      "bounds": {
+        "x": -104.293,
+        "y": 224.984,
+        "width": 202.5,
+        "height": 226.25
+      },
+      "extents": {
+        "Default": [
+          -105,
+          -452,
+          99,
+          -224
+        ],
+        "Die": [
+          -105,
+          -546,
+          99,
+          -187
+        ],
+        "Idle": [
+          -105,
+          -452,
+          99,
+          -199
+        ],
+        "Start": [
+          -105,
+          -608,
+          99,
+          -180
+        ]
+      }
+    },
+    "token_10005_mgllan_drone2": {
+      "skel": "token_10005_mgllan_drone2.skel",
+      "atlas": "token_10005_mgllan_drone2.atlas",
+      "textures": [
+        "token_10005_mgllan_drone2.png"
+      ],
+      "pma": false,
+      "anims": {
+        "idle": "Idle",
+        "deploy": "Start",
+        "attack": {
+          "begin": null,
+          "loop": "Attack",
+          "end": null
+        },
+        "attackDown": null,
+        "skill": {
+          "begin": null,
+          "loop": "Attack",
+          "end": null,
+          "via": "attack",
+          "index": 0,
+          "idle": null
+        },
+        "die": "Die",
+        "move": null,
+        "stun": null
+      },
+      "animations": {
+        "Attack": 1,
+        "Default": 0,
+        "Die": 0.5,
+        "Idle": 1,
+        "Start": 0.5
+      },
+      "events": [
+        "OnAttack",
+        "OnStart"
+      ],
+      "hits": {
+        "Attack": [
+          0.233
+        ]
+      },
+      "bounds": {
+        "x": -81.215,
+        "y": 219.873,
+        "width": 162,
+        "height": 178.816
+      },
+      "extents": {
+        "Attack": [
+          -87,
+          -425,
+          84,
+          -193
+        ],
+        "Default": [
+          -82,
+          -399,
+          81,
+          -225
+        ],
+        "Die": [
+          -82,
+          -493,
+          81,
+          -187
+        ],
+        "Idle": [
+          -82,
+          -399,
+          81,
+          -200
+        ],
+        "Start": [
+          -82,
+          -556,
+          81,
+          -180
+        ]
+      }
+    },
+    "token_10005_mgllan_drone3": {
+      "skel": "token_10005_mgllan_drone3.skel",
+      "atlas": "token_10005_mgllan_drone3.atlas",
+      "textures": [
+        "token_10005_mgllan_drone3.png"
+      ],
+      "pma": false,
+      "anims": {
+        "idle": "Idle",
+        "deploy": "Start",
+        "attack": {
+          "begin": null,
+          "loop": "Attack",
+          "end": null
+        },
+        "attackDown": null,
+        "skill": {
+          "begin": null,
+          "loop": "Attack",
+          "end": null,
+          "via": "attack",
+          "index": 0,
+          "idle": null
+        },
+        "die": "Die",
+        "move": null,
+        "stun": null
+      },
+      "animations": {
+        "Attack": 1,
+        "Default": 0,
+        "Die": 0.5,
+        "Idle": 1,
+        "Start": 0.5
+      },
+      "events": [
+        "OnAttack",
+        "OnStart"
+      ],
+      "hits": {
+        "Attack": [
+          0.7
+        ]
+      },
+      "bounds": {
+        "x": -82.282,
+        "y": 221.906,
+        "width": 162,
+        "height": 182.115
+      },
+      "extents": {
+        "Attack": [
+          -141,
+          -461,
+          126,
+          -174
+        ],
+        "Default": [
+          -83,
+          -405,
+          80,
+          -221
+        ],
+        "Die": [
+          -83,
+          -499,
+          80,
+          -184
+        ],
+        "Idle": [
+          -83,
+          -405,
+          80,
+          -196
+        ],
+        "Start": [
+          -83,
+          -561,
+          80,
+          -177
+        ]
+      }
+    },
+    "token_10007_phatom_twin": {
+      "skel": "token_10007_phatom_twin.skel",
+      "atlas": "token_10007_phatom_twin.atlas",
+      "textures": [
+        "token_10007_phatom_twin.png"
+      ],
+      "pma": false,
+      "anims": {
+        "idle": "Idle",
+        "deploy": "Start",
+        "attack": {
+          "begin": null,
+          "loop": "Attack",
+          "end": null
+        },
+        "attackDown": null,
+        "skill": {
+          "begin": null,
+          "loop": "Skill",
+          "end": null,
+          "index": 0,
+          "idle": null
+        },
+        "die": "Die",
+        "move": null,
+        "stun": null
+      },
+      "animations": {
+        "Attack": 0.867,
+        "Attack_2": 0.9,
+        "Default": 0,
+        "Die": 1,
+        "Idle": 3,
+        "Skill": 1,
+        "Start": 1
+      },
+      "events": [
+        "OnAttack",
+        "OnStart"
+      ],
+      "hits": {
+        "Attack": [
+          0.267
+        ],
+        "Attack_2": [
+          0.4
+        ],
+        "Skill": [
+          0.433
+        ]
+      },
+      "bounds": null,
+      "extents": {
+        "Attack": [
+          -236,
+          -370,
+          251,
+          39
+        ],
+        "Attack_2": [
+          -196,
+          -374,
+          241,
+          75
+        ],
+        "Default": [
+          -187,
+          -370,
+          119,
+          4
+        ],
+        "Die": [
+          -222,
+          -372,
+          239,
+          55
+        ],
+        "Idle": [
+          -195,
+          -370,
+          127,
+          4
+        ],
+        "Skill": [
+          -216,
+          -938,
+          265,
+          72
+        ],
+        "Start": [
+          -255,
+          -1570,
+          207,
+          48
+        ]
+      }
+    },
+    "token_10008_cqbw_box": {
+      "skel": "token_10008_cqbw_box.skel",
+      "atlas": "token_10008_cqbw_box.atlas",
+      "textures": [
+        "token_10008_cqbw_box.png"
+      ],
+      "pma": false,
+      "anims": {
+        "idle": "Idle",
+        "deploy": "Start",
+        "attack": {
+          "begin": null,
+          "loop": "Attack",
+          "end": null
+        },
+        "attackDown": null,
+        "skill": {
+          "begin": null,
+          "loop": "Attack",
+          "end": null,
+          "via": "attack",
+          "index": 0,
+          "idle": null
+        },
+        "die": "Die",
+        "move": null,
+        "stun": null
+      },
+      "animations": {
+        "Attack": 1.5,
+        "Default": 0,
+        "Die": 0.167,
+        "Idle": 0,
+        "Start": 0.5
+      },
+      "events": [
+        "OnAttack",
+        "OnStart"
+      ],
+      "hits": {
+        "Attack": [
+          1.5
+        ]
+      },
+      "bounds": {
+        "x": -44.388,
+        "y": -3.048,
+        "width": 88.2,
+        "height": 92.4
+      },
+      "extents": {
+        "Attack": [
+          -55,
+          -96,
+          51,
+          4
+        ],
+        "Default": [
+          -45,
+          -90,
+          44,
+          4
+        ],
+        "Die": [
+          -44,
+          -89,
+          44,
+          4
+        ],
+        "Idle": [
+          -45,
+          -90,
+          44,
+          4
+        ],
+        "Start": [
+          -45,
+          -90,
+          44,
+          4
+        ]
+      }
+    },
+    "token_10009_weedy_cannon": {
+      "skel": "token_10009_weedy_cannon.skel",
+      "atlas": "token_10009_weedy_cannon.atlas",
+      "textures": [
+        "token_10009_weedy_cannon.png"
+      ],
+      "pma": false,
+      "anims": {
+        "idle": "Idle",
+        "deploy": "Start",
+        "attack": {
+          "begin": "Attack_Begin",
+          "loop": "Attack_Loop",
+          "end": "Attack_End"
+        },
+        "attackDown": {
+          "begin": "Attack_Down_Begin",
+          "loop": "Attack_Down_Loop",
+          "end": "Attack_Down_End"
+        },
+        "skill": {
+          "begin": null,
+          "loop": "Skill",
+          "end": null,
+          "index": 0,
+          "idle": null
+        },
+        "die": null,
+        "move": null,
+        "stun": null
+      },
+      "animations": {
+        "Attack_Begin": 0.167,
+        "Attack_Down_Begin": 0.167,
+        "Attack_Down_End": 0.167,
+        "Attack_Down_Loop": 3.967,
+        "Attack_End": 0.167,
+        "Attack_Loop": 3.967,
+        "Default": 0,
+        "Idle": 5.4,
+        "Skill": 0.867,
+        "Skill_Down": 0.867,
+        "Start": 1
+      },
+      "events": [
+        "OnAttack",
+        "OnStart"
+      ],
+      "hits": {
+        "Attack_Down_Loop": [
+          0.033
+        ],
+        "Attack_Loop": [
+          0.033
+        ],
+        "Skill": [
+          0.333
+        ],
+        "Skill_Down": [
+          0.333
+        ],
+        "Start": [
+          0.133
+        ]
+      },
+      "bounds": {
+        "x": -171.668,
+        "y": -2.412,
+        "width": 330.705,
+        "height": 229.504
+      },
+      "extents": {
+        "Attack_Begin": [
+          -111,
+          -228,
+          160,
+          3
+        ],
+        "Attack_Down_Begin": [
+          -108,
+          -228,
+          161,
+          3
+        ],
+        "Attack_Down_End": [
+          -108,
+          -228,
+          162,
+          7
+        ],
+        "Attack_Down_Loop": [
+          -89,
+          -226,
+          69,
+          4
+        ],
+        "Attack_End": [
+          -111,
+          -228,
+          160,
+          3
+        ],
+        "Attack_Loop": [
+          -115,
+          -229,
+          160,
+          3
+        ],
+        "Default": [
+          -108,
+          -228,
+          160,
+          3
+        ],
+        "Idle": [
+          -123,
+          -228,
+          161,
+          3
+        ],
+        "Skill": [
+          -115,
+          -229,
+          160,
+          3
+        ],
+        "Skill_Down": [
+          -89,
+          -226,
+          69,
+          4
+        ],
+        "Start": [
+          -129,
+          -255,
+          173,
+          4
+        ]
+      }
+    },
+    "token_10020_ling_soul1": {
+      "skel": "token_10020_ling_soul1.skel",
+      "atlas": "token_10020_ling_soul1.atlas",
+      "textures": [
+        "token_10020_ling_soul1.png"
+      ],
+      "pma": false,
+      "anims": {
+        "idle": "Idle",
+        "deploy": "Start",
+        "attack": {
+          "begin": null,
+          "loop": "Attack",
+          "end": null
+        },
+        "attackDown": null,
+        "skill": {
+          "begin": null,
+          "loop": "Attack",
+          "end": null,
+          "via": "attack",
+          "index": 0,
+          "idle": null
+        },
+        "die": "Die",
+        "move": null,
+        "stun": {
+          "begin": null,
+          "loop": "Stun",
+          "end": null
+        }
+      },
+      "animations": {
+        "Attack": 1,
+        "Default": 0,
+        "Die": 1,
+        "Idle": 1.333,
+        "Start": 1,
+        "Stun": 1
+      },
+      "events": [
+        "OnAttack",
+        "OnStart"
+      ],
+      "hits": {
+        "Attack": [
+          0.367
+        ]
+      },
+      "bounds": {
+        "x": 527.795,
+        "y": -3.156,
+        "width": 342.015,
+        "height": 328.516
+      },
+      "extents": {
+        "Attack": [
+          -256,
+          -479,
+          232,
+          29
+        ],
+        "Default": [
+          -168,
+          -450,
+          139,
+          10
+        ],
+        "Die": [
+          -244,
+          -567,
+          139,
+          57
+        ],
+        "Idle": [
+          -275,
+          -472,
+          148,
+          10
+        ],
+        "Start": [
+          -292,
+          -483,
+          144,
+          10
+        ],
+        "Stun": [
+          -209,
+          -450,
+          139,
+          63
+        ]
+      }
+    },
+    "token_10020_ling_soul2": {
+      "skel": "token_10020_ling_soul2.skel",
+      "atlas": "token_10020_ling_soul2.atlas",
+      "textures": [
+        "token_10020_ling_soul2.png"
+      ],
+      "pma": false,
+      "anims": {
+        "idle": "Idle",
+        "deploy": "Start",
+        "attack": {
+          "begin": null,
+          "loop": "Attack",
+          "end": null
+        },
+        "attackDown": null,
+        "skill": {
+          "begin": null,
+          "loop": "Skill",
+          "end": null,
+          "index": 0,
+          "idle": null
+        },
+        "die": "Die",
+        "move": null,
+        "stun": {
+          "begin": null,
+          "loop": "Stun",
+          "end": null
+        }
+      },
+      "animations": {
+        "Attack": 1,
+        "Default": 0,
+        "Die": 1,
+        "Idle": 1.333,
+        "Skill": 1.167,
+        "Start": 1,
+        "Stun": 1
+      },
+      "events": [
+        "OnAttack",
+        "OnStart"
+      ],
+      "hits": {
+        "Attack": [
+          0.367
+        ],
+        "Skill": [
+          0.5
+        ]
+      },
+      "bounds": {
+        "x": 527.795,
+        "y": -3.156,
+        "width": 342.015,
+        "height": 328.516
+      },
+      "extents": {
+        "Attack": [
+          -265,
+          -471,
+          244,
+          10
+        ],
+        "Default": [
+          -168,
+          -450,
+          139,
+          10
+        ],
+        "Die": [
+          -220,
+          -587,
+          139,
+          69
+        ],
+        "Idle": [
+          -275,
+          -472,
+          148,
+          10
+        ],
+        "Skill": [
+          -265,
+          -471,
+          244,
+          10
+        ],
+        "Start": [
+          -292,
+          -483,
+          144,
+          10
+        ],
+        "Stun": [
+          -209,
+          -450,
+          139,
+          63
+        ]
+      }
+    },
+    "token_10020_ling_soul3": {
+      "skel": "token_10020_ling_soul3.skel",
+      "atlas": "token_10020_ling_soul3.atlas",
+      "textures": [
+        "token_10020_ling_soul3.png"
+      ],
+      "pma": false,
+      "anims": {
+        "idle": "Idle",
+        "deploy": "Start",
+        "attack": {
+          "begin": null,
+          "loop": "Attack",
+          "end": null
+        },
+        "attackDown": null,
+        "skill": {
+          "begin": null,
+          "loop": "Attack",
+          "end": null,
+          "via": "attack",
+          "index": 0,
+          "idle": null
+        },
+        "die": "Die",
+        "move": null,
+        "stun": {
+          "begin": null,
+          "loop": "Stun",
+          "end": null
+        }
+      },
+      "animations": {
+        "Attack": 1,
+        "Attack_02": 1.667,
+        "Default": 0,
+        "Die": 1,
+        "Die_02": 1,
+        "Die_Skill": 0.333,
+        "Idle": 1.333,
+        "Idle_02": 2,
+        "Start": 1,
+        "Start_02": 0.667,
+        "Stun": 1,
+        "Stun_02": 1
+      },
+      "events": [
+        "OnAttack",
+        "OnStart"
+      ],
+      "hits": {
+        "Attack": [
+          0.367
+        ],
+        "Attack_02": [
+          0.5
+        ]
+      },
+      "bounds": {
+        "x": -1165.665,
+        "y": -4.122,
+        "width": 2035.691,
+        "height": 537.811
+      },
+      "extents": {
+        "Attack": [
+          -206,
+          -482,
+          350,
+          75
+        ],
+        "Attack_02": [
+          -400,
+          -702,
+          456,
+          25
+        ],
+        "Default": [
+          -168,
+          -450,
+          139,
+          10
+        ],
+        "Die": [
+          -256,
+          -567,
+          139,
+          71
+        ],
+        "Die_02": [
+          -304,
+          -557,
+          311,
+          35
+        ],
+        "Die_Skill": [
+          -208,
+          -602,
+          139,
+          10
+        ],
+        "Idle": [
+          -275,
+          -473,
+          148,
+          10
+        ],
+        "Idle_02": [
+          -283,
+          -534,
+          247,
+          21
+        ],
+        "Start": [
+          -292,
+          -484,
+          149,
+          10
+        ],
+        "Start_02": [
+          -311,
+          -811,
+          332,
+          10
+        ],
+        "Stun": [
+          -209,
+          -450,
+          139,
+          62
+        ],
+        "Stun_02": [
+          -304,
+          -557,
+          311,
+          35
+        ]
+      }
+    },
+    "token_10024_ebnhlz_rcube": {
+      "skel": "token_10024_ebnhlz_rcube.skel",
+      "atlas": "token_10024_ebnhlz_rcube.atlas",
+      "textures": [
+        "token_10024_ebnhlz_rcube.png"
+      ],
+      "pma": false,
+      "anims": {
+        "idle": "Idle",
+        "deploy": "Start",
+        "attack": {
+          "begin": null,
+          "loop": "Attack",
+          "end": null
+        },
+        "attackDown": null,
+        "skill": {
+          "begin": null,
+          "loop": "Attack",
+          "end": null,
+          "via": "attack",
+          "index": 0,
+          "idle": null
+        },
+        "die": "Die",
+        "move": null,
+        "stun": null
+      },
+      "animations": {
+        "Attack": 0.933,
+        "Default": 0,
+        "Die": 0.167,
+        "Idle": 1,
+        "Start": 1
+      },
+      "events": [
+        "OnAttack",
+        "OnStart"
+      ],
+      "hits": {
+        "Attack": [
+          0.433
+        ]
+      },
+      "bounds": {
+        "x": -114.083,
+        "y": -0.231,
+        "width": 400.735,
+        "height": 385.999
+      },
+      "extents": {
+        "Attack": [
+          -128,
+          -394,
+          92,
+          1
+        ],
+        "Default": [
+          -116,
+          -392,
+          92,
+          1
+        ],
+        "Die": [
+          -116,
+          -392,
+          144,
+          1
+        ],
+        "Idle": [
+          -120,
+          -392,
+          93,
+          1
+        ],
+        "Start": [
+          -135,
+          -407,
+          137,
+          1
+        ]
+      }
+    },
+    "token_10025_doroth_recttp": {
+      "skel": "token_10025_doroth_recttp.skel",
+      "atlas": "token_10025_doroth_recttp.atlas",
+      "textures": [
+        "token_10025_doroth_recttp.png"
+      ],
+      "pma": false,
+      "anims": {
+        "idle": "Idle",
+        "deploy": "Start",
+        "attack": {
+          "begin": null,
+          "loop": "Attack",
+          "end": null
+        },
+        "attackDown": null,
+        "skill": {
+          "begin": null,
+          "loop": "Attack",
+          "end": null,
+          "via": "attack",
+          "index": 0,
+          "idle": null
+        },
+        "die": "Die",
+        "move": null,
+        "stun": null
+      },
+      "animations": {
+        "Attack": 0.333,
+        "Default": 0,
+        "Die": 0.833,
+        "Idle": 1.667,
+        "Start": 0.433
+      },
+      "events": [
+        "OnAttack"
+      ],
+      "hits": {
+        "Attack": [
+          0.267,
+          0.333
+        ]
+      },
+      "bounds": {
+        "x": -97.195,
+        "y": -9.425,
+        "width": 186.806,
+        "height": 147.302
+      },
+      "extents": {
+        "Attack": [
+          -108,
+          -133,
+          105,
+          25
+        ],
+        "Default": [
+          -99,
+          -124,
+          91,
+          25
+        ],
+        "Die": [
+          -105,
+          -135,
+          109,
+          36
+        ],
+        "Idle": [
+          -100,
+          -124,
+          94,
+          25
+        ],
+        "Start": [
+          -116,
+          -224,
+          113,
+          31
+        ]
+      }
+    },
+    "token_10026_bgsnow_subbow": {
+      "skel": "token_10026_bgsnow_subbow.skel",
+      "atlas": "token_10026_bgsnow_subbow.atlas",
+      "textures": [
+        "token_10026_bgsnow_subbow.png"
+      ],
+      "pma": false,
+      "anims": {
+        "idle": "Idle",
+        "deploy": "Start",
+        "attack": {
+          "begin": null,
+          "loop": "Attack",
+          "end": null
+        },
+        "attackDown": {
+          "begin": null,
+          "loop": "Attack_Down",
+          "end": null
+        },
+        "skill": {
+          "begin": null,
+          "loop": "Attack",
+          "end": null,
+          "via": "attack",
+          "index": 0,
+          "idle": null
+        },
+        "die": null,
+        "move": null,
+        "stun": null
+      },
+      "animations": {
+        "Attack": 1.6,
+        "Attack_Down": 1.6,
+        "Default": 0,
+        "Default_Down": 0,
+        "Idle": 0.333,
+        "Idle_Down": 0.333,
+        "Start": 0.667,
+        "Start_Down": 0.667
+      },
+      "events": [
+        "OnAttack",
+        "OnStart"
+      ],
+      "hits": {
+        "Attack": [
+          0.067
+        ],
+        "Attack_Down": [
+          0.067
+        ]
+      },
+      "bounds": {
+        "x": -155.441,
+        "y": -133.505,
+        "width": 362.987,
+        "height": 319
+      },
+      "extents": {
+        "Attack": [
+          -134,
+          -154,
+          278,
+          85
+        ],
+        "Attack_Down": [
+          -164,
+          -154,
+          167,
+          204
+        ],
+        "Default": [
+          -134,
+          -145,
+          208,
+          85
+        ],
+        "Default_Down": [
+          -152,
+          -151,
+          155,
+          112
+        ],
+        "Idle": [
+          -134,
+          -145,
+          208,
+          85
+        ],
+        "Idle_Down": [
+          -152,
+          -151,
+          155,
+          112
+        ],
+        "Start": [
+          -134,
+          -205,
+          208,
+          85
+        ],
+        "Start_Down": [
+          -152,
+          -212,
+          155,
+          117
+        ]
+      }
+    },
+    "token_10027_ironmn_pile1": {
+      "skel": "token_10027_ironmn_pile1.skel",
+      "atlas": "token_10027_ironmn_pile1.atlas",
+      "textures": [
+        "token_10027_ironmn_pile1.png"
+      ],
+      "pma": false,
+      "anims": {
+        "idle": "Idle",
+        "deploy": "Start",
+        "attack": {
+          "begin": null,
+          "loop": "Idle",
+          "end": null,
+          "via": "idle"
+        },
+        "attackDown": null,
+        "skill": {
+          "begin": null,
+          "loop": "Idle",
+          "end": null,
+          "via": "attack",
+          "index": 0,
+          "idle": null
+        },
+        "die": "End",
+        "move": null,
+        "stun": null
+      },
+      "animations": {
+        "Default": 0,
+        "End": 1,
+        "Idle": 2.8,
+        "Start": 1
+      },
+      "events": [
+        "OnStart"
+      ],
+      "hits": {},
+      "bounds": {
+        "x": -125.131,
+        "y": -1.127,
+        "width": 215.5,
+        "height": 287
+      },
+      "extents": {
+        "Default": [
+          -120,
+          -286,
+          91,
+          2
+        ],
+        "End": [
+          -132,
+          -286,
+          96,
+          3
+        ],
+        "Idle": [
+          -128,
+          -286,
+          91,
+          2
+        ],
+        "Start": [
+          -314,
+          -291,
+          111,
+          2
+        ]
+      }
+    },
+    "token_10027_ironmn_pile2": {
+      "skel": "token_10027_ironmn_pile2.skel",
+      "atlas": "token_10027_ironmn_pile2.atlas",
+      "textures": [
+        "token_10027_ironmn_pile2.png"
+      ],
+      "pma": false,
+      "anims": {
+        "idle": "Idle",
+        "deploy": "Start",
+        "attack": {
+          "begin": null,
+          "loop": "Idle",
+          "end": null,
+          "via": "idle"
+        },
+        "attackDown": null,
+        "skill": {
+          "begin": null,
+          "loop": "Idle",
+          "end": null,
+          "via": "attack",
+          "index": 0,
+          "idle": null
+        },
+        "die": "End",
+        "move": null,
+        "stun": null
+      },
+      "animations": {
+        "Default": 0,
+        "End": 1,
+        "Idle": 2.8,
+        "Start": 1
+      },
+      "events": [
+        "OnStart"
+      ],
+      "hits": {},
+      "bounds": {
+        "x": -125.131,
+        "y": -1.127,
+        "width": 215.5,
+        "height": 287
+      },
+      "extents": {
+        "Default": [
+          -120,
+          -286,
+          91,
+          2
+        ],
+        "End": [
+          -132,
+          -286,
+          96,
+          3
+        ],
+        "Idle": [
+          -128,
+          -286,
+          91,
+          2
+        ],
+        "Start": [
+          -314,
+          -291,
+          111,
+          2
+        ]
+      }
+    },
+    "token_10027_ironmn_pile3": {
+      "skel": "token_10027_ironmn_pile3.skel",
+      "atlas": "token_10027_ironmn_pile3.atlas",
+      "textures": [
+        "token_10027_ironmn_pile3.png"
+      ],
+      "pma": false,
+      "anims": {
+        "idle": "Idle",
+        "deploy": "Start",
+        "attack": {
+          "begin": null,
+          "loop": "Attack",
+          "end": null
+        },
+        "attackDown": null,
+        "skill": {
+          "begin": null,
+          "loop": "Attack",
+          "end": null,
+          "via": "attack",
+          "index": 0,
+          "idle": null
+        },
+        "die": "Die",
+        "move": null,
+        "stun": null
+      },
+      "animations": {
+        "Attack": 0.333,
+        "Default": 0,
+        "Die": 1,
+        "Idle": 1,
+        "Start": 1
+      },
+      "events": [
+        "OnAttack",
+        "OnStart"
+      ],
+      "hits": {
+        "Attack": [
+          0.067
+        ]
+      },
+      "bounds": {
+        "x": -144.444,
+        "y": -6.815,
+        "width": 307.5,
+        "height": 358.952
+      },
+      "extents": {
+        "Attack": [
+          -230,
+          -360,
+          165,
+          21
+        ],
+        "Default": [
+          -145,
+          -353,
+          164,
+          1
+        ],
+        "Die": [
+          -170,
+          -355,
+          190,
+          29
+        ],
+        "Idle": [
+          -145,
+          -353,
+          164,
+          4
+        ],
+        "Start": [
+          -184,
+          -1160,
+          164,
+          22
+        ]
+      }
+    },
+    "token_10029_slent2_protrb": {
+      "skel": "token_10029_slent2_protrb.skel",
+      "atlas": "token_10029_slent2_protrb.atlas",
+      "textures": [
+        "token_10029_slent2_protrb.png"
+      ],
+      "pma": false,
+      "anims": {
+        "idle": "Idle",
+        "deploy": "Start",
+        "attack": {
+          "begin": null,
+          "loop": "Idle",
+          "end": null,
+          "via": "idle"
+        },
+        "attackDown": null,
+        "skill": {
+          "begin": null,
+          "loop": "Idle",
+          "end": null,
+          "via": "attack",
+          "index": 0,
+          "idle": null
+        },
+        "die": "Die",
+        "move": null,
+        "stun": null
+      },
+      "animations": {
+        "Default": 0,
+        "Die": 1,
+        "Idle": 1.2,
+        "Start": 1
+      },
+      "events": [
+        "Start"
+      ],
+      "hits": {},
+      "bounds": {
+        "x": -54.473,
+        "y": 32.801,
+        "width": 102,
+        "height": 241
+      },
+      "extents": {
+        "Default": [
+          -49,
+          -311,
+          35,
+          -69
+        ],
+        "Die": [
+          -49,
+          -563,
+          63,
+          -29
+        ],
+        "Idle": [
+          -49,
+          -311,
+          44,
+          -27
+        ],
+        "Start": [
+          -73,
+          -619,
+          42,
+          -29
+        ]
+      }
+    },
+    "token_10031_swire2_gdtrap": {
+      "skel": "token_10031_swire2_gdtrap.skel",
+      "atlas": "token_10031_swire2_gdtrap.atlas",
+      "textures": [
+        "token_10031_swire2_gdtrap.png"
+      ],
+      "pma": false,
+      "anims": {
+        "idle": "Idle",
+        "deploy": "Start",
+        "attack": {
+          "begin": null,
+          "loop": "Attack",
+          "end": null
+        },
+        "attackDown": null,
+        "skill": {
+          "begin": null,
+          "loop": "Attack",
+          "end": null,
+          "via": "attack",
+          "index": 0,
+          "idle": null
+        },
+        "die": "Die",
+        "move": null,
+        "stun": null
+      },
+      "animations": {
+        "Attack": 0.2,
+        "Default": 0,
+        "Die": 0.467,
+        "Idle": 2,
+        "Start": 0.667
+      },
+      "events": [
+        "OnAttack",
+        "OnStart"
+      ],
+      "hits": {
+        "Attack": [
+          0.2
+        ]
+      },
+      "bounds": {
+        "x": -75.631,
+        "y": -8.563,
+        "width": 152,
+        "height": 225.923
+      },
+      "extents": {
+        "Attack": [
+          -95,
+          -275,
+          97,
+          14
+        ],
+        "Default": [
+          -80,
+          -218,
+          80,
+          9
+        ],
+        "Die": [
+          -86,
+          -492,
+          222,
+          13
+        ],
+        "Idle": [
+          -80,
+          -218,
+          81,
+          9
+        ],
+        "Start": [
+          -111,
+          -2416,
+          115,
+          12
+        ]
+      }
+    },
+    "token_10032_jesca2_jckshd": {
+      "skel": "token_10032_jesca2_jckshd.skel",
+      "atlas": "token_10032_jesca2_jckshd.atlas",
+      "textures": [
+        "token_10032_jesca2_jckshd.png"
+      ],
+      "pma": false,
+      "anims": {
+        "idle": "Idle",
+        "deploy": "Start",
+        "attack": {
+          "begin": null,
+          "loop": "Idle",
+          "end": null,
+          "via": "idle"
+        },
+        "attackDown": null,
+        "skill": {
+          "begin": null,
+          "loop": "Idle",
+          "end": null,
+          "via": "attack",
+          "index": 0,
+          "idle": null
+        },
+        "die": "Die",
+        "move": null,
+        "stun": null
+      },
+      "animations": {
+        "Default": 0,
+        "Die": 1,
+        "Idle": 1,
+        "Start": 1
+      },
+      "events": [],
+      "hits": {},
+      "bounds": {
+        "x": -95.509,
+        "y": -1.252,
+        "width": 372.723,
+        "height": 308.75
+      },
+      "extents": {
+        "Default": [
+          -87,
+          -308,
+          138,
+          2
+        ],
+        "Die": [
+          -213,
+          -308,
+          138,
+          5
+        ],
+        "Idle": [
+          -87,
+          -308,
+          144,
+          2
+        ],
+        "Start": [
+          -87,
+          -1384,
+          144,
+          2
+        ]
+      }
+    },
+    "token_10034_ray_sndbst": {
+      "skel": "token_10034_ray_sndbst.skel",
+      "atlas": "token_10034_ray_sndbst.atlas",
+      "textures": [
+        "token_10034_ray_sndbst.png"
+      ],
+      "pma": false,
+      "anims": {
+        "idle": "Idle",
+        "deploy": "Start",
+        "attack": {
+          "begin": null,
+          "loop": "Idle",
+          "end": null,
+          "via": "idle"
+        },
+        "attackDown": null,
+        "skill": {
+          "begin": null,
+          "loop": "Idle",
+          "end": null,
+          "via": "attack",
+          "index": 0,
+          "idle": null
+        },
+        "die": null,
+        "move": null,
+        "stun": null
+      },
+      "animations": {
+        "Default": 0,
+        "Idle": 1,
+        "Start": 1
+      },
+      "events": [
+        "OnStart"
+      ],
+      "hits": {},
+      "bounds": null,
+      "extents": {
+        "Default": [
+          -115,
+          -154,
+          91,
+          2
+        ],
+        "Idle": [
+          -120,
+          -154,
+          95,
+          2
+        ],
+        "Start": [
+          -120,
+          -160,
+          142,
+          15
+        ]
+      }
+    },
+    "token_10035_wisdel_wward": {
+      "skel": "token_10035_wisdel_wward.skel",
+      "atlas": "token_10035_wisdel_wward.atlas",
+      "textures": [
+        "token_10035_wisdel_wward.png"
+      ],
+      "pma": false,
+      "anims": {
+        "idle": "Idle",
+        "deploy": "Start",
+        "attack": {
+          "begin": null,
+          "loop": "Attack",
+          "end": null
+        },
+        "attackDown": null,
+        "skill": {
+          "begin": null,
+          "loop": "Attack",
+          "end": null,
+          "via": "attack",
+          "index": 0,
+          "idle": null
+        },
+        "die": "Die",
+        "move": null,
+        "stun": null
+      },
+      "animations": {
+        "Attack": 2.033,
+        "Die": 1,
+        "Idle": 2,
+        "Start": 1
+      },
+      "events": [
+        "OnAttack",
+        "OnStart"
+      ],
+      "hits": {
+        "Attack": [
+          0.033
+        ]
+      },
+      "bounds": null,
+      "extents": {
+        "Attack": [
+          -127,
+          -269,
+          171,
+          2
+        ],
+        "Die": [
+          -127,
+          -269,
+          171,
+          2
+        ],
+        "Idle": [
+          -127,
+          -269,
+          171,
+          2
+        ],
+        "Start": [
+          -127,
+          -269,
+          171,
+          2
+        ]
+      }
+    },
+    "token_10041_cathy_catsld": {
+      "skel": "token_10041_cathy_catsld.skel",
+      "atlas": "token_10041_cathy_catsld.atlas",
+      "textures": [
+        "token_10041_cathy_catsld.png"
+      ],
+      "pma": false,
+      "anims": {
+        "idle": "Idle",
+        "deploy": "Start",
+        "attack": {
+          "begin": null,
+          "loop": "Idle",
+          "end": null,
+          "via": "idle"
+        },
+        "attackDown": null,
+        "skill": {
+          "begin": null,
+          "loop": "Idle",
+          "end": null,
+          "via": "attack",
+          "index": 0,
+          "idle": null
+        },
+        "die": "Die",
+        "move": null,
+        "stun": null
+      },
+      "animations": {
+        "Default": 0,
+        "Die": 0.567,
+        "Idle": 0.7,
+        "Start": 0.667
+      },
+      "events": [
+        "OnStart"
+      ],
+      "hits": {},
+      "bounds": {
+        "x": 160.056,
+        "y": -1.331,
+        "width": 201.714,
+        "height": 335.376
+      },
+      "extents": {
+        "Default": [
+          -128,
+          -210,
+          74,
+          2
+        ],
+        "Die": [
+          -129,
+          -217,
+          87,
+          20
+        ],
+        "Idle": [
+          -130,
+          -286,
+          83,
+          8
+        ],
+        "Start": [
+          -130,
+          -289,
+          83,
+          8
+        ]
+      }
+    },
+    "token_10043_necras_skeltn": {
+      "skel": "token_10043_necras_skeltn.skel",
+      "atlas": "token_10043_necras_skeltn.atlas",
+      "textures": [
+        "token_10043_necras_skeltn.png"
+      ],
+      "pma": false,
+      "anims": {
+        "idle": "Idle",
+        "deploy": "Start",
+        "attack": {
+          "begin": null,
+          "loop": "Attack",
+          "end": null
+        },
+        "attackDown": null,
+        "skill": {
+          "begin": "Skill_Begin",
+          "loop": "Skill_Loop",
+          "end": "Skill_End",
+          "index": 0,
+          "idle": null
+        },
+        "die": "Die",
+        "move": null,
+        "stun": {
+          "begin": null,
+          "loop": "Stun",
+          "end": null
+        }
+      },
+      "animations": {
+        "Attack": 2,
+        "Attack_2": 2,
+        "Default": 0,
+        "Die": 1,
+        "Die_2": 0.333,
+        "Idle": 2,
+        "Idle_2": 2,
+        "Skill_Begin": 0.567,
+        "Skill_Down_Begin": 0.567,
+        "Skill_Down_End": 0.333,
+        "Skill_Down_Loop": 0.8,
+        "Skill_End": 0.333,
+        "Skill_Loop": 0.8,
+        "Start": 1,
+        "Start_2": 1,
+        "Stun": 1,
+        "Stun_2": 1
+      },
+      "events": [
+        "OnAttack",
+        "OnStart"
+      ],
+      "hits": {
+        "Attack": [
+          0.567
+        ],
+        "Attack_2": [
+          0.5
+        ],
+        "Skill_Down_Loop": [
+          0.067
+        ],
+        "Skill_Loop": [
+          0.067
+        ]
+      },
+      "bounds": {
+        "x": -265.35,
+        "y": -0.431,
+        "width": 720.496,
+        "height": 446.585
+      },
+      "extents": {
+        "Attack": [
+          -538,
+          -828,
+          494,
+          447
+        ],
+        "Attack_2": [
+          -397,
+          -682,
+          381,
+          279
+        ],
+        "Default": [
+          -251,
+          -445,
+          458,
+          3
+        ],
+        "Die": [
+          -335,
+          -519,
+          458,
+          77
+        ],
+        "Die_2": [
+          -255,
+          -490,
+          336,
+          41
+        ],
+        "Idle": [
+          -267,
+          -461,
+          458,
+          40
+        ],
+        "Idle_2": [
+          -191,
+          -426,
+          336,
+          2
+        ],
+        "Skill_Begin": [
+          -396,
+          -481,
+          548,
+          39
+        ],
+        "Skill_Down_Begin": [
+          -404,
+          -544,
+          458,
+          332
+        ],
+        "Skill_Down_End": [
+          -328,
+          -464,
+          458,
+          332
+        ],
+        "Skill_Down_Loop": [
+          -339,
+          -467,
+          188,
+          341
+        ],
+        "Skill_End": [
+          -317,
+          -481,
+          548,
+          177
+        ],
+        "Skill_Loop": [
+          -329,
+          -482,
+          556,
+          6
+        ],
+        "Start": [
+          -270,
+          -531,
+          506,
+          94
+        ],
+        "Start_2": [
+          -204,
+          -460,
+          400,
+          64
+        ],
+        "Stun": [
+          -371,
+          -520,
+          458,
+          70
+        ],
+        "Stun_2": [
+          -275,
+          -493,
+          336,
+          120
+        ]
+      }
+    },
+    "token_10050_monstr_prosts": {
+      "skel": "token_10050_monstr_prosts.skel",
+      "atlas": "token_10050_monstr_prosts.atlas",
+      "textures": [
+        "token_10050_monstr_prosts.png"
+      ],
+      "pma": false,
+      "anims": {
+        "idle": "Idle",
+        "deploy": "Start",
+        "attack": {
+          "begin": null,
+          "loop": "Attack",
+          "end": null
+        },
+        "attackDown": null,
+        "skill": {
+          "begin": null,
+          "loop": "Attack",
+          "end": null,
+          "via": "attack",
+          "index": 0,
+          "idle": null
+        },
+        "die": "Die",
+        "move": null,
+        "stun": null
+      },
+      "animations": {
+        "Attack": 1.333,
+        "Default": 0,
+        "Die": 1,
+        "Idle": 2,
+        "Skill_3": 0,
+        "Skill_3_Begin": 0.667,
+        "Start": 1
+      },
+      "events": [
+        "OnAttack",
+        "OnStart"
+      ],
+      "hits": {
+        "Attack": [
+          0.033
+        ]
+      },
+      "bounds": null,
+      "extents": {
+        "Attack": [
+          -110,
+          -262,
+          83,
+          6
+        ],
+        "Default": [
+          -110,
+          -262,
+          83,
+          6
+        ],
+        "Die": [
+          -110,
+          -262,
+          83,
+          6
+        ],
+        "Idle": [
+          -110,
+          -262,
+          83,
+          6
+        ],
+        "Skill_3_Begin": [
+          -110,
+          -845,
+          83,
+          6
+        ],
+        "Start": [
+          -110,
+          -856,
+          83,
+          6
+        ]
+      }
+    },
+    "token_10051_radian_tower1": {
+      "skel": "token_10051_radian_tower1.skel",
+      "atlas": "token_10051_radian_tower1.atlas",
+      "textures": [
+        "token_10051_radian_tower1.png"
+      ],
+      "pma": false,
+      "anims": {
+        "idle": "C_Skill1_Idle",
+        "deploy": "C_Skill1_Start",
+        "attack": {
+          "begin": null,
+          "loop": "C_Skill1_Attack",
+          "end": null
+        },
+        "attackDown": null,
+        "skill": {
+          "begin": null,
+          "loop": "C_Skill1_Attack",
+          "end": null,
+          "via": "attack",
+          "index": 0,
+          "idle": null
+        },
+        "die": "C_Skill1_Die",
+        "move": null,
+        "stun": null
+      },
+      "animations": {
+        "C_Default": 0,
+        "C_Skill1_Attack": 1.2,
+        "C_Skill1_Die": 1,
+        "C_Skill1_Idle": 4,
+        "C_Skill1_Start": 1
+      },
+      "events": [
+        "OnAttack",
+        "OnStart"
+      ],
+      "hits": {
+        "C_Skill1_Attack": [
+          0.267
+        ]
+      },
+      "bounds": null,
+      "extents": {
+        "C_Default": [
+          -147,
+          -228,
+          160,
+          -25
+        ],
+        "C_Skill1_Attack": [
+          -166,
+          -323,
+          191,
+          -16
+        ],
+        "C_Skill1_Die": [
+          -199,
+          -271,
+          169,
+          -25
+        ],
+        "C_Skill1_Idle": [
+          -147,
+          -309,
+          160,
+          -24
+        ],
+        "C_Skill1_Start": [
+          -370,
+          -353,
+          160,
+          2
+        ]
+      }
+    },
+    "token_10052_radian_tower2": {
+      "skel": "token_10052_radian_tower2.skel",
+      "atlas": "token_10052_radian_tower2.atlas",
+      "textures": [
+        "token_10052_radian_tower2.png"
+      ],
+      "pma": false,
+      "anims": {
+        "idle": "Idle",
+        "deploy": "Start",
+        "attack": {
+          "begin": null,
+          "loop": "Idle",
+          "end": null,
+          "via": "idle"
+        },
+        "attackDown": null,
+        "skill": {
+          "begin": null,
+          "loop": "Skill_Idle",
+          "end": null,
+          "index": 0,
+          "idle": "Skill_Idle"
+        },
+        "die": "Die",
+        "move": null,
+        "stun": null
+      },
+      "animations": {
+        "Default": 0,
+        "Die": 1,
+        "Idle": 4.2,
+        "Skill_Idle": 3,
+        "Start": 1
+      },
+      "events": [
+        "OnAttack",
+        "OnStart"
+      ],
+      "hits": {
+        "Idle": [
+          0.5
+        ],
+        "Skill_Idle": [
+          0.367
+        ]
+      },
+      "bounds": {
+        "x": -157.661,
+        "y": -493.753,
+        "width": 599.948,
+        "height": 130.995
+      },
+      "extents": {
+        "Default": [
+          -141,
+          -323,
+          127,
+          -106
+        ],
+        "Die": [
+          -246,
+          -359,
+          136,
+          -39
+        ],
+        "Idle": [
+          -154,
+          -338,
+          168,
+          43
+        ],
+        "Skill_Idle": [
+          -154,
+          -339,
+          168,
+          43
+        ],
+        "Start": [
+          -512,
+          -371,
+          127,
+          6
+        ]
+      }
+    },
+    "token_10053_radian_tower3": {
+      "skel": "token_10053_radian_tower3.skel",
+      "atlas": "token_10053_radian_tower3.atlas",
+      "textures": [
+        "token_10053_radian_tower3.png"
+      ],
+      "pma": false,
+      "anims": {
+        "idle": "Idle",
+        "deploy": "Start",
+        "attack": {
+          "begin": null,
+          "loop": "Attack",
+          "end": null
+        },
+        "attackDown": null,
+        "skill": {
+          "begin": "Skill_Begin",
+          "loop": "Skill_Loop",
+          "end": "Skill_End",
+          "index": 0,
+          "idle": "Skill_Idle"
+        },
+        "die": "Die",
+        "move": null,
+        "stun": null
+      },
+      "animations": {
+        "Attack": 2,
+        "Default": 0,
+        "Die": 1,
+        "Idle": 1.333,
+        "Skill_Begin": 0.333,
+        "Skill_End": 0.333,
+        "Skill_Idle": 0.667,
+        "Skill_Loop": 2,
+        "Start": 1
+      },
+      "events": [
+        "OnAttack",
+        "OnStart"
+      ],
+      "hits": {
+        "Attack": [
+          0.267
+        ],
+        "Skill_Loop": [
+          0.233
+        ]
+      },
+      "bounds": {
+        "x": -684.731,
+        "y": -862.267,
+        "width": 391.513,
+        "height": 680.516
+      },
+      "extents": {
+        "Attack": [
+          -201,
+          -263,
+          212,
+          -12
+        ],
+        "Default": [
+          -181,
+          -231,
+          212,
+          -23
+        ],
+        "Die": [
+          -193,
+          -327,
+          234,
+          40
+        ],
+        "Idle": [
+          -186,
+          -237,
+          212,
+          -22
+        ],
+        "Skill_Begin": [
+          -190,
+          -251,
+          212,
+          -13
+        ],
+        "Skill_End": [
+          -181,
+          -238,
+          210,
+          31
+        ],
+        "Skill_Idle": [
+          -178,
+          -244,
+          130,
+          -12
+        ],
+        "Skill_Loop": [
+          -236,
+          -241,
+          178,
+          18
+        ],
+        "Start": [
+          -575,
+          -281,
+          212,
+          -3
+        ]
+      }
+    },
+    "token_10054_phatm2_encdool": {
+      "skel": "token_10054_phatm2_encdool.skel",
+      "atlas": "token_10054_phatm2_encdool.atlas",
+      "textures": [
+        "token_10054_phatm2_encdool.png"
+      ],
+      "pma": false,
+      "anims": {
+        "idle": "Loop",
+        "deploy": "Start",
+        "attack": {
+          "begin": null,
+          "loop": "Loop",
+          "end": null,
+          "via": "idle"
+        },
+        "attackDown": null,
+        "skill": {
+          "begin": null,
+          "loop": "Loop",
+          "end": null,
+          "via": "attack",
+          "index": 0,
+          "idle": null
+        },
+        "die": "End",
+        "move": null,
+        "stun": null
+      },
+      "animations": {
+        "Default": 0,
+        "End": 1.5,
+        "Loop": 5,
+        "Start": 1
+      },
+      "events": [
+        "On_Attack",
+        "On_Start"
+      ],
+      "hits": {},
+      "bounds": null,
+      "extents": {
+        "Default": [
+          -142,
+          -147,
+          77,
+          5
+        ],
+        "End": [
+          -156,
+          -275,
+          87,
+          6
+        ],
+        "Loop": [
+          -155,
+          -175,
+          82,
+          11
+        ],
+        "Start": [
+          -166,
+          -228,
+          79,
+          23
+        ]
+      }
+    },
+    "token_10057_svash2_eagle1": {
+      "skel": "token_10057_svash2_eagle.skel",
+      "atlas": "token_10057_svash2_eagle.atlas",
+      "textures": [
+        "token_10057_svash2_eagle.png"
+      ],
+      "pma": false,
+      "anims": {
+        "idle": "Default",
+        "deploy": "Default",
+        "attack": {
+          "begin": null,
+          "loop": "Default",
+          "end": null,
+          "via": "idle"
+        },
+        "attackDown": null,
+        "skill": {
+          "begin": null,
+          "loop": "Default",
+          "end": null,
+          "via": "attack",
+          "index": 0,
+          "idle": null
+        },
+        "die": null,
+        "move": null,
+        "stun": null
+      },
+      "animations": {
+        "Default": 0
+      },
+      "events": [],
+      "hits": {},
+      "bounds": {
+        "x": -75,
+        "y": -0.51,
+        "width": 150,
+        "height": 174
+      },
+      "extents": {
+        "Default": [
+          -76,
+          -174,
+          76,
+          1
+        ]
+      }
+    },
+    "token_10057_svash2_eagle2": {
+      "skel": "token_10057_svash2_eagle.skel",
+      "atlas": "token_10057_svash2_eagle.atlas",
+      "textures": [
+        "token_10057_svash2_eagle.png"
+      ],
+      "pma": false,
+      "anims": {
+        "idle": "Default",
+        "deploy": "Default",
+        "attack": {
+          "begin": null,
+          "loop": "Default",
+          "end": null,
+          "via": "idle"
+        },
+        "attackDown": null,
+        "skill": {
+          "begin": null,
+          "loop": "Default",
+          "end": null,
+          "via": "attack",
+          "index": 0,
+          "idle": null
+        },
+        "die": null,
+        "move": null,
+        "stun": null
+      },
+      "animations": {
+        "Default": 0
+      },
+      "events": [],
+      "hits": {},
+      "bounds": {
+        "x": -75,
+        "y": -0.51,
+        "width": 150,
+        "height": 174
+      },
+      "extents": {
+        "Default": [
+          -76,
+          -174,
+          76,
+          1
+        ]
+      }
+    },
+    "token_10057_svash2_eagle3": {
+      "skel": "token_10057_svash2_eagle.skel",
+      "atlas": "token_10057_svash2_eagle.atlas",
+      "textures": [
+        "token_10057_svash2_eagle.png"
+      ],
+      "pma": false,
+      "anims": {
+        "idle": "Default",
+        "deploy": "Default",
+        "attack": {
+          "begin": null,
+          "loop": "Default",
+          "end": null,
+          "via": "idle"
+        },
+        "attackDown": null,
+        "skill": {
+          "begin": null,
+          "loop": "Default",
+          "end": null,
+          "via": "attack",
+          "index": 0,
+          "idle": null
+        },
+        "die": null,
+        "move": null,
+        "stun": null
+      },
+      "animations": {
+        "Default": 0
+      },
+      "events": [],
+      "hits": {},
+      "bounds": {
+        "x": -75,
+        "y": -0.51,
+        "width": 150,
+        "height": 174
+      },
+      "extents": {
+        "Default": [
+          -76,
+          -174,
+          76,
+          1
+        ]
+      }
+    },
+    "token_10059_nasti_nstdef": {
+      "skel": "token_10059_nasti_nstdef.skel",
+      "atlas": "token_10059_nasti_nstdef.atlas",
+      "textures": [
+        "token_10059_nasti_nstdef.png"
+      ],
+      "pma": false,
+      "anims": {
+        "idle": "Idle",
+        "deploy": "Start",
+        "attack": {
+          "begin": null,
+          "loop": "Skill_Loop",
+          "end": null,
+          "via": "skill"
+        },
+        "attackDown": null,
+        "skill": {
+          "begin": "Skill_Begin",
+          "loop": "Skill_Loop",
+          "end": "Skill_End",
+          "index": 0,
+          "idle": null
+        },
+        "die": "Die",
+        "move": null,
+        "stun": null
+      },
+      "animations": {
+        "Default": 0,
+        "Die": 1,
+        "Idle": 1.333,
+        "Skill_Begin": 0.667,
+        "Skill_End": 0.333,
+        "Skill_Loop": 1.333,
+        "Start": 1
+      },
+      "events": [
+        "OnAttack",
+        "OnStart"
+      ],
+      "hits": {},
+      "bounds": null,
+      "extents": {
+        "Default": [
+          -118,
+          -236,
+          82,
+          8
+        ],
+        "Die": [
+          -118,
+          -236,
+          82,
+          8
+        ],
+        "Idle": [
+          -118,
+          -236,
+          84,
+          8
+        ],
+        "Skill_Begin": [
+          -145,
+          -329,
+          95,
+          8
+        ],
+        "Skill_End": [
+          -141,
+          -326,
+          110,
+          8
+        ],
+        "Skill_Loop": [
+          -139,
+          -326,
+          92,
+          8
+        ],
+        "Start": [
+          -143,
+          -270,
+          82,
+          8
+        ]
+      }
+    },
+    "token_10060_nasti_nstchr": {
+      "skel": "token_10060_nasti_nstchr.skel",
+      "atlas": "token_10060_nasti_nstchr.atlas",
+      "textures": [
+        "token_10060_nasti_nstchr.png"
+      ],
+      "pma": false,
+      "anims": {
+        "idle": "Idle_1",
+        "deploy": "Start",
+        "attack": {
+          "begin": null,
+          "loop": "Skill_Loop",
+          "end": null,
+          "via": "skill"
+        },
+        "attackDown": null,
+        "skill": {
+          "begin": "Skill_Begin",
+          "loop": "Skill_Loop",
+          "end": "Skill_End",
+          "index": 0,
+          "idle": null
+        },
+        "die": "Die",
+        "move": null,
+        "stun": null
+      },
+      "animations": {
+        "Default": 0,
+        "Die": 1,
+        "Idle_1": 1.333,
+        "Idle_2": 1.333,
+        "Skill_Begin": 0.467,
+        "Skill_Down_Begin": 0.467,
+        "Skill_Down_End": 0.167,
+        "Skill_Down_Loop": 0.333,
+        "Skill_End": 0.167,
+        "Skill_Loop": 0.333,
+        "Skill_Up_Begin": 0.467,
+        "Skill_Up_End": 0.167,
+        "Skill_Up_Loop": 0.333,
+        "Start": 1
+      },
+      "events": [
+        "OnAttack",
+        "OnStart"
+      ],
+      "hits": {},
+      "bounds": null,
+      "extents": {
+        "Default": [
+          -91,
+          -288,
+          980,
+          5
+        ],
+        "Die": [
+          -97,
+          -288,
+          990,
+          14
+        ],
+        "Idle_1": [
+          -92,
+          -288,
+          984,
+          6
+        ],
+        "Idle_2": [
+          -94,
+          -288,
+          984,
+          6
+        ],
+        "Skill_Begin": [
+          -91,
+          -288,
+          980,
+          5
+        ],
+        "Skill_Down_Begin": [
+          -91,
+          -288,
+          980,
+          5
+        ],
+        "Skill_Down_End": [
+          -91,
+          -288,
+          980,
+          5
+        ],
+        "Skill_Down_Loop": [
+          -77,
+          -262,
+          892,
+          5
+        ],
+        "Skill_End": [
+          -91,
+          -288,
+          980,
+          5
+        ],
+        "Skill_Loop": [
+          -77,
+          -260,
+          892,
+          5
+        ],
+        "Skill_Up_Begin": [
+          -91,
+          -293,
+          980,
+          5
+        ],
+        "Skill_Up_End": [
+          -91,
+          -296,
+          980,
+          5
+        ],
+        "Skill_Up_Loop": [
+          -77,
+          -290,
+          892,
+          5
+        ],
+        "Start": [
+          -97,
+          -645,
+          1099,
+          5
+        ]
+      }
+    },
+    "token_10061_nasti_nstbld": {
+      "skel": "token_10061_nasti_nstbld.skel",
+      "atlas": "token_10061_nasti_nstbld.atlas",
+      "textures": [
+        "token_10061_nasti_nstbld.png"
+      ],
+      "pma": false,
+      "anims": {
+        "idle": "Idle_1",
+        "deploy": "Start",
+        "attack": {
+          "begin": null,
+          "loop": "Idle_1",
+          "end": null,
+          "via": "idle"
+        },
+        "attackDown": null,
+        "skill": {
+          "begin": null,
+          "loop": "Skill",
+          "end": null,
+          "index": 0,
+          "idle": null
+        },
+        "die": "Die",
+        "move": null,
+        "stun": null
+      },
+      "animations": {
+        "Default": 0,
+        "Die": 1,
+        "Idle_1": 2,
+        "Idle_2": 3.333,
+        "Idle_3": 1.333,
+        "Idle_4": 0,
+        "Skill": 1.433,
+        "Start": 1
+      },
+      "events": [
+        "OnAttack",
+        "OnStart"
+      ],
+      "hits": {},
+      "bounds": null,
+      "extents": {
+        "Default": [
+          -114,
+          -301,
+          115,
+          16
+        ],
+        "Die": [
+          -114,
+          -301,
+          140,
+          16
+        ],
+        "Idle_1": [
+          -114,
+          -301,
+          181,
+          16
+        ],
+        "Idle_2": [
+          -114,
+          -301,
+          181,
+          16
+        ],
+        "Idle_3": [
+          -98,
+          -200,
+          66,
+          21
+        ],
+        "Skill": [
+          -160,
+          -358,
+          174,
+          17
+        ],
+        "Start": [
+          -126,
+          -304,
+          148,
+          19
+        ]
+      }
+    },
+    "token_10064_wang_stone1": {
+      "skel": "token_10064_wang_stone1.skel",
+      "atlas": "token_10064_wang_stone1.atlas",
+      "textures": [
+        "token_10064_wang_stone1.png"
+      ],
+      "pma": false,
+      "anims": {
+        "idle": "Idle",
+        "deploy": "Start",
+        "attack": {
+          "begin": null,
+          "loop": "Attack",
+          "end": null
+        },
+        "attackDown": null,
+        "skill": {
+          "begin": null,
+          "loop": "Attack",
+          "end": null,
+          "via": "attack",
+          "index": 0,
+          "idle": null
+        },
+        "die": null,
+        "move": null,
+        "stun": null
+      },
+      "animations": {
+        "Attack": 0.333,
+        "Default": 0,
+        "Idle": 1.667,
+        "Start": 0.333
+      },
+      "events": [
+        "OnAttack",
+        "OnStart"
+      ],
+      "hits": {
+        "Attack": [
+          0.167
+        ]
+      },
+      "bounds": null,
+      "extents": {
+        "Attack": [
+          -66,
+          -134,
+          66,
+          -3
+        ],
+        "Default": [
+          -50,
+          -119,
+          50,
+          -19
+        ],
+        "Idle": [
+          -50,
+          -121,
+          50,
+          -15
+        ],
+        "Start": [
+          -51,
+          -211,
+          50,
+          -15
+        ]
+      }
+    },
+    "token_10066_closur_ourbase": {
+      "skel": "token_10066_closur_ourbase.skel",
+      "atlas": "token_10066_closur_ourbase.atlas",
+      "textures": [
+        "token_10066_closur_ourbase.png"
+      ],
+      "pma": false,
+      "anims": {
+        "idle": "Idle",
+        "deploy": "Start",
+        "attack": {
+          "begin": null,
+          "loop": "Idle",
+          "end": null,
+          "via": "idle"
+        },
+        "attackDown": null,
+        "skill": {
+          "begin": null,
+          "loop": "Idle",
+          "end": null,
+          "via": "attack",
+          "index": 0,
+          "idle": null
+        },
+        "die": "Die",
+        "move": null,
+        "stun": null
+      },
+      "animations": {
+        "Default": 0,
+        "Die": 1,
+        "Idle": 1.333,
+        "Start": 1
+      },
+      "events": [
+        "OnStart"
+      ],
+      "hits": {},
+      "bounds": null,
+      "extents": {
+        "Default": [
+          -81,
+          -194,
+          82,
+          11
+        ],
+        "Die": [
+          -150,
+          -330,
+          138,
+          26
+        ],
+        "Idle": [
+          -133,
+          -213,
+          129,
+          11
+        ],
+        "Start": [
+          -248,
+          -678,
+          128,
+          42
+        ]
+      }
+    },
+    "token_10068_kalts2_mtship": {
+      "skel": "token_10068_kalts2_mtship.skel",
+      "atlas": "token_10068_kalts2_mtship.atlas",
+      "textures": [
+        "token_10068_kalts2_mtship.png"
+      ],
+      "pma": false,
+      "anims": {
+        "idle": "Default",
+        "deploy": "Default",
+        "attack": {
+          "begin": null,
+          "loop": "Default",
+          "end": null,
+          "via": "idle"
+        },
+        "attackDown": null,
+        "skill": {
+          "begin": null,
+          "loop": "Default",
+          "end": null,
+          "via": "attack",
+          "index": 0,
+          "idle": null
+        },
+        "die": null,
+        "move": null,
+        "stun": null
+      },
+      "animations": {
+        "Default": 0,
+        "Die": 1,
+        "Idle": 1,
+        "Start": 1
+      },
+      "events": [
+        "OnStart"
+      ],
+      "hits": {},
+      "bounds": {
+        "x": -218.217,
+        "y": -160.033,
+        "width": 398,
+        "height": 410
+      },
+      "extents": {
+        "Default": [
+          -172,
+          -202,
+          141,
+          119
+        ]
+      }
+    },
+    "token_10069_mcnist_mcgraf": {
+      "skel": "token_10069_mcnist_mcgraf.skel",
+      "atlas": "token_10069_mcnist_mcgraf.atlas",
+      "textures": [
+        "token_10069_mcnist_mcgraf.png"
+      ],
+      "pma": false,
+      "anims": {
+        "idle": "Idle",
+        "deploy": "Start",
+        "attack": {
+          "begin": null,
+          "loop": "Attack",
+          "end": null
+        },
+        "attackDown": null,
+        "skill": {
+          "begin": "Skill_Begin",
+          "loop": "Skill_Loop",
+          "end": "Skill_End",
+          "index": 0,
+          "idle": null
+        },
+        "die": "Die",
+        "move": null,
+        "stun": null
+      },
+      "animations": {
+        "Attack": 1.5,
+        "Default": 0,
+        "Die": 1,
+        "Idle": 1.333,
+        "Skill_Begin": 0.267,
+        "Skill_End": 1.233,
+        "Skill_Loop": 0,
+        "Start": 1
+      },
+      "events": [
+        "OnAttack",
+        "OnStart"
+      ],
+      "hits": {
+        "Attack": [
+          0.667
+        ],
+        "Skill_End": [
+          0.4
+        ]
+      },
+      "bounds": {
+        "x": -124.804,
+        "y": -2.196,
+        "width": 250.009,
+        "height": 390.019
+      },
+      "extents": {
+        "Attack": [
+          -186,
+          -439,
+          301,
+          4
+        ],
+        "Default": [
+          -152,
+          -384,
+          131,
+          3
+        ],
+        "Die": [
+          -156,
+          -430,
+          305,
+          28
+        ],
+        "Idle": [
+          -156,
+          -386,
+          147,
+          3
+        ],
+        "Skill_Begin": [
+          -163,
+          -384,
+          343,
+          5
+        ],
+        "Skill_End": [
+          -227,
+          -453,
+          279,
+          3
+        ],
+        "Start": [
+          -183,
+          -1505,
+          252,
+          3
+        ]
+      }
+    },
+    "token_10070_aphris_pc": {
+      "skel": "token_10070_aphris_pc.skel",
+      "atlas": "token_10070_aphris_pc.atlas",
+      "textures": [
+        "token_10070_aphris_pc.png"
+      ],
+      "pma": false,
+      "anims": {
+        "idle": "Idle",
+        "deploy": "Start",
+        "attack": {
+          "begin": null,
+          "loop": "Idle",
+          "end": null,
+          "via": "idle"
+        },
+        "attackDown": null,
+        "skill": {
+          "begin": null,
+          "loop": "Idle",
+          "end": null,
+          "via": "attack",
+          "index": 0,
+          "idle": null
+        },
+        "die": "Die",
+        "move": null,
+        "stun": null
+      },
+      "animations": {
+        "Default": 0,
+        "Die": 1,
+        "Idle": 3,
+        "Start": 1
+      },
+      "events": [
+        "OnAttack",
+        "OnStart"
+      ],
+      "hits": {},
+      "bounds": null,
+      "extents": {
+        "Default": [
+          -80,
+          -225,
+          84,
+          2
+        ],
+        "Die": [
+          -85,
+          -225,
+          86,
+          6
+        ],
+        "Idle": [
+          -90,
+          -225,
+          99,
+          5
+        ],
+        "Start": [
+          -147,
+          -225,
+          106,
+          9
+        ]
+      }
+    }
+  }
+}

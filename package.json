@@ -1,0 +1,83 @@
+{
+  "name": "stronghold-protocol-alliance",
+  "version": "0.3.3",
+  "private": true,
+  "description": "明日方舟「卫戍协议：盟约」非官方同人联机网页复刻（1–4 人合作，Node.js 服务器 + 浏览器客户端）",
+  "license": "GPL-3.0-or-later",
+  "homepage": "https://github.com/sganggs/Stronghold-Protocol#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/sganggs/Stronghold-Protocol.git"
+  },
+  "bugs": {
+    "url": "https://github.com/sganggs/Stronghold-Protocol/issues"
+  },
+  "keywords": [
+    "arknights",
+    "auto-chess",
+    "tower-defense",
+    "co-op",
+    "browser-game",
+    "fan-game"
+  ],
+  "type": "module",
+  "main": "server/index.js",
+  "scripts": {
+    "start": "node server/index.js",
+    "dev": "node --watch server/index.js",
+    "test": "node tools/test-run.mjs",
+    "test:guards": "node --test test/ci.test.js test/ci-shards.test.js test/test-run.test.js",
+    "test:perf": "node tools/test-perf.mjs",
+    "test:browser": "node tools/browser-suite.mjs",
+    "golden": "node tools/golden.mjs",
+    "golden:update": "node tools/golden.mjs --update",
+    "golden:fast": "node tools/golden.mjs --fast",
+    "vendor": "node tools/vendor.mjs",
+    "build-data": "node tools/build-data.mjs",
+    "forge:i18n": "node tools/operator-forge.mjs --regenerate-i18n",
+    "assets": "node tools/vendor.mjs && node tools/fetch-assets.mjs",
+    "assets:release-local": "node tools/fetch-release-local.mjs",
+    "clip-bounds": "node tools/assets/clip-bounds.mjs",
+    "assets:pool-snapshot": "node tools/assets/pool-snapshot.mjs",
+    "merge:generated": "node tools/merge-generated.mjs",
+    "changelog": "node tools/changelog.mjs",
+    "server-cost": "node tools/server-cost-check.mjs",
+    "traffic-report": "node tools/traffic-report.mjs",
+    "postinstall": "node tools/vendor.mjs",
+    "setup": "node tools/setup.mjs",
+    "doctor": "node tools/doctor.mjs",
+    "maintenance": "node scripts/maintenance.mjs",
+    "launch": "node scripts/launch.mjs",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit --checkJs -p jsconfig.json",
+    "check:imports": "node tools/check-imports.mjs",
+    "ci": "node tools/ci.mjs",
+    "shards": "node tools/ci-shards.mjs",
+    "package": "node tools/package.mjs",
+    "package:lite": "node tools/package.mjs --lite",
+    "package:preload": "node tools/preload-pack.mjs"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "htm": "^3.1.1",
+    "pixi-spine": "^4.0.6",
+    "pixi.js": "^7.4.2",
+    "preact": "^10.29.8",
+    "ses": "2.3.0",
+    "three": "^0.186.1",
+    "ws": "^8.22.0",
+    "acorn": "8.18.0"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.12.0",
+    "globals": "^17.13.0",
+    "puppeteer-core": "^25.12.0",
+    "typescript": "^5.9.2"
+  },
+  "optionalDependencies": {
+    "sharp": "0.35.5"
+  }
+}
