@@ -24,6 +24,15 @@
   .row { display:flex; gap:10px; align-items:end }
   .row > * { flex:1 }
   .actions { display:flex; gap:10px; flex-wrap:wrap; margin-top:16px }
+  .sublayer-panel { border:1px solid var(--line); border-radius:8px; padding:10px; margin-top:12px; display:block; }
+  .sublayer-panel > summary { cursor:pointer; font-weight:600; }
+  .sublayer-toggles { display:flex; flex-wrap:wrap; gap:10px; margin:8px 0; }
+  .sublayer-section, .subeffect-section { display:block; margin-top:10px; }
+  .subeffect-section { border-top:1px dashed var(--line); padding-top:10px; }
+  .sublayer-section h4, .subeffect-section h4 { margin:0 0 6px; font-size:13px; color:var(--dim); }
+  .sublayer-panel .row { flex-wrap:wrap; align-items:stretch; }
+  .sublayer-panel .row > * { min-width:180px; }
+  .sublayer-panel input, .sublayer-panel select { width:100%; box-sizing:border-box; }
   button, .btn { background:#23342d; color:var(--ink); border:1px solid var(--line); border-radius:6px; padding:8px 14px; cursor:pointer; font:inherit }
   button:hover, .btn:hover { border-color:var(--mint) }
   button.primary { background:#1c483b; border-color:var(--mint) }
@@ -125,25 +134,31 @@
       <div class="actions"><button id="firestorm-insert" type="button" data-i18n="插入火风暴句子">Insert firestorm sentence</button></div>
       <p class="muted" id="firestorm-preview"></p>
     </details>
-    <details id="sublayer-fields">
+    <details id="sublayer-fields" class="sublayer-panel">
       <summary data-i18n="副层 / 副效果（填写后可插入句子）">Sub-layer / sub-effect (fill to insert a sentence)</summary>
-      <div class="row">
+      <div class="sublayer-toggles">
         <label class="check"><input id="sublayer-enabled" type="checkbox"> <span data-i18n="启用副层">Enable sub-layer</span></label>
         <label class="check"><input id="subeffect-enabled" type="checkbox"> <span data-i18n="启用副效果">Enable sub-effect</span></label>
       </div>
-      <div class="row">
-        <div><label for="sublayer-name" data-i18n="副层名称">Sub-layer name</label><input id="sublayer-name" data-sublayer-field placeholder="Tầng phụ"></div>
-        <div><label for="sublayer-threshold" data-i18n="每 N 点盟约层数（N）">Every N alliance-layer points (N)</label><input id="sublayer-threshold" data-sublayer-field type="number" min="1" step="1" placeholder="10"></div>
-        <div><label for="sublayer-count" data-i18n="每次增加的副层数（M）">Sub-layers added each time (M)</label><input id="sublayer-count" data-sublayer-field type="number" min="1" step="1" placeholder="1"></div>
-      </div>
-      <div class="row">
-        <div><label for="sublayer-action" data-i18n="累积动作（括号内文字）">Accumulating actions (text in parentheses)</label><input id="sublayer-action" data-sublayer-field placeholder="kích hoạt kĩ năng, đánh được đòn, hạ được kẻ địch, mất HP"></div>
-      </div>
-      <div class="row">
-        <div><label for="subeffect-name" data-i18n="副效果名称">Sub-effect name</label><input id="subeffect-name" data-subeffect-field placeholder="Tên hiệu ứng phụ"></div>
-        <div><label for="subeffect-desc" data-i18n="副效果内容（可选说明）">Sub-effect description (optional)</label><input id="subeffect-desc" data-subeffect-field placeholder="..."></div>
-        <div><label for="subeffect-duration" data-i18n="副效果持续时间（秒，L）">Sub-effect duration (seconds, L)</label><input id="subeffect-duration" data-subeffect-field type="number" min="1" step="1" placeholder="10"></div>
-      </div>
+      <section class="sublayer-section" aria-labelledby="sublayer-name-l">
+        <h4 id="sublayer-name-l" data-i18n="副层">Sub-layer</h4>
+        <div class="row">
+          <div><label for="sublayer-name" data-i18n="副层名称">Sub-layer name</label><input id="sublayer-name" data-sublayer-field placeholder="Tầng phụ"></div>
+          <div><label for="sublayer-threshold" data-i18n="每 N 点盟约层数（N）">Every N alliance-layer points (N)</label><input id="sublayer-threshold" data-sublayer-field type="number" min="1" step="1" placeholder="10"></div>
+          <div><label for="sublayer-count" data-i18n="每次增加的副层数（M）">Sub-layers added each time (M)</label><input id="sublayer-count" data-sublayer-field type="number" min="1" step="1" placeholder="1"></div>
+        </div>
+        <div class="row">
+          <div><label for="sublayer-action" data-i18n="累积动作（括号内文字）">Accumulating actions (text in parentheses)</label><input id="sublayer-action" data-sublayer-field placeholder="kích hoạt kĩ năng, đánh được đòn, hạ được kẻ địch, mất HP"></div>
+        </div>
+      </section>
+      <section class="subeffect-section" aria-labelledby="subeffect-name-l">
+        <h4 id="subeffect-name-l" data-i18n="副效果">Sub-effect</h4>
+        <div class="row">
+          <div><label for="subeffect-name" data-i18n="副效果名称">Sub-effect name</label><input id="subeffect-name" data-subeffect-field placeholder="Tên hiệu ứng phụ"></div>
+          <div><label for="subeffect-desc" data-i18n="副效果内容（可选说明）">Sub-effect description (optional)</label><input id="subeffect-desc" data-subeffect-field placeholder="..."></div>
+          <div><label for="subeffect-duration" data-i18n="副效果持续时间（秒，L）">Sub-effect duration (seconds, L)</label><input id="subeffect-duration" data-subeffect-field type="number" min="1" step="1" placeholder="10"></div>
+        </div>
+      </section>
       <div class="row">
         <div><label for="sublayer-level" data-i18n="插入到第几级战斗效果">Insert into combat level</label><select id="sublayer-level" data-sublayer-field></select></div>
       </div>
@@ -206,7 +221,8 @@
       <p data-i18n="更多有原版记录的写法：+N Tầng cho Liên minh [Tên] đang hoạt động（休整期结束时）；Khi kích hoạt kỹ năng / Khi kích hoạt kỹ năng lần đầu, +N Tầng cho Liên minh [Tên] đang hoạt động（只有“首次”才写每场上限，普通开启不写）；Tốc độ hồi SP +R/giây；Nhận C lần Làm mới miễn phí 或 Nhận thêm C Tiền vào Giai đoạn nghỉ ngơi tiếp theo（售出时）。数字都由作者写出，盟约名只从已加载数据中识别。">More sourced forms: “+N Tầng cho Liên minh [Tên] đang hoạt động” (when the Rest Phase ends); “Khi kích hoạt kỹ năng” / “Khi kích hoạt kỹ năng lần đầu, +N Tầng cho Liên minh [Tên] đang hoạt động” (only “first activation” writes the per-battle cap; ordinary activation does not); “Tốc độ hồi SP +R/giây”; “Nhận C lần Làm mới miễn phí” or “Nhận thêm C Tiền vào Giai đoạn nghỉ ngơi tiếp theo” (when sold). Every number comes from the author; alliance names are recognised only from loaded data.</p>
       <p data-i18n="这些驻守属性写法只适用于添加干员的工坊；盟约工坊只使用上面两套共用计数写法。">These garrison Attribute forms apply only in the Operator Forge; the Bond Forge uses the two shared counter forms above.</p>
       <p data-i18n="临时增伤：在属性句末加“, tạm thời, huỷ bỏ sau khi không ở trạng thái giao tranh trong S giây”。造成或承受伤害会刷新计时；S 秒内都没有才移除增益并重置层数。临时只用于属性；“tạm thời”没有秒数会被拒绝。">Temporary gain: append “, tạm thời, huỷ bỏ sau khi không ở trạng thái giao tranh trong S giây” to the stat line. Dealing or taking damage restarts the timer; the buff is removed and its stacks reset only after S seconds with neither. Temporary wording applies to stats only; “tạm thời” without a delay is rejected.</p>
-      <p data-i18n="一行只写一个效果；属性只支持 ATK / HP / DEF 的百分比或 ASPD 数值；层数与百分比必须是正整数。未识别的句子、重名未选择、以及一行同时写属性和层数都会被拒绝。">One effect per line; stats accept ATK / HP / DEF percentages or an ASPD value, and layer/percent counts must be positive integers. Unrecognised lines, an ambiguous alliance left unresolved, and a line that raises a stat and layers together are rejected.</p>
+      <p data-i18n="一行只写一个效果；属性支持 ATK / HP / DEF 百分比、RES 数值、ASPD 数值；层数与百分比必须是正整数。未识别的句子、重名未选择、以及一行同时写属性和层数都会被拒绝。">One effect per line; stats accept ATK / HP / DEF percentages, flat RES, or an ASPD value, and layer/percent counts must be positive integers. Unrecognised lines, an ambiguous alliance left unresolved, and a line that raises a stat and layers together are rejected.</p>
+      <p id="guide-skill-kill" data-i18n="Khi tiêu diệt địch bằng kỹ năng, tăng thêm +P% ATK（或 HP / DEF）；+R RES（不加百分号）；+A ASPD；+L Tầng cho Liên minh [Tên] đang hoạt động；或 tăng M &quot;Tầng phụ&quot; / cộng thêm M &quot;Tầng phụ&quot;。`Khi tiêu diệt địch bằng kỹ năng` `khi tieu diet ke dich bang ky nang` -&gt; metric=kill, count=1, killSource=skill；现有 `Cứ mỗi E kẻ địch bị tiêu diệt` -&gt; count=E；RES/ASPD 不加百分号；数字必须写出，不猜。">Khi tiêu diệt địch bằng kỹ năng, tăng thêm +P% ATK (or HP / DEF); +R RES (no %); +A ASPD; +L Tầng cho Liên minh [Tên] đang hoạt động; or tăng M "Sub-layers". `kill`, `count`, `killSource`, `RES`, `ASPD`, `số tầng`, `số tầng phụ`. Numbers are authored; nothing is guessed.</p>
     </details>
     <pre id="compiled" data-i18n="尚未翻译。">Nothing compiled yet.</pre>
   </section>

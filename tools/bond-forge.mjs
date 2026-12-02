@@ -190,11 +190,11 @@ export function validateSpec(spec = {}) {
         }
         if (e.target === 'stat') {
           if (!Array.isArray(e.stats) || !e.stats.length
-            || e.stats.some((s) => !['atk', 'hp', 'def', 'aspd'].includes(s))) throw bad('counter needs authored ATK / HP / DEF / ASPD stats');
+            || e.stats.some((s) => !['atk', 'hp', 'def', 'res', 'aspd'].includes(s))) throw bad('counter needs authored ATK / HP / DEF / RES / ASPD stats');
           if (!Number.isFinite(num(e.amount)) || num(e.amount) <= 0) throw bad('counter amount must be > 0');
           if (typeof e.percent !== 'boolean') throw bad('counter percent must be authored');
-          if (e.percent && e.stats.includes('aspd')) throw bad('ASPD counter is a flat value, not a percentage');
-          if (!e.percent && e.stats.some((s) => s !== 'aspd')) throw bad('ATK / HP / DEF counters need percentages');
+          if (e.percent && (e.stats.includes('aspd') || e.stats.includes('res'))) throw bad('ASPD / RES counters are flat, not percentages');
+          if (!e.percent && e.stats.some((s) => !['aspd', 'res'].includes(s))) throw bad('ATK / HP / DEF counters need percentages');
         } else {
           if (e.idleExpire != null) throw bad('counter idle expiry applies to stats only');
           if (!Number.isInteger(num(e.layerCount)) || num(e.layerCount) <= 0) throw bad('counter layer count must be a positive integer');

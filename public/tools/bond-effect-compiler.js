@@ -149,6 +149,7 @@ function counterEffectOf(line, opts) {
     kind: 'counter', metric: counter.metric, count: counter.count,
     target: stat ? 'stat' : 'layer', source,
   };
+  if (counter.killSource) effect.killSource = counter.killSource;
   if (stat) {
     effect.stats = stat.stats;
     // A written "+P%" is P/100 in the engine, exactly like the other stat percentages in this compiler.

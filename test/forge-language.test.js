@@ -10,7 +10,7 @@ import path from 'node:path';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => readFileSync(path.join(ROOT, p), 'utf8');
 /** The HTML escapes angle brackets inside data-i18n attributes; t() receives the decoded msgid. */
-const htmlKey = (id) => id.replaceAll('<', '&lt;').replaceAll('>', '&gt;');
+const htmlKey = (id) => id.replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
 const bondJs = read('public/tools/add-bond.js');
 const bondHtml = read('public/tools/add-bond.html');
 const opJs = read('public/tools/add-operator.js');
@@ -37,7 +37,8 @@ const SHARED_GUIDE_MSGIDS = [
   '按联盟层数增加属性：当前总层数写“Cứ mỗi N tầng Liên minh [Tên], Đặc vụ này nhận +P% ATK”；本回合新增层数只在本回合有效写“Sau mỗi vòng, mỗi N tầng Liên minh [Tên] được cộng thêm trong vòng này, ATK +P%”；新增层数永久累计写“Sau mỗi vòng, mỗi N tầng Liên minh [Tên] được cộng thêm vĩnh viễn, ATK +P%”；战斗内新增层数写“Khi vào trận, mỗi N tầng Liên minh [Tên] được cộng thêm trong trận, ATK +P%”。ATK / HP / DEF 用百分比，ASPD 写数值不加 %；新增层数的句子必须写明作用范围，没写会被拒绝。',
   '更多有原版记录的写法：+N Tầng cho Liên minh [Tên] đang hoạt động（休整期结束时）；Khi kích hoạt kỹ năng / Khi kích hoạt kỹ năng lần đầu, +N Tầng cho Liên minh [Tên] đang hoạt động（只有“首次”才写每场上限，普通开启不写）；Tốc độ hồi SP +R/giây；Nhận C lần Làm mới miễn phí 或 Nhận thêm C Tiền vào Giai đoạn nghỉ ngơi tiếp theo（售出时）。数字都由作者写出，盟约名只从已加载数据中识别。',
   '临时增伤：在属性句末加“, tạm thời, huỷ bỏ sau khi không ở trạng thái giao tranh trong S giây”。造成或承受伤害会刷新计时；S 秒内都没有才移除增益并重置层数。临时只用于属性；“tạm thời”没有秒数会被拒绝。',
-  '一行只写一个效果；属性只支持 ATK / HP / DEF 的百分比或 ASPD 数值；层数与百分比必须是正整数。未识别的句子、重名未选择、以及一行同时写属性和层数都会被拒绝。',
+  '一行只写一个效果；属性支持 ATK / HP / DEF 百分比、RES 数值、ASPD 数值；层数与百分比必须是正整数。未识别的句子、重名未选择、以及一行同时写属性和层数都会被拒绝。',
+  'Khi tiêu diệt địch bằng kỹ năng, tăng thêm +P% ATK（或 HP / DEF）；+R RES（不加百分号）；+A ASPD；+L Tầng cho Liên minh [Tên] đang hoạt động；或 tăng M "Tầng phụ" / cộng thêm M "Tầng phụ"。`Khi tiêu diệt địch bằng kỹ năng` `khi tieu diet ke dich bang ky nang` -> metric=kill, count=1, killSource=skill；现有 `Cứ mỗi E kẻ địch bị tiêu diệt` -> count=E；RES/ASPD 不加百分号；数字必须写出，不猜。',
 ];
 
 /** Only the Operator Forge panel has a collapsible Attribute index; the Bond Forge index keeps its own summary key. */

@@ -332,6 +332,24 @@ const DEFAULT_SUBLAYER_ACTION = 'kích hoạt kĩ năng, đánh được đòn, 
 const subLayerEnabled = () => !!$('sublayer-enabled')?.checked;
 const subEffectEnabled = () => !!$('subeffect-enabled')?.checked;
 
+// [FORGE] Share authored names across Bond Forge + Operator Forge. `localStorage` failure must never break editing.
+const SUBLAYER_NAME_KEY = 'forge.sublayer-name';
+const SUBEFFECT_NAME_KEY = 'forge.subeffect-name';
+function persistSubLayerPref(key, value) {
+  try {
+    if (value && value.trim()) localStorage.setItem(key, value);
+    else localStorage.removeItem(key);
+  } catch { /* private mode / quota */ }
+}
+function restoreSubLayerPrefs() {
+  try {
+    const name = localStorage.getItem(SUBLAYER_NAME_KEY);
+    const eff = localStorage.getItem(SUBEFFECT_NAME_KEY);
+    if (name && $('sublayer-name') && !$('sublayer-name').value) $('sublayer-name').value = name;
+    if (eff && $('subeffect-name') && !$('subeffect-name').value) $('subeffect-name').value = eff;
+  } catch { /* ignore */ }
+}
+
 /** The alliance named in `[Tên]`: the picker's canonical name, else the bond's own Vietnamese name. */
 function subLayerAllianceName() {
   const sel = $('counter-alliance')?.value || '';
@@ -344,6 +362,7 @@ function subLayerAllianceName() {
 
 /** Toggles disable the sub-layer fields; the sub-effect fields also need the sub-effect toggle. */
 function syncSubLayerFields() {
+  restoreSubLayerPrefs();
   const on = subLayerEnabled();
   const eff = on && subEffectEnabled();
   const group = $('sublayer-fields');
@@ -643,9 +662,12 @@ function resetForm() {
     'subeffect-name', 'subeffect-desc', 'subeffect-duration']) {
     if ($(id)) $(id).value = '';
   }
+  persistSubLayerPref(SUBLAYER_NAME_KEY, '');
+  persistSubLayerPref(SUBEFFECT_NAME_KEY, '');
   // The drafts were just cleared; capturing the old textareas here would resurrect the bond being left behind.
   syncActivation({ capture: false });
   syncSubLayerFields();
+  for (const id of ['sublayer-name', 'subeffect-name']) if ($(id)) $(id).value = '';
   $('compiled').textContent = t('尚未翻译。');
   applyI18n();
 }
@@ -692,6 +714,8 @@ for (const id of ['sublayer-name', 'sublayer-threshold', 'sublayer-count', 'subl
   $(id)?.addEventListener('input', renderSubLayerPreview);
   $(id)?.addEventListener('change', renderSubLayerPreview);
 }
+$('sublayer-name')?.addEventListener('input', () => persistSubLayerPref(SUBLAYER_NAME_KEY, $('sublayer-name').value));
+$('subeffect-name')?.addEventListener('input', () => persistSubLayerPref(SUBEFFECT_NAME_KEY, $('subeffect-name').value));
 for (const id of ['counter-alliance', 'slug', 'name-vi']) $(id)?.addEventListener('change', renderSubLayerPreview);
 syncActivation();
 renderFirestormPreview();

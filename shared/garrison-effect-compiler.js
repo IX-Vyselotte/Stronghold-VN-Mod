@@ -20,10 +20,10 @@ import {
   positiveInt, positiveNumber,
 } from './forge-counter-grammar.js';
 
-const ATTR_BB = Object.freeze({ atk: 'atk', hp: 'max_hp', def: 'def', aspd: 'attack_speed' });
+const ATTR_BB = Object.freeze({ atk: 'atk', hp: 'max_hp', def: 'def', res: 'res', aspd: 'attack_speed' });
 // [FORGE] Canonical Chinese labels for the authored stat names. They are code labels for the record, not
 // translated rules: every number still comes from the author's sentence.
-const ATTR_ZH = Object.freeze({ atk: '攻击力', hp: '生命值', def: '防御力', aspd: '攻击速度' }); // i18n-ignore
+const ATTR_ZH = Object.freeze({ atk: '攻击力', hp: '生命值', def: '防御力', res: '法术抗性', aspd: '攻击速度' }); // i18n-ignore
 const NO_ACTIVE = '无需激活'; // i18n-ignore; server/sim/content/garrisons/meta.js requireActiveOf
 const ACTIVE = '已激活';      // i18n-ignore; server/sim/content/garrisons/meta.js requireActiveOf
 const BOND_KEY = 'act1autochess_gar_eff_attrByBond'; // data/garrisons.json garrison_05_a.bbStr.key
@@ -54,6 +54,40 @@ const norm = (value) => String(value ?? '')
   .trim();
 
 const escapeRe = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+// [FORGE] Operator Forge sub-layer matching does NOT require Bond Forge `N số tầng Liên minh` /
+// `với mỗi ngưỡng N điểm...`. The only required name is `subLayerName`. Bond Forge uses the full
+// `SUB_LAYER_EXPR` in public/tools/bond-effect-compiler.js; this shared garrison parser is for Operator Forge.
+// `M` is the authored number of sub-layers; it is not a `số tầng liên minh` threshold. No number is invented.
+const SUB_LAYER_COUNT_EXPR = /\b(?:tang|cong them)\s+(\d+)\s+"([^"]+)"(?:\s+de\s+kich\s+hoat\s+"([^"]+)"(?:\s*\(([^)]+)\))?\s+trong\s+(\d+)\s+giay)?/i;
+
+function parseGarrisonSubLayer(line, key) {
+  const m = SUB_LAYER_COUNT_EXPR.exec(key);
+  if (!m) return null;
+  const subCount = positiveInt(m[1]);
+  if (subCount == null) return { error: 'số tầng phụ phải là số nguyên dương' };
+  const raw = String(line).replace(/\u0001/g, '.');
+  const quoted = [...raw.matchAll(/"([^"]+)"/g)].map((x) => x[1].trim());
+  const subLayerName = quoted[0] || m[2].trim();
+  if (!subLayerName) return { error: 'sub-layer name must not be empty' };
+  const effectName = m[3] ? (quoted[1] || m[3].trim()) : '';
+  const effectDescMatch = /"([^"]+)"\s*\(([^)]+)\)\s*trong\s+(\d+)/i.exec(raw);
+  const effectDesc = m[4] ? (effectDescMatch?.[2]?.trim() || m[4].trim()) : '';
+  const duration = m[5] ? positiveInt(m[5]) : null;
+  if (effectName && duration == null) return { error: 'thời gian hiệu ứng phụ phải là số nguyên dương' };
+  const source = raw;
+  return {
+    kind: 'subLayer',
+    actionDesc: (/operator\s*\(([^)]+)\)/i.exec(raw)?.[1] || '').trim() || null,
+    subCount,
+    subLayerName,
+    effectName: effectName || null,
+    effectDesc: effectDesc || null,
+    duration,
+    source,
+    descCanonical: source,
+  };
+}
 
 /** A name must stand on its own, not be a prefix of a hand-typed id such as yanShip. */
 const hasName = (text, key) => {
@@ -249,6 +283,14 @@ export function compileGarrisonEffects({
       const named = resolveAllianceNames(line, optionList);
       return lineChosen.length ? { alliances: lineChosen, ok: true } : named;
     };
+
+    // [FORGE] Sub-layer structure: translate before any shipped-record parsing; one line -> one subLayer effect.
+    const subLayer = parseGarrisonSubLayer(line, key, lineBondId);
+    if (subLayer) {
+      if (subLayer.error) { fail(line, subLayer.error); continue; }
+      push(subLayer, 'sub-layer', subLayer.source);
+      continue;
+    }
 
     // A shipped record with several clauses has several fields in one `bb`; splitting it here would change its
     // meaning. Ask for one authored effect per line instead of guessing how to merge them.
