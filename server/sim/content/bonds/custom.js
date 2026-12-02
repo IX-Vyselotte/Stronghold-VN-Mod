@@ -628,6 +628,48 @@ export function install(battle) {
     for (const u of unions) if (u.pid === c.unit.ownerId) skillEndSp(battle, u.pid, u.effects, u);
   });
 
+
+  // [FORGE] Sub-layer threshold: when alliance layers reach threshold, convert to named sub-layers, then reset.
+  // The accumulator is per union + sub-layer name; leftover progress persists across multiple gain events.
+  battle.on('layerGain', (c) => {
+    for (const union of unions) {
+      if (union.pid !== c.playerId) continue;
+      for (const e of union.effects) {
+        if (e?.kind !== 'subLayer' || !e.bondIds?.includes(c.bondId)) continue;
+        const threshold = S.num(e.threshold, 0);
+        if (!(threshold > 0)) continue; // a malformed record never crashes the tick
+        const store = S.battleStore(battle, `bondforge:${union.id}:sublayer_acc:${e.subLayerName}`, () => ({ acc: 0 }));
+        const delta = S.num(c.n, 0);
+        if (delta <= 0) continue;
+
+        store.acc += delta;
+        if (store.acc < threshold) continue;
+        const triggers = Math.floor(store.acc / threshold);
+        store.acc %= threshold; // reset sub-layer progress to 0, keeping the remainder
+
+        const subGain = triggers * S.num(e.subCount, 1);
+        const key = `bondforge:${union.id}:sublayer:${e.subLayerName}`;
+        // The optional sub-effect activates for `duration` seconds when it is named; otherwise only the sub-layer counts.
+        if (e.effectName) {
+          const duration = S.num(e.duration, 0);
+          if (duration > 0) {
+            for (const u of S.playerOps(battle, union.pid, { fieldOnly: true })) {
+              if (!effectAffects(union, u, e)) continue;
+              // [FORGE] named timed sub-effect; no official modifier table exists, so no stat mods are added.
+              battle.addBuff(u, { key, duration, mods: {}, stacks: subGain });
+            }
+          }
+        }
+        S.fxOn(battle, 'bond', null, `bondforge:${union.id}`, 'subLayer', {
+          name: e.subLayerName,
+          effect: e.effectName || null,
+          desc: e.effectDesc || null,
+          n: subGain,
+        });
+      }
+    }
+  });
+
   // [FORGE] Skill-triggered layer gain: "Mỗi khi nhân vật thuộc liên minh kích hoạt kĩ năng, tăng N tầng liên minh"
   battle.on('skillStart', (c) => {
     if (!c.unit || c.reason === 'death') return;

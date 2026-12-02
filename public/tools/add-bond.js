@@ -191,6 +191,8 @@ function syncLevelFields(count = levelCount(), { capture = true } = {}) {
   }
   container.replaceChildren(...rows);
   syncFirestormLevels(count);
+  syncSubLayerLevels(count);
+  syncSubLayerFields();
 }
 
 function readLevelTexts() {
@@ -320,6 +322,114 @@ function insertFirestormSentence() {
   levelDrafts.set(`${level}:combat`, area.value);
   currentEffect();
   log(t('已插入火风暴句子到第 {n} 级战斗效果。', { n: level }));
+}
+
+// [FORGE] Sub-layer / sub-effect authoring. The fields only compose one Vietnamese sub-layer sentence
+// the existing compiler already parses into a `subLayer` effect; no number or name is invented.
+const SUB_LAYER_FORBIDDEN = /["().;。[\]]/;
+const DEFAULT_SUBLAYER_ACTION = 'kích hoạt kĩ năng, đánh được đòn, hạ được kẻ địch, mất HP';
+
+const subLayerEnabled = () => !!$('sublayer-enabled')?.checked;
+const subEffectEnabled = () => !!$('subeffect-enabled')?.checked;
+
+/** The alliance named in `[Tên]`: the picker's canonical name, else the bond's own Vietnamese name. */
+function subLayerAllianceName() {
+  const sel = $('counter-alliance')?.value || '';
+  if (sel) {
+    const a = translationAllies().find((x) => x.id === sel);
+    if (a) return (a.name || a.label || '').trim();
+  }
+  return ($('name-vi')?.value || '').trim();
+}
+
+/** Toggles disable the sub-layer fields; the sub-effect fields also need the sub-effect toggle. */
+function syncSubLayerFields() {
+  const on = subLayerEnabled();
+  const eff = on && subEffectEnabled();
+  const group = $('sublayer-fields');
+  if ($('subeffect-enabled')) $('subeffect-enabled').disabled = !on;
+  if (group) group.querySelectorAll('[data-sublayer-field]').forEach((el) => { el.disabled = !on; });
+  if (group) group.querySelectorAll('[data-subeffect-field]').forEach((el) => { el.disabled = !eff; });
+  renderSubLayerPreview();
+}
+
+function syncSubLayerLevels(count = levelCount()) {
+  const sel = $('sublayer-level');
+  if (!sel) return;
+  const chosen = sel.value;
+  sel.replaceChildren();
+  for (let i = 1; i <= count; i++) sel.add(new Option(t('第 {n} 级', { n: i }), String(i)));
+  sel.value = chosen && Number(chosen) <= count ? chosen : '1';
+}
+
+function subLayerValidate() {
+  if (!subLayerEnabled()) return t('未启用副层。');
+  const name = ($('sublayer-name')?.value || '').trim();
+  const threshold = Number($('sublayer-threshold')?.value);
+  const subCount = Number($('sublayer-count')?.value);
+  const action = ($('sublayer-action')?.value || '').trim();
+  const alliance = subLayerAllianceName();
+  if (!name) return t('副层名称不能为空。');
+  if (SUB_LAYER_FORBIDDEN.test(name)) return t('名称不能包含句号、分号、引号、括号或方括号。');
+  if (!alliance) return t('请先填写本盟约名称或选择一个已加载的盟约。');
+  if (SUB_LAYER_FORBIDDEN.test(alliance) || alliance.includes(']') || alliance.includes('[')) return t('盟约名称不能包含句号、分号、引号、括号或方括号。');
+  if (!Number.isInteger(threshold) || threshold <= 0) return t('每 N 点盟约层数（N）必须是正整数。');
+  if (!Number.isInteger(subCount) || subCount <= 0) return t('每次增加的副层数（M）必须是正整数。');
+  if (action && SUB_LAYER_FORBIDDEN.test(action)) return t('累积动作不能包含句号、分号、引号、括号或方括号。');
+  if (subEffectEnabled()) {
+    const effName = ($('subeffect-name')?.value || '').trim();
+    const effDesc = ($('subeffect-desc')?.value || '').trim();
+    const duration = Number($('subeffect-duration')?.value);
+    if (!effName) return t('副效果名称不能为空。');
+    if (SUB_LAYER_FORBIDDEN.test(effName)) return t('名称不能包含句号、分号、引号、括号或方括号。');
+    if (effDesc && SUB_LAYER_FORBIDDEN.test(effDesc)) return t('副效果内容不能包含句号、分号、引号、括号或方括号。');
+    if (!Number.isInteger(duration) || duration <= 0) return t('副效果持续时间（秒）必须是正整数。');
+  }
+  return '';
+}
+
+function subLayerSentence() {
+  if (!subLayerEnabled()) return '';
+  const name = ($('sublayer-name')?.value || '').trim();
+  const threshold = Number($('sublayer-threshold')?.value);
+  const subCount = Number($('sublayer-count')?.value);
+  const action = ($('sublayer-action')?.value || '').trim() || DEFAULT_SUBLAYER_ACTION;
+  const alliance = subLayerAllianceName();
+  const head = `Liên minh [${alliance}] tích lũy số tầng Liên minh thông qua các hành động của Operator (${action}), với mỗi ngưỡng ${threshold} điểm cộng thêm sẽ tăng ${subCount} "${name}"`;
+  let effect = '';
+  if (subEffectEnabled()) {
+    const effName = ($('subeffect-name')?.value || '').trim();
+    const effDesc = ($('subeffect-desc')?.value || '').trim();
+    const duration = Number($('subeffect-duration')?.value);
+    effect = ` để kích hoạt "${effName}"${effDesc ? ` (${effDesc})` : ''} trong ${duration} giây`;
+  }
+  return `${head}${effect}, sau đó đặt lại "${name}" về 0.`;
+}
+
+function renderSubLayerPreview() {
+  const p = $('sublayer-preview');
+  if (!p) return;
+  if (!subLayerEnabled()) { p.textContent = t('启用副层后可填写并插入句子。'); return; }
+  const problem = subLayerValidate();
+  if (problem) { p.textContent = problem; return; }
+  p.textContent = `${t('预览：')} ${subLayerSentence()}`;
+}
+
+function insertSubLayerSentence() {
+  clear();
+  if (!subLayerEnabled()) { fail(t('未启用副层。')); return; }
+  const problem = subLayerValidate();
+  if (problem) { fail(problem); return; }
+  const sentence = subLayerSentence();
+  if (!sentence) { fail(t('副层信息不完整。')); return; }
+  const level = Number($('sublayer-level')?.value || 1);
+  const area = document.querySelector(`textarea[data-level="${level}"][data-kind="combat"]`);
+  if (!area) { fail(t('找不到目标战斗效果字段。')); return; }
+  const cur = area.value.trim();
+  area.value = cur ? `${cur} ${sentence}` : sentence;
+  levelDrafts.set(`${level}:combat`, area.value);
+  currentEffect();
+  log(t('已插入副层句子到第 {n} 级战斗效果。', { n: level }));
 }
 
 /** Recompile every level pair with the chosen summon token and activation template. */
@@ -526,8 +636,16 @@ function resetForm() {
   $('bond-type').value = 'REGULAR';
   if ($('tier-effect-mode')) $('tier-effect-mode').value = 'cumulative';
   $('icon-preview').removeAttribute('src');
+  // Sub-layer / sub-effect authoring resets to a clean, disabled section.
+  if ($('sublayer-enabled')) $('sublayer-enabled').checked = false;
+  if ($('subeffect-enabled')) $('subeffect-enabled').checked = false;
+  for (const id of ['sublayer-name', 'sublayer-threshold', 'sublayer-count', 'sublayer-action',
+    'subeffect-name', 'subeffect-desc', 'subeffect-duration']) {
+    if ($(id)) $(id).value = '';
+  }
   // The drafts were just cleared; capturing the old textareas here would resurrect the bond being left behind.
   syncActivation({ capture: false });
+  syncSubLayerFields();
   $('compiled').textContent = t('尚未翻译。');
   applyI18n();
 }
@@ -564,8 +682,20 @@ for (const id of ['firestorm-duration', 'firestorm-interval', 'firestorm-atk', '
   $(id)?.addEventListener('input', renderFirestormPreview);
   $(id)?.addEventListener('change', renderFirestormPreview);
 }
+// Sub-layer / sub-effect authoring: toggles gate fields; edits refresh the preview only.
+$('sublayer-insert')?.addEventListener('click', insertSubLayerSentence);
+$('sublayer-enabled')?.addEventListener('change', () => { syncSubLayerFields(); renderSubLayerPreview(); });
+$('subeffect-enabled')?.addEventListener('change', () => { syncSubLayerFields(); renderSubLayerPreview(); });
+$('sublayer-level')?.addEventListener('change', renderSubLayerPreview);
+for (const id of ['sublayer-name', 'sublayer-threshold', 'sublayer-count', 'sublayer-action',
+  'subeffect-name', 'subeffect-desc', 'subeffect-duration']) {
+  $(id)?.addEventListener('input', renderSubLayerPreview);
+  $(id)?.addEventListener('change', renderSubLayerPreview);
+}
+for (const id of ['counter-alliance', 'slug', 'name-vi']) $(id)?.addEventListener('change', renderSubLayerPreview);
 syncActivation();
 renderFirestormPreview();
+syncSubLayerFields();
 $('compile').addEventListener('click', doCompile);
 $('preview').addEventListener('click', async () => {
   clear();

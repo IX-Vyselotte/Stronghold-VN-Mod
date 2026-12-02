@@ -35,7 +35,7 @@ const SHARED_GUIDE_MSGIDS = [
   'HP 已损失 / 击倒敌人增加属性：Khi vào trận, mỗi N HP đã mất, Đặc vụ này nhận +P% ATK（或 HP / DEF）；换成 A ASPD 则写 +A ASPD，不加百分号。',
   'HP 已损失增加盟约层数：Khi vào trận, mỗi N HP đã mất, +L Tầng cho Liên minh [Tên] đang hoạt động。击倒敌人增加层数使用已有记录：Cứ mỗi E kẻ địch bị tiêu diệt, +L Tầng cho Liên minh [Tên] đang hoạt động。',
   '按联盟层数增加属性：当前总层数写“Cứ mỗi N tầng Liên minh [Tên], Đặc vụ này nhận +P% ATK”；本回合新增层数只在本回合有效写“Sau mỗi vòng, mỗi N tầng Liên minh [Tên] được cộng thêm trong vòng này, ATK +P%”；新增层数永久累计写“Sau mỗi vòng, mỗi N tầng Liên minh [Tên] được cộng thêm vĩnh viễn, ATK +P%”；战斗内新增层数写“Khi vào trận, mỗi N tầng Liên minh [Tên] được cộng thêm trong trận, ATK +P%”。ATK / HP / DEF 用百分比，ASPD 写数值不加 %；新增层数的句子必须写明作用范围，没写会被拒绝。',
-  '更多有原版记录的写法：休整期结束时 +N Tầng cho Liên minh [Tên] đang hoạt động；<In battle> Khi kích hoạt kỹ năng / Khi kích hoạt kỹ năng lần đầu, +N Tầng cho Liên minh [Tên] đang hoạt động（只有“首次”才写每场上限，普通开启不写）；Tốc độ hồi SP +R/giây；<When sold> Nhận C lần Làm mới miễn phí 或 Nhận thêm C Tiền vào Giai đoạn nghỉ ngơi tiếp theo。数字都由作者写出，盟约名只从已加载数据中识别。',
+  '更多有原版记录的写法：+N Tầng cho Liên minh [Tên] đang hoạt động（休整期结束时）；Khi kích hoạt kỹ năng / Khi kích hoạt kỹ năng lần đầu, +N Tầng cho Liên minh [Tên] đang hoạt động（只有“首次”才写每场上限，普通开启不写）；Tốc độ hồi SP +R/giây；Nhận C lần Làm mới miễn phí 或 Nhận thêm C Tiền vào Giai đoạn nghỉ ngơi tiếp theo（售出时）。数字都由作者写出，盟约名只从已加载数据中识别。',
   '临时增伤：在属性句末加“, tạm thời, huỷ bỏ sau khi không ở trạng thái giao tranh trong S giây”。造成或承受伤害会刷新计时；S 秒内都没有才移除增益并重置层数。临时只用于属性；“tạm thời”没有秒数会被拒绝。',
   '一行只写一个效果；属性只支持 ATK / HP / DEF 的百分比或 ASPD 数值；层数与百分比必须是正整数。未识别的句子、重名未选择、以及一行同时写属性和层数都会被拒绝。',
 ];
@@ -57,7 +57,7 @@ const REVERT_MSGIDS = [
 
 /** The Bond Forge index uses the same counter wording natively, with an authoritative duplicate-name picker. */
 const BOND_GUIDE_MSGIDS = [
-  '13 · 属性 / 驻守计数（两个工坊通用）',
+  '14 · 属性 / 驻守计数（两个工坊通用）',
   '计数句现在可直接写在本页的战斗效果框里，两个工坊共用同一套写法；同名盟约用上方下拉框确定。',
   '计数句里的同名盟约（仅从已加载数据中选择）',
   '等级效果生效方式', '累积所有已达等级', '仅最高已达等级',
@@ -200,12 +200,27 @@ test('both Forge pages show the shared Attribute guide in the selected language'
   }
   for (const id of BOND_GUIDE_MSGIDS) assert.ok(bondHtml.includes(`data-i18n="${htmlKey(id)}"`), `add-bond.html: ${id}`);
   for (const id of OPERATOR_GUIDE_MSGIDS) assert.ok(opHtml.includes(`data-i18n="${htmlKey(id)}"`), `add-operator.html: ${id}`);
-  assert.match(bondHtml, /<a href="#guide-attr">13<\/a>/);
+  assert.match(bondHtml, /<a href="#guide-attr">14<\/a>/);
   assert.match(bondJs, /\$\('operator-guide-link'\)\.href = `\/tools\/add-operator\.html\?lang=\$\{encodeURIComponent\(getLang\(\)\)\}#attr-guide`/);
   assert.match(opHtml, /<details id="attr-guide">/);
   assert.match(opJs, /'attr-guide-s', 'attr-guide-general', 'attr-guide-stat', 'attr-guide-layer', 'attr-guide-layer-stat',[\s\S]*?'attr-guide-shipped', 'attr-guide-temp', 'attr-guide-rules'/);
   assert.match(opJs, /for \(const id of TEXT\)[\s\S]*?el\.textContent = t\(key\)/,
     'the guide labels are redrawn on every language change');
+});
+
+test('the Bond Forge effect guide renders every msgid in the selected language', () => {
+  const start = bondHtml.indexOf('<details id="effect-guide">');
+  const end = bondHtml.indexOf('</details>', start);
+  const guide = bondHtml.slice(start, end);
+  const decode = (s) => s.replaceAll('&lt;', '<').replaceAll('&gt;', '>').replaceAll('&quot;', '"').replaceAll('&amp;', '&');
+  const keys = [...guide.matchAll(/data-i18n="([^"]*)"/g)].map((m) => decode(m[1]));
+  assert.ok(keys.length > 10, 'the guide carries its own msgids');
+  for (const lang of ['en', 'vi', 'ja', 'ko', 'zh-TW']) {
+    const pack = JSON.parse(read(`public/i18n/${lang}.json`));
+    for (const key of keys) assert.equal(typeof pack[key], 'string', `${lang}: ${key}`);
+  }
+  // A raw double quote inside data-i18n ends the attribute early and leaks the rest as bogus attributes.
+  assert.doesNotMatch(guide, /data-i18n="[^"]*"[^ \t\n/>]/, 'escape quotes inside data-i18n as &quot;');
 });
 
 test('all five language packs carry the new Forge labels with their placeholders', () => {

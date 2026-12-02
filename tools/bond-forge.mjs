@@ -160,6 +160,21 @@ export function validateSpec(spec = {}) {
         for (const id of e.bondIds) if (!knownBondId(id)) throw bad(`unknown alliance id ${id}`);
         continue;
       }
+      if (e.kind === 'subLayer') {
+        if (!Number.isInteger(num(e.threshold)) || num(e.threshold) <= 0) throw bad('sub-layer threshold must be a positive integer');
+        if (!Number.isInteger(num(e.subCount)) || num(e.subCount) <= 0) throw bad('sub-layer subCount must be a positive integer');
+        if (typeof e.subLayerName !== 'string' || !e.subLayerName.trim()) throw bad('sub-layer name must not be empty');
+        // The sub-effect is optional; when a named effect is present it needs a positive integer duration.
+        if (e.effectName != null && typeof e.effectName !== 'string') throw bad('sub-effect name must be a string');
+        if (e.effectDesc != null && typeof e.effectDesc !== 'string') throw bad('sub-effect description must be a string');
+        if (e.effectName) {
+          if (!e.effectName.trim()) throw bad('sub-effect name must not be empty');
+          if (!Number.isInteger(num(e.duration)) || num(e.duration) <= 0) throw bad('sub-effect duration must be a positive integer');
+        }
+        if (!Array.isArray(e.bondIds) || !e.bondIds.length) throw bad('sub-layer needs an alliance id');
+        for (const id of e.bondIds) if (!knownBondId(id)) throw bad(`unknown alliance id ${id}`);
+        continue;
+      }
       if (e.kind === 'skillLayer') {
         if (!Number.isInteger(num(e.layerCount)) || num(e.layerCount) <= 0) throw bad('skill layer count must be a positive integer');
         if (!Array.isArray(e.bondIds) || !e.bondIds.length) throw bad('skill layers need an alliance id');

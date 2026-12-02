@@ -264,6 +264,46 @@ function parseSkillLayer(line, opts) {
   if (!resolved.ids.length) return { error: 'cần tên liên minh trong câu' };
   return { kind: 'skillLayer', layerCount: count, bondIds: resolved.ids, source: restore(line) };
 }
+
+// [FORGE] Sub-layer threshold: accumulated alliance layers convert into named sub-layers; the optional
+// sub-effect names a timed effect and carries its author-written description in parentheses.
+const SUB_LAYER_EXPR = /lien\s+minh\s+\[([^\]]+)\]\s+tich\s+luy\s+so\s+tang\s+lien\s+minh\s+thong\s+qua\s+cac\s+hanh\s+dong\s+cua\s+operator\s*\(([^)]+)\)\s*,\s*voi\s+moi\s+nguong\s+(\d+)\s+diem\s+cong\s+them\s+se\s+tang\s+(\d+)\s+"([^"]+)"(?:\s+de\s+kich\s+hoat\s+"([^"]+)"(?:\s*\(([^)]+)\))?\s+trong\s+(\d+)\s+giay)?\s*,\s*sau\s+do\s+dat\s+lai\s+"([^"]+)"\s+ve\s+0/i;
+
+function parseSubLayer(line, opts) {
+  const m = SUB_LAYER_EXPR.exec(normalize(line));
+  if (!m) return null;
+  const threshold = positiveInt(m[3]);
+  const subCount = positiveInt(m[4]);
+  if (threshold == null || subCount == null) return { error: 'ngưỡng và số tầng phụ phải là số nguyên dương' };
+  const raw = restore(line);
+  // Structure/numbers match on the diacritic-folded text, but names keep exactly what the author typed.
+  const quoted = [...raw.matchAll(/"([^"]+)"/g)].map((x) => x[1].trim());
+  const subLayerName = quoted[0] || m[5].trim();
+  const effectName = m[6] ? (quoted[1] || m[6].trim()) : '';
+  const effectDescMatch = /"([^"]+)"\s*\(([^)]+)\)\s*trong\s+(\d+)/i.exec(raw);
+  const effectDesc = m[7] ? (effectDescMatch?.[2]?.trim() || m[7].trim()) : '';
+  const duration = m[8] ? positiveInt(m[8]) : null;
+  if (effectName && duration == null) return { error: 'thời gian hiệu ứng phụ phải là số nguyên dương' };
+  const actionDesc = (/operator\s*\(([^)]+)\)/i.exec(raw)?.[1] || m[2]).trim();
+  const resolved = resolveCounterAlliances(
+    raw, counterOptions(opts.allies, opts.selfBond), opts.selectedAlliances,
+  );
+  if (resolved.problems.length) return { error: resolved.problems.join('; ') };
+  if (!resolved.ids.length && opts.selfBond?.id) resolved.ids.push(opts.selfBond.id);
+  if (!resolved.ids.length) return { error: 'cần tên liên minh trong câu' };
+  return {
+    kind: 'subLayer',
+    bondIds: resolved.ids,
+    actionDesc,
+    threshold,
+    subCount,
+    subLayerName,
+    effectName: effectName || null,
+    effectDesc: effectDesc || null,
+    duration,
+    source: raw,
+  };
+}
 function actionOf(line) {
   // [FORGE] Lifesteal = heal for a share of damage dealt. It must be read before the HP / "máu" and damage rules,
   // or "Hồi máu theo sát thương" would be split into an HP buff and a damage-dealt buff. The official numbers live
@@ -402,6 +442,8 @@ export function compileEffect(text, opts = {}) {
     if (!clean) return [];
     // Counter / Alliance-layer lines may contain "ATK và HP" or an alliance name; splitting on "và" would break one rule.
     if (parseCounterMetric(restore(clean)) || parseLayerStatMetric(restore(clean))) return [clean];
+    // The sub-layer sentence has its own commas and may describe actions with "và"; keep it whole.
+    if (/lien\s+minh\s+\[[^\]]+\]\s+tich\s+luy\s+so\s+tang\s+lien\s+minh/.test(clean)) return [clean];
     // "bỏ qua 30% DEF và 30% RES" is two rules; keep summon text (which says "ATK và HP") whole.
     if (/\b(?:trieu\s*hoi|summon)\b/.test(clean)) return [clean];
     const ignore = /\b(?:bo\s*qua|xuyen|ignore|penetrate)\b/.test(clean) ? 'bo qua ' : '';
@@ -414,6 +456,9 @@ export function compileEffect(text, opts = {}) {
     // [FORGE] Counter syntax is checked first: it has its own trigger, numbers and validation, and one line
     // always produces exactly one effect. A rejected counter line is reported, never passed to a stat rule.
     const counter = counterEffectOf(line, opts);
+    // [FORGE] Sub-layer threshold.
+    const subLayer = counter ? null : parseSubLayer(line, opts);
+    if (subLayer?.error) { out.unknown.push(restore(line)); out.warnings.push(subLayer.error); continue; }
     if (counter?.error) { out.unknown.push(restore(line)); out.warnings.push(counter.error); continue; }
     // [FORGE] Skill-triggered layer gain.
     const skillLayer = counter ? null : parseSkillLayer(line, opts);
@@ -423,7 +468,7 @@ export function compileEffect(text, opts = {}) {
     if (layerStat?.error) { out.unknown.push(restore(line)); out.warnings.push(layerStat.error); continue; }
     // [FORGE] A bare "Mỗi lớp +1%" has no stat word, so actionOf() returns null. It still belongs to the
     // lifesteal line before it; keep it as its own action and attach it below instead of reporting it unknown.
-    const action = counter?.effect || skillLayer || layerStat?.effect || actionOf(line) || (perLayerOf(line)
+    const action = counter?.effect || skillLayer || subLayer || layerStat?.effect || actionOf(line) || (perLayerOf(line)
       ? { kind: 'perLayer', perLayer: allPct(line)[0], source: restore(line) } : null);
     if (!action) { out.unknown.push(restore(line)); continue; }
     if (action.kind === 'perLayer') {
@@ -456,14 +501,13 @@ export function compileEffect(text, opts = {}) {
     action.trigger = counter?.effect ? 'battle'
       : layerStat?.effect ? (layerStat.effect.mode === 'battle' ? 'battle' : 'each round')
         : action.kind === 'firestorm' ? 'deploy' : triggerOf(line);
-    action.duration = counter?.effect || layerStat?.effect || action.kind === 'firestorm' ? action.duration ?? null : durationOf(line);
+    action.duration = counter?.effect || layerStat?.effect || action.kind === 'firestorm' || action.kind === 'subLayer'
+      ? action.duration ?? null
+      : durationOf(line);
     out.effects.push(action);
   }
 
   if (out.unknown.length) out.warnings.push(`Không hiểu ${out.unknown.length} câu; chỉ hiệu ứng đã nhận diện được sinh mã.`);
-  if (out.effects.some((e) => e.duration)) {
-    out.warnings.push('Thời gian chỉ hiện trong bản xem trước; mã hiệu ứng sẽ áp dụng như chỉ số cộng dồn trong trận.');
-  }
   if (!out.effects.length && !meta.length) { out.warnings.push('Không tìm thấy hiệu ứng nào được hỗ trợ.'); return out; }
 
   const bb = {};
@@ -471,6 +515,21 @@ export function compileEffect(text, opts = {}) {
   let paramIndex = 0;
   const forge = { effects: [], summon: null, ...(meta.length ? { meta } : {}) };
   for (const e of out.effects) {
+    if (e.kind === 'subLayer') {
+      forge.effects.push({
+        kind: 'subLayer',
+        bondIds: e.bondIds,
+        actionDesc: e.actionDesc,
+        threshold: e.threshold,
+        subCount: e.subCount,
+        subLayerName: e.subLayerName,
+        effectName: e.effectName ?? null,
+        effectDesc: e.effectDesc ?? null,
+        duration: e.duration ?? null,
+        source: e.source,
+      });
+      continue;
+    }
     if (e.kind === 'skillLayer') {
       forge.effects.push({ kind: 'skillLayer', layerCount: e.layerCount, bondIds: e.bondIds, source: e.source });
       continue;
@@ -849,7 +908,13 @@ export function compileLeveledBond({
     entry.scope = scope;
     entry.bbScope = scope;
     entry.effects = (c.bond.customForgeEffects?.effects || [])
-      .map((e) => ({ ...e, scope, minTier: tier, threshold }));
+      .map((e) => {
+        const base = { ...e, scope, minTier: tier };
+        // `threshold` is the alliance tier for normal effects; `subLayer` has its own sub-layer `threshold`
+        // (points per conversion). Keep it and expose the alliance tier as `allianceThreshold`.
+        if (e.kind === 'subLayer') return { ...base, allianceThreshold: threshold };
+        return { ...base, threshold };
+      });
     entry.meta = (c.bond.customForgeEffects?.meta || [])
       .map((e) => ({ ...e, minTier: tier, threshold }));
     entry.summon = c.bond.customForgeEffects?.summon
