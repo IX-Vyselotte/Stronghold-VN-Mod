@@ -125,49 +125,89 @@
       <div class="actions"><button id="firestorm-insert" type="button" data-i18n="插入火风暴句子">Insert firestorm sentence</button></div>
       <p class="muted" id="firestorm-preview"></p>
     </details>
+    <details id="sublayer-fields">
+      <summary data-i18n="副层 / 副效果（填写后可插入句子）">Sub-layer / sub-effect (fill to insert a sentence)</summary>
+      <div class="row">
+        <label class="check"><input id="sublayer-enabled" type="checkbox"> <span data-i18n="启用副层">Enable sub-layer</span></label>
+        <label class="check"><input id="subeffect-enabled" type="checkbox"> <span data-i18n="启用副效果">Enable sub-effect</span></label>
+      </div>
+      <div class="row">
+        <div><label for="sublayer-name" data-i18n="副层名称">Sub-layer name</label><input id="sublayer-name" data-sublayer-field placeholder="Tầng phụ"></div>
+        <div><label for="sublayer-threshold" data-i18n="每 N 点盟约层数（N）">Every N alliance-layer points (N)</label><input id="sublayer-threshold" data-sublayer-field type="number" min="1" step="1" placeholder="10"></div>
+        <div><label for="sublayer-count" data-i18n="每次增加的副层数（M）">Sub-layers added each time (M)</label><input id="sublayer-count" data-sublayer-field type="number" min="1" step="1" placeholder="1"></div>
+      </div>
+      <div class="row">
+        <div><label for="sublayer-action" data-i18n="累积动作（括号内文字）">Accumulating actions (text in parentheses)</label><input id="sublayer-action" data-sublayer-field placeholder="kích hoạt kĩ năng, đánh được đòn, hạ được kẻ địch, mất HP"></div>
+      </div>
+      <div class="row">
+        <div><label for="subeffect-name" data-i18n="副效果名称">Sub-effect name</label><input id="subeffect-name" data-subeffect-field placeholder="Tên hiệu ứng phụ"></div>
+        <div><label for="subeffect-desc" data-i18n="副效果内容（可选说明）">Sub-effect description (optional)</label><input id="subeffect-desc" data-subeffect-field placeholder="..."></div>
+        <div><label for="subeffect-duration" data-i18n="副效果持续时间（秒，L）">Sub-effect duration (seconds, L)</label><input id="subeffect-duration" data-subeffect-field type="number" min="1" step="1" placeholder="10"></div>
+      </div>
+      <div class="row">
+        <div><label for="sublayer-level" data-i18n="插入到第几级战斗效果">Insert into combat level</label><select id="sublayer-level" data-sublayer-field></select></div>
+      </div>
+      <div class="actions"><button id="sublayer-insert" data-sublayer-field type="button" data-i18n="插入副层句子">Insert sub-layer sentence</button></div>
+      <p class="muted" id="sublayer-preview"></p>
+    </details>
     <div class="actions"><button id="compile" type="button" class="primary" data-i18n="Phiên dịch sang mã hiệu ứng">Phiên dịch sang mã hiệu ứng</button></div>
     <p class="muted" data-i18n="战斗效果支持：ATK / DEF / HP / ASPD、RES、穿甲/穿抗、受伤/造成伤害、吸血（按伤害回血）、每层概率提升属性（Mỗi lớp có …% xác suất tăng …% ATK）、概率暴击（… đòn tất sát … ×N）、SP 回复 / SP 消耗、周期性火风暴（Bão lửa … kéo dài … giây, tái triệu hồi mỗi … giây, …% ATK của các đặc vụ thuộc Liên minh này, sát thương …, hướng …），以及数据表中的召唤物。非战斗效果支持：Mỗi N lớp nhận … tiền / vật phẩm cùng cấp cửa hàng / nhân vật cùng cấp cửa hàng，以及 Bán nhân vật có … xác suất nhận thêm … tiền / … vật phẩm cùng cấp cửa hàng / … nhân vật cùng cấp cửa hàng / … nhân vật cấp T. Mỗi lớp +…% xác suất 会提高每一条出售概率（100% 仍封顶）；“Mỗi lớp…” 表示每层；未识别的句子会列出而不猜测。">Combat: ATK / DEF / HP / ASPD, RES, DEF/RES ignore, damage taken/dealt, lifesteal (heal from damage dealt), per-layer chance to raise a stat, chance-based crit (×N), SP gain/cost, periodic firestorms (Bão lửa … kéo dài … giây, tái triệu hồi mỗi … giây, …% ATK của các đặc vụ thuộc Liên minh này, sát thương …, hướng …) and data tokens. Non-combat: “Mỗi N lớp nhận … tiền / vật phẩm cùng cấp cửa hàng / nhân vật cùng cấp cửa hàng” and “Bán nhân vật có … xác suất nhận thêm … tiền / … vật phẩm cùng cấp cửa hàng / … nhân vật cùng cấp cửa hàng / … nhân vật cấp T. Mỗi lớp +…% xác suất”. That last clause raises every sale chance (100% stays capped); “Mỗi lớp…” means per layer; unrecognised sentences are reported, never guessed.</p>
+
     <details id="effect-guide">
       <summary data-i18n="效果写法索引（点开查看）">Effect syntax index (expand)</summary>
-      <p><a href="#guide-general">1</a> · <a href="#guide-layer">2</a> · <a href="#guide-lifesteal">3</a> · <a href="#guide-coin">4</a> · <a href="#guide-shop">5</a> · <a href="#guide-summon">6</a> · <a href="#guide-sale">7</a> · <a href="#guide-saleitem">8</a> · <a href="#guide-statchance">9</a> · <a href="#guide-crit">10</a> · <a href="#guide-levels">11</a> · <a href="#guide-firestorm">12</a> · <a href="#guide-attr">13</a></p>
+      <p><a href="#guide-general">1</a> · <a href="#guide-layer">2</a> · <a href="#guide-lifesteal">3</a> · <a href="#guide-coin">4</a> · <a href="#guide-shop">5</a> · <a href="#guide-summon">6</a> · <a href="#guide-sale">7</a> · <a href="#guide-saleitem">8</a> · <a href="#guide-statchance">9</a> · <a href="#guide-crit">10</a> · <a href="#guide-levels">11</a> · <a href="#guide-firestorm">12</a> · <a href="#guide-sublayer">13</a> · <a href="#guide-attr">14</a></p>
+
       <h3 id="guide-general" data-i18n="1 · 一般规则">1 · General rules</h3>
       <p data-i18n="每句用句点结束。作者写的 + / -（或 Giảm）会被保留；不会替你猜数字或符号。">End each sentence with a period. A written + / - (or Giảm) is kept; no number or sign is inferred.</p>
+
       <h3 id="guide-layer" data-i18n="2 · 按层数递增">2 · Per layer</h3>
       <p data-i18n="战斗效果里写 Mỗi lớp +0.9% ATK，表示每层再加 0.9% ATK（例：Tăng 30% ATK. Mỗi lớp +0.9% ATK）。">In the combat field, Mỗi lớp +0.9% ATK adds 0.9% ATK per layer (e.g. Tăng 30% ATK. Mỗi lớp +0.9% ATK).</p>
+
       <h3 id="guide-lifesteal" data-i18n="3 · 吸血">3 · Lifesteal</h3>
-      <p data-i18n="战斗效果里写 Hút máu 20% theo sát thương gây ra，表示每次造成伤害后按实际伤害的 20% 回复自身生命；写 Mỗi lớp +1% 则每层再加 1%（例：Hút máu 20% theo sát thương gây ra. Mỗi lớp +1%.）。这是作者自定的工坊效果，数值不取自装备表；只有盟约激活且有干员在场时生效。">In the combat field, “Hút máu 20% theo sát thương gây ra” heals the dealer for 20% of the damage it actually deals; “Mỗi lớp +1%” adds 1% per layer (e.g. “Hút máu 20% theo sát thương gây ra. Mỗi lớp +1%.”). This is an author-written forge effect: its numbers are not taken from the equipment table. It runs only while the alliance is active and an operator is on the field.</p>
+      <p data-i18n="战斗效果里写 Hút máu 20% theo sát thương gây ra，表示每次造成伤害后按实际伤害的 20% 回复自身生命；写 Mỗi lớp +1% 则每层再加 1%（例：Hút máu 20% theo sát thương gây ra. Mỗi lớp +1%.）。">In the combat field, “Hút máu 20% theo sát thương gây ra” heals the dealer for 20% of the damage it actually deals; “Mỗi lớp +1%” adds 1% per layer (e.g. “Hút máu 20% theo sát thương gây ra. Mỗi lớp +1%.”).</p>
+
       <h3 id="guide-coin" data-i18n="4 · 按层数获得资金">4 · Coins per layer milestone</h3>
       <p data-i18n="非战斗效果里写 Mỗi 10 lớp nhận 2 tiền，表示每达到 10 层获得 2 资金；不需要干员在场。">In the non-combat field, Mỗi 10 lớp nhận 2 tiền grants 2 funds every 10 layers, with no operator on the field.</p>
+
       <h3 id="guide-shop" data-i18n="5 · 同等级商店奖励">5 · Same-tier shop rewards</h3>
-      <p data-i18n="写 Mỗi 20 lớp nhận ngẫu nhiên 1 vật phẩm cùng cấp cửa hàng 或 … 1 nhân vật cùng cấp cửa hàng；等级取当前商店等级。写入的句子必须自带数字和“cùng cấp cửa hàng”。">Write Mỗi 20 lớp nhận ngẫu nhiên 1 vật phẩm cùng cấp cửa hàng, or … 1 nhân vật cùng cấp cửa hàng; the tier is the current shop level. The sentence must state its numbers and “cùng cấp cửa hàng”.</p>
+      <p data-i18n="写 Mỗi 20 lớp nhận ngẫu nhiên 1 vật phẩm cùng cấp cửa hàng 或 … 1 nhân vật cùng cấp cửa hàng；等级取当前商店等级。">Write Mỗi 20 lớp nhận ngẫu nhiên 1 vật phẩm cùng cấp cửa hàng, or … 1 nhân vật cùng cấp cửa hàng; the tier is the current shop level.</p>
+
       <h3 id="guide-summon" data-i18n="6 · 召唤物">6 · Summons</h3>
-      <p data-i18n="召唤句必须写出已有的 token_ id（从下拉框选一个或自行填写数据表中的 id），例如 Triệu hồi token_10000_silent_healrb, số lượng 2, ATK/HP 30%。">A summon must name an existing token_ id (pick one from the dropdown or use an id from the data), e.g. Triệu hồi token_10000_silent_healrb, số lượng 2, ATK/HP 30%.</p>
+      <p data-i18n="召唤句必须写出已有的 token_ id，例如 Triệu hồi token_10000_silent_healrb, số lượng 2, ATK/HP 30%。">A summon must name an existing token_ id, e.g. Triệu hồi token_10000_silent_healrb, số lượng 2, ATK/HP 30%.</p>
+
       <h3 id="guide-sale" data-i18n="7 · Bán nhân vật nhận thêm tiền theo xác suất">7 · Sell chance for extra coins</h3>
-      <p data-i18n="非战斗效果里写 Bán nhân vật có 10% xác suất nhận thêm 2 tiền. Mỗi lớp +1% xác suất，表示出售干员时有 10% 概率额外获得 2 资金，每层再把概率提高 1%（上限 100%）。同一句可用逗号列出多条奖励；Mỗi lớp +…% xác suất 会提高每条出售概率，不会加到吸血或普通属性百分比上。概率由作者写出，卡片按 {0:0%} 的编号自动填入数值，无需手填。">In the non-combat field, “Bán nhân vật có 10% xác suất nhận thêm 2 tiền. Mỗi lớp +1% xác suất” gives a 10% chance to gain 2 extra funds when you sell an operator, and adds 1% per layer (capped at 100%). One sentence can list several comma-separated rewards; the per-layer clause raises every sale chance and never a lifesteal or plain stat percentage. The author writes both percentages; the card fills the {0:0%} index automatically from the live layer count, so nothing is typed by hand.</p>
+      <p data-i18n="非战斗效果里写 Bán nhân vật có 10% xác suất nhận thêm 2 tiền. Mỗi lớp +1% xác suất。">In the non-combat field, “Bán nhân vật có 10% xác suất nhận thêm 2 tiền. Mỗi lớp +1% xác suất”.</p>
+
       <h3 id="guide-saleitem" data-i18n="8 · Bán nhân vật nhận thêm vật phẩm theo xác suất">8 · Sell chance for same-tier items</h3>
-      <p data-i18n="bond_forge_sale_item_instruction">In the non-combat field, “Bán nhân vật có 15% xác suất nhận thêm 1 vật phẩm cùng cấp cửa hàng. Mỗi lớp +2% xác suất” gives a 15% chance to gain one random item of the current shop tier when you sell an operator, adding 2% per layer (capped at 100%). You can also write “50% nhận 1 nhân vật cùng cấp cửa hàng” (an operator of the current shop tier) or “1% nhận 1 nhân vật cấp 6” (that exact authored tier); every chance in the sentence grows with the per-layer clause. “cùng cấp cửa hàng” or a written fixed tier must be present or the sentence is not compiled; both percentages are authored and the card fills {0:0%} automatically.</p>
+      <p data-i18n="非战斗效果里写 Bán nhân vật có 15% xác suất nhận thêm 1 vật phẩm cùng cấp cửa hàng. Mỗi lớp +2% xác suất。">In the non-combat field, “Bán nhân vật có 15% xác suất nhận thêm 1 vật phẩm cùng cấp cửa hàng. Mỗi lớp +2% xác suất”.</p>
+
       <h3 id="guide-statchance" data-i18n="9 · Mỗi lớp có xác suất tăng chỉ số">9 · Per-layer chance to raise a stat</h3>
-      <p data-i18n="战斗效果里写 Mỗi lớp có 20% xác suất tăng 5% ATK，表示每层独立掷一次 20% 概率，命中就永久保留 5% ATK；已掷过的层不会在刷新增益时重掷。ATK / DEF / HP / ASPD / RES / 穿甲 / 穿抗都可以写。概率写在 {0:0%}，每次命中的数值写在 {1:0%}，都由作者自定。">In the combat field, “Mỗi lớp có 20% xác suất tăng 5% ATK” rolls 20% once per layer and keeps the 5% ATK on a hit; layers already rolled are never re-rolled when the buff refreshes. ATK / DEF / HP / ASPD / RES / DEF ignore / RES ignore are supported. The chance fills {0:0%} and the gain fills {1:0%}, both authored.</p>
-      <h3 id="guide-crit" data-i18n="10 · Đòn tất sát（chí mạng）nhân sát thương">10 · Lethal strike (crit) damage multiplier</h3>
-      <p data-i18n="战斗效果里写 Có 25% xác suất ra đòn tất sát, gây 3 lần sát thương（或 gây ×3），表示每次普通攻击有 25% 概率把本次伤害乘以 3；倍数和概率都完全由作者写出，不取自游戏表。卡片按 {0:0%} 与 {1} 自动填入概率与倍数（编号以编译输出为准）。">In the combat field, “Có 25% xác suất ra đòn tất sát, gây 3 lần sát thương” (or “gây ×3”) gives each normal attack a 25% chance to deal 3× damage. Both the chance and the multiplier are authored, never copied from game data. The card fills them in {0:0%} and {1} (use the indices printed by the compiler).</p>
-      <h3 id="guide-levels" data-i18n="11 · 按盟约级别分别编写">11 · Write one pair per alliance level</h3>
-      <p data-i18n="在“所有级别人数”写下 3,6,9 会得到 3 组字段：第 1 组在达到 3 人时生效，第 2 组在达到 6 人时生效，第 3 组在达到 9 人时生效；到达第 3 级时，3 组效果一起生效（累加）。“盟约级数分类”只决定字段组数，必须与人数列表个数一致。每组的写法与上面 1–10 条完全相同；未识别的句子按组号列出，不会猜测。">Writing `3,6,9` in All tiers produces three field pairs: pair 1 applies at 3 operators, pair 2 at 6, pair 3 at 9; at tier 3 all three apply together (cumulative). The level-classification select only sets how many pairs exist and must match the tier list length. Each pair uses rules 1–10 above; unrecognised sentences are reported with their level number and never guessed.</p>
-      <h3 id="guide-firestorm" data-i18n="12 · 周期性火风暴 / 簇火">12 · Periodic firestorm / heatwave</h3>
-      <p data-i18n="战斗效果里可写一条周期性火风暴句：写明持续秒数、每隔几秒重新召唤、伤害为属于该联盟角色 ATK 的百分比、伤害类型（物理 / 法术 / 真实 / 元素灼燃）、以及方向（从部署方向 / 从左到右 / 从右到左 / 从上到下 / 从下到上）。示例：Bão lửa, kéo dài 36 giây, tái triệu hồi mỗi 2.67 giây, gây sát thương bằng 175% ATK của các đặc vụ thuộc Liên minh này, sát thương pháp, hướng triển khai. 所有数字、类型与方向都由作者写出，不从游戏数据推断。">In the combat field, write one periodic firestorm sentence with duration seconds, re-summon interval seconds, damage as X% ATK of characters belonging to this alliance, damage type (physical / arts / true / elemental burn), and direction (deployment direction / left to right / right to left / top to bottom / bottom to top). Example: Bão lửa, kéo dài 36 giây, tái triệu hồi mỗi 2.67 giây, gây sát thương bằng 175% ATK của các đặc vụ thuộc Liên minh này, sát thương pháp, hướng triển khai. All numbers, type and direction are authored; nothing is inferred from game data.</p>
-      <h3 id="guide-attr" data-i18n="13 · 属性 / 驻守计数（两个工坊通用）">13 · Attribute / garrison counters (both forges)</h3>
+      <p data-i18n="战斗效果里写 Mỗi lớp có 20% xác suất tăng 5% ATK。">In the combat field, “Mỗi lớp có 20% xác suất tăng 5% ATK”.</p>
+
+      <h3 id="guide-crit" data-i18n="10 · 致命一击（暴击）倍率">10 · Lethal strike damage multiplier</h3>
+      <p data-i18n="战斗效果里写 Có 25% xác suất ra đòn tất sát, gây 3 lần sát thương。">In the combat field, “Có 25% xác suất ra đòn tất sát, gây 3 lần sát thương”.</p>
+
+      <h3 id="guide-levels" data-i18n="11 · 分级编写说明">11 · Level-based writing</h3>
+      <p data-i18n="在“所有级别人数”写下 3,6,9 会得到 3 组字段：第 1 组在达到 3 人时生效，以此类推。">Writing 3,6,9 in All tiers produces three field groups: group 1 applies at 3 operators, and so on.</p>
+
+      <h3 id="guide-firestorm" data-i18n="12 · 周期性火风暴 / 热浪">12 · Periodic firestorm / heatwave</h3>
+      <p data-i18n="战斗效果里写一条周期性火风暴句：Bão lửa, kéo dài 36 giây, tái triệu hồi mỗi 2.67 giây, gây sát thương bằng 175% ATK của các đặc vụ thuộc Liên minh này, sát thương pháp, hướng triển khai。">In the combat field, write one periodic firestorm sentence: Bão lửa, kéo dài 36 giây, tái triệu hồi mỗi 2.67 giây, gây sát thương bằng 175% ATK của các đặc vụ thuộc Liên minh này, sát thương pháp, hướng triển khai.</p>
+
+      <h3 id="guide-sublayer" data-i18n="13 · 积累层数转化副-层与限时效果">13 · Sub-layer conversion and timed effects</h3>
+      <p data-i18n="写法：Liên minh [Tên] tích lũy số tầng Liên minh thông qua các hành động của Operator (kích hoạt kĩ năng, đánh được x đòn, hạ được y kẻ địch, mất z HP,...), với mỗi ngưỡng N điểm cộng thêm sẽ tăng M &quot;Tầng phụ&quot; để kích hoạt &quot;Tên hiệu ứng&quot; trong L giây, sau đó đặt lại &quot;Tầng phụ&quot; về 0. (x, y, z, N, M, L là các giá trị số do người dùng thay thế)。">Write: Liên minh [Tên] accumulates alliance layers through Operator actions (skill activation, x hits dealt, y enemies defeated, z HP lost, ...). For every N points gained, add M "Sub-layers" to activate "Effect name" for L seconds, then reset "Sub-layers" to 0. (x, y, z, N, M, L are numbers you fill in.)</p>
+
+      <h3 id="guide-attr" data-i18n="14 · 属性 / 驻守计数（两个工坊通用）">14 · Attribute / garrison counters (both forges)</h3>
       <p data-i18n="计数句现在可直接写在本页的战斗效果框里，两个工坊共用同一套写法；同名盟约用上方下拉框确定。">Counter sentences now work directly in this page’s combat field; both forges share the same wording. Use the dropdown above for a duplicate alliance name.</p>
       <p id="operator-guide-link-wrap"><a id="operator-guide-link" href="/tools/add-operator.html" data-i18n="打开添加干员的属性写法 →">Open the Operator Forge attribute guide →</a></p>
-      <p data-i18n="每行写一句越南语：先写触发与计数，再写效果。所有数字与百分比都由作者写在句子里；盟约名只从已加载的数据中识别，手写 ID 不会被接受。"></p>
-      <p data-i18n="HP 已损失 / 击倒敌人增加属性：Khi vào trận, mỗi N HP đã mất, Đặc vụ này nhận +P% ATK（或 HP / DEF）；换成 A ASPD 则写 +A ASPD，不加百分号。"></p>
-      <p data-i18n="HP 已损失增加盟约层数：Khi vào trận, mỗi N HP đã mất, +L Tầng cho Liên minh [Tên] đang hoạt động。击倒敌人增加层数使用已有记录：Cứ mỗi E kẻ địch bị tiêu diệt, +L Tầng cho Liên minh [Tên] đang hoạt động。"></p>
-      <p data-i18n="按联盟层数增加属性：当前总层数写“Cứ mỗi N tầng Liên minh [Tên], Đặc vụ này nhận +P% ATK”；本回合新增层数只在本回合有效写“Sau mỗi vòng, mỗi N tầng Liên minh [Tên] được cộng thêm trong vòng này, ATK +P%”；新增层数永久累计写“Sau mỗi vòng, mỗi N tầng Liên minh [Tên] được cộng thêm vĩnh viễn, ATK +P%”；战斗内新增层数写“Khi vào trận, mỗi N tầng Liên minh [Tên] được cộng thêm trong trận, ATK +P%”。ATK / HP / DEF 用百分比，ASPD 写数值不加 %；新增层数的句子必须写明作用范围，没写会被拒绝。"></p>
-      <p data-i18n="更多有原版记录的写法：休整期结束时 +N Tầng cho Liên minh [Tên] đang hoạt động；&lt;In battle&gt; Khi kích hoạt kỹ năng / Khi kích hoạt kỹ năng lần đầu, +N Tầng cho Liên minh [Tên] đang hoạt động（只有“首次”才写每场上限，普通开启不写）；Tốc độ hồi SP +R/giây；&lt;When sold&gt; Nhận C lần Làm mới miễn phí 或 Nhận thêm C Tiền vào Giai đoạn nghỉ ngơi tiếp theo。数字都由作者写出，盟约名只从已加载数据中识别。"></p>
-      <p data-i18n="这些驻守属性写法只适用于添加干员的工坊；盟约工坊只使用上面两套共用计数写法。"></p>
-      <p data-i18n="临时增伤：在属性句末加“, tạm thời, huỷ bỏ sau khi không ở trạng thái giao tranh trong S giây”。造成或承受伤害会刷新计时；S 秒内都没有才移除增益并重置层数。临时只用于属性；“tạm thời”没有秒数会被拒绝。"></p>
-      <p data-i18n="一行只写一个效果；属性只支持 ATK / HP / DEF 的百分比或 ASPD 数值；层数与百分比必须是正整数。未识别的句子、重名未选择、以及一行同时写属性和层数都会被拒绝。"></p>
-          <h3 id="guide-skill-layer">14 · Skill-triggered alliance layers</h3>
-      <p>Mỗi khi nhân vật thuộc liên minh kích hoạt kĩ năng, tăng N tầng liên minh. N phải là số nguyên dương do người dùng tự điền; liên minh được lấy từ tên trong dữ liệu hoặc liên minh đang tạo.</p>
-</details>
+      <p data-i18n="每行写一句越南语：先写触发与计数，再写效果。所有数字与百分比都由作者写在句子里；盟约名只从已加载的数据中识别，手写 ID 不会被接受。">Write one Vietnamese sentence per line: trigger and counter first, then the effect. Every number and percentage comes from the sentence; alliance names are resolved from loaded data only, and a hand-typed id is rejected.</p>
+      <p data-i18n="HP 已损失 / 击倒敌人增加属性：Khi vào trận, mỗi N HP đã mất, Đặc vụ này nhận +P% ATK（或 HP / DEF）；换成 A ASPD 则写 +A ASPD，不加百分号。">HP lost / defeated enemies raising a stat: Khi vào trận, mỗi N HP đã mất, Đặc vụ này nhận +P% ATK (or HP / DEF); for ASPD write +A ASPD with no percent sign.</p>
+      <p data-i18n="HP 已损失增加盟约层数：Khi vào trận, mỗi N HP đã mất, +L Tầng cho Liên minh [Tên] đang hoạt động。击倒敌人增加层数使用已有记录：Cứ mỗi E kẻ địch bị tiêu diệt, +L Tầng cho Liên minh [Tên] đang hoạt động。">HP lost adding Alliance layers: Khi vào trận, mỗi N HP đã mất, +L Tầng cho Liên minh [Tên] đang hoạt động. Kills adding layers use the shipped record: Cứ mỗi E kẻ địch bị tiêu diệt, +L Tầng cho Liên minh [Tên] đang hoạt động.</p>
+      <p data-i18n="按联盟层数增加属性：当前总层数写“Cứ mỗi N tầng Liên minh [Tên], Đặc vụ này nhận +P% ATK”；本回合新增层数只在本回合有效写“Sau mỗi vòng, mỗi N tầng Liên minh [Tên] được cộng thêm trong vòng này, ATK +P%”；新增层数永久累计写“Sau mỗi vòng, mỗi N tầng Liên minh [Tên] được cộng thêm vĩnh viễn, ATK +P%”；战斗内新增层数写“Khi vào trận, mỗi N tầng Liên minh [Tên] được cộng thêm trong trận, ATK +P%”。ATK / HP / DEF 用百分比，ASPD 写数值不加 %；新增层数的句子必须写明作用范围，没写会被拒绝。">Stat per Alliance layer: current total layers — “Cứ mỗi N tầng Liên minh [Tên], Đặc vụ này nhận +P% ATK”; layers added this round, only for this round — “Sau mỗi vòng, mỗi N tầng Liên minh [Tên] được cộng thêm trong vòng này, ATK +P%”; permanently accumulated additions — “Sau mỗi vòng, mỗi N tầng Liên minh [Tên] được cộng thêm vĩnh viễn, ATK +P%”; layers added during the battle — “Khi vào trận, mỗi N tầng Liên minh [Tên] được cộng thêm trong trận, ATK +P%”. ATK / HP / DEF use percentages; write ASPD as a flat number without %. Every added-layer sentence must state its duration, or it is rejected.</p>
+      <p data-i18n="更多有原版记录的写法：+N Tầng cho Liên minh [Tên] đang hoạt động（休整期结束时）；Khi kích hoạt kỹ năng / Khi kích hoạt kỹ năng lần đầu, +N Tầng cho Liên minh [Tên] đang hoạt động（只有“首次”才写每场上限，普通开启不写）；Tốc độ hồi SP +R/giây；Nhận C lần Làm mới miễn phí 或 Nhận thêm C Tiền vào Giai đoạn nghỉ ngơi tiếp theo（售出时）。数字都由作者写出，盟约名只从已加载数据中识别。">More sourced forms: “+N Tầng cho Liên minh [Tên] đang hoạt động” (when the Rest Phase ends); “Khi kích hoạt kỹ năng” / “Khi kích hoạt kỹ năng lần đầu, +N Tầng cho Liên minh [Tên] đang hoạt động” (only “first activation” writes the per-battle cap; ordinary activation does not); “Tốc độ hồi SP +R/giây”; “Nhận C lần Làm mới miễn phí” or “Nhận thêm C Tiền vào Giai đoạn nghỉ ngơi tiếp theo” (when sold). Every number comes from the author; alliance names are recognised only from loaded data.</p>
+      <p data-i18n="这些驻守属性写法只适用于添加干员的工坊；盟约工坊只使用上面两套共用计数写法。">These garrison Attribute forms apply only in the Operator Forge; the Bond Forge uses the two shared counter forms above.</p>
+      <p data-i18n="临时增伤：在属性句末加“, tạm thời, huỷ bỏ sau khi không ở trạng thái giao tranh trong S giây”。造成或承受伤害会刷新计时；S 秒内都没有才移除增益并重置层数。临时只用于属性；“tạm thời”没有秒数会被拒绝。">Temporary gain: append “, tạm thời, huỷ bỏ sau khi không ở trạng thái giao tranh trong S giây” to the stat line. Dealing or taking damage restarts the timer; the buff is removed and its stacks reset only after S seconds with neither. Temporary wording applies to stats only; “tạm thời” without a delay is rejected.</p>
+      <p data-i18n="一行只写一个效果；属性只支持 ATK / HP / DEF 的百分比或 ASPD 数值；层数与百分比必须是正整数。未识别的句子、重名未选择、以及一行同时写属性和层数都会被拒绝。">One effect per line; stats accept ATK / HP / DEF percentages or an ASPD value, and layer/percent counts must be positive integers. Unrecognised lines, an ambiguous alliance left unresolved, and a line that raises a stat and layers together are rejected.</p>
+    </details>
     <pre id="compiled" data-i18n="尚未翻译。">Nothing compiled yet.</pre>
   </section>
 
