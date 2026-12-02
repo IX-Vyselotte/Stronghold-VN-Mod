@@ -1,4 +1,4 @@
-// public/tools/add-operator.js — browser UI for the Operator Forge.
+﻿// public/tools/add-operator.js — browser UI for the Operator Forge.
 // The page keeps the game's Chinese data and asks the same-origin /api/operator-forge API to resolve a wiki page,
 // build a normal/elite chess pair, download its Spine art and (after review) write the server's overlay files.
 // All visible text goes through t()/the language packs; this file is external so the site CSP can allow it.
@@ -19,7 +19,7 @@ const TEXT = [
   'tribes-s', 'systems-s', 'garrisons-s', 'garrison-alliance-l',
   'attr-translate-h', 'attr-translate-l', 'attr-translate-help', 'attr-translate', 'attr-translate-use',
   'attr-guide-s', 'attr-guide-general', 'attr-guide-stat', 'attr-guide-layer', 'attr-guide-layer-stat',
-  'attr-guide-shipped', 'attr-guide-temp', 'attr-guide-rules',
+  'attr-guide-shipped', 'attr-guide-temp', 'attr-guide-rules', 'attr-guide-skill-kill', 'attr-guide-sublayer',
   'voices-l', 'voice-lang-l', 'voice-variety-l',
   'preview', 'apply', 'cancel-edit', 'export-apk', 'save-apk', 'result-h', 'result-empty', 'added-h', 'entry-filter-l',
   'shipped-h', 'shipped-filter-l', 'apk-device-l', 'apk-refresh', 'apk-install-l',
@@ -38,7 +38,7 @@ const preview = {};
 /** Last Vietnamese-only Attribute translation, kept so a language switch can redraw its status lines. */
 let translated = null;
 /** List collapse state is UI-only: it survives redraws and language switches but is not persisted. */
-let addedCollapsed = false, shippedCollapsed = false;
+let addedCollapsed = false, shippedCollapsed = false, garrisonsCollapsed = false;
 
 /** Rebuild the display dictionary from the last preview when the UI language changes. */
 function refreshPreview() {
@@ -74,10 +74,11 @@ const clear = () => { $('error').textContent = ''; $('done').hidden = true; };
 function renderListToggles() {
   for (const [id, collapsed, listId] of [
     ['added-toggle', addedCollapsed, 'added'], ['shipped-toggle', shippedCollapsed, 'shipped'],
+    ['garrisons-toggle', garrisonsCollapsed, 'garrisons'],
   ]) {
     const button = $(id);
     if (!button) continue;
-    button.textContent = collapsed ? t('展开列表') : t('收起列表');
+    button.textContent = t(collapsed ? '展开列表' : '收起列表');
     button.setAttribute('aria-expanded', String(!collapsed));
     const list = $(listId);
     if (list) list.hidden = collapsed;
@@ -92,6 +93,11 @@ function applyI18n() {
   for (const id of TEXT) {
     const el = $(id);
     const key = el?.dataset.i18n;
+    if (key) el.textContent = t(key);
+  }
+  // Translate every data-i18n label, not only the ids listed in TEXT.
+  for (const el of document.querySelectorAll('[data-i18n]')) {
+    const key = el.dataset.i18n;
     if (key) el.textContent = t(key);
   }
   $('query').placeholder = t('例如：Weedy, Amiya (Guard)');
@@ -116,6 +122,7 @@ function applyI18n() {
   renderDeviceOptions();
   if (apkProgress) renderProgress(apkProgress);
   renderListToggles();
+  syncSubLayerFields();
 }
 
 async function api(path, body) {
@@ -226,6 +233,7 @@ function renderChips() {
     container.innerHTML = '';
     for (const item of meta[key] || []) chip(container, item, kind, chosen);
   }
+  renderListToggles();
 }
 
 function setChips(container, ids) {
@@ -264,6 +272,117 @@ function syncVoiceOptions() {
   const on = $('voices').checked;
   $('voice-lang').disabled = !on;
   $('voice-variety').disabled = !on;
+}
+
+// [FORGE] Sub-layer / sub-effect authoring for Operator Forge. The fields only compose one Vietnamese
+// sub-layer sentence the shared garrison compiler translates into a `subLayer` structure. No number is invented.
+const SUB_LAYER_FORBIDDEN = /["().;。[\]]/;
+const DEFAULT_SUBLAYER_ACTION = 'kích hoạt kĩ năng, đánh được đòn, hạ được kẻ địch, mất HP';
+
+const subLayerEnabled = () => !!$('sublayer-enabled')?.checked;
+const subEffectEnabled = () => !!$('subeffect-enabled')?.checked;
+
+// [FORGE] Share authored names across Bond Forge + Operator Forge. `localStorage` failure must never break editing.
+const SUBLAYER_NAME_KEY = 'forge.sublayer-name';
+const SUBEFFECT_NAME_KEY = 'forge.subeffect-name';
+function persistSubLayerPref(key, value) {
+  try {
+    if (value && value.trim()) localStorage.setItem(key, value);
+    else localStorage.removeItem(key);
+  } catch { /* private mode / quota */ }
+}
+function restoreSubLayerPrefs() {
+  try {
+    const name = localStorage.getItem(SUBLAYER_NAME_KEY);
+    const eff = localStorage.getItem(SUBEFFECT_NAME_KEY);
+    if (name && $('sublayer-name') && !$('sublayer-name').value) $('sublayer-name').value = name;
+    if (eff && $('subeffect-name') && !$('subeffect-name').value) $('subeffect-name').value = eff;
+  } catch { /* ignore */ }
+}
+
+/** The alliance named in `[Tên]`: the linked alliance's canonical name from loaded data. */
+function subLayerAllianceName() {
+  const sel = $('garrison-alliance')?.value || '';
+  const a = (meta?.bonds || []).find((x) => x.id === sel);
+  return (a?.name || '').trim();
+}
+
+/** Toggles disable the sub-layer fields; the sub-effect fields also need the sub-effect toggle. */
+function syncSubLayerFields() {
+  restoreSubLayerPrefs();
+  const on = subLayerEnabled();
+  const eff = on && subEffectEnabled();
+  const group = $('sublayer-fields');
+  if ($('subeffect-enabled')) $('subeffect-enabled').disabled = !on;
+  if (group) group.querySelectorAll('[data-sublayer-field]').forEach((el) => { el.disabled = !on; });
+  if (group) group.querySelectorAll('[data-subeffect-field]').forEach((el) => { el.disabled = !eff; });
+  renderSubLayerPreview();
+}
+
+function subLayerValidate() {
+  if (!subLayerEnabled()) return t('未启用副层。');
+  const name = ($('sublayer-name')?.value || '').trim();
+  const subCount = Number($('sublayer-count')?.value);
+  const action = ($('sublayer-action')?.value || '').trim();
+  // Operator Forge does NOT require `số tầng Liên minh` / `N số tầng liên minh`; only match `subLayerName`.
+  if (!name) return t('副层名称不能为空。');
+  if (SUB_LAYER_FORBIDDEN.test(name)) return t('名称不能包含句号、分号、引号、括号或方括号。');
+  if (!Number.isInteger(subCount) || subCount <= 0) return t('每次增加的副层数（M）必须是正整数。');
+  if (action && SUB_LAYER_FORBIDDEN.test(action)) return t('累积动作不能包含句号、分号、引号、括号或方括号。');
+  if (subEffectEnabled()) {
+    const effName = ($('subeffect-name')?.value || '').trim();
+    const effDesc = ($('subeffect-desc')?.value || '').trim();
+    const duration = Number($('subeffect-duration')?.value);
+    if (!effName) return t('副效果名称不能为空。');
+    if (SUB_LAYER_FORBIDDEN.test(effName)) return t('名称不能包含句号、分号、引号、括号或方括号。');
+    if (effDesc && SUB_LAYER_FORBIDDEN.test(effDesc)) return t('副效果内容不能包含句号、分号、引号、括号或方括号。');
+    if (!Number.isInteger(duration) || duration <= 0) return t('副效果持续时间（秒）必须是正整数。');
+  }
+  return '';
+}
+
+function subLayerSentence() {
+  if (!subLayerEnabled()) return '';
+  const name = ($('sublayer-name')?.value || '').trim();
+  const subCount = Number($('sublayer-count')?.value);
+  const action = ($('sublayer-action')?.value || '').trim() || DEFAULT_SUBLAYER_ACTION;
+  // No `số tầng Liên minh` / `N` threshold and no `số tầng liên minh` needed for Operator Forge.
+  const condition = `Operator (${action}), `;
+  const head = `${condition}tăng ${subCount} "${name}"`;
+  let effect = '';
+  if (subEffectEnabled()) {
+    const effName = ($('subeffect-name')?.value || '').trim();
+    const effDesc = ($('subeffect-desc')?.value || '').trim();
+    const duration = Number($('subeffect-duration')?.value);
+    effect = ` để kích hoạt "${effName}"${effDesc ? ` (${effDesc})` : ''} trong ${duration} giây`;
+  }
+  return `${head}${effect}.`;
+}
+
+function renderSubLayerPreview() {
+  const p = $('sublayer-preview');
+  if (!p) return;
+  if (!subLayerEnabled()) { p.textContent = t('启用副层后可填写并插入句子。'); return; }
+  const problem = subLayerValidate();
+  if (problem) { p.textContent = problem; return; }
+  p.textContent = `${t('预览：')} ${subLayerSentence()}`;
+}
+
+function insertSubLayerSentence() {
+  clear();
+  if (!subLayerEnabled()) { fail(t('未启用副层。')); return; }
+  const problem = subLayerValidate();
+  if (problem) { fail(problem); return; }
+  const sentence = subLayerSentence();
+  if (!sentence) { fail(t('副层信息不完整。')); return; }
+  const area = $('attr-translate-text');
+  if (!area) { fail(t('找不到目标属性文本字段。')); return; }
+  const cur = area.value.trim();
+  area.value = cur ? `${cur}\n${sentence}` : sentence;
+  translated = null;
+  currentTranslation();
+  renderAttrTranslation();
+  log(t('已插入副层句子到属性文本。'));
 }
 
 /** Compile the one Vietnamese input lazily, so Preview/Apply use the same result the panel showed. */
@@ -426,6 +545,16 @@ function resetForm({ keepDone = false } = {}) {
   $('attr-translate-result').textContent = '';
   $('attr-translate-use').disabled = true;
   $('garrison-alliance').value = '';
+  // Sub-layer / sub-effect authoring resets to a clean, disabled section.
+  if ($('sublayer-enabled')) $('sublayer-enabled').checked = false;
+  if ($('subeffect-enabled')) $('subeffect-enabled').checked = false;
+  for (const id of ['sublayer-name', 'sublayer-count', 'sublayer-action',
+    'subeffect-name', 'subeffect-desc', 'subeffect-duration']) {
+    if ($(id)) $(id).value = '';
+  }
+  persistSubLayerPref(SUBLAYER_NAME_KEY, '');
+  persistSubLayerPref(SUBEFFECT_NAME_KEY, '');
+  syncSubLayerFields();
   $('voices').checked = false;
   $('voice-lang').value = 'all';
   $('voice-variety').checked = false;
@@ -891,11 +1020,24 @@ $('entry-filter').oninput = () => renderEntries();
 $('shipped-filter').oninput = () => renderShipped();
 $('added-toggle').onclick = () => { addedCollapsed = !addedCollapsed; renderListToggles(); };
 $('shipped-toggle').onclick = () => { shippedCollapsed = !shippedCollapsed; renderListToggles(); };
+$('garrisons-toggle')?.addEventListener('click', () => { garrisonsCollapsed = !garrisonsCollapsed; renderListToggles(); });
 $('lang').addEventListener('change', (e) => { switchLang(e.target.value).catch(fail); });
 // A manual choice is only needed when a sentence's alliance name is ambiguous; re-run the translation with it.
 $('garrison-alliance').onchange = () => {
   if ($('attr-translate-text').value.trim()) doTranslate();
 };
+// Sub-layer / sub-effect authoring: toggles gate fields; edits refresh the preview only.
+$('sublayer-insert')?.addEventListener('click', insertSubLayerSentence);
+$('sublayer-enabled')?.addEventListener('change', () => syncSubLayerFields());
+$('subeffect-enabled')?.addEventListener('change', () => syncSubLayerFields());
+for (const id of ['sublayer-name', 'sublayer-count', 'sublayer-action',
+  'subeffect-name', 'subeffect-desc', 'subeffect-duration']) {
+  $(id)?.addEventListener('input', renderSubLayerPreview);
+  $(id)?.addEventListener('change', renderSubLayerPreview);
+}
+$('sublayer-name')?.addEventListener('input', () => persistSubLayerPref(SUBLAYER_NAME_KEY, $('sublayer-name').value));
+$('subeffect-name')?.addEventListener('input', () => persistSubLayerPref(SUBEFFECT_NAME_KEY, $('subeffect-name').value));
+$('garrison-alliance')?.addEventListener('change', renderSubLayerPreview);
 $('attr-translate').onclick = doTranslate;
 $('attr-translate-use').onclick = useTranslation;
 $('apk-refresh').onclick = () => loadDevices().catch(fail);
@@ -924,3 +1066,4 @@ applyI18n();
 Promise.all([data.load('bonds'), data.load('garrisons')]).catch(() => {});
 loadMeta().catch(fail);
 loadDevices().catch(fail);
+

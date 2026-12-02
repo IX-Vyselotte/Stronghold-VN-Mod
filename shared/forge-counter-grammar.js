@@ -14,13 +14,15 @@ const BATTLE_PREFIX = /^<?\s*(?:in\s+battle|khi\s+vao\s+tran|trong\s+(?:tran(?:\
 const ROUND_PREFIX = /^(?:sau\s+moi\s+vong|moi\s+vong)\b[\s,]*/;
 const HP_LOST_METRIC = /^(?:cu\s+moi|moi)\s+(\d+)\s*(?:diem\s*)?hp\s+(?:da\s+mat|mat|ton\s+that|bi\s+mat|ton\s+thuong)\b/;
 const KILL_METRIC = /^(?:cu\s+moi|moi)\s+(\d+)\s+(?:don\s+vi|ke\s+dich)\s+(?:bi\s+danh\s+bai|bi\s+tieu\s+diet|da\s+tieu\s+diet)\b/;
+// `Khi tiêu diệt địch bằng kỹ năng` is a kill counter with `count=1`; `killSource` records that the kill was by skill.
+const SKILL_KILL_METRIC = /^khi\s+tieu\s+diet\s+(?:ke\s+dich|don\s+vi|dich)(?:\s+bang\s+(?:ky\s+nang|ki\s+nang|skill))\s*,?/;
 const IDLE_EXPIRE = [
   /huy\s+bo\s+sau\s+khi\s+khong\s+o\s+trang\s+thai\s+giao\s+tranh\s*(?:trong)?\s+(\d+(?:\.\d+)?)\s+giay\b/,
   /huy\s+bo\s+sau\s+(\d+(?:\.\d+)?)\s+giay\s+khong\s+(?:o\s+trang\s+thai\s+)?giao\s+tranh\b/,
   /khong\s+(?:o\s+trang\s+thai\s+)?giao\s+tranh\s+trong\s+(\d+(?:\.\d+)?)\s+giay\s+thi\s+huy\s+bo\b/,
 ];
 
-export const STAT_WORD = /\b(?:atk|hp|def|aspd|toc\s+do\s+tan\s+cong)\b/;
+export const STAT_WORD = /\b(?:atk|hp|def|res|khang\s+phap|aspd|toc\s+do\s+tan\s+cong)\b/;
 export const LAYER_COUNT = /\+?\s*(\d+)\s+tang\b/;
 
 const positiveInt = (digits) => {
@@ -41,6 +43,8 @@ export function parseCounterMetric(text) {
   if (hp) return { metric: 'hp_lost', count: positiveInt(hp[1]), rest: body.slice(hp[0].length) };
   const kill = KILL_METRIC.exec(body);
   if (kill) return { metric: 'kill', count: positiveInt(kill[1]), rest: body.slice(kill[0].length) };
+  const skillKill = SKILL_KILL_METRIC.exec(body);
+  if (skillKill) return { metric: 'kill', count: 1, rest: body.slice(skillKill[0].length), killSource: 'skill' };
   return null;
 }
 
@@ -60,7 +64,7 @@ export function parseCounterStat(rest) {
   if (/\bhoi\b/.test(rest)) return { error: 'healing from a counter has no Forge handler; write an ATK / HP / DEF percentage instead' };
   let tail = String(rest ?? '').replace(/^[\s,]*/, '').replace(/[\s,]+$/, '')
     .replace(/^(?:dac\s+vu\s*nay|ban\s+than|this\s+operator)[\s,]+/, '')
-    .replace(/^(?:nhan|tang|duoc\s+tang|duoc)[\s,]+/, '');
+    .replace(/^(?:nhan|tang\s+them|tang|duoc\s+tang|duoc)[\s,]+/, '');
   let raw;
   let mark;
   let statsText;
@@ -78,14 +82,15 @@ export function parseCounterStat(rest) {
   if (/\batk\b/.test(t)) stats.push('atk');
   if (/\bhp\b/.test(t)) stats.push('hp');
   if (/\bdef\b/.test(t)) stats.push('def');
+  if (/\b(?:res|khang\s+phap)\b/.test(t)) stats.push('res');
   if (/\b(?:aspd|toc\s+do\s+tan\s+cong)\b/.test(t)) stats.push('aspd');
-  const clean = t.replace(/\b(?:atk|hp|def|aspd|toc\s+do\s+tan\s+cong|va)\b/g, ' ')
+  const clean = t.replace(/\b(?:atk|hp|def|res|khang\s+phap|aspd|toc\s+do\s+tan\s+cong|va)\b/g, ' ')
     .replace(/[\s%\/]+/g, '').length === 0;
   const amount = percent ? positiveInt(raw) : positiveNumber(raw);
   if (!stats.length || !clean || amount == null
-    || (percent && stats.includes('aspd'))
-    || (!percent && stats.some((s) => s !== 'aspd'))) {
-    return { error: 'unrecognized counter stat; only ATK / HP / DEF % and ASPD are supported' };
+    || (percent && (stats.includes('aspd') || stats.includes('res')))
+    || (!percent && stats.some((s) => !['aspd', 'res'].includes(s)))) {
+    return { error: 'unrecognized counter stat; only ATK / HP / DEF %, RES flat and ASPD are supported' };
   }
   return { stats, amount, percent };
 }

@@ -167,7 +167,7 @@ function statChanceBonus(union, unit) {
 // [ASSUMED] user OK 2026-11-28: Forge-only counter-driven bonds. HP actually lost / kills made by an operator in
 // the alliance add stacked stats to that operator, or Alliance layers through the same gainLayers path the core
 // alliances use. A temporary stat is removed after the holder neither deals nor takes damage for the authored delay.
-const COUNTER_MOD = Object.freeze({ atk: 'atkPct', hp: 'hpPct', def: 'defPct', aspd: 'aspd' }); // i18n-ignore
+const COUNTER_MOD = Object.freeze({ atk: 'atkPct', hp: 'hpPct', def: 'defPct', res: 'resFlat', aspd: 'aspd' }); // i18n-ignore
 
 // [ASSUMED] user OK 2026-11-28: stat scaling by Alliance layers added after a round or during a battle has no
 // shipped bond record. Prep-side round/total gains arrive in `contentInfo` (support/meta.js); battle gains are read

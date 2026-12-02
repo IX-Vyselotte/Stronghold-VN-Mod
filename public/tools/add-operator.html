@@ -1,4 +1,4 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
@@ -32,6 +32,15 @@
   button:disabled { opacity:.35; cursor:not-allowed }
   button.primary { background:var(--mint); color:#062019 }
   .btnbar { display:flex; gap:10px; margin-top:6px; flex-wrap:wrap }
+  .sublayer-panel { border:1px solid var(--line); border-radius:8px; padding:10px; margin-top:12px; display:block; }
+  .sublayer-panel > summary { cursor:pointer; font-weight:600; }
+  .sublayer-toggles { display:flex; flex-wrap:wrap; gap:10px; margin:8px 0; }
+  .sublayer-section, .subeffect-section { display:block; margin-top:10px; }
+  .subeffect-section { border-top:1px dashed var(--line); padding-top:10px; }
+  .sublayer-section h4, .subeffect-section h4 { margin:0 0 6px; font-size:13px; color:var(--dim); }
+  .sublayer-panel .row { flex-wrap:wrap; align-items:stretch; }
+  .sublayer-panel .row > * { min-width:180px; }
+  .sublayer-panel input { width:100%; box-sizing:border-box; }
   .suggest { border:1px solid var(--line); border-radius:6px; margin-top:-10px; margin-bottom:12px; max-height:170px; overflow:auto; display:none }
   .suggest div { padding:6px 10px; cursor:pointer }
   .suggest div:hover { background:#20362e }
@@ -39,6 +48,7 @@
   summary { cursor:pointer; color:var(--dim); font-size:12px }
   .authored-garrison { border-top:1px dashed var(--line); margin-top:12px; padding-top:10px }
   .chips { display:flex; flex-wrap:wrap; gap:6px; margin-top:8px }
+  .chips[hidden] { display:none }
   .chip { border:1px solid var(--line); border-radius:99px; padding:4px 10px; font-size:12px; cursor:pointer; user-select:none }
   .chip.on { border-color:var(--mint); color:var(--mint); background:#183028 }
   .preview { display:grid; gap:10px }
@@ -120,17 +130,47 @@
           <p id="attr-guide-layer-stat" data-i18n="按联盟层数增加属性：当前总层数写“Cứ mỗi N tầng Liên minh [Tên], Đặc vụ này nhận +P% ATK”；本回合新增层数只在本回合有效写“Sau mỗi vòng, mỗi N tầng Liên minh [Tên] được cộng thêm trong vòng này, ATK +P%”；新增层数永久累计写“Sau mỗi vòng, mỗi N tầng Liên minh [Tên] được cộng thêm vĩnh viễn, ATK +P%”；战斗内新增层数写“Khi vào trận, mỗi N tầng Liên minh [Tên] được cộng thêm trong trận, ATK +P%”。ATK / HP / DEF 用百分比，ASPD 写数值不加 %；新增层数的句子必须写明作用范围，没写会被拒绝。"></p>
           <p id="attr-guide-shipped" data-i18n="更多有原版记录的写法：+N Tầng cho Liên minh [Tên] đang hoạt động（休整期结束时）；Khi kích hoạt kỹ năng / Khi kích hoạt kỹ năng lần đầu, +N Tầng cho Liên minh [Tên] đang hoạt động（只有“首次”才写每场上限，普通开启不写）；Tốc độ hồi SP +R/giây；Nhận C lần Làm mới miễn phí 或 Nhận thêm C Tiền vào Giai đoạn nghỉ ngơi tiếp theo（售出时）。数字都由作者写出，盟约名只从已加载数据中识别。">More sourced forms: “+N Tầng cho Liên minh [Tên] đang hoạt động” (when the Rest Phase ends); “Khi kích hoạt kỹ năng” / “Khi kích hoạt kỹ năng lần đầu, +N Tầng cho Liên minh [Tên] đang hoạt động” (only “first activation” writes the per-battle cap; ordinary activation does not); “Tốc độ hồi SP +R/giây”; “Nhận C lần Làm mới miễn phí” or “Nhận thêm C Tiền vào Giai đoạn nghỉ ngơi tiếp theo” (when sold). Every number comes from the author; alliance names are recognised only from loaded data.</p>
           <p id="attr-guide-temp" data-i18n="临时增伤：在属性句末加“, tạm thời, huỷ bỏ sau khi không ở trạng thái giao tranh trong S giây”。造成或承受伤害会刷新计时；S 秒内都没有才移除增益并重置层数。临时只用于属性；“tạm thời”没有秒数会被拒绝。"></p>
-          <p id="attr-guide-rules" data-i18n="一行只写一个效果；属性只支持 ATK / HP / DEF 的百分比或 ASPD 数值；层数与百分比必须是正整数。未识别的句子、重名未选择、以及一行同时写属性和层数都会被拒绝。"></p>
+          <p id="attr-guide-rules" data-i18n="一行只写一个效果；属性支持 ATK / HP / DEF 百分比、RES 数值、ASPD 数值；层数与百分比必须是正整数。未识别的句子、重名未选择、以及一行同时写属性和层数都会被拒绝。"></p>
+          <p id="attr-guide-skill-kill" data-i18n="Khi tiêu diệt địch bằng kỹ năng, tăng thêm +P% ATK（或 HP / DEF）；+R RES（不加百分号）；+A ASPD；+L Tầng cho Liên minh [Tên] đang hoạt động；或 tăng M &quot;Tầng phụ&quot; / cộng thêm M &quot;Tầng phụ&quot;。`Khi tiêu diệt địch bằng kỹ năng` `khi tieu diet ke dich bang ky nang` -&gt; metric=kill, count=1, killSource=skill；现有 `Cứ mỗi E kẻ địch bị tiêu diệt` -&gt; count=E；RES/ASPD 不加百分号；数字必须写出，不猜。">Khi tiêu diệt địch bằng kỹ năng, tăng thêm +P% ATK (or HP / DEF); +R RES (no %); +A ASPD; +L Tầng cho Liên minh [Tên] đang hoạt động; or tăng M "Sub-layers". `kill`, `count`, `killSource`, `RES`, `ASPD`, `số tầng`, `số tầng phụ`. Numbers are authored; nothing is guessed.</p>
+          <p id="attr-guide-sublayer" data-i18n="写法：tăng M &quot;Tầng phụ&quot; 或 cộng thêm M &quot;Tầng phụ&quot; để kích hoạt &quot;Tên hiệu ứng&quot; trong L giây。条件可写具体内容，如 mỗi N HP đã mất、cứ mỗi E kẻ địch bị tiêu diệt。Công cụ thêm nhân vật KHÔNG cần thông số số tầng Liên minh；只需要匹配名为 &quot;Tầng phụ&quot; / subLayerName 的副层名称；M、L 必须是作者写出的正整数，不猜数。">Write: tăng M "Sub-layers" / cộng thêm M "Sub-layers" to activate "Effect name" for L seconds. Conditions can be specific, e.g. mỗi N HP đã mất, cứ mỗi E kẻ địch bị tiêu diệt. Operator Forge does NOT need `số tầng Liên minh`; only the `subLayerName` must match. M and L are authored positive integers; nothing is guessed.</p>
         </details>
         <label class="field"><span id="garrison-alliance-l" data-i18n="关联盟约（仅从已加载的数据中选择）">Linked alliance (from loaded data)</span>
           <select id="garrison-alliance"></select>
         </label>
+        <details id="sublayer-fields" class="sublayer-panel">
+          <summary data-i18n="副层 / 副效果（填写后可插入句子）">Sub-layer / sub-effect (fill to insert a sentence)</summary>
+          <div class="sublayer-toggles">
+            <label class="field check"><input id="sublayer-enabled" type="checkbox"> <span data-i18n="启用副层">Enable sub-layer</span></label>
+            <label class="field check"><input id="subeffect-enabled" type="checkbox"> <span data-i18n="启用副效果">Enable sub-effect</span></label>
+          </div>
+          <section class="sublayer-section" aria-labelledby="sublayer-name-l">
+            <h4 id="sublayer-name-l" data-i18n="副层">Sub-layer</h4>
+            <div class="row">
+              <div><label for="sublayer-name" data-i18n="副层名称">Sub-layer name</label><input id="sublayer-name" data-sublayer-field placeholder="Tầng phụ"></div>
+              <div><label for="sublayer-count" data-i18n="每次增加的副层数（M）">Sub-layers added each time (M)</label><input id="sublayer-count" data-sublayer-field type="number" min="1" step="1" placeholder="1"></div>
+            </div>
+            <div class="row">
+              <div><label for="sublayer-action" data-i18n="累积动作（括号内文字）">Accumulating actions (text in parentheses)</label><input id="sublayer-action" data-sublayer-field placeholder="kích hoạt kĩ năng, đánh được đòn, hạ được kẻ địch, mất HP"></div>
+            </div>
+          </section>
+          <section class="subeffect-section" aria-labelledby="subeffect-name-l">
+            <h4 id="subeffect-name-l" data-i18n="副效果">Sub-effect</h4>
+            <div class="row">
+              <div><label for="subeffect-name" data-i18n="副效果名称">Sub-effect name</label><input id="subeffect-name" data-subeffect-field placeholder="Tên hiệu ứng phụ"></div>
+              <div><label for="subeffect-desc" data-i18n="副效果内容（可选说明）">Sub-effect description (optional)</label><input id="subeffect-desc" data-subeffect-field placeholder="..."></div>
+              <div><label for="subeffect-duration" data-i18n="副效果持续时间（秒，L）">Sub-effect duration (seconds, L)</label><input id="subeffect-duration" data-subeffect-field type="number" min="1" step="1" placeholder="10"></div>
+            </div>
+          </section>
+          <div class="btnbar"><button id="sublayer-insert" data-sublayer-field type="button" data-i18n="插入副层句子">Insert sub-layer sentence</button></div>
+          <p class="muted" id="sublayer-preview"></p>
+        </details>
         <div class="btnbar">
           <button id="attr-translate" data-i18n="翻译">Translate</button>
           <button id="attr-translate-use" data-i18n="填入驻守" disabled>Use result</button>
         </div>
         <pre id="attr-translate-result" class="attr-result" data-testid="attr-translate-result"></pre>
       </div>
+      <div class="btnbar"><button id="garrisons-toggle" type="button" aria-expanded="true" data-i18n="收起列表">收起列表</button></div>
       <div id="garrisons" class="chips"></div>
     </details>
     <div class="btnbar">
@@ -193,3 +233,4 @@
 <script type="module" src="./add-operator.js"></script>
 </body>
 </html>
+
