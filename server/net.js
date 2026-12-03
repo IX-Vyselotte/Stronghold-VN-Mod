@@ -85,7 +85,7 @@ export const NET_DEFAULTS = Object.freeze({
  * version — every page then downloads that version's data.
  * (fork) room.skins is upstream's (dormant here: no skin plugin, the fork dresses operators with room.outfits).
  */
-export const HEAVY_TYPES = new Set(['g.watch', 'room.loadout', 'room.ownership', 'room.diy', 'room.spectate', 'room.setPlugins', 'room.outfits', 'room.skins', 'room.card', 'room.rerollSetup', 'room.proposeVersion', 'state.resync', 'room.setOneForAll']);
+export const HEAVY_TYPES = new Set(['g.watch', 'g.unitStats', 'room.ready', 'room.setLock', 'room.swapSeats', 'room.loadout', 'room.ownership', 'room.diy', 'room.spectate', 'room.setPlugins', 'room.outfits', 'room.skins', 'room.card', 'room.rerollSetup', 'room.proposeVersion', 'state.resync', 'room.setOneForAll']);
 
 /** Close codes (see header). */
 export const CLOSE = Object.freeze({ REPLACED: 4001, HELLO_TIMEOUT: 4002, POLICY: 1008, SHUTDOWN: 1001 });
@@ -460,22 +460,31 @@ export function limitKeyOf(ip) {
   return g ? `${g.slice(0, 4).map((x) => x.toString(16)).join(':')}::/64` : ip;
 }
 
-/** The client address a trusted local proxy forwards (null when it sent none). */
-function forwardedAddress(headers) {
+/** The nearest proxy's address wins; untrusted headers can refuse local privileges, never grant them. */
+function forwardedAddress(headers, conservative = false) {
   if (!headers) return null;
   const one = (h) => (Array.isArray(h) ? h[h.length - 1] : h);
-  for (const name of ['cf-connecting-ip', 'x-real-ip']) {
-    const ip = normalizeIp(one(headers[name]));
-    if (ip) return ip;
-  }
   const xff = one(headers['x-forwarded-for']);
+  let selected = null;
   if (typeof xff === 'string') {
-    // The rightmost entry was appended by the proxy nearest to us; earlier ones are client-controlled.
     const parts = xff.split(',');
-    const ip = normalizeIp(parts[parts.length - 1]);
-    if (ip) return ip;
+    selected = normalizeIp(parts[parts.length - 1]) || '?';
   }
-  return null;
+  for (const name of ['cf-connecting-ip', 'x-real-ip', 'true-client-ip', 'x-client-ip', 'x-cluster-client-ip', 'fastly-client-ip', 'forwarded']) {
+    const raw = headers[name];
+    if (raw === undefined) continue;
+    for (const part of (Array.isArray(raw) ? raw : [raw]).flatMap((v) => String(v).split(','))) {
+      let value = part.trim();
+      if (name === 'forwarded') {
+        const match = /(?:^|;)\s*for\s*=\s*(?:"([^"]*)"|([^;\s]*))/i.exec(value);
+        if (!match) continue;
+        value = match[1] ?? match[2];
+      }
+      const ip = normalizeIp(value) || '?';
+      if (!selected || (conservative && isLocalIp(selected) && !isLocalIp(ip))) selected = ip;
+    }
+  }
+  return selected;
 }
 
 /**
@@ -490,7 +499,7 @@ export function clientAddress(req, trustProxy = NET_DEFAULTS.trustProxy) {
   const peer = normalizeIp(req?.socket?.remoteAddress);
   const local = !peer || isLocalIp(peer);
   if (trustProxy === true || (trustProxy !== false && local)) {
-    const fwd = forwardedAddress(req?.headers);
+    const fwd = forwardedAddress(req?.headers, trustProxy !== true);
     if (fwd) return { ip: fwd, key: isLocalIp(fwd) ? null : limitKeyOf(fwd) };
   }
   if (local) return { ip: peer || '?', key: null };
@@ -550,6 +559,7 @@ export class Network {
     this.opts = { ...NET_DEFAULTS, ...options };
     /** @type {Map<import('ws').WebSocket, Connection>} */
     this.conns = new Map();
+    this._onlineCount = 0;
     /** @type {Map<string, number>} open sockets per client network key */
     this.connsPerKey = new Map();
     this.closed = false;
@@ -564,13 +574,7 @@ export class Network {
   get connectionCount() { return this.conns.size; }
 
   /** Number of authenticated sessions bound to a live socket (what the online cap counts). */
-  get onlineCount() {
-    let n = 0;
-    for (const conn of this.conns.values()) {
-      if (conn.session?.connected && conn.session.ws === conn.ws) n++;
-    }
-    return n;
-  }
+  get onlineCount() { return this._onlineCount; }
 
   /**
    * Upgrade-time admission check (server/http/websocket.js): null to accept, otherwise the reason to refuse.
@@ -735,13 +739,14 @@ export class Network {
         // what the player sees as 服务器已满 (ERR.SERVER_FULL).
         if (this.opts.maxOnline > 0 && this.onlineCount >= this.opts.maxOnline) {
           this.reply(conn, errorMsg(ERR.SERVER_FULL, rid, 'server full (online cap)'));
-          try { conn.ws.close(CLOSE.POLICY, 'server full'); } catch { /* ignore */ }
+          conn.close(CLOSE.POLICY, 'server full');
           return;
         }
         session = this.registry.create(name);
         if (!session) { this.reply(conn, errorMsg(ERR.INTERNAL, rid, 'server full')); return; }
       }
       conn.session = session;
+      this._onlineCount++;
       session.ws = conn.ws;
       session.connected = true;
       session.claimAt = Number.isFinite(msg.claimAt) ? msg.claimAt : null;
@@ -775,6 +780,7 @@ export class Network {
   detachReplaced(oldWs) {
     const old = this.conns.get(oldWs);
     if (old) {
+      if (old.session) this._onlineCount--;
       old.session = null;
       old.close(CLOSE.REPLACED, 'session replaced');
     } else {
@@ -790,6 +796,7 @@ export class Network {
       else this.connsPerKey.delete(conn.key);
     }
     const s = conn.session;
+    if (s) this._onlineCount--;
     conn.session = null;
     if (!s || s.ws !== conn.ws) return;
     s.ws = null;

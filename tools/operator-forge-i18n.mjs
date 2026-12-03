@@ -13,6 +13,7 @@
 //
 // Import-safe, no CLI side effects.
 
+import { randomUUID } from 'node:crypto';
 import { readFile, writeFile, mkdir, rename } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import path from 'node:path';
@@ -48,7 +49,7 @@ const readJson = async (p, fallback = null) => {
 
 const writeJson = async (p, value, indent = 0) => {
   await mkdir(path.dirname(p), { recursive: true });
-  const tmp = `${p}.tmp-${process.pid}`;
+  const tmp = `${p}.tmp-${process.pid}-${randomUUID()}`;
   await writeFile(tmp, JSON.stringify(value, null, indent) + '\n');
   await rename(tmp, p);
 };

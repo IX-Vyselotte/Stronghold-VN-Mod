@@ -328,7 +328,7 @@ export function compileGarrisonEffects({
         if (!resolved.ok) { fail(line, allianceProblem(resolved)); continue; }
         const ids = resolved.alliances.map((a) => a.id).join(',');
         const metricPhrase = counter.metric === 'hp_lost'
-          ? `每损失${counter.count}点生命`
+          ? `每损失${counter.count}点生命` // i18n-ignore
           : `每击倒${counter.count}名敌人`; // i18n-ignore
         const bb = { metric_count: counter.count };
         const bbStr = { key: FORGE_COUNTER_KEY, metric: counter.metric };

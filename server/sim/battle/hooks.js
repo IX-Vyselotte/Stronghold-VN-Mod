@@ -6,17 +6,13 @@
 
 import { TICK, MAX_INTERNAL_ERRORS, MAX_HOOK_DEPTH } from '../constants.js';
 
-let hookSeq = 0;
-
-let schedSeq = 0;
-
 export class BattleHooks {
   // =============================================================================================================
   // hook bus
 
   on(name, fn, opts = {}) {
     if (typeof fn !== 'function') return null;
-    const h = { name, fn, priority: Number(opts.priority) || 0, owner: opts.owner ?? null, seq: ++hookSeq, removed: false, once: !!opts.once };
+    const h = { name, fn, priority: Number(opts.priority) || 0, owner: opts.owner ?? null, seq: ++this._hookSeq, removed: false, once: !!opts.once };
     const list = this._hooks[name] ?? (this._hooks[name] = []);
     let i = list.length;
     while (i > 0 && list[i - 1].priority < h.priority) i--; // loop-cap: hook list length
@@ -116,7 +112,7 @@ export class BattleHooks {
   // scheduling
 
   after(seconds, fn, opts = {}) {
-    const s = { due: this.time + Math.max(0, Number(seconds) || 0), fn, owner: opts.owner ?? null, interval: 0, seq: ++schedSeq, cancelled: false, holdsBattle: !!opts.holdsBattle };
+    const s = { due: this.time + Math.max(0, Number(seconds) || 0), fn, owner: opts.owner ?? null, interval: 0, seq: ++this._schedSeq, cancelled: false, holdsBattle: !!opts.holdsBattle };
     s.cancel = () => { s.cancelled = true; };
     this._sched.push(s);
     return s;
@@ -124,7 +120,7 @@ export class BattleHooks {
 
   every(seconds, fn, opts = {}) {
     const iv = Math.max(TICK, Number(seconds) || TICK);
-    const s = { due: this.time + (opts.immediate ? 0 : iv), fn, owner: opts.owner ?? null, interval: iv, seq: ++schedSeq, cancelled: false, count: 0, holdsBattle: false };
+    const s = { due: this.time + (opts.immediate ? 0 : iv), fn, owner: opts.owner ?? null, interval: iv, seq: ++this._schedSeq, cancelled: false, count: 0, holdsBattle: false };
     s.cancel = () => { s.cancelled = true; };
     this._sched.push(s);
     return s;

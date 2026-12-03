@@ -490,10 +490,12 @@ export const SPECIAL_KITS = Object.freeze({
           castSlot(b, e, ap);   // the entrance barrage is its Appear skill (display only)
           b.fxState(lock, VTSK_MARK_FX, true, { src: e, dur: VTSK_MARK_S });
           b.after(VTSK_SHELL_DELAY, () => {
+            if (!e.alive) return;
             const x = lock.x, y = lock.y, r = lock.tileR, c = lock.tileC;   // the shell's spot: the target's place now
             b.fx('telegraph', { x, y, r: 1, kind: 'barrage', id: e.id, dur: VTSK_SHELL_LIFE - VTSK_SHELL_DELAY });
             for (let i = 1; i <= n && i * VTSK_SHELL_EVERY <= VTSK_SHELL_LIFE - VTSK_SHELL_DELAY; i++) {
               b.after(i * VTSK_SHELL_EVERY, () => {
+                if (!e.alive) return;
                 // "对碰撞范围内的1名当前生命值最高的我方单位" — an area selection: never an airborne 起飞 ally nor an
                 // unblocking 隐匿 one (PRTS “帝国的甲胄”; areaAlliesInTiles)
                 const t = areaAlliesInTiles(b, e, r, c, 'box', 1).sort((p, q) => q.hp - p.hp)[0];

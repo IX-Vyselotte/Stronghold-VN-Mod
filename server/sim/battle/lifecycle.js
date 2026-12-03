@@ -242,8 +242,9 @@ export class BattleLifecycle {
       // tags its runtime spawns `uniteRuntime`, spawns.js, which only its billing reads)
       pp.resolved = Math.min(pp.total, pp.killedInTotal + pp.leakedInTotal);
       // Actual enemy deaths credited to this player's operators / summons, independent of the enemy's wave owner.
-      // Sum the full unit list before compactBattleResult caps unitStats (long fights may spawn many summons).
-      pp.creditedKills = ps.units.reduce((n, u) => n + u.stats.kills, 0);
+      // Include the compact result records of removed runtime summons, in their original creation order.
+      const statUnits = [...(ps.removedUnits ?? []), ...ps.units].sort((a, b) => a.id - b.id);
+      pp.creditedKills = statUnits.reduce((n, u) => n + u.stats.kills, 0);
       // the operators and the board's summon pieces (a board uid): 联防 carries an operator's HP ratio and SP, a summon's
       // SP only (match/unite.js). `sp` is the official 技力 — stored charges included (PRTS 技能 "可充能X次…当前技力上限等于该
       // 技能技力需求的X倍"); a running skill spent its SP at activation, so it reports what was left (0 for one charge).
@@ -255,7 +256,7 @@ export class BattleLifecycle {
         skillActive: !!(u.skill && u.skill.active && u.skill.kind !== 'passive'),
         alive: !!u.alive,
       }));
-      pp.unitStats = ps.units.map((u) => ({
+      pp.unitStats = statUnits.map((u) => ({
         id: u.id, uid: u.uid, defId: u.defId, name: u.name, kind: u.kind,
         dmg: Math.round(u.stats.dmg), kills: u.stats.kills, heal: Math.round(u.stats.heal), taken: Math.round(u.stats.taken), attacks: u.stats.attacks,
       }));

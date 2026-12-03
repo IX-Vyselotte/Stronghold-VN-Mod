@@ -7,7 +7,7 @@
 
 import { readFile, readdir, writeFile, mkdir, rename, rm } from 'node:fs/promises';
 import { existsSync, readFileSync } from 'node:fs';
-import { createHash } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildRecordOverlay } from '../shared/i18nData.js';
@@ -33,7 +33,7 @@ const readJson = async (p, fallback) => {
 };
 const writeJson = async (p, value, indent = 0) => {
   await mkdir(path.dirname(p), { recursive: true });
-  const tmp = `${p}.tmp-${process.pid}`;
+  const tmp = `${p}.tmp-${process.pid}-${randomUUID()}`;
   await writeFile(tmp, JSON.stringify(value, null, indent) + '\n');
   await rename(tmp, p);
 };

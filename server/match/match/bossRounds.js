@@ -317,6 +317,10 @@ export class MatchBoss {
    */
   _bossHandover(f, why, { demote = false } = {}) {
     if (f.done || f.mode !== 'client' || f.heldResult) return; // a held 'cleared' result is in: nothing left to run
+    if (demote) {
+      f.bossReported = null;
+      f.lpReported = f.lpAcked;
+    }
     if (f.botHost) { this._botBossHandover(f, why); return; } // (fork) match/botBattles.js
     const prev = f.authority;
     if (demote && prev) f.demoted.add(prev);

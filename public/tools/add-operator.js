@@ -1,4 +1,4 @@
-﻿// public/tools/add-operator.js — browser UI for the Operator Forge.
+// public/tools/add-operator.js — browser UI for the Operator Forge.
 // The page keeps the game's Chinese data and asks the same-origin /api/operator-forge API to resolve a wiki page,
 // build a normal/elite chess pair, download its Spine art and (after review) write the server's overlay files.
 // All visible text goes through t()/the language packs; this file is external so the site CSP can allow it.
@@ -128,7 +128,7 @@ function applyI18n() {
 async function api(path, body) {
   const res = await fetch(API + path, body === undefined
     ? {}
-    : { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+    : { method: 'POST', headers: { 'content-type': 'application/json', 'X-SP-Forge': '1' }, body: JSON.stringify(body) });
   const j = await res.json().catch(() => ({ ok: false, error: 'HTTP ' + res.status }));
   if (!res.ok || !j.ok) throw new Error(j.error || 'HTTP ' + res.status);
   return j;
@@ -761,8 +761,8 @@ async function revertShipped(e) {
       t('已撤销 {name}（{base} / {elite}）的更新并恢复原版；请刷新游戏页面并开始新对局。', {
         name: tr(j.name), base: j.baseId, elite: j.goldenId,
       }),
-      t('备份：{backup}', { backup: `<code>${j.backup}</code>` }),
-    ].join('<br>');
+      t('备份：{backup}', { backup: j.backup }),
+    ].map(esc).join('<br>');
     log(t('应用成功：{files}', { files: (j.files || []).join(', ') }));
     await loadMeta();
   } catch (err) { fail(err); }
@@ -824,7 +824,8 @@ async function doPreview() {
   finally { $('preview').disabled = false; }
 }
 
-function kv(k, v) { return `<div class="kv"><b>${k}</b><div>${v}</div></div>`; }
+function kv(k, v) { return kvHtml(k, esc(v)); }
+function kvHtml(k, v) { return `<div class="kv"><b>${esc(k)}</b><div>${v}</div></div>`; }
 function voiceSummary(v) {
   if (!v || v.enabled === false) return t('未获取');
   if (v.error) return t('未获取：{error}', { error: v.error });
@@ -843,13 +844,13 @@ function render(j) {
     const fmt = (s) => s ? Object.entries(s).map(([k, v]) => `${k}: ${v}`).join(' · ') : '—';
     const before = j.before?.normal || {}, after = j.after?.normal || {};
     $('result').innerHTML = [
-      kv(t('名称 / 干员 ID'), `${tr(j.name)} <span class="pill">${j.charId}</span>`),
-      kv(t('编号'), `${j.ids.baseId} / ${j.ids.goldenId} <span class="pill">${t('保持不变')}</span>`),
+      kvHtml(t('名称 / 干员 ID'), `${esc(tr(j.name))} <span class="pill">${esc(j.charId)}</span>`),
+      kvHtml(t('编号'), `${esc(j.ids.baseId)} / ${esc(j.ids.goldenId)} <span class="pill">${esc(t('保持不变'))}</span>`),
       kv(t('阶数'), `${t('阶数 {n}', { n: before.tier })} → ${t('阶数 {n}', { n: after.tier })} · ${t('价格')} ${before.price} → ${after.price} · ${t('售价')} ${before.sellPrice} → ${after.sellPrice}`),
       kv(t('羁绊'), `${(before.bonds || []).join(', ') || '—'} → ${(after.bonds || []).join(', ') || '—'}`),
       kv(t('驻守'), `${(before.garrisonIds || []).join(', ') || '—'} → ${(after.garrisonIds || []).join(', ') || '—'}`),
       kv(t('普通 · E1 / 技能 7'), `${fmt(before.status)} → ${fmt(after.status)}`),
-      ...((j.garrisonEffects?.dsl || []).length ? [kv(t('编译结果'),
+      ...((j.garrisonEffects?.dsl || []).length ? [kvHtml(t('编译结果'),
         j.garrisonEffects.dsl.map((d) => `${esc(d.when)}: ${(d.do || []).map((x) => esc(typeof x === 'string' ? tr(x) : JSON.stringify(x))).join(' · ')}`).join('<br>'))] : []),
     ].join('');
     return;
@@ -858,23 +859,23 @@ function render(j) {
   const tribeSet = new Set(bondIdsOfType('SEASON'));
   const systemSet = new Set(bondIdsOfType('REGULAR'));
   const bondIds = (set) => (j.bonds || []).filter((id) => set.has(id)).join(', ') || '—';
-  const sk = (x) => x ? `${tr(x.name || x.skillId)} <span class="pill">${x.skillId} · ${t('等级 {n}', { n: x.level })} · ${t('序号 {n}', { n: x.index })}${x.prefabId && x.prefabId !== x.skillId ? ' · ' + t('预制 {id}', { id: x.prefabId }) : ''}</span>` : '—';
-  const mod = (x) => x ? `${tr(x.name || x.id || '—')} <span class="pill">${x.id || t('无')} · ${t('等级 {n}', { n: x.level })} · ${x.active ? t('生效') : t('未生效')}</span>` : '—';
+  const sk = (x) => x ? `${esc(tr(x.name || x.skillId))} <span class="pill">${esc(x.skillId)} · ${esc(t('等级 {n}', { n: x.level }))} · ${esc(t('序号 {n}', { n: x.index }))}${x.prefabId && x.prefabId !== x.skillId ? ' · ' + esc(t('预制 {id}', { id: x.prefabId })) : ''}</span>` : '—';
+  const mod = (x) => x ? `${esc(tr(x.name || x.id || '—'))} <span class="pill">${esc(x.id || t('无'))} · ${esc(t('等级 {n}', { n: x.level }))} · ${esc(x.active ? t('生效') : t('未生效'))}</span>` : '—';
   $('result').innerHTML = [
-    kv(t('名称 / 干员 ID'), `${tr(j.name)} <span class="pill">${j.charId}</span><br><span class="muted">${t('维基')}: ${j.wiki?.title || '—'}${j.wiki?.redirectedFrom ? ' ← ' + j.wiki.redirectedFrom : ''} · ${t('文件名')}: ${j.wiki?.filename || '—'}</span>`),
+    kvHtml(t('名称 / 干员 ID'), `${esc(tr(j.name))} <span class="pill">${esc(j.charId)}</span><br><span class="muted">${esc(t('维基'))}: ${esc(j.wiki?.title || '—')}${j.wiki?.redirectedFrom ? ' ← ' + esc(j.wiki.redirectedFrom) : ''} · ${esc(t('文件名'))}: ${esc(j.wiki?.filename || '—')}</span>`),
     kv(t('阶数 / 职业'), `${t('阶数 {n}', { n: j.tier })} · ${j.profession || '—'} · ${j.subProfessionId || '—'}`),
     kv(t('编号'), `${j.ids.baseId} / ${j.ids.goldenId}`),
     kv(t('阵营'), bondIds(tribeSet)),
     kv(t('效果'), bondIds(systemSet)),
     kv(t('驻守'), (j.garrisons || []).join(', ') || '—'),
-    ...((j.garrisonEffects?.dsl || []).length ? [kv(t('编译结果'),
+    ...((j.garrisonEffects?.dsl || []).length ? [kvHtml(t('编译结果'),
       j.garrisonEffects.dsl.map((d) => `${esc(d.when)}: ${(d.do || []).map((x) => esc(typeof x === 'string' ? tr(x) : JSON.stringify(x))).join(' · ')}`).join('<br>'))] : []),
-    kv(t('普通 · E1 / 技能 7'), `${fmt(j.normal?.status)}<br>${sk(j.normal?.skill)}`),
-    kv(t('精英 · E2 / M3'), `${fmt(j.golden?.status)}<br>${sk(j.golden?.skill)}<br>${t('模块')}: ${mod(j.golden?.module)}`),
-    kv(t('属性'), `${t('普通')}: ${fmt(j.normal?.stats)}<br>${t('精英')}: ${fmt(j.golden?.stats)}`),
+    kvHtml(t('普通 · E1 / 技能 7'), `${esc(fmt(j.normal?.status))}<br>${sk(j.normal?.skill)}`),
+    kvHtml(t('精英 · E2 / M3'), `${esc(fmt(j.golden?.status))}<br>${sk(j.golden?.skill)}<br>${esc(t('模块'))}: ${mod(j.golden?.module)}`),
+    kvHtml(t('属性'), `${esc(t('普通'))}: ${esc(fmt(j.normal?.stats))}<br>${esc(t('精英'))}: ${esc(fmt(j.golden?.stats))}`),
     kv(t('素材'), `${j.assets?.files || 0} · ${t('角色')}: ${(j.assets?.chars || []).join(', ')}`),
     kv(t('战斗语音'), voiceSummary(j.voice)),
-  ].filter(Boolean).join('') + (j.warnings?.length ? '<p class="warn">' + t('警告') + '：' + j.warnings.join('；') + '</p>' : '');
+  ].filter(Boolean).join('') + (j.warnings?.length ? '<p class="warn">' + esc(t('警告')) + '：' + esc(j.warnings.join('；')) + '</p>' : '');
 }
 
 async function updateEntry() {
@@ -908,9 +909,9 @@ async function updateEntry() {
       shipped
         ? t('已为官方干员 {name}（{base} / {elite}）创建替换记录，阶数 {tier}；原 ID 保持不变，原版已另存。', { name: tr(j.name), base: j.baseId, elite: j.goldenId, tier: j.tier })
         : t('已修改干员 {name}（{base} / {elite}），阶数 {tier}。', { name: tr(j.name), base: j.baseId, elite: j.goldenId, tier: j.tier }),
-      t('备份：{backup}', { backup: `<code>${j.backup}</code>` }),
+      t('备份：{backup}', { backup: j.backup }),
       t('服务器数据已重新加载。请刷新游戏页面并开始新对局，干员才会出现在同阶商店中。'),
-    ].join('<br>');
+    ].map(esc).join('<br>');
     log(t('应用成功：{files}', { files: (j.files || []).join(', ') }));
     resetForm({ keepDone: true });
     await loadMeta();
@@ -928,9 +929,9 @@ async function apply() {
     $('done').hidden = false;
     $('done').innerHTML = [
       t('已添加 {name}（{base} / {elite}），阶数 {tier}。', { name: tr(j.name), base: j.baseId, elite: j.goldenId, tier: j.tier }),
-      t('备份：{backup}', { backup: `<code>${j.backup}</code>` }),
+      t('备份：{backup}', { backup: j.backup }),
       t('服务器数据已重新加载。请刷新游戏页面并开始新对局，干员才会出现在同阶商店中。'),
-    ].join('<br>');
+    ].map(esc).join('<br>');
     log(t('应用成功：{files}', { files: (j.files || []).join(', ') }));
     await loadMeta();
   } catch (e) { fail(e); $('apply').disabled = false; }

@@ -650,6 +650,9 @@ export class Lobby {
     if (testHostOpt != null) this.setTestHost(testHostOpt);
     /** @type {Map<string, Room>} */
     this.rooms = new Map();
+    this.roomsPerKey = new Map();
+    this.matchesPerKey = new Map();
+    this.lockTries = new Map();
     /** @type {Map<string, NodeJS.Timeout>} lobby grace timers by playerId */
     this.graceTimers = new Map();
     /** @type {Map<string, NodeJS.Timeout>} deferred (coalesced) resyncs by playerId */
@@ -802,7 +805,16 @@ export class Lobby {
    * @param {import('./net.js').Session} session
    * @param {{ resumed: boolean, repeat: boolean }} info
    */
-  onHello(session, { resumed, repeat }) {
+  onHello(session, info) {
+    const room = this.queuedRoom(session);
+    if (room) {
+      this.queueEvent(room, () => this.helloState(session, info));
+      return;
+    }
+    this.helloState(session, info);
+  }
+
+  helloState(session, { resumed, repeat }) {
     if (!resumed && !repeat) return;
     const room = this.roomOf(session);
     if (!room) {
@@ -824,6 +836,7 @@ export class Lobby {
     session.pendingResult = null;
     // a player seat, or a spectator seat (header): both carry `connected` / `name`
     const seat = room.seatOf(session.playerId) || room.spectatorOf(session.playerId);
+    if (!seat) return;
     this.clearGrace(session.playerId);
     // Only a visible change (reconnect, rename, new host) is broadcast; a plain resync (repeated hello on a
     // live socket) answers the requester alone, so hello spam cannot amplify into room-wide traffic.
@@ -853,7 +866,7 @@ export class Lobby {
   onMessage(session, msg) {
     // (fork) a retiring generation refuses new rooms and matches at once — before the room's queue, never delayed
     if (this.retiring && RETIRED_MSGS.has(msg.t) && !this.ownRoomMsg(session, msg)) return fail(ERR.RETIRING, 'this server is being replaced');
-    const room = this.queuedRoom(session);
+    const room = this.queuedRoom(session, msg);
     if (!room) return this.handleMessage(session, msg);
     // a queued room.contentReady speaks for the page that sent it: the seat and its generation now — a disconnect in
     // between bumps it, and the page that comes back checks the set again (contentReady)
@@ -895,8 +908,10 @@ export class Lobby {
    * (MatchProxy `hosted`), or something of the room is still pending. Null for every vanilla room.
    * @param {import('./net.js').Session} session
    */
-  queuedRoom(session) {
-    const room = session.roomCode ? this.rooms.get(session.roomCode) : null;
+  queuedRoom(session, msg = null) {
+    const code = msg?.t === 'room.join' || msg?.t === 'room.spectate'
+      ? String(msg.code).trim().toUpperCase() : session.roomCode;
+    const room = code ? this.rooms.get(code) : null;
     return room && !room.disposed && (room.queue.pending > 0 || room.match?.hosted === true) ? room : null;
   }
 
@@ -1078,7 +1093,7 @@ export class Lobby {
     // The room being left disappears with this create when the creator is its only human (a spectator is none).
     const leaving = !!cur && cur.activeHumans().length === 1 && !cur.spectatorOf(session.playerId);
     if (key && this.opts.maxRoomsPerAddr > 0) {
-      if (this.countRooms((r) => r.ownerKey === key) - (leaving && cur.ownerKey === key ? 1 : 0) >= this.opts.maxRoomsPerAddr) {
+      if ((this.roomsPerKey.get(key) || 0) - (leaving && cur.ownerKey === key ? 1 : 0) >= this.opts.maxRoomsPerAddr) {
         this.limitWarn(`room limit (${this.opts.maxRoomsPerAddr}) reached for ${session.addr}`);
         return fail(ERR.RATE, 'too many rooms from your network');
       }
@@ -1139,6 +1154,7 @@ export class Lobby {
     room.seats[0] = this.humanSeat(0, session, room);
     room.hostId = session.playerId;
     this.rooms.set(code, room);
+    this.changeCount(this.roomsPerKey, room.ownerKey, 1);
     session.roomCode = code;
     session.notice = null;
     session.pendingResult = null;
@@ -1856,6 +1872,7 @@ export class Lobby {
     if (!room) return fail(ERR.NOT_IN_ROOM);
     if (!room.large) return fail(ERR.BAD_TARGET, 'only Grand Alliance rooms lock');
     if (room.hostId !== session.playerId) return fail(ERR.NOT_HOST);
+    if (room.match) return fail(ERR.WRONG_PHASE, 'the match has started');
     if (on && password != null && !(typeof password === 'string' && ROOM_PASSWORD_RE.test(password))) return fail(ERR.BAD_MSG, 'a password of 4 letters');
     if (on) room.password = password != null ? password.toUpperCase() : room.password || randomPassword();
     room.locked = on;
@@ -1884,12 +1901,16 @@ export class Lobby {
 
   /**
    * (fork) A join or watch of a locked room: null when `password` is right, else ROOM_LOCKED — or RATE after
-   * ROOM_PASSWORD_TRIES wrong ones within ROOM_PASSWORD_WINDOW_MS from this session (no guessing the 4 letters).
+   * ROOM_PASSWORD_TRIES wrong ones within ROOM_PASSWORD_WINDOW_MS from this network and room (no guessing the 4 letters).
    */
   lockRefusal(session, room, password) {
     const now = this.now();
-    const tries = (session.lockTries || []).filter((t) => now - t < ROOM_PASSWORD_WINDOW_MS);
-    session.lockTries = tries;
+    for (const [key, times] of this.lockTries) {
+      if (!times.length || now - times[times.length - 1] >= ROOM_PASSWORD_WINDOW_MS) this.lockTries.delete(key);
+    }
+    const key = `${room.code}:${session.limitKey || session.addr || session.playerId}`;
+    const tries = (this.lockTries.get(key) || []).filter((t) => now - t < ROOM_PASSWORD_WINDOW_MS);
+    this.lockTries.set(key, tries);
     if (tries.length >= ROOM_PASSWORD_TRIES) return fail(ERR.RATE, 'too many wrong passwords');
     if (typeof password === 'string' && password.toUpperCase() === room.password) return null;
     if (password != null) tries.push(now);
@@ -1931,7 +1952,7 @@ export class Lobby {
       return fail(ERR.BAD_MSG, 'invalid seat configuration');
     }
     const key = session.limitKey || null;
-    if (key && this.opts.maxMatchesPerAddr > 0 && this.countRooms((r) => !!r.match && r.matchKey === key) >= this.opts.maxMatchesPerAddr) {
+    if (key && this.opts.maxMatchesPerAddr > 0 && (this.matchesPerKey.get(key) || 0) >= this.opts.maxMatchesPerAddr) {
       this.limitWarn(`match limit (${this.opts.maxMatchesPerAddr}) reached for ${session.addr}`);
       return fail(ERR.RATE, 'too many running matches from your network');
     }
@@ -2467,6 +2488,7 @@ export class Lobby {
       room.match = match;
       room.matchCtx = ctx;
       room.matchKey = key;
+      this.changeCount(this.matchesPerKey, key, 1);
       room.replay = null;
       room.matchCount++;
       this.matchesCreated++;
@@ -2483,6 +2505,7 @@ export class Lobby {
       this.log.error(`[lobby] ${room.code} match failed to start`, e);
       if (room.matchCtx === ctx) {
         resetAiTakeover(room);
+        this.changeCount(this.matchesPerKey, room.matchKey, -1);
         room.match = null; room.matchCtx = null; room.matchKey = null;
       }
       this.disposeMatchCtx(ctx);
@@ -2498,6 +2521,7 @@ export class Lobby {
     if (ctx.ended || !ctx.live || room.matchCtx !== ctx || room.disposed) return;
     ctx.ended = true;
     room.lastSummary = summary ?? null;
+    this.changeCount(this.matchesPerKey, room.matchKey, -1);
     resetAiTakeover(room);
     room.match = null;
     room.matchCtx = null;
@@ -2657,11 +2681,12 @@ export class Lobby {
     this.log.warn(line);
   }
 
-  /** Number of rooms matching a predicate. */
-  countRooms(pred) {
-    let n = 0;
-    for (const r of this.rooms.values()) if (pred(r)) n++;
-    return n;
+  /** Maintain per-network room and match counts at their lifecycle boundaries. */
+  changeCount(counts, key, delta) {
+    if (!key) return;
+    const n = (counts.get(key) || 0) + delta;
+    if (n > 0) counts.set(key, n);
+    else counts.delete(key);
   }
 
   /**
@@ -2899,7 +2924,12 @@ export class Lobby {
   disposeRoom(room, reason) {
     if (room.disposed) return;
     room.disposed = true;
-    if (this.rooms.get(room.code) === room) { this.trustedRuntime?.event('roomClosed',{room:room.toState(this.now())}); this.rooms.delete(room.code); }
+    if (this.rooms.get(room.code) === room) {
+      this.trustedRuntime?.event('roomClosed', { room: room.toState(this.now()) });
+      this.rooms.delete(room.code);
+      this.changeCount(this.roomsPerKey, room.ownerKey, -1);
+    }
+    if (room.match) this.changeCount(this.matchesPerKey, room.matchKey, -1);
     // an open version vote ends with the room (its timer)
     if (room.versionVote) { clearTimeout(room.versionVote.timer); room.versionVote = null; }
     const ctx = room.matchCtx;

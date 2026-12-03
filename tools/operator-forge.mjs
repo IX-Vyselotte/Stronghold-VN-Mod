@@ -11,6 +11,7 @@
 //
 // Import-safe: no CLI side effects. `node tools/operator-forge.mjs "Weedy" --tier 4` prints a JSON preview.
 
+import { randomUUID } from 'node:crypto';
 import { readFile, writeFile, mkdir, rename, stat, rm } from 'node:fs/promises';
 import { existsSync, statSync } from 'node:fs';
 import { dirname, join, resolve, sep } from 'node:path';
@@ -56,7 +57,7 @@ const readJson = async (p, fallback = null) => {
 };
 const writeJson = async (p, value, indent = 0) => {
   await mkdir(dirname(p), { recursive: true });
-  const tmp = `${p}.tmp-${process.pid}`;
+  const tmp = `${p}.tmp-${process.pid}-${randomUUID()}`;
   await writeFile(tmp, JSON.stringify(value, null, indent) + '\n');
   await rename(tmp, p);
 };

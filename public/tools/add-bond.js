@@ -42,7 +42,7 @@ function renderBondListToggle() {
 async function api(path, body) {
   const res = await fetch(API + path, body === undefined
     ? {}
-    : { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+    : { method: 'POST', headers: { 'content-type': 'application/json', 'X-SP-Forge': '1' }, body: JSON.stringify(body) });
   const j = await res.json().catch(() => ({ ok: false, error: `HTTP ${res.status}` }));
   if (!res.ok || !j.ok) throw new Error(j.error || `HTTP ${res.status}`);
   return j;

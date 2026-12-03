@@ -265,6 +265,7 @@ export class Net {
     this._manualClose = true;
     this._clearTimer('_reconnectTimer', 'clearTimeout');
     this.retryAt = 0;
+    this.detachBrowserHooks();
     const ws = this.ws;
     this._teardownSocket();
     try { ws?.close(1000, 'client close'); } catch { /* ignore */ }
@@ -755,12 +756,21 @@ export class Net {
   attachBrowserHooks() {
     if (typeof window === 'undefined' || this._hooked) return;
     this._hooked = true;
-    window.addEventListener('online', () => this.retryNow());
-    document.addEventListener('visibilitychange', () => {
+    this._onOnline = () => this.retryNow();
+    this._onVisibility = () => {
       if (document.visibilityState !== 'visible') return;
       if (this.status === 'reconnecting') this.retryNow();
       else if (this.status === 'online' || this.status === 'connected') this.probe();
-    });
+    };
+    window.addEventListener('online', this._onOnline);
+    document.addEventListener('visibilitychange', this._onVisibility);
+  }
+
+  detachBrowserHooks() {
+    if (typeof window === 'undefined' || !this._hooked) return;
+    this._hooked = false;
+    if (this._onOnline) { window.removeEventListener('online', this._onOnline); this._onOnline = null; }
+    if (this._onVisibility) { document.removeEventListener('visibilitychange', this._onVisibility); this._onVisibility = null; }
   }
 }
 
