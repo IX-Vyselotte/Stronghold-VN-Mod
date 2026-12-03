@@ -887,7 +887,8 @@ export function createAssets(options) {
   let manifest = isObj(opts.manifest) ? opts.manifest : null;
   let readyPromise = manifest ? Promise.resolve(manifest) : null;
   const loadImage = opts.loadImage || loadImageElement;
-  const images = new Map(); // url → { promise, value }
+  const MAX_IMAGE_CACHE = 512;
+  const images = new Map(); // url → { promise, value } (LRU-capped)
   const retryDelays = Array.isArray(opts.retryDelays) ? opts.retryDelays : MANIFEST_RETRY_MS;
   const backoff = Array.isArray(opts.backoff) ? opts.backoff : MANIFEST_BACKOFF_MS;
   const wait = opts.wait || ((ms) => new Promise((resolve) => setTimeout(resolve, ms)));
@@ -1007,12 +1008,19 @@ export function createAssets(options) {
     if (!s) return Promise.resolve(null);
     let e = images.get(s);
     if (retry && e?.done && !e.value) { images.delete(s); e = null; }
-    if (!e) {
+    if (e) {
+      images.delete(s);
+      images.set(s, e);
+    } else {
       e = { value: null, done: false, promise: null };
       e.promise = Promise.resolve().then(() => loadImage(s)).then(
         (img) => { e.value = img; e.done = true; if (!img) failed(s); return img; },
         () => { e.done = true; failed(s); return null; },
       );
+      if (images.size >= MAX_IMAGE_CACHE) {
+        const oldest = images.keys().next().value;
+        if (oldest !== undefined) images.delete(oldest);
+      }
       images.set(s, e);
     }
     return e.promise;

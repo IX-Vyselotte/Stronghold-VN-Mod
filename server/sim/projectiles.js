@@ -7,7 +7,6 @@
 import { PROJECTILE_SPEED } from './constants.js';
 import { hypot } from './detmath.js';
 
-let seq = 0;
 const fin = (v, d) => (typeof v === 'number' && Number.isFinite(v) ? v : d);
 
 export class ProjectileSystem {
@@ -25,7 +24,7 @@ export class ProjectileSystem {
     const visual = p.visual ?? 'arrow';
     const speedChangeable = p.speedChangeable ?? (visual !== 'none' && visual !== '');
     const proj = {
-      id: ++seq,
+      id: ++this.battle._projectileSeq,
       x: fx,
       y: fy,
       target,

@@ -32,11 +32,15 @@ export function transferAiSeat(lobby, room, applicantId, botId) {
   m.cancelSeatRehearsal(botId);
   Object.assign(ps, { isBot: false, autoplay: false, connected: true, ready: false, name: session.name });
   Object.assign(seat, { isBot: false, connected: true, left: false, ready: false, name: session.name });
+  const wasLoneHuman = m.loneHuman;
   m.loneHuman = m.order.filter(p => !p.isBot && !p.left).length === 1;
+  if (wasLoneHuman && !m.loneHuman && !m.soloUntimed) {
+    m.setDeadline(m.gd.prepTime(m.round), () => m.prepDeadline());
+  }
   ps.aiTakeoverRound = m.round;
   session.aiTakeoverFrom = applicantId; m.markPublic(); ps.dirty();
   resetStateDelta(conn.ws);
-  lobby.network.onHelloMsg(conn, { t: 'hello', version: PROTOCOL_VERSION, delta: stateDeltaVersion(conn.ws), name: session.name, token: session.token }, lobby.now());
+  lobby.network.onHelloMsg(conn, { t: 'hello', version: PROTOCOL_VERSION, delta: stateDeltaVersion(conn.ws), name: session.name, avatar: session.avatar, token: session.token }, lobby.now());
   lobby.broadcastState(room); return { ok: true };
 }
 // [ASSUMED] Any electorate change cancels rather than lowering the approval threshold.

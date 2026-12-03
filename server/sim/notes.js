@@ -75,8 +75,6 @@ const TWO_PI = 6.283185307179586;
 /** 扩张正弦方向: the amplitude grows over the first three periods ("1≤n≤3"), then stays. */
 const SINE_PERIODS = 3;
 
-let seq = 0;
-
 /**
  * A note's motion parameters (one per projectile prefab). Speeds in tiles/s, times in s, `turn` per frame (1/30 s).
  * @typedef {{ tick: number, minFree: number, radius: number,
@@ -99,7 +97,7 @@ export class NoteSystem {
   add({ owner, kind, x, y, dx, dy, target = null, onHit, data = null }) {
     const d = hypot(dx, dy) || 1;
     const n = {
-      id: ++seq, owner, kind, x, y, hx: dx / d, hy: dy / d,
+      id: ++this.battle._noteSeq, owner, kind, x, y, hx: dx / d, hy: dy / d,
       state: 'free', age: 0, freeT: 0, tickT: 0, range: null,
       target: target && target.alive ? target : null, tseq: target ? target.deploySeq : 0,
       speed: kind.free.kind === 'straight' ? kind.free.speed : kind.free.sx,

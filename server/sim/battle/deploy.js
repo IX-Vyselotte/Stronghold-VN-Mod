@@ -190,6 +190,29 @@ export class BattleDeploy {
       if (!w) delete this._hooks[name];
     }
     for (const sc of this._sched) if (sc.interval > 0 && sc.owner != null && set.has(sc.owner)) sc.cancelled = true;
+    this._removedSinceCompact = (this._removedSinceCompact ?? 0) + set.size;
+    if (this._removedSinceCompact * 2 < this.units.length) return;
+    this._removedSinceCompact = 0;
+    const gone = (u) => u.removed && !u.alive;
+    const compact = (list) => {
+      let w = 0;
+      for (const u of list) if (!gone(u)) list[w++] = u;
+      list.length = w;
+    };
+    compact(this.units);
+    compact(this.allyUnits);
+    for (const u of this._allyTargets ?? []) if (gone(u)) this._allyTargets.delete(u);
+    for (const ps of this.players) {
+      let w = 0;
+      for (const u of ps.units) {
+        // Board pieces still carry state into the next phase. Runtime summons only retain their result data;
+        // keep the stats object live because a projectile or one-shot callback can still credit their damage.
+        if (gone(u) && u.kind !== 'op' && u.uid == null) {
+          (ps.removedUnits ??= []).push({ id: u.id, uid: u.uid, defId: u.defId, name: u.name, kind: u.kind, stats: u.stats });
+        } else ps.units[w++] = u;
+      }
+      ps.units.length = w;
+    }
   }
 
   /**

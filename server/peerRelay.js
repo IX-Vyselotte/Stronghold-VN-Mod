@@ -108,6 +108,7 @@ export class PeerRelay {
     const now = this.now();
     if (from.signalAt === undefined || now - from.signalAt >= 1000) { from.signalAt = now; from.signals = 0; }
     if (++from.signals > 24) return { error: ERR.RATE };
+    if (!msg.description && (!msg.candidate || typeof msg.candidate !== 'object')) return { error: ERR.BAD_TARGET };
     const fields = msg.description ? { description: { type: msg.description.type, sdp: msg.description.sdp } }
       : { candidate: { candidate: msg.candidate.candidate, sdpMid: msg.candidate.sdpMid, sdpMLineIndex: msg.candidate.sdpMLineIndex } };
     sendSession(to.session, { t: 'p2p.signal', epoch: plan.epoch, from: session.playerId, ...fields });
@@ -123,7 +124,7 @@ export class PeerRelay {
     const plan = this.rooms.get(room);
     if (msg.epoch !== plan?.epoch && this.capable(session)) return { ok: true };
     const peer = plan?.peers.find((p) => p.session === session);
-    if (!peer || plan.epoch !== msg.epoch || msg.seq > plan.seq || msg.seq < peer.ack) return { error: ERR.BAD_TARGET };
+    if (!peer || plan.epoch !== msg.epoch || !Number.isInteger(msg.seq) || msg.seq > plan.seq || msg.seq < peer.ack) return { error: ERR.BAD_TARGET };
     if (!msg.ready) peer.blocked = false;
     if (msg.ready && peer.blocked) return { ok: true };
     peer.ack = msg.seq;

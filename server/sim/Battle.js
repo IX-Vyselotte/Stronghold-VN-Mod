@@ -122,7 +122,7 @@ export class Battle {
     this.reason = null;
     this.started = false;
     this._startDeploying = false;
-    /** @type {import('./units.js').Unit[]} every unit ever created */
+    /** @type {import('./units.js').Unit[]} every retained unit (permanently removed units are compacted) */
     this.units = [];
     /** @type {import('./units.js').Unit[]} alive enemies (compacted each tick) */
     this.enemies = [];
@@ -146,6 +146,11 @@ export class Battle {
     for (let i = 0; i < this._et.length; i++) this._et[i] = [];
     this._etUsed = [];
     this._idSeq = 0;
+    this._hookSeq = 0;
+    this._schedSeq = 0;
+    this._buffSeq = 0;
+    this._noteSeq = 0;
+    this._projectileSeq = 0;
     this._attackSeq = 0;   // DamageInfo.attackId of normal attacks (one id per attack, all its damage instances)
     this._deploySeq = 0;
     this._spawnSeq = 0;

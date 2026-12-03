@@ -258,8 +258,14 @@ export function createDataStore(opts = {}) {
           if (again) {
             await wait(retryDelays[attempt]);
             if (entries.get(name) === entry) continue;
+            entry.value = null;
+            entry.index = null;
+            entry.status = 'missing';
             break;
           }
+          entry.value = null;
+          entry.index = null;
+          entry.status = 'missing';
           if (current) {
             if (!warned.has(name)) {
               warned.add(name);
@@ -389,6 +395,8 @@ export function createDataStore(opts = {}) {
     const values = next ? (next.values instanceof Map ? next.values : new Map(Object.entries(next.values || {}))) : null;
     content = next && values ? { id: String(next.id), values, overlay: typeof next.overlay === 'function' ? next.overlay : null, langs: new Set(next.langs || []) } : null;
     if ((prev?.id ?? null) === (content?.id ?? null) && prev?.values === content?.values) return;
+    overlayLoads.clear();
+    switches++;
     const names = new Set([...(prev ? prev.values.keys() : []), ...(content ? content.values.keys() : [])]);
     for (const name of names) {
       if (content && content.values.has(name)) {

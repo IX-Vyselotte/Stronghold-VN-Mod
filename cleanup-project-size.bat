@@ -29,8 +29,11 @@ for %%F in ("%APK%" "%LATEST%" "%FINAL%") do if not exist "%%~F" (
 )
 
 call :sha256 "%APK%" APK_HASH
+if errorlevel 1 goto :fail
 call :sha256 "%LATEST%" LATEST_HASH
+if errorlevel 1 goto :fail
 call :sha256 "%FINAL%" FINAL_HASH
+if errorlevel 1 goto :fail
 
 if /i not "%APK_HASH%"=="%LATEST_HASH%" goto :mismatch
 if /i not "%APK_HASH%"=="%FINAL_HASH%" goto :mismatch
@@ -83,11 +86,14 @@ set "%~2="
 for /f "skip=1 tokens=*" %%A in ('certutil -hashfile "%~1" SHA256 2^>nul') do (
   set "LINE=%%A"
   set "LINE=!LINE: =!"
-  if not defined %~2 set "%~2=!LINE!"
+  if not "!LINE:~63,1!"=="" if "!LINE:~64,1!"=="" (
+    echo(!LINE!| %SystemRoot%\System32\findstr.exe /r /x "[0-9A-Fa-f]*" >nul
+    if not errorlevel 1 if not defined %~2 set "%~2=!LINE!"
+  )
 )
 if not defined %~2 (
   echo [size] ERROR: could not hash %~1
-  goto :fail
+  exit /b 1
 )
 exit /b 0
 

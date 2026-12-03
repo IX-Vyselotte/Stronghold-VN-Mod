@@ -8,7 +8,8 @@ import { COMMUNITY } from './strategy-community.js';
 import { operatorEvents, deriveCycles } from './cycles.js';
 import { LEVEL_CAP } from './strategy.js';
 
-const sorted = rows => rows.sort((a, b) => a.id.localeCompare(b.id));
+const asciiCompare = (a, b) => a < b ? -1 : a > b ? 1 : 0;
+const sorted = rows => rows.sort((a, b) => asciiCompare(a.id, b.id));
 const uniq = xs => [...new Set(xs)];
 const source = 'activity_table autoChessData / act2autochess → data/bands.json buffs; server/sim/content/bands/';
 const fields = c => [c.trait?.desc, c.skill?.desc, ...(c.talents || []).map(t => t.desc)].join(' ');
@@ -163,7 +164,7 @@ export function buildPlaybook(data, { modeId, community = data?.config?.version 
     const e = edges.get(key); e.weight += 1 / c.tier; e.operators.push(c.id);
   }
   const graph = [...edges.values()].map(e => ({ ...e, weight: +e.weight.toFixed(4) }))
-    .sort((a, b) => b.weight - a.weight || a.bonds.join('|').localeCompare(b.bonds.join('|')));
+    .sort((a, b) => b.weight - a.weight || asciiCompare(a.bonds.join('|'), b.bonds.join('|')));
   const bonds = sorted(Object.entries(data.bonds || {}).map(([id, b]) => {
     const elite = b.countsGoldenOnly || b.countMode === 'BOARD_ALL_CHESS';
     const members = operators.filter(c => elite || c.bonds.includes(id));

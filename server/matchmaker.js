@@ -127,6 +127,7 @@ export function planMerges(rooms, now, { partialMergeAfterMs = MATCH_DEFAULTS.pa
     const fits = (head, rest) => !large || !!fitSquads(head.room, rest.map((e) => e.room));
     // bigger groups first, then the longest search; the code keeps it deterministic
     list.sort((a, b) => b.size - a.size || a.since - b.since || (a.room.code < b.room.code ? -1 : 1));
+    const positions = new Map(list.map((entry, index) => [entry, index]));
     const used = new Set();
     for (const head of list) {
       if (used.has(head)) continue;
@@ -140,7 +141,7 @@ export function planMerges(rooms, now, { partialMergeAfterMs = MATCH_DEFAULTS.pa
       if (used.has(waiting) || now - waiting.since < partialMergeAfterMs) continue;
       // the one earlier in the list (bigger, longer search) is the target
       const pair = (mate) => {
-        const [t, s] = list.indexOf(mate) < list.indexOf(waiting) ? [mate, waiting] : [waiting, mate];
+        const [t, s] = positions.get(mate) < positions.get(waiting) ? [mate, waiting] : [waiting, mate];
         return fits(t, [s]) ? [t, s] : null;
       };
       const mate = list.find((e) => e !== waiting && !used.has(e) && e.size + waiting.size < cap && pair(e));

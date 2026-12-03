@@ -10,9 +10,9 @@ $global:deletedCount = 0
 $global:freedBytes = 0
 
 function Remove-TargetFiles {
-    param([string]$Path, [string]$Filter = "*")
+    param([string]$Path, [string]$Filter = "*", [switch]$Recurse)
     if (Test-Path $Path) {
-        $files = Get-ChildItem -Path $Path -Filter $Filter -Recurse -File -ErrorAction SilentlyContinue
+        $files = Get-ChildItem -Path $Path -Filter $Filter -Recurse:$Recurse -File -ErrorAction SilentlyContinue
         foreach ($file in $files) {
             try {
                 $size = $file.Length
@@ -33,7 +33,7 @@ Remove-TargetFiles -Path "." -Filter "*.apk"
 
 # 2. Exports APKs
 Write-Host "`n[2/4] Cleaning exported APKs..." -ForegroundColor Green
-Remove-TargetFiles -Path "exports" -Filter "*.apk"
+Remove-TargetFiles -Path "exports" -Filter "*.apk" -Recurse
 
 # 3. Android build outputs (.cache/android/out)
 Write-Host "`n[3/4] Cleaning Android build output APKs and idsig..." -ForegroundColor Green

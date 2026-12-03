@@ -201,7 +201,7 @@ function kitLeaderMisc(key, ab, e) {
           // (fork) from / to: the client flies the official C4 (projectile_enemy_cqbw_s1) onto the target for the fuse
           b.fx('telegraph', { x, y, r: C4_RADIUS, dur: C4_FUSE, kind: 'c4', from: e2.id, to: t.id });
           // the C4 sits on its target (PRTS "在…1个非飞行的我方单位身上安装C4"): it is hit; the blast around it is an area
-          b.after(C4_FUSE, () => { b.fx('explode', { x, y, r: C4_RADIUS, kind: 'c4', from: e2.id }); for (const u of targetAndArea(t, areaAllies(b, e2, x, y, C4_RADIUS))) hurt(b, e2, u, e2.s.atk * (s.bb.atk_scale ?? 1), 'phys'); });
+          b.after(C4_FUSE, () => { if (!e2.alive) return; b.fx('explode', { x, y, r: C4_RADIUS, kind: 'c4', from: e2.id }); for (const u of targetAndArea(t, areaAllies(b, e2, x, y, C4_RADIUS))) hurt(b, e2, u, e2.s.atk * (s.bb.atk_scale ?? 1), 'phys'); }, { owner: e2 });
         }
       }, { cond: (b, e2) => targetsNear(b, e2, s.bb.range_radius ?? e2.base.rangeRadius).length > 0, turn: attackSkillOf(key, 'C4') })];
     }

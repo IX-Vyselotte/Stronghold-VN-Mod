@@ -12,7 +12,7 @@ import { stampFear } from '../fear.js';
 export class BattleStatus {
   addBuff(unit, b) {
     if (!unit || (!unit.alive && !b.allowDead)) return null;
-    const buff = makeBuff(b);
+    const buff = makeBuff(b, ++this._buffSeq);
     const list = unit.buffs;
     let idx = -1;
     for (let i = 0; i < list.length; i++) if (list[i].key === buff.key) { idx = i; break; }
@@ -40,9 +40,8 @@ export class BattleStatus {
           unit.markDirty();
           return old;
         default:
-          list[idx] = buff;
-          unit.markDirty();
-          return buff;
+          this._removeBuffAt(unit, idx, true);
+          break;
       }
     }
     if (buff.refresh === 'independent') {

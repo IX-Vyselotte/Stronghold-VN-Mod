@@ -144,10 +144,8 @@ export const VISIBLE_STATUS = new Set(Object.keys(STATUS));
 
 function clamp01(v) { return v < 0 ? 0 : v > 1 ? 1 : v; }
 
-let buffSeq = 0;
-
-/** Normalise a buff descriptor (does not attach it). */
-export function makeBuff(b) {
+/** Normalise a buff descriptor (does not attach it); the battle supplies its creation order. */
+export function makeBuff(b, seq = 0) {
   const duration = b.duration == null ? Infinity : Number(b.duration);
   return {
     key: String(b.key ?? 'buff'),
@@ -189,7 +187,7 @@ export function makeBuff(b) {
     fxSrc: b.fxSrc ?? null,
     fxLook: b.fxLook ?? null,
     data: b.data ?? {},
-    seq: ++buffSeq,
+    seq,
   };
 }
 

@@ -203,14 +203,14 @@ const isObj = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
 export function readBody(req, limit) {
   return new Promise((resolve, reject) => {
     const len = Number(req.headers['content-length']);
-    if (Number.isFinite(len) && len > limit) { reject(new StudioError('PLUGIN_STUDIO_SIZE', 413, { max: `${Math.round(limit / 1048576)} MB` })); req.resume(); return; }
+    if (Number.isFinite(len) && len > limit) { req.destroy(); reject(new StudioError('PLUGIN_STUDIO_SIZE', 413, { max: `${Math.round(limit / 1048576)} MB` })); return; }
     const chunks = [];
     let n = 0;
     let over = false;
     req.on('data', (c) => {
       if (over) return; // the rest is let through unread: the answer (413) closes the connection (handle)
       n += c.length;
-      if (n > limit) { over = true; chunks.length = 0; reject(new StudioError('PLUGIN_STUDIO_SIZE', 413, { max: `${Math.round(limit / 1048576)} MB` })); return; }
+      if (n > limit) { over = true; chunks.length = 0; req.destroy(); reject(new StudioError('PLUGIN_STUDIO_SIZE', 413, { max: `${Math.round(limit / 1048576)} MB` })); return; }
       chunks.push(c);
     });
     req.on('end', () => resolve(Buffer.concat(chunks)));

@@ -30,21 +30,12 @@ import {
   buildAuthoredTranslations,
 } from '../tools/operator-forge.mjs';
 import { FORGE_LANGS } from '../tools/operator-forge-i18n.mjs';
-import { clientAddress } from './net.js';
+import { enqueueForgeMutation, forgeRequestAllowed } from './forge-guard.js';
 import { createForgeApkBuilder } from './forge-apk.js';
 
 const MAX_BODY = 64 * 1024;
 const PREVIEW_TTL_MS = 15 * 60 * 1000;
 const BASE = '/api/operator-forge';
-
-const isPrivateAddress = (addr) => {
-  const a = String(addr || '').replace(/^::ffff:/, '').toLowerCase();
-  if (a === '::1' || a === '127.0.0.1' || a === 'localhost' || a === '0:0:0:0:0:0:0:1') return true;
-  const m = /^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/.exec(a);
-  if (!m) return a.startsWith('fc') || a.startsWith('fd') || a.startsWith('fe80:'); // IPv6 ULA / link-local
-  const [o1, o2] = [Number(m[1]), Number(m[2])];
-  return o1 === 10 || o1 === 127 || (o1 === 192 && o2 === 168) || (o1 === 172 && o2 >= 16 && o2 <= 31) || (o1 === 169 && o2 === 254);
-};
 
 function sendJson(req, res, status, obj) {
   const body = Buffer.from(JSON.stringify(obj));
@@ -53,6 +44,8 @@ function sendJson(req, res, status, obj) {
 }
 
 function readBody(req) {
+  const contentType = String(req.headers?.['content-type'] || '').split(';', 1)[0].trim().toLowerCase();
+  if (contentType !== 'application/json') return Promise.reject(Object.assign(new Error('expected application/json'), { status: 415 }));
   return new Promise((resolve, reject) => {
     const chunks = [];
     let size = 0;
@@ -125,12 +118,9 @@ export function createOperatorForgeRoutes(opts = {}) {
     garrisonI18n: o.garrisonI18n && typeof o.garrisonI18n === 'object' ? o.garrisonI18n : null,
   });
 
-  const allowed = (req, body = {}) => {
-    if (token) return body.token === token || req.headers['x-forge-token'] === token;
-    // Use the same TRUST_PROXY rule as the rest of the server: a remote client cannot spoof its way in with
-    // X-Forwarded-For unless the operator explicitly set TRUST_PROXY=1.
-    return isPrivateAddress(clientAddress(req, trustProxy).ip);
-  };
+  const allowed = (req, body = {}) => forgeRequestAllowed(req, {
+    token, body, trustProxy, mutation: req.method === 'POST',
+  });
 
   const meta = async () => {
     const [bonds, garrisons, chess, custom, customI18n, assets] = await Promise.all([
@@ -205,6 +195,12 @@ export function createOperatorForgeRoutes(opts = {}) {
       return true;
     }
     try {
+      const requestBody = req.method === 'POST' ? await readBody(req) : {};
+      if (req.method === 'POST' && !allowed(req, requestBody)) {
+        sendJson(req, res, 403, { ok: false, error: 'Forge requests require an allowed client and same-origin X-SP-Forge header' });
+        return true;
+      }
+      const handle = async () => {
       if (route === 'meta' && req.method === 'GET') {
         sendJson(req, res, 200, { ok: true, ...(await meta()) });
         return true;
@@ -217,7 +213,7 @@ export function createOperatorForgeRoutes(opts = {}) {
         return true;
       }
       if (route === 'delete' && req.method === 'POST') {
-        const body = await readBody(req).catch((e) => { throw Object.assign(e, { status: e.status || 400 }); });
+        const body = requestBody;
         if (!allowed(req, body)) {
           sendJson(req, res, 403, { ok: false, error: 'operator forge is restricted to local/private clients; set OPERATOR_FORGE_TOKEN to allow remote use' });
           return true;
@@ -229,7 +225,7 @@ export function createOperatorForgeRoutes(opts = {}) {
         return true;
       }
       if (route === 'edit' && req.method === 'POST') {
-        const body = await readBody(req).catch((e) => { throw Object.assign(e, { status: e.status || 400 }); });
+        const body = requestBody;
         if (!allowed(req, body)) {
           sendJson(req, res, 403, { ok: false, error: 'operator forge is restricted to local/private clients; set OPERATOR_FORGE_TOKEN to allow remote use' });
           return true;
@@ -268,7 +264,7 @@ export function createOperatorForgeRoutes(opts = {}) {
         return true;
       }
       if (route === 'revert' && req.method === 'POST') {
-        const body = await readBody(req).catch((e) => { throw Object.assign(e, { status: e.status || 400 }); });
+        const body = requestBody;
         if (!allowed(req, body)) {
           sendJson(req, res, 403, { ok: false, error: 'operator forge is restricted to local/private clients; set OPERATOR_FORGE_TOKEN to allow remote use' });
           return true;
@@ -282,7 +278,7 @@ export function createOperatorForgeRoutes(opts = {}) {
         return true;
       }
       if ((route === 'preview' || route === 'apply') && req.method === 'POST') {
-        const body = await readBody(req).catch((e) => { throw Object.assign(e, { status: e.status || 400 }); });
+        const body = requestBody;
         if (!allowed(req, body)) {
           sendJson(req, res, 403, { ok: false, error: 'operator forge is restricted to local/private clients; set OPERATOR_FORGE_TOKEN to allow remote use' });
           return true;
@@ -332,7 +328,7 @@ export function createOperatorForgeRoutes(opts = {}) {
         return true;
       }
       if (route === 'apk' && req.method === 'POST') {
-        const body = await readBody(req).catch((e) => { throw Object.assign(e, { status: e.status || 400 }); });
+        const body = requestBody;
         if (!allowed(req, body)) {
           sendJson(req, res, 403, { ok: false, error: 'APK export is restricted to local/private clients; set OPERATOR_FORGE_TOKEN to allow remote use' });
           return true;
@@ -389,6 +385,8 @@ export function createOperatorForgeRoutes(opts = {}) {
 
       sendJson(req, res, 404, { ok: false, error: 'unknown operator-forge endpoint' });
       return true;
+      };
+      return await (req.method === 'POST' ? enqueueForgeMutation(handle) : handle());
     } catch (e) {
       log.error?.('[forge] request failed', e);
       sendJson(req, res, e.status || 500, { ok: false, error: e.message || 'operator forge error', tried: e.tried || undefined });

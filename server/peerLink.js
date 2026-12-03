@@ -240,8 +240,10 @@ export class PeerLink {
 
   /** Arbiter: a command for another region's current generation, delivered with its next post. */
   send(region, cmd) {
-    if (!this.outbox.has(region)) this.outbox.set(region, []);
-    this.outbox.get(region).push({ cmd, gen: this.peers.get(region)?.state?.gen ?? null });
+    let q = this.outbox.get(region);
+    if (!q) { q = []; this.outbox.set(region, q); }
+    if (q.length >= 256) q.shift();
+    q.push({ cmd, gen: this.peers.get(region)?.state?.gen ?? null });
   }
 
   /**

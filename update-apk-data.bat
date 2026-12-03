@@ -44,12 +44,12 @@ goto :args
 cd /d "%~dp0"
 
 if /i "%MODE%"=="lite" (
-  set "APK=Stronghold-Protocol-Offline-Lite-VN.apk"
+  if not defined APK set "APK=Stronghold-Protocol-Offline-Lite-VN.apk"
   set "FLAGS=--lite"
   set "RESULT=.cache\android\last-build-lite.json"
   set "BUILT=.cache\android\out\stronghold-offline-lite-final.apk"
 ) else (
-  set "APK=Stronghold-Protocol-Offline-Full-VN.apk"
+  if not defined APK set "APK=Stronghold-Protocol-Offline-Full-VN.apk"
   set "FLAGS="
   set "RESULT=.cache\android\last-build.json"
   set "BUILT=.cache\android\out\stronghold-offline-final.apk"

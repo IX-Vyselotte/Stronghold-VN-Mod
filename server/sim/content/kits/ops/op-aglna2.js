@@ -452,15 +452,21 @@ export default {
           battle.on('dodge', (ctx) => { if (ctx.source === unit) extra(ctx.target, ctx.dmg); }, { owner: unit });
           // 失重 (同名效果不可叠加) on every selectable enemy of her range while she is airborne
           const myKey = `aglna2:weightless:${unit.id}`;
+          let affected = new Set();
           battle.on('tick', () => {
             const on = up(unit) && !!unit.s.flags.liftoff;
-            const inRange = on ? new Set(battle.enemiesInKeys(unit.rangeKeys, unit, ANY)) : null;
-            for (const e of battle.enemies) {
+            if (!on && !affected.size) return;
+            const inRange = on ? new Set(battle.enemiesInKeys(unit.rangeKeys, unit, ANY)) : new Set();
+            const next = new Set();
+            for (const e of new Set([...affected, ...inRange])) {
               const mine = e.findBuff(myKey);
-              const want = on && e.alive && inRange.has(e) && !e.buffs.some((b) => b.status === 'weightless' && b.key !== myKey);
-              if (want && !mine) battle.addBuff(e, { key: myKey, status: 'weightless', visible: true, mods: { massFlat: -1 }, source: unit });
-              else if (!want && mine) battle.removeBuff(e, mine);
+              const want = e.alive && inRange.has(e) && !e.buffs.some((b) => b.status === 'weightless' && b.key !== myKey);
+              if (want) {
+                if (!mine) battle.addBuff(e, { key: myKey, status: 'weightless', visible: true, mods: { massFlat: -1 }, source: unit });
+                if (e.findBuff(myKey)) next.add(e);
+              } else if (mine) battle.removeBuff(e, mine);
             }
+            affected = next;
           }, { owner: unit });
         } },
         { install(battle, unit) { // 天穹间的舞步: airborne allied operators ATK +atk, and 生命回复速度 while they block
