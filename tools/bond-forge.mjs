@@ -22,6 +22,53 @@ const BONDS = path.join(DATA, 'bonds.json');
 // Slugs use hyphens; bondId() turns them into underscores, so both appear in generated ids.
 const ID_RE = /^bond_x_bf_[a-z0-9][a-z0-9_-]{1,31}_one$/;
 const SLUG_RE = /^[a-z0-9][a-z0-9-]{1,31}$/;
+// A shipped bond may opt into Bond Forge editing with `forgeEditable: true` on its data record
+// (e.g. Ave Mujica, whose Stage Tension mechanics are hard-coded in the sim). Such a record is
+// listed and loaded like a catalogue bond, but its bespoke effect payload is preserved on save
+// and it can never be deleted through the tool. New bonds created here always use ID_RE ids.
+const SAFE_ID_RE = /^[A-Za-z][A-Za-z0-9_-]{1,63}$/;
+const isForgePatternId = (id) => ID_RE.test(String(id || ''));
+/**
+ * Tombstones of bonds deleted through this tool, as recorded in data/custom-bonds.json
+ * (`deleted: [ids]`, plus the `deleted: true` entry flag the writer stamps alongside).
+ * A tombstone is what keeps a shipped forgeEditable bond deleted across a data rebuild:
+ * build-data regenerates shipped bonds, so merely dropping the live record would resurrect it.
+ */
+function deletedBondIds(custom) {
+  const out = new Set();
+  for (const id of Array.isArray(custom?.deleted) ? custom.deleted : []) {
+    if (typeof id === 'string' && id) out.add(id);
+  }
+  for (const [id, e] of Object.entries(custom?.entries || {})) {
+    if (e?.deleted === true) out.add(id);
+  }
+  return out;
+}
+
+function shippedEditableRecord(bonds, custom, id) {
+  if (deletedBondIds(custom).has(id)) return null;
+  const rec = custom?.bonds?.[id] ?? bonds?.[id];
+  return rec && rec.forgeEditable === true ? rec : null;
+}
+
+/**
+ * A shipped forgeEditable bond is edited through the ordinary effect-text area: its compiled
+ * per-tier payload must carry the Stage Tension step and Unmasked sentences for both tiers, or
+ * the save would silently keep the old numbers while only the prose changed. Reject it here.
+ */
+function validateAveCompiled(spec) {
+  const bad = (msg) => Object.assign(new Error(msg), { status: 400 });
+  const tiers = spec?.effect?.customForgeEffects?.tierEffects;
+  if (!Array.isArray(tiers) || tiers.length < 2) {
+    throw bad('effect text must describe the Stage Tension step and Unmasked effect for both tiers');
+  }
+  for (const i of [0, 1]) {
+    const kinds = new Set((tiers[i]?.effects || []).map((e) => e?.kind));
+    if (!kinds.has('aveStep') || !kinds.has('aveUnmasked')) {
+      throw bad(`tier ${i + 1} effect text must describe its Stage Tension step and Unmasked effect`);
+    }
+  }
+}
 // [FORGE] Every written sale probability, including same-tier and fixed-tier operator rewards.
 const SALE_CHANCE_KINDS = new Set([
   'sellCoinChance', 'sellItemChance', 'sellChessChance', 'sellFixedTierChance',
@@ -56,7 +103,10 @@ async function translationsFor(id, record, root = ROOT) {
     const file = path.join(root, 'data', 'i18n', `forge.${lang}.json`);
     if (!existsSync(file)) continue;
     const overlay = await readJson(file, {});
-    const name = overlay.names?.[record?.name] || (lang === 'vi' ? record?.name : '');
+    // A shipped forgeEditable record's name is its authored display name (Ave Mujica), so English
+    // starts from it instead of forcing the author to retype a proper noun before any edit can save.
+    const name = overlay.names?.[record?.name]
+      || (lang === 'vi' || (lang === 'en' && record?.forgeEditable === true) ? record?.name : '');
     const desc = overlay.names?.[record?.desc] || overlay.names?.[record?.effectDesc]
       || (lang === 'vi' ? (record?.desc || '') : '');
     out[lang] = { name: String(name || ''), desc: String(desc || '') };
@@ -98,7 +148,29 @@ export async function listBonds({ root = ROOT } = {}) {
     updatedAt: custom.entries?.[id]?.updatedAt || null,
     icon: typeof manifest?.bonds?.[id] === 'string' ? manifest.bonds[id] : null,
     i18n: await translationsFor(id, b, root),
+    shipped: b.forgeEditable === true,
+    deletable: true,
   })));
+  // Shipped bonds flagged `forgeEditable` (data/bonds.json) join the same editable list even before
+  // their first edit writes a catalogue snapshot, so every such bond is recognisable by the tool.
+  // A tombstoned (deleted) shipped bond stays out even if a stale live record still carries it.
+  const knownIds = new Set(customList.map((b) => b.id));
+  const tombstoned = deletedBondIds(custom);
+  for (const b of Object.values(bonds || {})) {
+    if (!b || b.forgeEditable !== true || !b.bondId || knownIds.has(b.bondId) || tombstoned.has(b.bondId)) continue;
+    customList.push({
+      id: b.bondId, name: b.name || b.effectName || b.bondId,
+      slug: String(b.bondId).replace(/^bond_x_bf_/, '').replace(/_one$/, '').replaceAll('_', '-'),
+      type: b.bondType || null, core: !!b.isCore,
+      thresholds: Array.isArray(b.thresholds) ? b.thresholds : [],
+      activationMode: b.maxCount != null ? 'exact' : 'upward',
+      appliedAt: null, updatedAt: null,
+      icon: typeof manifest?.bonds?.[b.bondId] === 'string' ? manifest.bonds[b.bondId] : null,
+      i18n: await translationsFor(b.bondId, b, root),
+      shipped: true, deletable: true,
+    });
+    knownIds.add(b.bondId);
+  }
   customList.sort((a, b) => String(a.id).localeCompare(String(b.id)));
   // Only summons already in data/tokens.json can be spawned; never invent a token id.
   const tokenList = Object.values(tokens).filter((t) => t && (t.tokenId || t.id))
@@ -109,13 +181,19 @@ export async function listBonds({ root = ROOT } = {}) {
 
 /** Full record + authored translations for one forge bond, used by the Edit form. */
 export async function getBondForEdit(id, { root = ROOT } = {}) {
-  if (!ID_RE.test(String(id || ''))) throw Object.assign(new Error('invalid bond id'), { status: 400 });
-  const custom = await readJson(path.join(root, 'data', 'custom-bonds.json'), {});
-  const record = custom.bonds?.[id];
+  if (!SAFE_ID_RE.test(String(id || ''))) throw Object.assign(new Error('invalid bond id'), { status: 400 });
+  const [custom, bonds] = await Promise.all([
+    readJson(path.join(root, 'data', 'custom-bonds.json'), {}),
+    readJson(path.join(root, 'data', 'bonds.json'), {}),
+  ]);
+  // Catalogue bonds load from the authored snapshot; a shipped `forgeEditable` bond (Ave Mujica)
+  // loads its live data record until an edit writes a catalogue snapshot for it.
+  const record = custom.bonds?.[id] ?? shippedEditableRecord(bonds, custom, id);
   if (!record) throw Object.assign(new Error('bond was not made by the Bond Forge'), { status: 404 });
   const manifest = await readJson(path.join(root, 'data', 'assets.json'), {});
   return {
     id, record,
+    shipped: record.forgeEditable === true,
     icon: typeof manifest?.bonds?.[id] === 'string' ? manifest.bonds[id] : null,
     i18n: await translationsFor(id, record, root),
   };
@@ -127,17 +205,24 @@ export async function getBondForEdit(id, { root = ROOT } = {}) {
  */
 export function validateSpec(spec = {}) {
   const bad = (msg) => Object.assign(new Error(msg), { status: 400 });
-  const ownId = bondId(spec.slug);
+  const slugId = bondId(spec.slug);
   let bondCatalog = null;
-  /** Layer targets must be ids already in the authoritative data, or this bond's own generated id. */
-  const knownBondId = (id) => {
-    if (typeof id !== 'string' || !id) return false;
-    if (id === ownId) return true;
+  const inBondData = (id) => {
     if (!bondCatalog) {
       try { bondCatalog = JSON.parse(readFileSync(path.join(DATA, 'bonds.json'), 'utf8')); }
       catch { bondCatalog = {}; }
     }
     return !!bondCatalog[id];
+  };
+  // Editing a shipped `forgeEditable` bond keeps its existing id (e.g. aveMujicaShip): the form
+  // sends it as spec.id and that id wins over the slug-derived forge id. A new bond never does this
+  // (applyBond rejects a non-pattern override), so creation keeps the bond_x_bf_ namespace.
+  const ownId = typeof spec.id === 'string' && spec.id && (isForgePatternId(spec.id) || inBondData(spec.id))
+    ? spec.id : slugId;
+  /** Layer targets must be ids already in the authoritative data, or this bond's own generated id. */
+  const knownBondId = (id) => {
+    if (typeof id !== 'string' || !id) return false;
+    return id === ownId || id === slugId || inBondData(id);
   };
   /** Author-side values only: every listed number was written in the effect text, never inferred here. */
   const checkEffects = (list) => {
@@ -224,6 +309,33 @@ export function validateSpec(spec = {}) {
         if (typeof e.stat !== 'string' || !e.stat) throw bad('stat chance needs a stat');
         if (!Number.isFinite(num(e.amount)) || num(e.amount) <= 0) throw bad('stat chance amount must be > 0');
         if (e.perLayerChance != null && (!Number.isFinite(num(e.perLayerChance)) || num(e.perLayerChance) < 0 || num(e.perLayerChance) > 1)) throw bad('stat chance perLayerChance must be 0..1');
+      }
+      // [FORGE] Ave Mujica sentences: every number is authored in the text; the shipped-bond
+      // writer translates them onto the record blackboard its sim installer reads.
+      if (e.kind === 'aveStep') {
+        if (!Number.isInteger(num(e.step)) || num(e.step) <= 0) throw bad('ave step must be a positive integer');
+        for (const k of ['atkPerStep', 'aspdPerStep', 'atkCap', 'aspdCap']) {
+          if (!Number.isFinite(num(e[k])) || num(e[k]) < 0) throw bad(`ave ${k} must be a number >= 0`);
+        }
+      }
+      if (e.kind === 'aveUnmasked') {
+        if (!Number.isInteger(num(e.triggerStacks)) || num(e.triggerStacks) <= 0) throw bad('ave Unmasked trigger must be a positive integer');
+        if (!Number.isFinite(num(e.duration)) || num(e.duration) <= 0) throw bad('ave Unmasked duration must be > 0');
+        if (!Number.isFinite(num(e.extraTrueDamage)) || num(e.extraTrueDamage) < 0) throw bad('ave Unmasked extra damage must be >= 0');
+        if (!Number.isFinite(num(e.takenMul)) || num(e.takenMul) <= 0) throw bad('ave Unmasked taken multiplier must be > 0');
+      }
+      if (e.kind === 'aveStackGain') {
+        if (!['stacks_start_per_member', 'stacks_skill'].includes(e.field)) throw bad('ave stack gain field is invalid');
+        if (!Number.isInteger(num(e.amount)) || num(e.amount) < 0) throw bad('ave stack gain amount must be an integer >= 0');
+      }
+      if (e.kind === 'aveBench') {
+        if (!Number.isFinite(num(e.interval)) || num(e.interval) <= 0) throw bad('ave bench interval must be > 0');
+        if (!Number.isInteger(num(e.amount)) || num(e.amount) < 0) throw bad('ave bench amount must be an integer >= 0');
+      }
+      if (e.kind === 'aveStackEvent') {
+        if (!Number.isInteger(num(e.amount)) || num(e.amount) < 0) throw bad('ave event stacks must be an integer >= 0');
+        if (!Number.isFinite(num(e.hpRatio)) || num(e.hpRatio) < 0) throw bad('ave event HP ratio must be >= 0');
+        if (!Number.isFinite(num(e.cooldown)) || num(e.cooldown) < 0) throw bad('ave event cooldown must be >= 0');
       }
       // [FORGE] Periodic directional firestorm: [ASSUMED] user OK 2026-11-28 — no shipped bond record covers a
       // periodic directional firestorm/heatwave. Every number, damage type and direction come from the authored
@@ -332,13 +444,43 @@ export function validateSpec(spec = {}) {
   for (const lang of LANGS) {
     const e = spec.i18n?.[lang];
     if (e && typeof e === 'object' && (typeof e.name !== 'string' || typeof e.desc !== 'string')) throw bad(`${lang} translation needs name and desc`);
+    if (e && e.tierDescs != null && (!Array.isArray(e.tierDescs) || e.tierDescs.some((t) => typeof t !== 'string'))) {
+      throw bad(`${lang} tierDescs must be an array of strings`);
+    }
+    // [FORGE] A translated level text keeps the source's local `{i}` tokens; an index with no
+    // parameter in that level would leak a raw `{i}` into the popup, so reject it at apply time.
+    // A language without a tierDescs entry simply falls back to the authored (vi) level text.
+    if (e?.tierDescs) {
+      e.tierDescs.forEach((text, i) => {
+        const allowed = new Set((forge.tierEffects?.[i]?.effectDescParams || []).map((p) => p.index));
+        for (const m of String(text).matchAll(/\{(\d{1,2})(?::[^{}]{1,12})?\}/g)) {
+          if (!allowed.has(Number(m[1]))) throw bad(`${lang} tierDescs[${i}] placeholder {${m[1]}} has no matching effect parameter`);
+        }
+      });
+    }
   }
+  // [FORGE] Nation/group/team ids a core bond answers to (the DIY derivation in tools/build-data.mjs matches
+  // operator `powers` against `powerIdList`). Kept from the authored spec so a nation bond (e.g. Higashi)
+  // is derivable instead of being silently reset to an empty list.
+  let powerIdList;
+  if (spec.powerIdList != null) {
+    if (!Array.isArray(spec.powerIdList)
+      || spec.powerIdList.some((x) => typeof x !== 'string' || !/^[A-Za-z0-9_-]{1,40}$/.test(x))) {
+      throw bad('powerIdList must be an array of nation/group/team ids');
+    }
+    powerIdList = uniq(spec.powerIdList);
+  }
+  const visibleMembers = Array.isArray(spec.visibleMembers)
+    ? uniq(spec.visibleMembers.filter((x) => typeof x === 'string' && x))
+    : [];
   return {
-    id: bondId(spec.slug), thresholds, countMode,
+    id: ownId, thresholds, countMode,
     isCore: !!spec.isCore, bondType: spec.isCore ? 'SEASON' : 'REGULAR',
     activationMode,
     thresholdTemplate: activationMode === 'exact' ? 'count_threshold_downward' : 'count_threshold_upward',
     maxCount: activationMode === 'exact' ? thresholds[0] : null,
+    powerIdList,
+    visibleMembers,
   };
 }
 
@@ -351,13 +493,14 @@ export function buildRecord(spec, validated, bonds, { identifier: keepIdentifier
     ? uniq([...(Array.isArray(spec.members) ? spec.members : []), ...(preserve.members || [])])
     : uniq(Array.isArray(spec.members) ? spec.members : []);
   const effect = spec.effect;
-  return {
+  const record = {
     bondId: validated.id,
     name: spec.i18n.vi.name,
     identifier,
     isCore: validated.isCore,
     bondType: validated.bondType,
-    powerIdList: [],
+    // Keep the authored nation/group/team list; an edit that sends none keeps the saved record's list.
+    powerIdList: validated.powerIdList ?? preserve?.powerIdList ?? [],
     activeCount: validated.thresholds[0],
     thresholds: validated.thresholds,
     // [src: data/bonds.json yanShip.maxCount=null, soloShip.maxCount=1] exact mode is the Solo-shaped ceiling.
@@ -384,7 +527,9 @@ export function buildRecord(spec, validated, bonds, { identifier: keepIdentifier
     buffs: effect.buffs || [],
     members,
     // The Operator Forge fills this when it adds a chess piece; an edit keeps what the forge already appended.
-    visibleMembers: preserve ? uniq(preserve.visibleMembers || []) : [],
+    visibleMembers: preserve
+      ? uniq([...(preserve.visibleMembers || []), ...(validated.visibleMembers || [])])
+      : uniq(validated.visibleMembers || []),
     customForge: true,
     // [FORGE] The author's level classification and review text are kept for later inspection; the structured
     // `customForgeEffects` is what the runtime executes. Old records simply lack these two fields.
@@ -393,6 +538,76 @@ export function buildRecord(spec, validated, bonds, { identifier: keepIdentifier
     // [FORGE] SP / summon actions are not official bb keys; custom.js reads them by this namespaced field.
     customForgeEffects: effect.customForgeEffects || {},
   };
+  // A shipped `forgeEditable` bond (Ave Mujica) keeps its bespoke effect payload: the sim installer
+  // reads its bb/buffs/spec directly. Its core stats are edited in the ordinary effect-text area,
+  // so the compiled Ave sentences are translated onto that blackboard below instead of replacing it
+  // with a generic forge payload.
+  if (preserve?.forgeEditable === true) {
+    record.forgeEditable = true;
+    record.bondOrder = preserve.bondOrder ?? record.bondOrder;
+    if (preserve.iconId != null) record.iconId = preserve.iconId;
+    record.activeType = preserve.activeType || record.activeType;
+    record.isActiveInDeck = preserve.isActiveInDeck === true;
+    record.noStack = preserve.noStack === true;
+    record.weight = preserve.weight ?? record.weight;
+    record.maxInactiveBondCount = preserve.maxInactiveBondCount ?? record.maxInactiveBondCount;
+    record.layerMilestones = preserve.layerMilestones || [];
+    record.effectId = preserve.effectId || record.effectId;
+    record.effectDesc = preserve.effectDesc ?? record.effectDesc;
+    record.effectDescRaw = preserve.effectDescRaw ?? preserve.effectDesc ?? record.effectDesc;
+    record.effectDescParams = preserve.effectDescParams || [];
+    record.bb = preserve.bb || record.bb;
+    record.bbStr = preserve.bbStr || {};
+    record.buffs = preserve.buffs || record.buffs;
+    record.baseParams = preserve.baseParams || [];
+    record.perStackParams = preserve.perStackParams || [];
+    if (preserve.spec !== undefined) record.spec = preserve.spec;
+    record.customForgeEffects = preserve.customForgeEffects || {};
+    record.descRaw = record.desc;
+    if (preserve.customForge === true) record.customForge = true;
+    else delete record.customForge;
+    // Numbers authored in the effect text land on the preserved blackboard (and its buffs):
+    // tier 1/2 sentences fill the _t1/_t2 keys, gain sentences fill the shared stack keys.
+    const compiledTiers = effect.customForgeEffects?.tierEffects;
+    if (Array.isArray(compiledTiers) && compiledTiers.length) {
+      record.bb = { ...(record.bb || {}) };
+      compiledTiers.forEach((tier, i) => {
+        const suffix = i === 0 ? 't1' : i === 1 ? 't2' : null;
+        for (const e of tier.effects || []) {
+          if (e.kind === 'aveStep' && suffix) {
+            record.bb.stacks_step = e.step;
+            record.bb[`atk_per_step_${suffix}`] = e.atkPerStep;
+            record.bb[`aspd_per_step_${suffix}`] = e.aspdPerStep;
+            record.bb[`atk_cap_${suffix}`] = e.atkCap;
+            record.bb[`aspd_cap_${suffix}`] = e.aspdCap;
+          } else if (e.kind === 'aveUnmasked' && suffix) {
+            record.bb[`extra_true_damage_${suffix}`] = e.extraTrueDamage;
+            record.bb[`unmasked_duration_${suffix}`] = e.duration;
+            if (Number.isFinite(Number(e.triggerStacks))) record.bb.unmasked_trigger = e.triggerStacks;
+            if (Number.isFinite(Number(e.takenMul))) record.bb.unmasked_taken_mul = e.takenMul;
+          } else if (e.kind === 'aveStackGain' && e.field) {
+            record.bb[e.field] = e.amount;
+          } else if (e.kind === 'aveBench') {
+            record.bb.bench_interval = e.interval;
+            record.bb.stacks_bench = e.amount;
+          } else if (e.kind === 'aveStackEvent') {
+            record.bb.stacks_event = e.amount;
+            record.bb.damage_threshold = e.hpRatio;
+            record.bb.event_cooldown = e.cooldown;
+          }
+        }
+      });
+      record.buffs = (record.buffs || []).map((b) => {
+        if (!b || typeof b !== 'object' || !b.bb) return b;
+        const bb2 = { ...b.bb };
+        for (const key of Object.keys(record.bb)) if (key in bb2) bb2[key] = record.bb[key];
+        return { ...b, bb: bb2 };
+      });
+      // Per-tier descriptions authored in the form ride along for the in-battle current-effect panel.
+      record.customForgeEffects = effect.customForgeEffects || {};
+    }
+  }
+  return record;
 }
 
 function overlayFor(lang, record, i18n, root = ROOT, previous = null) {
@@ -419,6 +634,25 @@ function overlayFor(lang, record, i18n, root = ROOT, previous = null) {
     if (entry?.desc) {
       if (record.desc) leaves.push({ path: ['desc'], zh: record.desc, en: entry.desc });
       if (record.effectDesc) leaves.push({ path: ['effectDesc'], zh: record.effectDesc, en: entry.desc });
+    }
+    // Per-tier effect texts live deep in the record (customForgeEffects.tierEffects[i].effectDesc) and are
+    // what the bond popup actually shows for a leveled bond, so they need their own leaves per language.
+    // Vietnamese is the authored language of a forge bond: when no vi tierDescs are sent, pin each tier
+    // text with an identity leaf (the vi sentence over itself). Without it the vi overlay has no tier
+    // leaves, so the en fallback in every non-English chain (vi→en, ja→en, ko→en; data.js applies the
+    // chain last-to-first per text) leaks English tier sentences into a Vietnamese session — the texts
+    // exist in vi (they are the base strings) yet lost to the fallback. Other languages without
+    // tierDescs keep the per-text en fallback, as shipped game texts do.
+    const tierTexts = Array.isArray(entry?.tierDescs) ? entry.tierDescs
+      : lang === 'vi' ? (record.customForgeEffects?.tierEffects || []).map((t) => t?.effectDesc || '') : null;
+    if (Array.isArray(tierTexts)) {
+      (record.customForgeEffects?.tierEffects || []).forEach((tier, i) => {
+        const text = tierTexts[i];
+        if (tier?.effectDesc && typeof text === 'string' && text) {
+          leaves.push({ path: ['customForgeEffects', 'tierEffects', i, 'effectDesc'], zh: tier.effectDesc, en: text });
+          if (tier.effectDesc !== record.desc && tier.effectDesc !== record.effectDesc) names[tier.effectDesc] = text;
+        }
+      });
     }
     const overlay = buildRecordOverlay(leaves);
     const files = { ...(old.files || {}) };
@@ -480,6 +714,21 @@ async function writeBondIcon(icon, id, assetsDir, manifest) {
   return { bonds, iconFiles: { [id]: `/assets/${rel}` }, rel };
 }
 
+/** Read-only preview record for the Edit form, shipped bonds included. */
+export async function buildPreviewRecord(spec, { root = ROOT } = {}) {
+  const validated = validateSpec(spec);
+  const [bonds, custom] = await Promise.all([
+    readJson(path.join(root, 'data', 'bonds.json'), {}),
+    readJson(path.join(root, 'data', 'custom-bonds.json'), {}),
+  ]);
+  const preserve = shippedEditableRecord(bonds, custom, validated.id);
+  if (preserve) validateAveCompiled(spec);
+  const record = buildRecord(spec, validated, bonds, preserve
+    ? { identifier: preserve.identifier, preserve }
+    : {});
+  return { id: validated.id, record };
+}
+
 /**
  * Commit a bond. `icon` is `{name, data}` (a base64 data URL) or `{wiki: 'File:…', data}` after the
  * server has fetched it. Returns the files written.
@@ -494,6 +743,11 @@ export async function applyBond(spec, icon = null, { root = ROOT } = {}) {
     readJson(bondsFile, {}), readJson(customFile, {}), readJson(manifestFile, {}),
   ]);
   const validated = validateSpec(spec);
+  // Creation always mints a fresh bond_x_bf_ id from the slug; an existing shipped/catalogue id
+  // may only be changed through updateBond, never overwritten through the create path.
+  if (validated.id !== bondId(spec.slug)) {
+    throw Object.assign(new Error('a new bond id is generated from its slug; edit an existing bond in place instead'), { status: 400 });
+  }
   const record = buildRecord(spec, validated, bonds);
   const backup = await backupFiles(root, { bonds: bondsFile, custom: customFile, assets: manifestFile });
 
@@ -503,8 +757,10 @@ export async function applyBond(spec, icon = null, { root = ROOT } = {}) {
     bonds: { ...(custom.bonds || {}), [validated.id]: record },
     entries: {
       ...(custom.entries || {}),
+      // Re-creating a deleted id clears its tombstone (the entry below replaces the deleted flag).
       [validated.id]: { bondId: validated.id, slug: spec.slug, name: record.name, appliedAt: new Date().toISOString() },
     },
+    deleted: [...deletedBondIds(custom)].filter((x) => x !== validated.id),
   };
   const nextBonds = { ...(bonds || {}), [validated.id]: record };
   const writtenIcon = await writeBondIcon(icon, validated.id, assetsDir, manifest);
@@ -534,7 +790,7 @@ export async function applyBond(spec, icon = null, { root = ROOT } = {}) {
  * The authored catalogue stays free of generated ids; the live record keeps them.
  */
 export async function updateBond(id, spec, icon = null, { root = ROOT } = {}) {
-  if (!ID_RE.test(String(id || ''))) throw Object.assign(new Error('invalid bond id'), { status: 400 });
+  if (!SAFE_ID_RE.test(String(id || ''))) throw Object.assign(new Error('invalid bond id'), { status: 400 });
   const dataDir = path.join(root, 'data');
   const assetsDir = path.join(root, 'public', 'assets');
   const customFile = path.join(dataDir, 'custom-bonds.json');
@@ -545,10 +801,16 @@ export async function updateBond(id, spec, icon = null, { root = ROOT } = {}) {
     readJson(bondsFile, {}), readJson(customFile, {}), readJson(manifestFile, {}),
     readJson(customOperatorsFile, {}),
   ]);
-  const previous = custom.bonds?.[id];
+  // A shipped `forgeEditable` bond edits in place under its existing id; its first edit also writes
+  // the catalogue snapshot below, so the edit survives `npm run build-data` (which regenerates it).
+  const shipped = shippedEditableRecord(bonds, custom, id);
+  const previous = custom.bonds?.[id] ?? shipped;
   if (!previous) throw Object.assign(new Error('bond was not made by the Bond Forge'), { status: 404 });
   const validated = validateSpec(spec);
   if (validated.id !== id) throw Object.assign(new Error('the bond id is stable; edit this bond in place'), { status: 400 });
+  // Core stats live in the effect text for a shipped bond: require its compiled sentences so a
+  // prose-only edit can never silently keep stale numbers.
+  if (shipped) validateAveCompiled(spec);
   const record = buildRecord(spec, validated, bonds, { identifier: previous.identifier, preserve: previous });
   // The Operator Forge appends memberships to the live bond and its own overlay, not to the authored catalogue.
   // Keep those ids in the live record, but leave the catalogue author-owned so a later operator removal can still
@@ -590,9 +852,15 @@ export async function updateBond(id, spec, icon = null, { root = ROOT } = {}) {
   return { id, name: record.name, backup, files: written, icons: writtenIcon.iconFiles, updated: true };
 }
 
-/** Remove a bond made by this tool (official bonds are never touched). */
+/**
+ * Remove a bond this tool can edit: a catalogue bond, or a shipped `forgeEditable` bond.
+ * A shipped bond is generated at build time, so deleting its live/catalogue record alone would
+ * resurrect it on the next rebuild — the deletion is tombstoned in the catalogue instead
+ * (`deleted` ids + a `deleted: true` entry), which build-data honours over the generated record.
+ * Plain official bonds (never made editable) are still refused, as before.
+ */
 export async function deleteBond(id, { root = ROOT } = {}) {
-  if (!ID_RE.test(String(id || ''))) throw Object.assign(new Error('invalid bond id'), { status: 400 });
+  if (!SAFE_ID_RE.test(String(id || ''))) throw Object.assign(new Error('invalid bond id'), { status: 400 });
   const dataDir = path.join(root, 'data');
   const customFile = path.join(dataDir, 'custom-bonds.json');
   const bondsFile = path.join(dataDir, 'bonds.json');
@@ -600,8 +868,12 @@ export async function deleteBond(id, { root = ROOT } = {}) {
   const [bonds, custom, manifest] = await Promise.all([
     readJson(bondsFile, {}), readJson(customFile, {}), readJson(manifestFile, {}),
   ]);
-  if (!custom.bonds?.[id]) throw Object.assign(new Error('bond was not made by the Bond Forge'), { status: 404 });
-  const record = custom.bonds[id];
+  const shipped = shippedEditableRecord(bonds, custom, id);
+  const record = custom.bonds?.[id] ?? shipped;
+  if (!record) throw Object.assign(new Error('bond was not made by the Bond Forge'), { status: 404 });
+  if (!shipped && !isForgePatternId(id)) {
+    throw Object.assign(new Error('invalid bond id'), { status: 400 });
+  }
   const overlayFiles = Object.fromEntries(LANGS.map((lang) => [lang, path.join(dataDir, 'i18n', `forge.${lang}.json`)]));
   const backup = await backupFiles(root, {
     bonds: bondsFile, custom: customFile, assets: manifestFile, ...overlayFiles,
@@ -609,7 +881,10 @@ export async function deleteBond(id, { root = ROOT } = {}) {
   const nextBonds = { ...bonds };
   delete nextBonds[id];
   const nextCustom = { ...custom, bonds: { ...custom.bonds }, entries: { ...custom.entries } };
-  delete nextCustom.bonds[id]; delete nextCustom.entries[id];
+  delete nextCustom.bonds[id];
+  // Tombstone: without it a rebuild would regenerate a shipped bond this deletion just removed.
+  nextCustom.deleted = [...deletedBondIds(custom), id];
+  nextCustom.entries[id] = { ...(custom.entries?.[id] || {}), bondId: id, deleted: true, deletedAt: new Date().toISOString() };
   const nextManifest = { ...manifest, bonds: { ...(manifest.bonds || {}) } };
   delete nextManifest.bonds[id];
   nextManifest.stats = { ...(manifest.stats || {}), bonds: Object.keys(nextManifest.bonds).length };
@@ -632,7 +907,7 @@ export async function deleteBond(id, { root = ROOT } = {}) {
     await writeJson(file, { ...old, names, files }, 1);
   }
   await removeStaleBondIcons(id, null, path.join(root, 'public', 'assets'));
-  return { id, deleted: true, backup };
+  return { id, deleted: true, shipped: !!shipped, backup };
 }
 
 export default applyBond;

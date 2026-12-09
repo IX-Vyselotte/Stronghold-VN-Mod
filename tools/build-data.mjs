@@ -53,6 +53,26 @@ import { applyShippedReplacementOverlay } from '../shared/shipped-forge-overlay.
 import { loadProfile, pinnedShaOf } from './versions/profiles.mjs';
 import { applyAdapters } from './versions/adapters.mjs';
 import { SKILL_BEGIN_ANIMS } from './assets/skill-begin-anims.mjs';
+import {
+  AVE_MUJICA_ID,
+  AVE_MUJICA_NAME,
+  AVE_MUJICA_EFFECT_ID,
+  AVE_MUJICA_STACK_NAME,
+  AVE_MUJICA_MAX_MEMBERS,
+  AVE_MUJICA_MAX_STACKS,
+  AVE_MUJICA_STACK_STEP,
+  AVE_MUJICA_START_STACKS_PER_MEMBER,
+  AVE_MUJICA_SKILL_STACKS,
+  AVE_MUJICA_EVENT_STACKS,
+  AVE_MUJICA_DAMAGE_THRESHOLD,
+  AVE_MUJICA_EVENT_COOLDOWN,
+  AVE_MUJICA_BENCH_INTERVAL,
+  AVE_MUJICA_BENCH_STACKS,
+  AVE_MUJICA_UNMASKED_TRIGGER,
+  AVE_MUJICA_UNMASKED_TAKEN_MUL,
+  AVE_MUJICA_TIER1,
+  AVE_MUJICA_TIER2,
+} from '../shared/aveMujica.js';
 
 // ===== CLI & IO ==================================================================================
 
@@ -3568,23 +3588,157 @@ export function mergeCustomOperators(out, custom) {
 
 // ===== custom bonds (Bond Forge overlay) ==========================================================
 
-/** Bonds authored in the browser Bond Forge; a rebuild must keep them (same idea as custom operators). */
+/** Shipped Core Alliance. No operators are assigned here; membership is added separately. */
+function aveMujicaBond(existing = {}) {
+  const S = AVE_MUJICA_STACK_NAME;
+  const t1 = AVE_MUJICA_TIER1;
+  const t2 = AVE_MUJICA_TIER2;
+  const currentEffect = `Các thành viên ${AVE_MUJICA_NAME}: mỗi 10 ${S} +{4:0.0%} ATK, +{5:0.0} ASPD; tối đa +{2:0.0%} ATK, +{3:0.0} ASPD. Hiện tại +{0:0.0%} ATK, +{1:0.0} ASPD.\n`
+    + `Khi đạt 60 ${S} lần đầu mỗi đợt, Unmasked {7:0}s: đòn đánh gây thêm {6:0%} sát thương chuẩn dựa trên sát thương gốc; nhận thêm +15% sát thương.`;
+  const fullEffect = `Khi có 3 thành viên ${AVE_MUJICA_NAME} trên Battle Zone\n`
+    + `[3] Khúc Dạo Đầu\n`
+    + `Các thành viên ${AVE_MUJICA_NAME}: mỗi 10 ${S} +${(t1.atkPerStep * 100).toFixed(1)}% ATK, +${t1.aspdPerStep.toFixed(1)} ASPD; tối đa +${(t1.atkCap * 100).toFixed(0)}% ATK, +${t1.aspdCap} ASPD. `
+    + `Khi đạt 60 ${S} lần đầu mỗi đợt, Unmasked ${t1.duration}s: đòn đánh gây thêm ${(t1.extraTrueDamage * 100).toFixed(0)}% sát thương chuẩn dựa trên sát thương gốc; nhận thêm +15% sát thương.\n\n`
+    + `Khi có 5 thành viên ${AVE_MUJICA_NAME} trên Battle Zone\n`
+    + `[5] Hồi Diễn\n`
+    + `Nâng cấp [3]: mỗi 10 ${S} +${(t2.atkPerStep * 100).toFixed(1)}% ATK, +${t2.aspdPerStep.toFixed(1)} ASPD; tối đa +${(t2.atkCap * 100).toFixed(0)}% ATK, +${t2.aspdCap} ASPD. `
+    + `Unmasked ${t2.duration}s, gây thêm ${(t2.extraTrueDamage * 100).toFixed(0)}% sát thương chuẩn; nhận thêm +15% sát thương.`;
+  const stackRules = `\n\n${S}: tối đa ${AVE_MUJICA_MAX_STACKS}/đợt, đặt lại mỗi đợt; `
+    + `+8 mỗi thành viên trên Battle Zone khi bắt đầu đợt; +8 mỗi khi thành viên kích hoạt kỹ năng; `
+    + `+3 khi thành viên hạ gục kẻ địch hoặc nhận sát thương >15% HP tối đa (hồi chiêu 1s); +1 mỗi 3s cho mỗi thành viên trên Bench. `
+    + `Tối đa ${AVE_MUJICA_MAX_MEMBERS} nhân vật.`;
+  // Seeded effect-text sentences (Bond Forge section 3): the compiler reads these exact forms
+  // back into the blackboard, and the per-level descriptions carry the current-effect template.
+  const stepText = (t) => `Mỗi ${AVE_MUJICA_STACK_STEP} tầng ${S} cộng thêm ${(t.atkPerStep * 100).toFixed(1)}% ATK và ${t.aspdPerStep} ASPD, tối đa ${(t.atkCap * 100).toFixed(0)}% ATK và ${t.aspdCap} ASPD.`;
+  const unmaskedText = (t) => `Khi đạt ${AVE_MUJICA_UNMASKED_TRIGGER} tầng ${S} lần đầu mỗi đợt, Unmasked trong ${t.duration} giây gây thêm ${(t.extraTrueDamage * 100).toFixed(0)}% sát thương thật dựa trên sát thương gốc và nhận thêm ${Math.round((AVE_MUJICA_UNMASKED_TAKEN_MUL - 1) * 100)}% sát thương.`;
+  const gainText = `Mỗi thành viên trên Battle Zone nhận ${AVE_MUJICA_START_STACKS_PER_MEMBER} tầng khi bắt đầu đợt. `
+    + `Mỗi lần kích hoạt kỹ năng nhận ${AVE_MUJICA_SKILL_STACKS} tầng. `
+    + `Hạ gục địch hoặc nhận trên ${Math.round(AVE_MUJICA_DAMAGE_THRESHOLD * 100)}% HP tối đa nhận ${AVE_MUJICA_EVENT_STACKS} tầng, hồi chiêu ${AVE_MUJICA_EVENT_COOLDOWN} giây. `
+    + `Mỗi ${AVE_MUJICA_BENCH_INTERVAL} giây mỗi thành viên trên Bench nhận ${AVE_MUJICA_BENCH_STACKS} tầng.`;
+  const levelTexts = [
+    { threshold: 3, combat: `${stepText(t1)} ${unmaskedText(t1)} ${gainText}`, nonCombat: '', scope: 'members', description: currentEffect },
+    { threshold: 5, combat: `${stepText(t2)} ${unmaskedText(t2)}`, nonCombat: '', scope: 'members', description: currentEffect },
+  ];
+  const identifier = Math.max(0, ...Object.values(existing || {}).map((b) => Number(b?.identifier) || 0)) + 1;
+  const bb = {
+    atk_per_step_t1: t1.atkPerStep,
+    atk_per_step_t2: t2.atkPerStep,
+    aspd_per_step_t1: t1.aspdPerStep,
+    aspd_per_step_t2: t2.aspdPerStep,
+    atk_cap_t1: t1.atkCap,
+    atk_cap_t2: t2.atkCap,
+    aspd_cap_t1: t1.aspdCap,
+    aspd_cap_t2: t2.aspdCap,
+    extra_true_damage_t1: t1.extraTrueDamage,
+    extra_true_damage_t2: t2.extraTrueDamage,
+    unmasked_duration_t1: t1.duration,
+    unmasked_duration_t2: t2.duration,
+    unmasked_trigger: 60,
+    unmasked_taken_mul: AVE_MUJICA_UNMASKED_TAKEN_MUL,
+    stacks_step: AVE_MUJICA_STACK_STEP,
+    stacks_start_per_member: AVE_MUJICA_START_STACKS_PER_MEMBER,
+    stacks_skill: AVE_MUJICA_SKILL_STACKS,
+    stacks_event: AVE_MUJICA_EVENT_STACKS,
+    stacks_bench: AVE_MUJICA_BENCH_STACKS,
+    bench_interval: AVE_MUJICA_BENCH_INTERVAL,
+    damage_threshold: AVE_MUJICA_DAMAGE_THRESHOLD,
+    event_cooldown: AVE_MUJICA_EVENT_COOLDOWN,
+    max_stacks: AVE_MUJICA_MAX_STACKS,
+  };
+  return {
+    bondId: AVE_MUJICA_ID,
+    name: AVE_MUJICA_NAME,
+    // Opts this shipped bond into the Bond Forge editable catalogue (tools/bond-forge.mjs listBonds):
+    // a bespoke-payload bond is listed/loaded there without becoming deletable or forge-compiled.
+    forgeEditable: true,
+    identifier,
+    isCore: true,
+    bondType: 'SEASON',
+    bondOrder: identifier,
+    powerIdList: [], // operators are assigned separately; do not infer membership from official factions
+    iconId: 'icon_yanShip', // reuse a shipped glyph; no game art is added
+    activeCount: 3,
+    thresholds: [3, 5],
+    maxCount: null,
+    thresholdTemplate: 'count_threshold_upward',
+    countMode: 'BOARD',
+    countsHand: false,
+    countsGoldenOnly: false,
+    activeType: 'BATTLE',
+    isActiveInDeck: false,
+    noStack: false,
+    weight: 10,
+    maxInactiveBondCount: -1,
+    layerMilestones: [],
+    desc: fullEffect.replace(/<[^>]*>/g, '') + stackRules,
+    descRaw: fullEffect + stackRules,
+    effectId: AVE_MUJICA_EFFECT_ID,
+    effectName: AVE_MUJICA_NAME,
+    effectDesc: currentEffect,
+    effectDescRaw: currentEffect,
+    effectDescParams: [
+      { index: 0, format: '0.0%', base: 'atk_per_step_t1', perStack: null },
+      { index: 1, format: '0.0', base: 'aspd_per_step_t1', perStack: null },
+      { index: 2, format: '0.0%', base: 'atk_cap_t1', perStack: null },
+      { index: 3, format: '0.0', base: 'aspd_cap_t1', perStack: null },
+      { index: 4, format: '0.0%', base: 'atk_per_step_t1', perStack: null },
+      { index: 5, format: '0.0', base: 'aspd_per_step_t1', perStack: null },
+      { index: 6, format: '0%', base: 'extra_true_damage_t1', perStack: null },
+      { index: 7, format: '0', base: 'unmasked_duration_t1', perStack: null },
+    ],
+    bb,
+    bbStr: {},
+    buffs: [{ key: AVE_MUJICA_ID, bb, bbStr: {} }],
+    baseParams: [],
+    perStackParams: [],
+    members: [],
+    visibleMembers: [],
+    levelTexts,
+    spec: {
+      tiers: [
+        {
+          need: `3 distinct ${AVE_MUJICA_NAME}; [3] Khúc Dạo Đầu`,
+          effect: `Every 10 ${AVE_MUJICA_STACK_NAME}: +${(t1.atkPerStep * 100).toFixed(1)}% ATK, +${t1.aspdPerStep.toFixed(1)} ASPD, max +${(t1.atkCap * 100).toFixed(0)}% ATK / +${t1.aspdCap} ASPD; at 60 first per round Unmasked ${t1.duration}s, +${(t1.extraTrueDamage * 100).toFixed(0)}% true damage based on original damage, +15% damage taken.`,
+        },
+        {
+          need: `5 distinct ${AVE_MUJICA_NAME}; [5] Hồi Diễn`,
+          effect: `Every 10 ${AVE_MUJICA_STACK_NAME}: +${(t2.atkPerStep * 100).toFixed(1)}% ATK, +${t2.aspdPerStep.toFixed(1)} ASPD, max +${(t2.atkCap * 100).toFixed(0)}% ATK / +${t2.aspdCap} ASPD; Unmasked ${t2.duration}s, +${(t2.extraTrueDamage * 100).toFixed(0)}% true damage, +15% damage taken.`,
+        },
+      ],
+      caps: `Stage Tension ${AVE_MUJICA_MAX_STACKS}; max ${AVE_MUJICA_MAX_MEMBERS} members`,
+    },
+  };
+}
+
+/**
+ * Bonds authored in the browser Bond Forge; a rebuild must keep them (same idea as custom operators).
+ * Also returns the deletion tombstones (`deleted` ids, or entries flagged deleted) a Bond Forge
+ * deletion left behind, so a generated shipped bond stays deleted instead of resurrecting.
+ */
 export async function loadCustomBonds() {
   const file = join(ROOT, 'data', 'custom-bonds.json');
   try {
     const raw = JSON.parse(await readFile(file, 'utf8'));
-    return raw && typeof raw === 'object' && raw.bonds && typeof raw.bonds === 'object' ? raw.bonds : {};
+    const bonds = raw && typeof raw === 'object' && raw.bonds && typeof raw.bonds === 'object' ? raw.bonds : {};
+    const deleted = new Set(Array.isArray(raw?.deleted) ? raw.deleted.filter((x) => typeof x === 'string' && x) : []);
+    for (const [id, e] of Object.entries(raw?.entries || {})) if (e?.deleted === true) deleted.add(id);
+    return { bonds, deleted: [...deleted] };
   } catch (e) {
     if (e.code !== 'ENOENT') warn(`custom bonds unreadable: ${e.message}`);
-    return {};
+    return { bonds: {}, deleted: [] };
   }
 }
 
-/** Replace by id; official bonds are never overwritten because custom ids have their own namespace. */
-export function mergeCustomBonds(out, bonds) {
+/**
+ * Replace by id; official bonds are never overwritten because custom ids have their own namespace.
+ * Tombstoned ids are removed and never merged back, whatever a generated record supplied.
+ */
+export function mergeCustomBonds(out, bonds, deleted = []) {
+  const gone = new Set(deleted || []);
+  for (const id of gone) if (out.bonds) delete out.bonds[id];
   let added = 0;
   for (const [id, rec] of Object.entries(bonds || {})) {
-    if (!rec || typeof rec !== 'object') continue;
+    if (!rec || typeof rec !== 'object' || gone.has(id)) continue;
     // An author may add members after creating the bond; keep what the current build knows.
     const old = out.bonds?.[id];
     out.bonds[id] = old ? { ...rec, members: [...new Set([...(old.members || []), ...(rec.members || [])])] } : rec;
@@ -3655,7 +3809,41 @@ async function main() {
   // (operator forge) runtime-added operators are merged after the official integrity checks: their ids are not part
   // of a version profile's expected counts, but they must still be present in the files we write.
   // (bond forge) custom bonds must exist before custom operators append their ids to bond memberships.
-  if (IS_DEFAULT) mergeCustomBonds(files, await loadCustomBonds());
+  if (IS_DEFAULT) {
+    const { bonds: customBonds, deleted: deletedBonds } = await loadCustomBonds();
+    const shippedAveMujica = aveMujicaBond(files.bonds);
+    // A Bond Forge deletion tombstones the shipped bond: neither the generated record nor a stale
+    // catalogue snapshot may bring it back, and no mode keeps listing it as active.
+    mergeCustomBonds(files, { [AVE_MUJICA_ID]: shippedAveMujica, ...(customBonds || {}) }, deletedBonds);
+    const aveMujica = files.bonds[AVE_MUJICA_ID];
+    if (aveMujica) {
+      const effectId = aveMujica.effectId || AVE_MUJICA_EFFECT_ID;
+      files.effects[effectId] ??= {
+        effectId,
+        effectType: 'BOND',
+        name: aveMujica.name || AVE_MUJICA_NAME,
+        desc: aveMujica.desc || '',
+        descRaw: aveMujica.descRaw || '',
+        counterType: 'NONE',
+        continuedRound: -1,
+        decoIconId: null,
+        enemyPrice: 0,
+        buffs: [],
+        params: {},
+      };
+    }
+    // Make the Core Alliance available in every existing mode without disabling or altering any shipped bond.
+    for (const mode of Object.values(files.config?.modes || {})) {
+      if (!mode || typeof mode !== 'object') continue;
+      if (aveMujica) {
+        mode.activeBondIds = [...new Set([...(mode.activeBondIds || []), AVE_MUJICA_ID])];
+        mode.inactiveBondIds = (mode.inactiveBondIds || []).filter((bondId) => bondId !== AVE_MUJICA_ID);
+      } else {
+        mode.activeBondIds = (mode.activeBondIds || []).filter((bondId) => bondId !== AVE_MUJICA_ID);
+        mode.inactiveBondIds = (mode.inactiveBondIds || []).filter((bondId) => bondId !== AVE_MUJICA_ID);
+      }
+    }
+  }
   if (IS_DEFAULT) mergeCustomOperators(files, await loadCustomOperators());
   let total = 0;
   const sizes = {};

@@ -19,6 +19,7 @@ import { fileURLToPath } from 'node:url';
 import { FULL_RANK } from '../shared/potential.js';
 import { FORGE_LAYER_BATTLE_KEY, FORGE_LAYER_ROUND_KEY } from '../shared/forge-counter-grammar.js';
 import { compileGarrisonEffects } from '../shared/garrison-effect-compiler.js';
+import { compileGarrisonBlocks } from '../shared/attribute-blocks.js';
 import {
   applyShippedMemberships, resolveShippedPair, stripShippedMemberships,
 } from '../shared/shipped-forge-overlay.js';
@@ -614,7 +615,8 @@ export async function regenerateForgeI18n({ root = ROOT, log = () => {} } = {}) 
     const packPath = join(root, 'public', 'i18n', `${lang}.json`);
     const pack = await readJson(packPath, {});
     await writeJson(packPath, { ...pack, ...customI18n[lang] }, 2);
-    await writeJson(join(root, 'data', 'i18n', `forge.${lang}.json`), mergeForgeDataOverlays(customI18n, lang), 1);
+    const existingOverlay = await readJson(join(root, 'data', 'i18n', `forge.${lang}.json`), null);
+    await writeJson(join(root, 'data', 'i18n', `forge.${lang}.json`), mergeForgeDataOverlays(customI18n, lang, existingOverlay), 1);
   }
   await writeJson(customI18nPath, customI18n, 1);
   const stats = { overlays, translated, languages: [...FORGE_LANGS] };
@@ -965,6 +967,8 @@ const GARRISON_RECORD_KIND = Object.freeze({
   act1autochess_gar_eff_attrByBond: { eventTypeDesc: '作战能力', eventTypeIcon: 'icon_battle', battleRuneKey: 'env_gbuff_new_with_verify' },
   SERVER_GAIN_FREE_REFRESH_COUNT: { eventTypeDesc: '整备能力', eventTypeIcon: 'icon_gold', battleRuneKey: null },
   SERVER_ONCE_GOLD: { eventTypeDesc: '整备能力', eventTypeIcon: 'icon_gold', battleRuneKey: null },
+  // [FORGE] Structured-block immediate funds (nextPrep timing still uses the shipped SERVER_ONCE_GOLD).
+  forge_gar_event_gold_once: { eventTypeDesc: '整备能力', eventTypeIcon: 'icon_gold', battleRuneKey: null },
   // [ASSUMED] user OK 2026-11-28: Forge-only counter handler; metadata follows its target, the gameplay numbers do not.
   forge_gar_event_counter_gain: { eventTypeDesc: '作战能力', eventTypeIcon: 'icon_battle', battleRuneKey: 'env_gbuff_new_with_verify' },
   // [ASSUMED] user OK 2026-11-28: round-gained / battle-gained Alliance layers scaling a stat; no shipped record exists.
@@ -973,7 +977,7 @@ const GARRISON_RECORD_KIND = Object.freeze({
 });
 
 const LAYER_STAT_KEYS = new Set([FORGE_LAYER_ROUND_KEY, FORGE_LAYER_BATTLE_KEY]);
-const LAYER_STAT_BB = new Set(['atk', 'max_hp', 'def', 'attack_speed']);
+const LAYER_STAT_BB = new Set(['atk', 'max_hp', 'def', 'attack_speed', 'res', 'sp_recovery_per_sec', 'hp_recovery_per_sec']);
 
 /**
  * [ASSUMED] user OK 2026-11-28: reject a malformed Forge layer-stat record before it reaches data. The compiler is
@@ -1047,8 +1051,14 @@ export function normalizeGarrisonSpec(options = {}) {
   const textValue = spec.text ?? options.garrisonText ?? '';
   const alliancesValue = Array.isArray(spec.alliances) ? spec.alliances : null;
   const linesValue = Array.isArray(spec.allianceLines) ? spec.allianceLines : [];
+  const blocksValue = Array.isArray(spec.blocks) ? spec.blocks
+    : (Array.isArray(options.garrisonBlocks) ? options.garrisonBlocks : []);
+  const blocks = (() => { try { return JSON.parse(JSON.stringify(blocksValue)); } catch { return []; } })();
   return {
     picked: uniq(pickedValue),
+    // Structured blocks are the form's input now; `text` survives only as the legacy fallback (old preview
+    // tokens and entries written before blocks existed) and as the generated forgeText line.
+    blocks,
     text: typeof textValue === 'string' ? textValue : '',
     alliances: alliancesValue ? uniq(alliancesValue.map((id) => String(id)).filter(Boolean)) : [],
     allianceLines: linesValue.map((ids) => uniq((Array.isArray(ids) ? ids : []).map((id) => String(id)).filter(Boolean))),
@@ -1057,16 +1067,37 @@ export function normalizeGarrisonSpec(options = {}) {
   };
 }
 
-/** Compile the optional authored text before the chess pair is built, so the pair can reference the new records. */
+/** Compile the optional authored attributes before the chess pair is built, so the pair can reference the new records. */
 export function prepareAuthoredGarrisons(options = {}, { alliances = [], charId = '', garrisonsNow = {} } = {}) {
   const spec = normalizeGarrisonSpec(options);
   const empty = { effects: [], records: {}, garrisonIds: [], options: { ...spec, dsl: [] } };
-  const text = spec.text;
-  if (!text.trim()) return empty;
   const allyList = (Array.isArray(alliances) ? alliances : []).map((b) => ({
     id: b?.bondId || b?.id, name: b?.name || b?.effectName || b?.bondId, type: b?.bondType || null,
     core: !!b?.isCore, desc: b?.desc || b?.effectDesc || null,
   })).filter((b) => b.id);
+  // Structured blocks first; the legacy text compiler remains only as the migration fallback for
+  // preview tokens / entries written before blocks existed.
+  if (spec.blocks.length) {
+    const compiled = compileGarrisonBlocks(spec.blocks, allyList);
+    if (!compiled.ok) {
+      const problems = [
+        ...compiled.warnings.map((w) => w.message),
+        ...compiled.unknown.map((u) => `${u.source}: ${u.reason}`),
+      ];
+      throw Object.assign(new Error(`garrison blocks were not compiled: ${problems.join('; ')}`), {
+        status: 400, warnings: compiled.warnings, unknown: compiled.unknown,
+      });
+    }
+    const built = buildAuthoredGarrisons(compiled.effects, charId, garrisonsNow);
+    const text = compiled.effects.map((e) => e.source).filter(Boolean).join('\n');
+    const firstAlliance = spec.blocks.flatMap((b) => (Array.isArray(b?.alliances) ? b.alliances : [])).map((x) => (typeof x === 'string' ? x : x?.id)).find(Boolean) || null;
+    return {
+      ...built, effects: compiled.effects,
+      options: { ...spec, text, alliance: firstAlliance, label: '', dsl: compiled.dsl },
+    };
+  }
+  const text = spec.text;
+  if (!text.trim()) return empty;
   const chosenIds = spec.alliances?.length
     ? spec.alliances
     : (typeof spec.alliance === 'string' && spec.alliance ? spec.alliance.split(',').map((id) => id.trim()).filter(Boolean) : []);
@@ -1113,6 +1144,7 @@ function entryFromBuilt(built, assetInfo) {
     moduleChoice: built.moduleChoice ?? (built.selectedModuleId || 'auto'),
     bonds: built.bondIds, garrisons: built.garrisonIds,
     garrison: built.garrisonSpec || normalizeGarrisonSpec(built.authoredGarrisonOptions),
+    garrisonBlocks: built.garrisonSpec?.blocks || built.authoredGarrisonOptions?.blocks || [],
     garrisonText: built.authoredGarrisonOptions?.text || '',
     garrisonAlliance: built.authoredGarrisonOptions?.alliance || null,
     garrisonAllianceLines: built.authoredGarrisonOptions?.allianceLines || [],
@@ -1212,7 +1244,7 @@ export async function applyPrepared(built, assetInfo, { log = () => {}, translat
       ...(old[`i18n${langKey(lang)}`] || {}), ...(translations?.[lang] || {}),
     }])),
   };
-  for (const lang of FORGE_LANGS) next[`dataOverlay${langKey(lang)}`] = mergeForgeDataOverlays(next.customI18n, lang);
+  for (const lang of FORGE_LANGS) next[`dataOverlay${langKey(lang)}`] = mergeForgeDataOverlays(next.customI18n, lang, old[`dataOverlay${langKey(lang)}`]);
 
   const r03 = old.research03 || { chess: [] };
   const existing03 = new Set((r03.chess || []).map((c) => c.chessId));
@@ -1524,7 +1556,7 @@ function mergeNewOperator(next, built, assetInfo, translations) {
   r07.operators = r07.operators || {};
   r07.operators[built.charId] = assetInfo.researchRecord;
   next.research07 = r07;
-  for (const lang of FORGE_LANGS) next[`dataOverlay${langKey(lang)}`] = mergeForgeDataOverlays(next.customI18n, lang);
+  for (const lang of FORGE_LANGS) next[`dataOverlay${langKey(lang)}`] = mergeForgeDataOverlays(next.customI18n, lang, next[`dataOverlay${langKey(lang)}`]);
 }
 
 /** Remove an operator from every file the forge touches. The custom overlay is the source of truth for what is ours. */
@@ -1538,7 +1570,7 @@ export async function deleteOperator(selector, { log = () => {}, root = ROOT } =
   removeOperatorFootprint(next, { charId, entry, removedChess, removedTokens, removedGarrisons });
   const deletedFiles = await deleteUnreferencedAssets(removedRefs, next.assets, join(root, 'public', 'assets'), log);
   await finalizeManifest(next.assets, join(root, 'public', 'assets'));
-  for (const lang of FORGE_LANGS) next[`dataOverlay${langKey(lang)}`] = mergeForgeDataOverlays(next.customI18n, lang);
+  for (const lang of FORGE_LANGS) next[`dataOverlay${langKey(lang)}`] = mergeForgeDataOverlays(next.customI18n, lang, old[`dataOverlay${langKey(lang)}`]);
   await writeForgeFiles(files, next);
   log(`[forge] deleted ${charId}: ${removedChess.size} chess, ${removedTokens.size} tokens, ${deletedFiles.length} asset files; backup: ${backup}`);
   return {
@@ -1830,7 +1862,7 @@ export async function applyShippedEdit(prepared, { log = () => {}, root = ROOT }
     for (const lang of FORGE_LANGS) Object.assign(next.customI18n[lang], supplied[lang] || {});
     next.customI18n.dataOverlays[overlayKey] = perLang;
   } else delete next.customI18n.dataOverlays[overlayKey];
-  for (const lang of FORGE_LANGS) next[`dataOverlay${langKey(lang)}`] = mergeForgeDataOverlays(next.customI18n, lang);
+  for (const lang of FORGE_LANGS) next[`dataOverlay${langKey(lang)}`] = mergeForgeDataOverlays(next.customI18n, lang, old[`dataOverlay${langKey(lang)}`]);
 
   const replacementResearch = {};
   if (Array.isArray(next.research03?.chess)) {
@@ -1940,7 +1972,7 @@ export async function revertShippedEdit(options = {}, { log = () => {}, root = R
   next.customI18n ||= {};
   next.customI18n.dataOverlays ||= {};
   delete next.customI18n.dataOverlays[`shipped:${baseId}`];
-  for (const lang of FORGE_LANGS) next[`dataOverlay${langKey(lang)}`] = mergeForgeDataOverlays(next.customI18n, lang);
+  for (const lang of FORGE_LANGS) next[`dataOverlay${langKey(lang)}`] = mergeForgeDataOverlays(next.customI18n, lang, next[`dataOverlay${langKey(lang)}`]);
 
   delete updates[key];
   delete custom.shippedOriginals[key];

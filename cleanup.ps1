@@ -1,69 +1,33 @@
-# PowerShell script to clean up temporary build artifacts, old APK exports, and heavy backups (Plan A)
-# Run with: .\cleanup.ps1
+# Safe project-size cleanup wrapper (replaces the old aggressive "Plan A" script).
+#
+# The previous version of this file deleted every root/exported APK and ALL Operator
+# Forge and bond-forge backups. That behaviour is removed on purpose: this wrapper only
+# calls tools/project-size.mjs, which is dry-run by default and never deletes code,
+# data, runtime art, Forge backups, gamedata snapshots, node_modules or the kept
+# APK copies (root APK, exports latest*.apk, .cache/android/out/*-final.apk).
+#
+# Usage:
+#   .\cleanup.ps1                  report only (default)
+#   .\cleanup.ps1 -Apply           remove safe candidates (prompts first)
+#   .\cleanup.ps1 -Apply -Yes      remove safe candidates without prompting
+#   .\cleanup.ps1 -Json            machine-readable report
 
-Write-Host "=== Starting Project Cleanup (Plan A) ===" -ForegroundColor Cyan
+param(
+    [switch]$Apply,
+    [switch]$Yes,
+    [switch]$Json,
+    [string]$Root
+)
 
-$initialSize = (Get-ChildItem -Recurse -Force -ErrorAction SilentlyContinue | Measure-Object -Property Length -Sum).Sum
-Write-Host "Current total project size: $([math]::Round($initialSize / 1MB, 2)) MB" -ForegroundColor Yellow
+$ErrorActionPreference = 'Stop'
+$repoRoot = if ($Root) { $Root } else { $PSScriptRoot }
+if (-not $repoRoot) { $repoRoot = (Get-Location).Path }
 
-$global:deletedCount = 0
-$global:freedBytes = 0
+$toolArgs = @()
+if ($Apply) { $toolArgs += '--apply' }
+if ($Yes) { $toolArgs += '--yes' }
+if ($Json) { $toolArgs += '--json' }
+$toolArgs += @('--root', $repoRoot)
 
-function Remove-TargetFiles {
-    param([string]$Path, [string]$Filter = "*", [switch]$Recurse)
-    if (Test-Path $Path) {
-        $files = Get-ChildItem -Path $Path -Filter $Filter -Recurse:$Recurse -File -ErrorAction SilentlyContinue
-        foreach ($file in $files) {
-            try {
-                $size = $file.Length
-                Remove-Item -LiteralPath $file.FullName -Force -ErrorAction Stop
-                $global:freedBytes += $size
-                $global:deletedCount++
-                Write-Host "Removed: $($file.FullName) ($([math]::Round($size / 1MB, 2)) MB)" -ForegroundColor Gray
-            } catch {
-                Write-Host "Could not remove: $($file.FullName)" -ForegroundColor Red
-            }
-        }
-    }
-}
-
-# 1. Root APKs
-Write-Host "`n[1/4] Cleaning root APK files..." -ForegroundColor Green
-Remove-TargetFiles -Path "." -Filter "*.apk"
-
-# 2. Exports APKs
-Write-Host "`n[2/4] Cleaning exported APKs..." -ForegroundColor Green
-Remove-TargetFiles -Path "exports" -Filter "*.apk" -Recurse
-
-# 3. Android build outputs (.cache/android/out)
-Write-Host "`n[3/4] Cleaning Android build output APKs and idsig..." -ForegroundColor Green
-Remove-TargetFiles -Path ".cache\android\out" -Filter "*.apk"
-Remove-TargetFiles -Path ".cache\android\out" -Filter "*.idsig"
-
-# 4. Old backups in bond-forge and operator-forge
-Write-Host "`n[4/4] Cleaning old forge backups..." -ForegroundColor Green
-if (Test-Path ".cache\bond-forge\backups") {
-    Get-ChildItem -Path ".cache\bond-forge\backups" -Directory -ErrorAction SilentlyContinue | ForEach-Object {
-        $size = (Get-ChildItem -Path $_.FullName -Recurse -File -ErrorAction SilentlyContinue | Measure-Object -Property Length -Sum).Sum
-        Remove-Item -LiteralPath $_.FullName -Recurse -Force -ErrorAction SilentlyContinue
-        $global:freedBytes += $size
-        $global:deletedCount++
-        Write-Host "Removed backup folder: $($_.Name) ($([math]::Round($size / 1MB, 2)) MB)" -ForegroundColor Gray
-    }
-}
-
-if (Test-Path ".cache\operator-forge\backups") {
-    Get-ChildItem -Path ".cache\operator-forge\backups" -Directory -ErrorAction SilentlyContinue | ForEach-Object {
-        $size = (Get-ChildItem -Path $_.FullName -Recurse -File -ErrorAction SilentlyContinue | Measure-Object -Property Length -Sum).Sum
-        Remove-Item -LiteralPath $_.FullName -Recurse -Force -ErrorAction SilentlyContinue
-        $global:freedBytes += $size
-        $global:deletedCount++
-        Write-Host "Removed backup folder: $($_.Name) ($([math]::Round($size / 1MB, 2)) MB)" -ForegroundColor Gray
-    }
-}
-
-$finalSize = (Get-ChildItem -Recurse -Force -ErrorAction SilentlyContinue | Measure-Object -Property Length -Sum).Sum
-Write-Host "`n=== Cleanup Complete ===" -ForegroundColor Cyan
-Write-Host "Files removed: $global:deletedCount" -ForegroundColor Green
-Write-Host "Space freed: $([math]::Round($global:freedBytes / 1MB, 2)) MB" -ForegroundColor Green
-Write-Host "New total project size: $([math]::Round($finalSize / 1MB, 2)) MB" -ForegroundColor Yellow
+& node (Join-Path $repoRoot 'tools\project-size.mjs') @toolArgs
+exit $LASTEXITCODE

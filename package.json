@@ -55,7 +55,8 @@
     "shards": "node tools/ci-shards.mjs",
     "package": "node tools/package.mjs",
     "package:lite": "node tools/package.mjs --lite",
-    "package:preload": "node tools/preload-pack.mjs"
+    "package:preload": "node tools/preload-pack.mjs",
+    "size:scan": "node tools/project-size.mjs"
   },
   "engines": {
     "node": ">=22"

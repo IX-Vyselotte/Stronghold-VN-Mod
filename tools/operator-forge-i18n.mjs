@@ -213,9 +213,58 @@ export function buildForgeDataOverlay(built, dict, lang) {
   return { version: OVERLAY_VERSION, lang, meta: { generator: 'tools/operator-forge-i18n.mjs' }, names, files };
 }
 
-/** Aggregate the persisted per-operator overlays into the file the client loads as a secondary data overlay. */
-export function mergeForgeDataOverlays(customI18n, lang) {
+const isPlainObj = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
+const cloneJson = (v) => (v == null ? v : JSON.parse(JSON.stringify(v)));
+
+/**
+ * Deep-merge one record overlay onto another, leaf by leaf: objects recurse, arrays merge by index
+ * (a `null` keeps the base leaf, matching the overlay format's "keep the Chinese entry"), and a scalar
+ * from `overlay` wins. Neither input is mutated.
+ */
+export function mergeOverlayRecord(base, overlay) {
+  if (overlay === null || overlay === undefined) return cloneJson(base);
+  if (Array.isArray(base) && Array.isArray(overlay)) {
+    const out = overlay.map((v, i) => mergeOverlayRecord(base[i], v));
+    for (let i = overlay.length; i < base.length; i++) out.push(cloneJson(base[i]));
+    return out;
+  }
+  if (isPlainObj(base) && isPlainObj(overlay)) {
+    const out = {};
+    for (const k of Object.keys(base)) out[k] = cloneJson(base[k]);
+    for (const k of Object.keys(overlay)) out[k] = mergeOverlayRecord(base[k], overlay[k]);
+    return out;
+  }
+  return cloneJson(overlay);
+}
+
+/**
+ * Aggregate the persisted per-operator overlays into the file the client loads as a secondary data overlay.
+ * The Bond Forge writes the same aggregate file (`data/i18n/forge.<lang>.json`, its `files.bonds` section), so
+ * callers may pass that file's current content as `existing`: its bond entries (and names) are preserved and
+ * deep-merged per record instead of being dropped when this aggregate is rebuilt from operators alone.
+ * Operator-owned sections (chess/tokens/garrisons) still rebuild purely from `customI18n`, so deleting an
+ * operator removes its entries.
+ */
+export function mergeForgeDataOverlays(customI18n, lang, existing = null) {
   const out = { version: OVERLAY_VERSION, lang, meta: { generator: 'tools/operator-forge-i18n.mjs' }, names: {}, files: {} };
+  if (existing && typeof existing === 'object') {
+    const bonds = existing.files?.bonds;
+    if (bonds && typeof bonds === 'object' && !Array.isArray(bonds)) {
+      out.files.bonds = {};
+      for (const [id, rec] of Object.entries(bonds)) out.files.bonds[id] = cloneJson(rec);
+      // Seed only the names those preserved bond records actually use (their translated leaves), so a
+      // deleted operator's names are not resurrected from the previous aggregate.
+      const leafValues = new Set();
+      const collect = (v) => {
+        if (typeof v === 'string') leafValues.add(v);
+        else if (Array.isArray(v)) v.forEach(collect);
+        else if (isPlainObj(v)) Object.values(v).forEach(collect);
+      };
+      collect(out.files.bonds);
+      for (const [k, v] of Object.entries(existing.names || {})) if (leafValues.has(v)) out.names[k] = v;
+    }
+    if (existing.meta && typeof existing.meta === 'object') out.meta = { ...existing.meta, generator: 'tools/operator-forge-i18n.mjs' };
+  }
   for (const charId of Object.keys(customI18n?.dataOverlays || {}).sort()) {
     const overlay = customI18n.dataOverlays[charId]?.[lang];
     if (!overlay || typeof overlay !== 'object') continue;
@@ -223,7 +272,9 @@ export function mergeForgeDataOverlays(customI18n, lang) {
     for (const [file, records] of Object.entries(overlay.files || {})) {
       if (!records || typeof records !== 'object') continue;
       (out.files[file] ||= {});
-      Object.assign(out.files[file], records);
+      for (const [id, rec] of Object.entries(records)) {
+        out.files[file][id] = out.files[file][id] === undefined ? cloneJson(rec) : mergeOverlayRecord(out.files[file][id], rec);
+      }
     }
   }
   return out;
