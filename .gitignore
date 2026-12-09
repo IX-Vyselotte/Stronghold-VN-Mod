@@ -23,6 +23,8 @@ data/clip-bounds.json
 .cache/
 # generated offline APK exports contain official game art; keep the downloadable root copy untracked
 /*.apk
+/apk-output/*.apk
+!/apk-output/.gitkeep
 # a worktree that links these folders instead of holding them: git sees a symlink as a file, which the patterns
 # above (trailing slash: directories only) do not match
 /node_modules

@@ -10,7 +10,6 @@ function resolvePaths() {
   const out = path.resolve(process.env.SP_APK_STAGE || path.join(cache, 'apk-build'));
   const assets = path.join(out, 'assets');
   const base = path.resolve(process.env.SP_APK_BASE || path.join(cache, 'apk-base-v13'));
-  const packageDir = path.resolve(process.env.SP_APK_PACKAGE || path.join(cache, 'apk-package'));
   const boot = path.resolve(process.env.SP_APK_BOOT_JS || path.join(base, 'assets', 'local', 'boot.js'));
 
   for (const [label, p] of [
@@ -24,7 +23,7 @@ function resolvePaths() {
   ]) {
     if (!fs.existsSync(p)) throw new Error(`Android build: missing ${label} at ${p}`);
   }
-  return { root, cache, out, assets, base, packageDir, boot };
+  return { root, cache, out, assets, base, boot };
 }
 
 module.exports = { resolvePaths, REPO_ROOT };

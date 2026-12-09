@@ -1,82 +1,102 @@
-# Reusable offline APK export
+# Offline Android APK export
 
-`build-apk.mjs` is the single entry point used both from a terminal and by the Operator Forge's
-`POST /api/operator-forge/apk` endpoint. It stages the current checkout, overlays the native WebView shell, then packs,
-aligns, signs, verifies and optionally installs the APK.
+`build-android.mjs` is the single entry point used both from a terminal and by the Operator Forge's
+`POST /api/operator-forge/apk` endpoint. It recreates the native base when missing, stages the current
+checkout, packs, aligns, signs, verifies and optionally installs the APK. On Windows, `build-android.bat`
+at the repository root is the double-click/drag-and-drop launcher: it only overwrites the target APK after
+a successful build.
 
 ```bash
-node tools/android/build-apk.mjs                                # export only (full)
-node tools/android/build-apk.mjs --install --serial <adb-id>     # export + adb install -r to an explicit device
-node tools/android/build-apk.mjs --lite                          # smaller APK: JP voice + CN fallback
-node tools/android/build-apk.mjs --restage                       # force a full restage (uses hard links for art)
+node tools/android/build-android.mjs                    # export only (full, the default)
+node tools/android/build-android.mjs --lite             # lite: JP + CN voice only (smaller; drops EN/KR/native lines)
+node tools/android/build-android.mjs --install --serial <adb-id>
+node tools/android/build-android.mjs --rebuild-base     # force-recreate the native v13 base first
+node tools/android/build-android.mjs --restage          # force a full restage (uses hard links for art)
+node tools/android/rebuild-base.mjs                     # recreate .cache/android/apk-base-v13 only
 ```
 
-On Windows, run `update-apk-data.bat` from the repository root (or double-click it) to build the small offline APK as
-`Stronghold-Protocol-Offline-Lite-VN.apk` from the current `data/` tree. Add `/full` to build the original
-`Stronghold-Protocol-Offline-Full-VN.apk` instead. It calls the same `build-apk.mjs`, so the fingerprint, signing,
-verification and timestamped exports stay authoritative; the old APK is replaced only after a successful build. Drag
-an APK onto the file (or pass its path as the last argument) to overwrite that file instead. `/install /serial <adb-id>`
-installs with `adb install -r` on that explicit device; without `/install` nothing is installed.
+```bat
+build-android.bat                                       # asks FULL or LITE first, writes apk-output\Stronghold-Protocol-Offline-*.apk
+build-android.bat /full                                 # full (outfits + every voice tree)
+build-android.bat /lite                                 # lite (no outfits, JP+CN voice only)
+build-android.bat /install /serial <adb-id>
+build-android.bat /rebuild-base                         # recreate the native base, then build
+build-android.bat C:\path\to\target.apk                 # drag-and-drop: overwrite this exact path instead
+```
 
-`--lite` stages the same tree but leaves out the English, Korean and own-language voice banks. The APK already forces
-Japanese, and a missing line falls back to Chinese at play time, so the game runs unchanged [src:
-tools/package.mjs:163-173; public/js/audio.js:412-439]. It uses its own `out/stronghold-offline-lite-*.apk`,
-`last-build-lite.json` and `latest-lite.apk`, so it cannot reuse or overwrite a full build's signed artifact.
+Without `/lite` or `/full`, `build-android.bat` (and a direct terminal run of `build-android.mjs`)
+asks FULL or LITE first and builds nothing until answered (bare Enter = FULL); both non-interactive
+paths (Forge spawn, piped stdin) skip the prompt. The default full variant keeps every voice tree
+(CN/JP/EN/KR/native topolect) and the outfit art, so no line can go silent —
+e.g. EN-only wiki lines for forge-added operators have no Chinese fallback. `--lite` (opt-in) stages the
+same tree but leaves out the English, Korean and own-language voice banks and the outfit art under
+`public/assets/outfit/` (default portraits remain); the APK forces Japanese for
+operators and a missing line falls back to Chinese at play time [src: tools/package.mjs:163-173;
+public/js/audio.js:412-439]. Each variant writes its own
+intermediates and result (`out/stronghold-offline[-lite]-final.apk`, `last-build[-lite].json`) under
+`.cache/android/`, overwritten in place — no timestamped or `latest` copies are duplicated under `exports/`.
 
-`adb devices -l` lists the allowed serials. The browser and CLI both require an explicit serial for install; the server
-re-checks it against a fresh `adb devices -l` before starting, so a stale or unauthorized choice cannot reach
-`adb install -r`.
+## Native base v13 (recreated, not restored)
+
+The native shell is an extracted-APK-shaped tree at `.cache/android/apk-base-v13/` (or `SP_APK_BASE`):
+`AndroidManifest.xml`, `classes.dex`, `resources.arsc` and `assets/local/boot.js`. Its `assets/` and
+`META-INF/` are replaced by the staged tree while packing, so only the manifest/DEX/resources persist.
+
+`rebuild-base.mjs` recreates that tree from the checked-in template in `base-template/` (a stamp file
+beside the base records the template hash, so `build-android.mjs` rebuilds it automatically when the
+template or rebuild script changes) with
+**Android SDK build-tools 35.0.0** (`aapt2` link + `d8`) and the JDK resolved from `JAVA_HOME` first
+(JDK 17; the porting host fallback is `D:\Java\jdk-17.0.21.1+2`) — never the bare `java` on `PATH`.
+The wrapper is a plain `Activity` (no AndroidX/Gradle): it serves the staged game from `assets/` under
+the virtual origin `https://stronghold.local/` via `shouldInterceptRequest` and loads
+`index.html?local`, which boots the in-page server. Known limitation: streamed responses cannot answer
+Range requests, so seeking large media may fail.
+
+Defaults: package `vn.stronghold.protocol.offline` (a self-chosen placeholder — pass
+`--package`/`SP_APK_APPLICATION_ID` with the original applicationId if one exists; changing it after a
+first install makes a new app), versionCode `13`, versionName `0.1.3-local`, minSdk `24`, targetSdk `35`,
+no permissions (in particular no `INTERNET`), WebView debugging enabled. Rebuilding over an existing
+base requires `--force` and keeps the old tree as a timestamped sibling backup. The base is machine-local:
+never commit it or any extracted game files.
+
+`assets/local/boot.js` comes from `base-template/local-boot.js`. Staging rewrites two contract strings in
+it (the exact `setSimData` import from `./sim/simdata.js` and the `FALLBACK_DATA_FILES` declaration);
+`rebuild-base.mjs` fails if either is missing. At runtime it fetches every `data/*.json`, injects them with
+`setSimData`, starts the staged `Lobby`/`Network` server in-page and installs a loopback `WebSocket`
+between the client net and that server.
 
 ## Toolchain (installed once, resolved every run)
 
-- Node.js ≥ 22 (the repo's own requirement).
-- JDK 17 with `javac` and `java`: `JAVA_HOME` wins; on the porting machine `D:\Java\jdk-17.0.21.1+2` is the fallback.
-- Android SDK build-tools 35.0.0 (`zipalign`, `lib/apksigner.jar`) and platform-tools (`adb`): `SP_ANDROID_SDK` or
-  `ANDROID_HOME`, then `SP_ANDROID_BUILD_TOOLS`, `SP_ADB` can override individual executables. The porting machine's
-  default is `C:\Android\Sdk`. `adb-devices.cjs` shares the same resolution and parses `adb devices -l` without a shell.
-- The debug keystore matching the installed app: `SP_APK_KEYSTORE`, default `.cache/android/debug.keystore` (alias
-  `androiddebugkey`, password `android`). A different key breaks `adb install -r` with a signature mismatch.
-- The extracted native v13 base: `SP_APK_BASE`, default `.cache/android/apk-base-v13`. Its `assets/` directory is
-  replaced; `AndroidManifest.xml`, DEX files and `resources.arsc` come from this base. versionCode 13 / versionName
-  `0.1.3-local` must stay compatible with the installed package.
+- Node.js ≥ 22.
+- JDK 17 with `javac`/`java`/`jar`: `JAVA_HOME` wins; on the porting machine `D:\Java\jdk-17.0.21.1+2` is the fallback.
+- Android SDK build-tools 35.0.0 (`aapt2`, `lib/d8.jar`, `zipalign`, `lib/apksigner.jar`), platform 35
+  (`platforms/android-35/android.jar`) and platform-tools (`adb`): `SP_ANDROID_SDK` or `ANDROID_HOME`,
+  then `SP_ANDROID_BUILD_TOOLS`, `SP_ANDROID_PLATFORM_JAR`, `SP_ADB` can override individual pieces.
+  The porting machine's default is `C:\Android\Sdk`.
+- The debug keystore matching the installed app: `SP_APK_KEYSTORE`, default `.cache/android/debug.keystore`
+  (alias `androiddebugkey`, password `android`). Reuse the existing key so `adb install -r` keeps working;
+  preflight's `--create-keystore` is only for fresh installs when the file is missing.
 
-All generated trees and APKs live in the ignored `.cache/android/` directory: `apk-build/`, `classes/`, `out/`,
-`stage-manifest.json`, `stage-crc.tsv`, `build-timings.json` and `last-build.json`. For a direct download, the last
-signed APK is also hard-linked as `Stronghold-Protocol-Offline-Full-VN.apk` at the repository root; `/*.apk` is
-ignored. The lite build writes `stronghold-offline-lite-final.apk` and `last-build-lite.json` beside them and the
-launcher copies it to `Stronghold-Protocol-Offline-Lite-VN.apk`. No game art, extracted base or APK is committed.
-`paths.cjs` fails fast with the missing path when a tool is
-not installed. The old `apk-package/` copy and the unsigned/aligned intermediates are not kept.
+`node tools/android/preflight.mjs` (also run by `build-android.bat` before every build) checks Node,
+JDK, SDK tools (including `aapt2`/`d8.jar`/platform jar for base rebuilds), the keystore, the native base
+and its `assets/local/boot.js`, plus the repo inputs (`public/`, `data/`, `shared/`, `server/sim/`,
+`public/assets/`). Every failure names the exact missing path and the fix.
 
-## Progress, target device and caching
+## Progress, caching and what is APK-only
 
-`build-apk.mjs` prints one `[apk] event {…}` line per phase. `server/forge-apk.js` turns it into the Forge job's
-`progress` object (phase label, percent, elapsed time, measured ETA and completed steps). The first export of a new
-input tree measures each phase into `build-timings.json`; a phase with no measurement shows “calculating” rather than a
-fake ETA. The Forge page lists connected ADB devices, asks for confirmation, then polls that phase object while it
-runs. `GET /api/operator-forge/apk/devices` refreshes the list; the chosen serial is validated server-side again at
-`POST /apk`.
+`build-android.mjs` prints one `[apk] event {…}` line per phase (including `base` when the native base is
+recreated); `server/forge-apk.js` turns it into the Forge job's progress object. An unchanged source
+fingerprint reuses the last signed APK and its recorded SHA-256, so repeat exports skip the repack. The
+final APK's badging (package/versionCode/versionName) is verified with `aapt2` before the result is written.
 
-An unchanged source fingerprint reuses the last signed APK and its recorded SHA-256, so an export that only changes
-the target device does not repack 1.4 GB of art. Use `--restage` when a generated staged file was hand-edited and must
-be discarded. One job at a time is enforced by `server/forge-apk.js`; downloads are confined to `.cache/android/*.apk`
-and come from the pipeline's own result file.
-
-## What is APK-only
-
-- `build-android-local.cjs` omits `public/tools/` and removes the Operator Forge link from the staged Settings page;
-  the export button is never shipped inside the APK.
-- It writes a static `packs/index.json` so the offline WebView's language menu discovers `vi` (the PC build hardcoded it;
-  this client discovers languages from that index).
-- It forces Japanese voice for every operator: the staged settings default, sanitized saved profile, per-operator picks
-  and `voiceLangFor()` all resolve to `jp`. The desktop/server build is unchanged.
-- Fixed `SOURCE_DATE_EPOCH`/`SP_APK_STAMP` and fixed ZIP entry times make repeated exports byte-identical for the same
-  input tree.
-
-## Measured export (2026-11-26)
-
-A fresh export with the old packer took 775.2 s. With direct base + staged-assets packing, STORED media, hard-linked
-game art, parallel file prefetch and removed intermediates, the same full export took **254.3 s**; an unchanged export
-took **38.0 s** by reusing the signed APK and its hash. The signed APK was 1,418,844,214 bytes and the generated cache
-held 2,779.3 MB (down from 5,837.4 MB). See `measurement-2026-11-26-speedup.json` for every phase time.
-[src: tools/android/measurement-2026-11-26-speedup.json]
+Staging (`build-android-local.cjs`) omits `public/tools/` — the Operator/Bond Forge pages are never
+packaged — and removes the Forge link from the staged Settings page. It also writes a static
+`packs/index.json` so the offline language menu discovers `vi`, forces Japanese voice for every operator,
+strips web-font CDN links, and generates the browser-ified in-page server under `assets/local/` (with its
+`node:*` shims). Fixed `SOURCE_DATE_EPOCH`/`SP_APK_STAMP` and fixed ZIP entry times keep repeated exports
+byte-identical for the same input tree. All generated trees and APKs live in the ignored
+`.cache/android/` directory: `apk-build/`, `apk-base-v13/`, `rebuild-base/` (transient), `classes/`,
+`out/`, `stage-manifest.json`, `stage-crc.tsv`, `build-timings.json` and `last-build.json` /
+`last-build-lite.json`. The signed artifact is copied to the launcher's target path only after a
+successful build, overwriting the same filename in place each time (no timestamped backup copies).
+`/*.apk` at the repository root and `/apk-output/*.apk` stay ignored.

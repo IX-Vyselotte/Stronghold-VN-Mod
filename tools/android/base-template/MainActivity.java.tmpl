@@ -1,0 +1,364 @@
+package {{PACKAGE_NAME}};
+
+import android.app.Activity;
+import android.content.res.AssetManager;
+import android.net.Uri;
+import android.os.Bundle;
+import android.view.View;
+import android.view.Window;
+import android.view.WindowManager;
+import android.webkit.WebChromeClient;
+import android.webkit.WebSettings;
+import android.webkit.WebResourceRequest;
+import android.webkit.WebResourceResponse;
+import android.webkit.WebView;
+import android.webkit.WebViewClient;
+
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
+import java.io.InputStream;
+import java.net.URLDecoder;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Iterator;
+import java.util.LinkedHashMap;
+import java.util.Locale;
+import java.util.Map;
+
+/**
+ * Minimal offline shell: serves the staged game tree from assets/ under a virtual
+ * https origin (no AndroidX, no network permission) and loads the entry page with
+ * ?local so the in-page server in assets/local/boot.js boots before the client net.
+ *
+ * Media requests are answered with correct Content-Length and Range slicing
+ * (206/Content-Range): without them Chromium's media pipeline truncates or stalls
+ * on files whose length it cannot determine from the intercepted stream. The
+ * extension-less /media/… audio route the client prefers (public/js/media.js)
+ * is resolved here exactly like server/http/media.js — otherwise fetch() throws
+ * a network error (no asset, unresolved host) instead of resolving, the client's
+ * direct-URL fallback never runs, and every sound fails silently.
+ */
+public class MainActivity extends Activity {
+  private static final String HOST = "stronghold.local";
+  private static final String ENTRY_URL = "https://" + HOST + "/index.html?local";
+
+  private static final Map<String, String> MIME = new HashMap<>();
+  static {
+    MIME.put("html", "text/html");
+    MIME.put("htm", "text/html");
+    MIME.put("js", "text/javascript");
+    MIME.put("mjs", "text/javascript");
+    MIME.put("css", "text/css");
+    MIME.put("json", "application/json");
+    MIME.put("txt", "text/plain");
+    MIME.put("xml", "application/xml");
+    MIME.put("svg", "image/svg+xml");
+    MIME.put("png", "image/png");
+    MIME.put("jpg", "image/jpeg");
+    MIME.put("jpeg", "image/jpeg");
+    MIME.put("gif", "image/gif");
+    MIME.put("webp", "image/webp");
+    MIME.put("ico", "image/x-icon");
+    MIME.put("mp3", "audio/mpeg");
+    MIME.put("aac", "audio/aac");
+    MIME.put("opus", "audio/opus");
+    MIME.put("ogg", "audio/ogg");
+    MIME.put("oga", "audio/ogg");
+    MIME.put("m4a", "audio/mp4");
+    MIME.put("wav", "audio/wav");
+    MIME.put("mp4", "video/mp4");
+    MIME.put("webm", "video/webm");
+    MIME.put("woff", "font/woff");
+    MIME.put("woff2", "font/woff2");
+    MIME.put("ttf", "font/ttf");
+    MIME.put("otf", "font/otf");
+    MIME.put("skel", "application/octet-stream");
+    MIME.put("wasm", "application/wasm");
+  }
+
+  private WebView webView;
+
+  // Media bytes cache (access-ordered, ~64MB): the media pipeline issues many
+  // sequential Range slices per file; reading the asset once keeps start/seek
+  // latency flat instead of re-reading the whole file for every slice.
+  private final LinkedHashMap<String, byte[]> mediaCache = new LinkedHashMap<>(4, 0.75f, true);
+  private static final int MEDIA_CACHE_MAX = 64 * 1024 * 1024;
+
+  @Override
+  protected void onCreate(Bundle savedInstanceState) {
+    super.onCreate(savedInstanceState);
+    Window window = getWindow();
+    window.requestFeature(Window.FEATURE_NO_TITLE);
+    window.setFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN,
+        WindowManager.LayoutParams.FLAG_FULLSCREEN);
+    window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+
+    webView = new WebView(this);
+    webView.setSystemUiVisibility(View.SYSTEM_UI_FLAG_FULLSCREEN
+        | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY);
+    webView.setWebChromeClient(new WebChromeClient());
+    webView.setWebViewClient(new WebViewClient() {
+      @Override
+      public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
+        return serve(request.getUrl(), request);
+      }
+
+      @Override
+      public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
+        // Keep the game inside the virtual origin; never hand navigation to a browser.
+        return !"stronghold.local".equals(request.getUrl().getHost());
+      }
+    });
+    WebSettings settings = webView.getSettings();
+    settings.setJavaScriptEnabled(true);
+    settings.setDomStorageEnabled(true);
+    settings.setMediaPlaybackRequiresUserGesture(false);
+    settings.setAllowFileAccess(false);
+    settings.setAllowContentAccess(false);
+    settings.setBuiltInZoomControls(false);
+    settings.setDisplayZoomControls(false);
+    setContentView(webView);
+
+    if (savedInstanceState == null) {
+      webView.loadUrl(ENTRY_URL);
+    } else {
+      webView.restoreState(savedInstanceState);
+    }
+  }
+
+  /** Map a virtual-origin URL path to an asset; null lets the WebView surface the error. */
+  private WebResourceResponse serve(Uri uri, WebResourceRequest request) {
+    if (uri == null || !HOST.equals(uri.getHost())) return null;
+    String raw = uri.getPath();
+    if (raw == null || raw.isEmpty() || "/".equals(raw)) raw = "/index.html";
+    String path;
+    try {
+      path = URLDecoder.decode(raw, "UTF-8");
+    } catch (Exception e) {
+      return null;
+    }
+    // AssetManager is already confined to assets/; still drop traversal segments.
+    StringBuilder clean = new StringBuilder();
+    for (String part : path.split("/")) {
+      if (part.isEmpty() || ".".equals(part) || "..".equals(part)) continue;
+      if (clean.length() > 0) clean.append('/');
+      clean.append(part);
+    }
+    String assetPath = clean.toString();
+    if (assetPath.isEmpty()) assetPath = "index.html";
+    AssetManager assets = getAssets();
+    if (assetPath.startsWith("media/")) {
+      String resolved = resolveMediaAsset(assets, assetPath.substring("media/".length()));
+      if (resolved == null) {
+        // A resolved 404 (not a network failure) lets fetch() fall back to the direct URL.
+        WebResourceResponse notFound = new WebResourceResponse("text/plain", "UTF-8", new ByteArrayInputStream(new byte[0]));
+        notFound.setStatusCodeAndReasonPhrase(404, "Not Found");
+        return notFound;
+      }
+      assetPath = resolved;
+    } else if (assetPath.startsWith("assets/~")) {
+      int seg = assetPath.indexOf('/', "assets/".length());
+      if (seg >= 0) assetPath = "assets/" + assetPath.substring(seg + 1);
+    }
+    String lower = assetPath.toLowerCase(Locale.ROOT);
+    int dot = lower.lastIndexOf('.');
+    String ext = dot < 0 ? "" : lower.substring(dot + 1);
+    String mime = MIME.get(ext);
+    if (mime == null) mime = "application/octet-stream";
+    String encoding = (mime.startsWith("text/") || mime.equals("application/json")
+        || mime.equals("image/svg+xml") || mime.equals("application/wasm")) ? "UTF-8" : null;
+    boolean media = mime.startsWith("audio/") || mime.startsWith("video/");
+    String range = request == null ? null : request.getRequestHeaders().get("Range");
+    if (!media && range == null) {
+      try {
+        InputStream in = assets.open(assetPath);
+        return new WebResourceResponse(mime, encoding, in);
+      } catch (IOException e) {
+        return null;
+      }
+    }
+    // Media (and any ranged request): serve exact bytes with Content-Length and,
+    // for Range, a 206 slice. Chromium's media pipeline stalls/truncates when an
+    // intercepted stream has no trustworthy length or the full body for a range.
+    byte[] all;
+    try {
+      all = media ? getMediaBytes(assets, assetPath) : readAll(assets.open(assetPath));
+    } catch (IOException e) {
+      return null;
+    }
+    long len = all.length;
+    long start = 0;
+    long end = len - 1;
+    int status = 200;
+    String reason = "OK";
+    if (range != null) {
+      long[] parsed = parseRange(range, len);
+      if (parsed == null) {
+        WebResourceResponse r416 = new WebResourceResponse(mime, encoding, new ByteArrayInputStream(new byte[0]));
+        r416.setStatusCodeAndReasonPhrase(416, "Range Not Satisfiable");
+        Map<String, String> h416 = new HashMap<>();
+        h416.put("Content-Range", "bytes */" + len);
+        h416.put("Content-Length", "0");
+        r416.setResponseHeaders(h416);
+        return r416;
+      }
+      start = parsed[0];
+      end = parsed[1];
+      status = 206;
+      reason = "Partial Content";
+    }
+    byte[] slice = (start == 0 && end == len - 1) ? all : Arrays.copyOfRange(all, (int) start, (int) end + 1);
+    WebResourceResponse response = new WebResourceResponse(mime, encoding, new ByteArrayInputStream(slice));
+    response.setStatusCodeAndReasonPhrase(status, reason);
+    Map<String, String> headers = new HashMap<>();
+    headers.put("Content-Length", String.valueOf(slice.length));
+    headers.put("Accept-Ranges", "bytes");
+    if (status == 206) headers.put("Content-Range", "bytes " + start + "-" + end + "/" + len);
+    response.setResponseHeaders(headers);
+    return response;
+  }
+
+  /**
+   * Resolve an extension-less /media/… stem to a bundled audio asset, mirroring
+   * server/http/media.js: an explicit extension wins, otherwise AUDIO_EXTS order
+   * (.mp3 .m4a .aac .ogg .oga .opus .wav); a leading ~hash segment is dropped.
+   * Returns the asset path, or null when no candidate exists.
+   */
+  private static String resolveMediaAsset(AssetManager assets, String rest) {
+    if (rest == null || rest.isEmpty() || rest.endsWith("/")) return null;
+    String stem = rest;
+    int slash = stem.indexOf('/');
+    if (slash > 0 && stem.substring(0, slash).startsWith("~")) {
+      stem = stem.substring(slash + 1);
+    }
+    if (stem.isEmpty() || stem.endsWith(".")) return null;
+    String[] exts = {".mp3", ".m4a", ".aac", ".ogg", ".oga", ".opus", ".wav"};
+    String lower = stem.toLowerCase(Locale.ROOT);
+    String explicit = null;
+    for (String e : exts) {
+      if (lower.endsWith(e)) {
+        explicit = e;
+        stem = stem.substring(0, stem.length() - e.length());
+        break;
+      }
+    }
+    if (stem.isEmpty() || stem.endsWith(".")) return null;
+    List<String> order = new ArrayList<>();
+    if (explicit != null) order.add(explicit);
+    for (String e : exts) {
+      if (!e.equals(explicit)) order.add(e);
+    }
+    for (String e : order) {
+      String candidate = "assets/audio/" + stem + e;
+      try {
+        InputStream probe = assets.open(candidate);
+        probe.close();
+        return candidate;
+      } catch (IOException ignored) {
+        // try the next extension
+      }
+    }
+    return null;
+  }
+
+  /** Parse a single "bytes=start-end" / "bytes=start-" / "bytes=-suffix" range; null when unsatisfiable. */
+  private static long[] parseRange(String range, long len) {
+    try {
+      String v = range.trim();
+      if (!v.startsWith("bytes=")) return null;
+      v = v.substring("bytes=".length());
+      int comma = v.indexOf(',');
+      if (comma >= 0) v = v.substring(0, comma);
+      v = v.trim();
+      int dash = v.indexOf('-');
+      if (dash < 0 || len <= 0) return null;
+      String a = v.substring(0, dash).trim();
+      String b = v.substring(dash + 1).trim();
+      long start;
+      long end;
+      if (a.isEmpty()) {
+        long suffix = Long.parseLong(b);
+        if (suffix <= 0) return null;
+        start = Math.max(0, len - suffix);
+        end = len - 1;
+      } else {
+        start = Long.parseLong(a);
+        end = b.isEmpty() ? len - 1 : Long.parseLong(b);
+      }
+      if (start < 0 || start >= len || end < start) return null;
+      if (end > len - 1) end = len - 1;
+      return new long[]{start, end};
+    } catch (NumberFormatException e) {
+      return null;
+    }
+  }
+
+  private byte[] getMediaBytes(AssetManager assets, String assetPath) throws IOException {
+    synchronized (mediaCache) {
+      byte[] hit = mediaCache.get(assetPath);
+      if (hit != null) return hit;
+      InputStream in = assets.open(assetPath);
+      byte[] data = readAll(in);
+      in.close();
+      int total = data.length;
+      for (byte[] v : mediaCache.values()) total += v.length;
+      Iterator<Map.Entry<String, byte[]>> it = mediaCache.entrySet().iterator();
+      while (total > MEDIA_CACHE_MAX && it.hasNext()) {
+        Map.Entry<String, byte[]> eldest = it.next();
+        total -= eldest.getValue().length;
+        it.remove();
+      }
+      if (data.length <= MEDIA_CACHE_MAX) mediaCache.put(assetPath, data);
+      return data;
+    }
+  }
+
+  private static byte[] readAll(InputStream in) throws IOException {
+    ByteArrayOutputStream out = new ByteArrayOutputStream();
+    byte[] buf = new byte[65536];
+    int n;
+    while ((n = in.read(buf)) >= 0) {
+      out.write(buf, 0, n);
+    }
+    return out.toByteArray();
+  }
+
+  @Override
+  protected void onSaveInstanceState(Bundle outState) {
+    super.onSaveInstanceState(outState);
+    if (webView != null) webView.saveState(outState);
+  }
+
+  @Override
+  public void onBackPressed() {
+    if (webView != null && webView.canGoBack()) {
+      webView.goBack();
+    } else {
+      super.onBackPressed();
+    }
+  }
+
+  @Override
+  protected void onPause() {
+    super.onPause();
+    if (webView != null) webView.onPause();
+  }
+
+  @Override
+  protected void onResume() {
+    super.onResume();
+    if (webView != null) webView.onResume();
+  }
+
+  @Override
+  protected void onDestroy() {
+    if (webView != null) {
+      webView.destroy();
+      webView = null;
+    }
+    super.onDestroy();
+  }
+}

@@ -13,10 +13,12 @@ const LITE = process.env.SP_APK_LITE === '1';
 const OPTIONAL_VOICE_DIRS = [
   'public/assets/audio/voice/en/', 'public/assets/audio/voice/kr/', 'public/assets/audio/voice/native/',
 ];
+// Lite = JP/CN voice + no outfit art (public/assets/outfit/); default portraits remain.
+const LITE_SKIP_DIRS = [...OPTIONAL_VOICE_DIRS, 'public/assets/outfit/'];
 const skipForLite = (p) => {
   if (!LITE) return false;
   const rel = path.relative(ROOT, p).replace(/\\/g, '/');
-  return OPTIONAL_VOICE_DIRS.some((d) => rel === d.slice(0, -1) || rel.startsWith(d));
+  return LITE_SKIP_DIRS.some((d) => rel === d.slice(0, -1) || rel.startsWith(d));
 };
 const MANIFEST = path.join(CACHE, 'stage-manifest.json');
 const CRC_MANIFEST = path.join(CACHE, 'stage-crc.tsv');
