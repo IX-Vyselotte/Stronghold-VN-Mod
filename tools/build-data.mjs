@@ -50,6 +50,7 @@ import { createOfficialUnitBuilders } from '../server/plugins/officialUnitBuilde
 import { DEFAULT_VERSION, VERSIONS } from '../shared/versions.js';
 import { itemTextForbidsDiy } from '../shared/itemRules.js';
 import { applyShippedReplacementOverlay } from '../shared/shipped-forge-overlay.js';
+import { validateCustomOperators } from '../shared/forge-overlay-validate.js';
 import { loadProfile, pinnedShaOf } from './versions/profiles.mjs';
 import { applyAdapters } from './versions/adapters.mjs';
 import { SKILL_BEGIN_ANIMS } from './assets/skill-begin-anims.mjs';
@@ -3536,7 +3537,9 @@ export async function loadCustomOperators() {
       shippedReplacements: raw.shippedReplacements || {}, shippedOriginals: raw.shippedOriginals || {},
     };
   } catch (e) {
-    if (e.code !== 'ENOENT') warn(`custom operators unreadable: ${e.message}`);
+    // Fail loud: an unreadable overlay must never become an empty one — a rebuild would silently
+    // drop every Forge operator. The caller records this as a build error (previous output kept).
+    if (e.code !== 'ENOENT') throw new Error(`custom operators unreadable: ${e.message}`, { cause: e });
     return empty;
   }
 }
@@ -3544,29 +3547,31 @@ export async function loadCustomOperators() {
 /** Merge forge records into freshly built data. Chess/tokens replace by id; authored garrisons are added once, then
  * all bonds/garrisons append memberships. Saved shipped replacements are the deliberate exception that replaces an
  * official pair; the saved original is never merged into game data. */
-export function mergeCustomOperators(out, custom) {
+export function mergeCustomOperators(out, custom, errors = []) {
   let added = 0;
   let addedGarrisons = 0;
+  for (const e of validateCustomOperators(custom)) errors.push(`custom-operators: ${e}`);
   for (const [id, rec] of Object.entries(custom.chess || {})) {
-    if (!rec || typeof rec !== 'object') continue;
+    if (!rec || typeof rec !== 'object') { errors.push(`custom.chess ${id}: not an object, skipped`); continue; }
     if (!out.chess[id]) added++;
     out.chess[id] = rec;
   }
   for (const [id, rec] of Object.entries(custom.tokens || {})) {
-    if (!rec || typeof rec !== 'object') continue;
+    if (!rec || typeof rec !== 'object') { errors.push(`custom.tokens ${id}: not an object, skipped`); continue; }
     out.tokens[id] = rec;
   }
   // Garrison/Attribute records authored in the Operator Forge are full records with their own `garrison_x_bf_`
   // namespace; keep them across a rebuild, then apply the owner membership overlay below as for shipped records.
   for (const [id, rec] of Object.entries(custom.garrisonRecords || {})) {
-    if (!rec || typeof rec !== 'object' || !out.garrisons || Object.hasOwn(out.garrisons, id)) continue;
+    if (!rec || typeof rec !== 'object') { errors.push(`custom.garrisonRecords ${id}: not an object, skipped`); continue; }
+    if (!out.garrisons || Object.hasOwn(out.garrisons, id)) { errors.push(`custom.garrisonRecords ${id}: id already exists in built garrisons, skipped`); continue; }
     out.garrisons[id] = { ...rec, owners: Array.isArray(rec.owners) ? [...rec.owners] : [] };
     addedGarrisons++;
   }
   // Bond/garrison records from the official tables only receive appended ids.
   for (const [id, add] of Object.entries(custom.bonds || {})) {
     const rec = out.bonds?.[id];
-    if (!rec) continue;
+    if (!rec) { errors.push(`custom.bonds ${id}: no such bond in built data, membership dropped`); continue; }
     for (const key of ['members', 'visibleMembers']) {
       if (!Array.isArray(add[key])) continue;
       rec[key] = [...new Set([...(rec[key] || []), ...add[key]])].sort(naturalCmp);
@@ -3574,12 +3579,12 @@ export function mergeCustomOperators(out, custom) {
   }
   for (const [id, add] of Object.entries(custom.garrisons || {})) {
     const rec = out.garrisons?.[id];
-    if (!rec || !Array.isArray(add.owners)) continue;
+    if (!rec || !Array.isArray(add.owners)) { errors.push(`custom.garrisons ${id}: no such garrison in built data, owners dropped`); continue; }
     rec.owners = [...new Set([...(rec.owners || []), ...add.owners])].sort(naturalCmp);
   }
   // Shipped replacements are full snapshots saved by the Forge. Reapply them after the official tables and other
   // overlays are assembled; otherwise a rebuild would restore the shipped tier/bonds/garrisons and drop the update.
-  const replacedShipped = applyShippedReplacementOverlay(out, custom.shippedReplacements);
+  const replacedShipped = applyShippedReplacementOverlay(out, custom.shippedReplacements, errors);
   if (added) log(`merged ${added} custom chess record(s) from data/custom-operators.json`);
   if (addedGarrisons) log(`merged ${addedGarrisons} authored garrison record(s) from data/custom-operators.json`);
   if (replacedShipped) log(`merged ${replacedShipped} shipped replacement(s) from data/custom-operators.json`);
@@ -3844,7 +3849,13 @@ async function main() {
       }
     }
   }
-  if (IS_DEFAULT) mergeCustomOperators(files, await loadCustomOperators());
+  if (IS_DEFAULT) {
+    try {
+      mergeCustomOperators(files, await loadCustomOperators(), errors);
+    } catch (e) {
+      errors.push(e.message);
+    }
+  }
   let total = 0;
   const sizes = {};
   const texts = {};

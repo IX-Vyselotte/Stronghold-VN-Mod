@@ -2,14 +2,16 @@
  "version": 1,
  "lang": "en",
  "meta": {
-  "generator": "tools/bond-forge.mjs"
+  "generator": "tools/operator-forge-i18n.mjs"
  },
  "names": {
   "ASPD +{0} theo tầng hiện tại. Gây thêm {1:0%} sát thương.": "ASPD +{0} at the current layer count. Deal {1:0%} more damage.",
   "ASPD +{0} theo tầng hiện tại (tối đa 150). Gây thêm {1:0%} sát thương, bỏ qua {2:0.0%} DEF và {3:0.0%} RES.": "ASPD +{0} at the current layer count (up to 150). Deal {1:0%} more damage; ignore {2:0.0%} DEF and {3:0.0%} RES.",
   "Higashi": "Higashi",
   "<Khi có 3 đặc vụ Higashi trên sân> Các đặc vụ Higashi tăng +12 ASPD, mỗi tầng tăng thêm 0,4 ASPD, và gây thêm 15% sát thương.\n<Khi có 6 đặc vụ Higashi trên sân> Các đặc vụ Higashi tăng +25 ASPD, mỗi tầng tăng thêm 0,8 ASPD (tối đa +150 ASPD), gây thêm 30% sát thương, đồng thời bỏ qua 20% DEF và 20% RES, mỗi tầng bỏ qua thêm 0,15% DEF và 0,15% RES.": "<When 3 Higashi operators are deployed> Higashi operators gain +12 ASPD plus 0.4 ASPD per stack, and deal 15% more damage.\n<When 6 Higashi operators are deployed> Higashi operators gain +25 ASPD plus 0.8 ASPD per stack (up to +150 ASPD), deal 30% more damage, and ignore 20% DEF and 20% RES, plus another 0.15% DEF and RES ignore per stack.",
-  "Ave Mujica": "Ave Mujica"
+  "Ave Mujica": "Ave Mujica",
+  "<Có 3 thành viên Ave Mujica trên sân> Khúc Dạo Đầu: Các thành viên Ave Mujica được tăng chỉ số theo số Stage Tension. Mỗi 10 Stage Tension +2.0% ATK, +1.5 ASPD; tối đa +20% ATK, +15 ASPD. Khi đạt 60 Stage Tension lần đầu mỗi đợt, kích hoạt Unmasked trong10s: đòn đánh gây thêm 10% sát thương chuẩn dựa trên sát thương gốc; +15% sát thương phải chịu.\n\n<Có 5 thành viên Ave Mujica trên sân> Hồi Diễn: Các thành viên Ave Mujica được tăng chỉ số theo số Stage Tension. Mỗi 10 Stage Tension +3.5% ATK, +2.5 ASPD; tối đa +35% ATK, +25 ASPD. Khi đạt 60 Stage Tension lần đầu mỗi đợt, kích hoạt Unmasked 15s, gây thêm 15% sát thương chuẩn; +15% sát thương phải chịu.\n\nStage Tension: tối đa 100/đợt, đặt lại mỗi đợt; +8 mỗi thành viên trên Battle Zone khi bắt đầu đợt; +8 mỗi khi thành viên kích hoạt kỹ năng; +3 khi thành viên hạ gục kẻ địch hoặc nhận sát thương >15% HP tối đa (hồi chiêu 1s); +1 mỗi 3s cho mỗi thành viên trên Bench. Tối đa 5 nhân vật.": "<3 Ave Mujica members deployed> Prelude: Ave Mujica members gain stats based on Stage Tension. For every 10 Stage Tension, gain +2.0% ATK and +1.5 ASPD, up to +20% ATK and +15 ASPD. Upon reaching 60 Stage Tension for the first time each wave, enter Unmasked for 10s: attacks deal an additional 10% of original damage as True Damage, and take +15% increased damage.\n\n<5 Ave Mujica members deployed> Encore: Ave Mujica members gain stats based on Stage Tension. For every 10 Stage Tension, gain +3.5% ATK and +2.5 ASPD, up to +35% ATK and +25 ASPD. Upon reaching 60 Stage Tension for the first time each wave, enter Unmasked for 15s: attacks deal an additional 15% of original damage as True Damage, and take +15% increased damage.\n\nStage Tension: Max 100 per wave, resets every wave; +8 per member in the Battle Zone at the start of a wave; +8 whenever a member activates a skill; +3 when a member defeats an enemy or takes damage greater than 15% Max HP (1s cooldown); +1 every 3s for each member on the Bench. Max 5 characters.",
+  "Các thành viên Ave Mujica: mỗi 10 Stage Tension +{4:0.0%} ATK, +{5:0.0} ASPD; tối đa +{2:0.0%} ATK, +{3:0.0} ASPD. Hiện tại +{0:0.0%} ATK, +{1:0.0} ASPD.\nKhi đạt 60 Stage Tension lần đầu mỗi đợt, Unmasked {7:0}s: đòn đánh gây thêm {6:0%} sát thương chuẩn dựa trên sát thương gốc; nhận thêm +15% sát thương.": "<3 Ave Mujica members deployed> Prelude: Ave Mujica members gain stats based on Stage Tension. For every 10 Stage Tension, gain +2.0% ATK and +1.5 ASPD, up to +20% ATK and +15 ASPD. Upon reaching 60 Stage Tension for the first time each wave, enter Unmasked for 10s: attacks deal an additional 10% of original damage as True Damage, and take +15% increased damage.\n\n<5 Ave Mujica members deployed> Encore: Ave Mujica members gain stats based on Stage Tension. For every 10 Stage Tension, gain +3.5% ATK and +2.5 ASPD, up to +35% ATK and +25 ASPD. Upon reaching 60 Stage Tension for the first time each wave, enter Unmasked for 15s: attacks deal an additional 15% of original damage as True Damage, and take +15% increased damage.\n\nStage Tension: Max 100 per wave, resets every wave; +8 per member in the Battle Zone at the start of a wave; +8 whenever a member activates a skill; +3 when a member defeats an enemy or takes damage greater than 15% Max HP (1s cooldown); +1 every 3s for each member on the Bench. Max 5 characters."
  },
  "files": {
   "bonds": {
@@ -33,7 +35,9 @@
    "aveMujicaShip": {
     "name": "Ave Mujica",
     "effectName": "Ave Mujica",
-    "_h": "zwzw"
+    "desc": "<3 Ave Mujica members deployed> Prelude: Ave Mujica members gain stats based on Stage Tension. For every 10 Stage Tension, gain +2.0% ATK and +1.5 ASPD, up to +20% ATK and +15 ASPD. Upon reaching 60 Stage Tension for the first time each wave, enter Unmasked for 10s: attacks deal an additional 10% of original damage as True Damage, and take +15% increased damage.\n\n<5 Ave Mujica members deployed> Encore: Ave Mujica members gain stats based on Stage Tension. For every 10 Stage Tension, gain +3.5% ATK and +2.5 ASPD, up to +35% ATK and +25 ASPD. Upon reaching 60 Stage Tension for the first time each wave, enter Unmasked for 15s: attacks deal an additional 15% of original damage as True Damage, and take +15% increased damage.\n\nStage Tension: Max 100 per wave, resets every wave; +8 per member in the Battle Zone at the start of a wave; +8 whenever a member activates a skill; +3 when a member defeats an enemy or takes damage greater than 15% Max HP (1s cooldown); +1 every 3s for each member on the Bench. Max 5 characters.",
+    "effectDesc": "<3 Ave Mujica members deployed> Prelude: Ave Mujica members gain stats based on Stage Tension. For every 10 Stage Tension, gain +2.0% ATK and +1.5 ASPD, up to +20% ATK and +15 ASPD. Upon reaching 60 Stage Tension for the first time each wave, enter Unmasked for 10s: attacks deal an additional 10% of original damage as True Damage, and take +15% increased damage.\n\n<5 Ave Mujica members deployed> Encore: Ave Mujica members gain stats based on Stage Tension. For every 10 Stage Tension, gain +3.5% ATK and +2.5 ASPD, up to +35% ATK and +25 ASPD. Upon reaching 60 Stage Tension for the first time each wave, enter Unmasked for 15s: attacks deal an additional 15% of original damage as True Damage, and take +15% increased damage.\n\nStage Tension: Max 100 per wave, resets every wave; +8 per member in the Battle Zone at the start of a wave; +8 whenever a member activates a skill; +3 when a member defeats an enemy or takes damage greater than 15% Max HP (1s cooldown); +1 every 3s for each member on the Bench. Max 5 characters.",
+    "_h": "zwzwe51o"
    }
   },
   "chess": {
@@ -371,6 +375,599 @@
     ],
     "sourceName": "Saga",
     "_h": "twtljytljyxo9tntnnwkydpzlmqtmn053k0exbdbxfxo9tnttltlnnwkyd38lm16mntljytljypzlmqt7e5c5cs8wk5eo2"
+   },
+   "chess_char_6_25_a": {
+    "subProfessionName": "Lord",
+    "trait": {
+     "descRaw": "Can launch <@ba.kw>Ranged Attacks</> that deal 80% of normal ATK",
+     "desc": "Can launch Ranged Attacks that deal 80% of normal ATK"
+    },
+    "skill": {
+     "descRaw": "Attack Range expands, performs on both <@ba.vup>piano</> and <@ba.vup>organ</> timbres at once, each timbre creating <@ba.vup>2</> notes that deal <@ba.vup>180%</> of ATK as Physical and Arts damage respectively, which home in on the enemy with the highest RES or DEF respectively\n<@ba.rem>During <$ba.fever>Fever</>, <$ba.mujica>Ave Mujica</> members who receive fatal damage will not retreat until <$ba.fever>Fever</> is over</>",
+     "name": "Crescent Moon Echoes",
+     "desc": "Attack Range expands, performs on both piano and organ timbres at once, each timbre creating 2 notes that deal 180% of ATK as Physical and Arts damage respectively, which home in on the enemy with the highest RES or DEF respectively\nDuring Fever, Ave Mujica members who receive fatal damage will not retreat until Fever is over"
+    },
+    "talents": [
+     {
+      "descRaw": "Sakiko Togawa can <$ba.permanentatk>continuously attack</>, creating notes that pursue enemies; notes disappear shortly after floating out of her Attack Range; for every note on the field, <$ba.mujica>Ave Mujica</> members ignore 2.5% DEF and 1.5% RES of the enemies (stacks up to 10 times)",
+      "name": "Notes of Ode",
+      "desc": "Sakiko Togawa can continuously attack, creating notes that pursue enemies; notes disappear shortly after floating out of her Attack Range; for every note on the field, Ave Mujica members ignore 2.5% DEF and 1.5% RES of the enemies (stacks up to 10 times)"
+     },
+     {
+      "descRaw": "<$ba.fever>Fever</> +2 whenever dealing damage to enemies; if another <$ba.mujica>Ave Mujica</> member's Attack Range overlaps with Sakiko Togawa's, their Attack Range will be treated as an extension of her own; Operators within her Attack Range have ASPD +9 <@ba.talpu>(+4)</>",
+      "name": "Do Not Fear Forgetting",
+      "desc": "Fever +2 whenever dealing damage to enemies; if another Ave Mujica member's Attack Range overlaps with Sakiko Togawa's, their Attack Range will be treated as an extension of her own; Operators within her Attack Range have ASPD +9 (+4)"
+     }
+    ],
+    "module": {
+     "name": "A Silent Pact"
+    },
+    "skills": [
+     {
+      "descRaw": "Performs <@ba.vup>8</> notes; the Arts damage dealt by each note starts at <@ba.vup>80%</> of ATK but gradually reduces to <@ba.vup>4%</>;\n<@ba.rem>Can store 2 charges; releases 1 charge automatically when charges are full</>",
+      "name": "New Moon Awakening",
+      "desc": "Performs 8 notes; the Arts damage dealt by each note starts at 80% of ATK but gradually reduces to 4%;\nCan store 2 charges; releases 1 charge automatically when charges are full"
+     },
+     {
+      "descRaw": "<@ba.rem>Swap between performing on the <@ba.vup>piano (starting)</> and <@ba.vup>organ</> timbres.</>\n<@ba.vup>Piano</>: ATK <@ba.vup>+75%</>, notes fly faster; notes pierce enemies, dealing <@ba.vup>Physical damage</>\n<@ba.vup>Organ</>: ASPD <@ba.vup>+110</>, notes deal <@ba.vup>Arts damage</> and fly slower\n<@ba.rem>During <$ba.fever>Fever</>, the current timbre deals double strikes</>",
+      "name": "Full Moon Masquerade",
+      "desc": "Swap between performing on the piano (starting) and organ timbres.\nPiano: ATK +75%, notes fly faster; notes pierce enemies, dealing Physical damage\nOrgan: ASPD +110, notes deal Arts damage and fly slower\nDuring Fever, the current timbre deals double strikes"
+     },
+     {
+      "descRaw": "Attack Range expands, performs on both <@ba.vup>piano</> and <@ba.vup>organ</> timbres at once, each timbre creating <@ba.vup>2</> notes that deal <@ba.vup>180%</> of ATK as Physical and Arts damage respectively, which home in on the enemy with the highest RES or DEF respectively\n<@ba.rem>During <$ba.fever>Fever</>, <$ba.mujica>Ave Mujica</> members who receive fatal damage will not retreat until <$ba.fever>Fever</> is over</>",
+      "name": "Crescent Moon Echoes",
+      "desc": "Attack Range expands, performs on both piano and organ timbres at once, each timbre creating 2 notes that deal 180% of ATK as Physical and Arts damage respectively, which home in on the enemy with the highest RES or DEF respectively\nDuring Fever, Ave Mujica members who receive fatal damage will not retreat until Fever is over"
+     }
+    ],
+    "sourceName": "Sakiko Togawa",
+    "_h": "5y69jzme3khrda2eujskvkbxxzi3qauc7oo884me3khr9n"
+   },
+   "chess_char_6_25_b": {
+    "subProfessionName": "Lord",
+    "trait": {
+     "descRaw": "Can launch <@ba.kw>Ranged Attacks</> that deal 80% of normal ATK",
+     "moduleDescRaw": "ASPD <@ba.vup>+12</> when there are 2 or more enemies in attack range.",
+     "desc": "Can launch Ranged Attacks that deal 80% of normal ATK",
+     "moduleDesc": "ASPD +12 when there are 2 or more enemies in attack range."
+    },
+    "skill": {
+     "descRaw": "Attack Range expands, performs on both <@ba.vup>piano</> and <@ba.vup>organ</> timbres at once, each timbre creating <@ba.vup>2</> notes that deal <@ba.vup>220%</> of ATK as Physical and Arts damage respectively, which home in on the enemy with the highest RES or DEF respectively\n<@ba.rem>During <$ba.fever>Fever</>, <$ba.mujica>Ave Mujica</> members who receive fatal damage will not retreat until <$ba.fever>Fever</> is over</>",
+     "name": "Crescent Moon Echoes",
+     "desc": "Attack Range expands, performs on both piano and organ timbres at once, each timbre creating 2 notes that deal 220% of ATK as Physical and Arts damage respectively, which home in on the enemy with the highest RES or DEF respectively\nDuring Fever, Ave Mujica members who receive fatal damage will not retreat until Fever is over"
+    },
+    "talents": [
+     {
+      "descRaw": "Sakiko Togawa can <$ba.permanentatk>continuously attack</>, creating notes that pursue enemies; notes disappear shortly after floating out of her Attack Range; for every note on the field, <$ba.mujica>Ave Mujica</> members ignore 5% DEF and 2.5% RES of the enemies (stacks up to 12 times); when skill is active, ranged attacks no longer deal reduced damage",
+      "name": "Notes of Ode",
+      "desc": "Sakiko Togawa can continuously attack, creating notes that pursue enemies; notes disappear shortly after floating out of her Attack Range; for every note on the field, Ave Mujica members ignore 5% DEF and 2.5% RES of the enemies (stacks up to 12 times); when skill is active, ranged attacks no longer deal reduced damage"
+     },
+     {
+      "descRaw": "<$ba.fever>Fever</> +3 whenever dealing damage to enemies; if another <$ba.mujica>Ave Mujica</> member's Attack Range overlaps with Sakiko Togawa's, their Attack Range will be treated as an extension of her own; Operators within her Attack Range have ASPD +16 <@ba.talpu>(+4)</>",
+      "name": "Do Not Fear Forgetting",
+      "desc": "Fever +3 whenever dealing damage to enemies; if another Ave Mujica member's Attack Range overlaps with Sakiko Togawa's, their Attack Range will be treated as an extension of her own; Operators within her Attack Range have ASPD +16 (+4)"
+     }
+    ],
+    "module": {
+     "name": "A Silent Pact"
+    },
+    "skills": [
+     {
+      "descRaw": "Performs <@ba.vup>8</> notes; the Arts damage dealt by each note starts at <@ba.vup>100%</> of ATK but gradually reduces to <@ba.vup>5%</>;\n<@ba.rem>Can store 2 charges; releases 1 charge automatically when charges are full</>",
+      "name": "New Moon Awakening",
+      "desc": "Performs 8 notes; the Arts damage dealt by each note starts at 100% of ATK but gradually reduces to 5%;\nCan store 2 charges; releases 1 charge automatically when charges are full"
+     },
+     {
+      "descRaw": "<@ba.rem>Swap between performing on the <@ba.vup>piano (starting)</> and <@ba.vup>organ</> timbres.</>\n<@ba.vup>Piano</>: ATK <@ba.vup>+110%</>, notes fly faster; notes pierce enemies, dealing <@ba.vup>Physical damage</>\n<@ba.vup>Organ</>: ASPD <@ba.vup>+140</>, notes deal <@ba.vup>Arts damage</> and fly slower\n<@ba.rem>During <$ba.fever>Fever</>, the current timbre deals double strikes</>",
+      "name": "Full Moon Masquerade",
+      "desc": "Swap between performing on the piano (starting) and organ timbres.\nPiano: ATK +110%, notes fly faster; notes pierce enemies, dealing Physical damage\nOrgan: ASPD +140, notes deal Arts damage and fly slower\nDuring Fever, the current timbre deals double strikes"
+     },
+     {
+      "descRaw": "Attack Range expands, performs on both <@ba.vup>piano</> and <@ba.vup>organ</> timbres at once, each timbre creating <@ba.vup>2</> notes that deal <@ba.vup>220%</> of ATK as Physical and Arts damage respectively, which home in on the enemy with the highest RES or DEF respectively\n<@ba.rem>During <$ba.fever>Fever</>, <$ba.mujica>Ave Mujica</> members who receive fatal damage will not retreat until <$ba.fever>Fever</> is over</>",
+      "name": "Crescent Moon Echoes",
+      "desc": "Attack Range expands, performs on both piano and organ timbres at once, each timbre creating 2 notes that deal 220% of ATK as Physical and Arts damage respectively, which home in on the enemy with the highest RES or DEF respectively\nDuring Fever, Ave Mujica members who receive fatal damage will not retreat until Fever is over"
+     }
+    ],
+    "traitBase": {
+     "descRaw": "Can launch <@ba.kw>Ranged Attacks</> that deal 80% of normal ATK",
+     "desc": "Can launch Ranged Attacks that deal 80% of normal ATK"
+    },
+    "talentsBase": [
+     {
+      "descRaw": "Sakiko Togawa can <$ba.permanentatk>continuously attack</>, creating notes that pursue enemies; notes disappear shortly after floating out of her Attack Range; for every note on the field, <$ba.mujica>Ave Mujica</> members ignore 3% DEF and 2% RES of the enemies (stacks up to 10 times)",
+      "name": "Notes of Ode",
+      "desc": "Sakiko Togawa can continuously attack, creating notes that pursue enemies; notes disappear shortly after floating out of her Attack Range; for every note on the field, Ave Mujica members ignore 3% DEF and 2% RES of the enemies (stacks up to 10 times)"
+     },
+     {
+      "descRaw": "<$ba.fever>Fever</> +3 whenever dealing damage to enemies; if another <$ba.mujica>Ave Mujica</> member's Attack Range overlaps with Sakiko Togawa's, their Attack Range will be treated as an extension of her own; Operators within her Attack Range have ASPD +16 <@ba.talpu>(+4)</>",
+      "name": "Do Not Fear Forgetting",
+      "desc": "Fever +3 whenever dealing damage to enemies; if another Ave Mujica member's Attack Range overlaps with Sakiko Togawa's, their Attack Range will be treated as an extension of her own; Operators within her Attack Range have ASPD +16 (+4)"
+     }
+    ],
+    "modules": [
+     {
+      "name": "A Silent Pact",
+      "traitOverride": {
+       "descRaw": "Can launch <@ba.kw>Ranged Attacks</> that deal 80% of normal ATK",
+       "moduleDescRaw": "ASPD <@ba.vup>+12</> when there are 2 or more enemies in attack range.",
+       "desc": "Can launch Ranged Attacks that deal 80% of normal ATK",
+       "moduleDesc": "ASPD +12 when there are 2 or more enemies in attack range."
+      },
+      "talentChanges": [
+       {
+        "descRaw": "Sakiko Togawa can <$ba.permanentatk>continuously attack</>, creating notes that pursue enemies; notes disappear shortly after floating out of her Attack Range; for every note on the field, <$ba.mujica>Ave Mujica</> members ignore 5% DEF and 2.5% RES of the enemies (stacks up to 12 times); when skill is active, ranged attacks no longer deal reduced damage",
+        "name": "Notes of Ode",
+        "desc": "Sakiko Togawa can continuously attack, creating notes that pursue enemies; notes disappear shortly after floating out of her Attack Range; for every note on the field, Ave Mujica members ignore 5% DEF and 2.5% RES of the enemies (stacks up to 12 times); when skill is active, ranged attacks no longer deal reduced damage"
+       }
+      ]
+     }
+    ],
+    "sourceName": "Sakiko Togawa",
+    "_h": "5y69bjjzp4fp3kp0et2e54xbvkgqxz1dqat0hro80ffp3kp069jzm82eu1xbvkgqxz69bjjzp4et2e549n"
+   },
+   "chess_char_1_23_a": {
+    "subProfessionName": "Dollkeeper",
+    "trait": {
+     "descRaw": "Does not retreat upon receiving lethal damage, instead swaps to a <Substitute> (Substitute has 0 Block). Swaps back to the original after 20 seconds",
+     "desc": "Does not retreat upon receiving lethal damage, instead swaps to a <Substitute> (Substitute has 0 Block). Swaps back to the original after 20 seconds"
+    },
+    "skill": {
+     "descRaw": "Attack Range expands, Attack Interval reduces slightly, attacks become triple attacks that deal <@ba.vup>90%</> of ATK as Arts damage to random targets within Attack Range; every attack deals <@ba.vdown>20</> Arts damage to self when the attack hits the enemy",
+     "name": "Destruction and Renewal",
+     "desc": "Attack Range expands, Attack Interval reduces slightly, attacks become triple attacks that deal 90% of ATK as Arts damage to random targets within Attack Range; every attack deals 20 Arts damage to self when the attack hits the enemy"
+    },
+    "talents": [
+     {
+      "descRaw": "When Mutsumi Wakaba or her <Substitute> receive Physical or Arts damage, the damage is reduced by 30%, and half of the reduced damage is received as <$ba.dt.apoptosis>Necrosis</>; <Substitute> does not attack and has DEF +14% <@ba.talpu>(+4%)</>; whenever <$ba.mujica>Ave Mujica</> members attack, there is a 10% chance <Substitute> duration shortens by 1s",
+      "name": "Another 'Her'",
+      "desc": "When Mutsumi Wakaba or her <Substitute> receive Physical or Arts damage, the damage is reduced by 30%, and half of the reduced damage is received as Necrosis; <Substitute> does not attack and has DEF +14% (+4%); whenever Ave Mujica members attack, there is a 10% chance <Substitute> duration shortens by 1s"
+     },
+     {
+      "descRaw": "<$ba.fever>Fever</> +2 whenever Mutsumi Wakaba receives damage or Injury; when deployed, <$ba.mujica>Ave Mujica</> members gain +5% Max HP",
+      "name": "Do Not Fear Death",
+      "desc": "Fever +2 whenever Mutsumi Wakaba receives damage or Injury; when deployed, Ave Mujica members gain +5% Max HP"
+     }
+    ],
+    "module": {
+     "name": "New Friends"
+    },
+    "skills": [
+     {
+      "descRaw": "DEF <@ba.vup>+80%</>, Block <@ba.vup>+2</>, more likely to be attacked by enemies; when defeated while skill is active, <Substitute> can also block enemies and benefits from skill effects until the <Substitute> retreats",
+      "name": "Belua Multorum es Capitums",
+      "desc": "DEF +80%, Block +2, more likely to be attacked by enemies; when defeated while skill is active, <Substitute> can also block enemies and benefits from skill effects until the <Substitute> retreats"
+     },
+     {
+      "descRaw": "Attack Range expands, Attack Interval reduces slightly, attacks become triple attacks that deal <@ba.vup>90%</> of ATK as Arts damage to random targets within Attack Range; every attack deals <@ba.vdown>20</> Arts damage to self when the attack hits the enemy",
+      "name": "Destruction and Renewal",
+      "desc": "Attack Range expands, Attack Interval reduces slightly, attacks become triple attacks that deal 90% of ATK as Arts damage to random targets within Attack Range; every attack deals 20 Arts damage to self when the attack hits the enemy"
+     }
+    ],
+    "sourceName": "Mutsumi Wakaba",
+    "_h": "7adgdgjqrwm554n7pnhptza4cz7ttsgrjqrwm5zg"
+   },
+   "chess_char_1_23_b": {
+    "subProfessionName": "Dollkeeper",
+    "trait": {
+     "descRaw": "Instead of retreating when defeated, switch to a <Substitute> (Substitute has 0 Block, but HP is <@ba.kw>increased</>) for 20 seconds before switching back to the original",
+     "desc": "Instead of retreating when defeated, switch to a <Substitute> (Substitute has 0 Block, but HP is increased) for 20 seconds before switching back to the original"
+    },
+    "skill": {
+     "descRaw": "Attack Range expands, Attack Interval reduces slightly, attacks become triple attacks that deal <@ba.vup>120%</> of ATK as Arts damage to random targets within Attack Range; every attack deals <@ba.vdown>20</> Arts damage to self when the attack hits the enemy",
+     "name": "Destruction and Renewal",
+     "desc": "Attack Range expands, Attack Interval reduces slightly, attacks become triple attacks that deal 120% of ATK as Arts damage to random targets within Attack Range; every attack deals 20 Arts damage to self when the attack hits the enemy"
+    },
+    "talents": [
+     {
+      "descRaw": "When Mutsumi Wakaba or her <Substitute> receive Physical or Arts damage, the damage is reduced by 30%, and half of the reduced damage is received as <$ba.dt.apoptosis>Necrosis</>; <Substitute> does not attack and has DEF +30% <@ba.talpu>(+4%)</>; whenever <$ba.mujica>Ave Mujica</> members attack, there is a 20% chance <Substitute> duration shortens by 1s",
+      "name": "Another 'Her'",
+      "desc": "When Mutsumi Wakaba or her <Substitute> receive Physical or Arts damage, the damage is reduced by 30%, and half of the reduced damage is received as Necrosis; <Substitute> does not attack and has DEF +30% (+4%); whenever Ave Mujica members attack, there is a 20% chance <Substitute> duration shortens by 1s"
+     },
+     {
+      "descRaw": "<$ba.fever>Fever</> +3 whenever Mutsumi Wakaba receives damage or Injury; when deployed, <$ba.mujica>Ave Mujica</> members gain +10% Max HP",
+      "name": "Do Not Fear Death",
+      "desc": "Fever +3 whenever Mutsumi Wakaba receives damage or Injury; when deployed, Ave Mujica members gain +10% Max HP"
+     }
+    ],
+    "module": {
+     "name": "New Friends"
+    },
+    "skills": [
+     {
+      "descRaw": "DEF <@ba.vup>+120%</>, Block <@ba.vup>+2</>, more likely to be attacked by enemies; when defeated while skill is active, <Substitute> can also block enemies and benefits from skill effects until the <Substitute> retreats",
+      "name": "Belua Multorum es Capitums",
+      "desc": "DEF +120%, Block +2, more likely to be attacked by enemies; when defeated while skill is active, <Substitute> can also block enemies and benefits from skill effects until the <Substitute> retreats"
+     },
+     {
+      "descRaw": "Attack Range expands, Attack Interval reduces slightly, attacks become triple attacks that deal <@ba.vup>120%</> of ATK as Arts damage to random targets within Attack Range; every attack deals <@ba.vdown>20</> Arts damage to self when the attack hits the enemy",
+      "name": "Destruction and Renewal",
+      "desc": "Attack Range expands, Attack Interval reduces slightly, attacks become triple attacks that deal 120% of ATK as Arts damage to random targets within Attack Range; every attack deals 20 Arts damage to self when the attack hits the enemy"
+     }
+    ],
+    "traitBase": {
+     "descRaw": "Does not retreat upon receiving lethal damage, instead swaps to a <Substitute> (Substitute has 0 Block). Swaps back to the original after 20 seconds",
+     "desc": "Does not retreat upon receiving lethal damage, instead swaps to a <Substitute> (Substitute has 0 Block). Swaps back to the original after 20 seconds"
+    },
+    "talentsBase": [
+     {
+      "descRaw": "When Mutsumi Wakaba or her <Substitute> receive Physical or Arts damage, the damage is reduced by 30%, and half of the reduced damage is received as <$ba.dt.apoptosis>Necrosis</>; <Substitute> does not attack and has DEF +24% <@ba.talpu>(+4%)</>; whenever <$ba.mujica>Ave Mujica</> members attack, there is a 20% chance <Substitute> duration shortens by 1s",
+      "name": "Another 'Her'",
+      "desc": "When Mutsumi Wakaba or her <Substitute> receive Physical or Arts damage, the damage is reduced by 30%, and half of the reduced damage is received as Necrosis; <Substitute> does not attack and has DEF +24% (+4%); whenever Ave Mujica members attack, there is a 20% chance <Substitute> duration shortens by 1s"
+     },
+     {
+      "descRaw": "<$ba.fever>Fever</> +3 whenever Mutsumi Wakaba receives damage or Injury; when deployed, <$ba.mujica>Ave Mujica</> members gain +10% Max HP",
+      "name": "Do Not Fear Death",
+      "desc": "Fever +3 whenever Mutsumi Wakaba receives damage or Injury; when deployed, Ave Mujica members gain +10% Max HP"
+     }
+    ],
+    "modules": [
+     {
+      "name": "New Friends",
+      "traitOverride": {
+       "descRaw": "Instead of retreating when defeated, switch to a <Substitute> (Substitute has 0 Block, but HP is <@ba.kw>increased</>) for 20 seconds before switching back to the original",
+       "desc": "Instead of retreating when defeated, switch to a <Substitute> (Substitute has 0 Block, but HP is increased) for 20 seconds before switching back to the original"
+      },
+      "talentChanges": [
+       {
+        "descRaw": "When Mutsumi Wakaba or her <Substitute> receive Physical or Arts damage, the damage is reduced by 30%, and half of the reduced damage is received as <$ba.dt.apoptosis>Necrosis</>; <Substitute> does not attack and has DEF +30% <@ba.talpu>(+4%)</>; whenever <$ba.mujica>Ave Mujica</> members attack, there is a 20% chance <Substitute> duration shortens by 1s",
+        "name": "Another 'Her'",
+        "desc": "When Mutsumi Wakaba or her <Substitute> receive Physical or Arts damage, the damage is reduced by 30%, and half of the reduced damage is received as Necrosis; <Substitute> does not attack and has DEF +30% (+4%); whenever Ave Mujica members attack, there is a 20% chance <Substitute> duration shortens by 1s"
+       }
+      ]
+     }
+    ],
+    "sourceName": "Mutsumi Wakaba",
+    "_h": "7a5nx3tqrw91drn7qwngtz0hcz3atspqtqrw91dgdgngn73xngtz0hcz5nx3drn7qwzg"
+   },
+   "chess_char_3_25_a": {
+    "subProfessionName": "Bard",
+    "trait": {
+     "descRaw": "Does not attack but continuously restores the <@ba.kw>HP</> of all allies within range (the HP restored per second is equal to <@ba.kw>10%</> of self ATK). Self is unaffected by <$ba.inspire>Inspiration</>",
+     "desc": "Does not attack but continuously restores the HP of all allies within range (the HP restored per second is equal to 10% of self ATK). Self is unaffected by Inspiration"
+    },
+    "skill": {
+     "descRaw": "When skill is active, Trait no longer restores HP; every 0.3s, deals <@ba.vup>80%</> of ATK as Arts damage to a random enemy within Attack Range alongside healing an ally within Attack Range by <@ba.vup>20%</> of ATK; all other allied units within Attack Range gain Inspiration equal to <@ba.vup>90%</> of Uika Misumi's ATK",
+     "name": "Paeniteo Ergo",
+     "desc": "When skill is active, Trait no longer restores HP; every 0.3s, deals 80% of ATK as Arts damage to a random enemy within Attack Range alongside healing an ally within Attack Range by 20% of ATK; all other allied units within Attack Range gain Inspiration equal to 90% of Uika Misumi's ATK"
+    },
+    "talents": [
+     {
+      "descRaw": "When skill is inactive, restores HP to the ally with the lowest HP within Attack Range for 25% <@ba.talpu>(+5%)</> of ATK every 4s; when skill is active, prioritizes Sakiko Togawa as the restoration target",
+      "name": "Mask of Lies",
+      "desc": "When skill is inactive, restores HP to the ally with the lowest HP within Attack Range for 25% (+5%) of ATK every 4s; when skill is active, prioritizes Sakiko Togawa as the restoration target"
+     },
+     {
+      "descRaw": "<$ba.fever>Fever</> +3 whenever restoring an <$ba.mujica>Ave Mujica</> member's HP; when <$ba.mujica>Ave Mujica</> members within Attack Range attack, they deal an extra 15% of Uika Misumi's ATK as Arts damage",
+      "name": "Do Not Fear Sorrow",
+      "desc": "Fever +3 whenever restoring an Ave Mujica member's HP; when Ave Mujica members within Attack Range attack, they deal an extra 15% of Uika Misumi's ATK as Arts damage"
+     }
+    ],
+    "module": {
+     "name": "The Meaning of Divination"
+    },
+    "skills": [
+     {
+      "descRaw": "Attack Range expands, all allied units within Attack Range gain <$ba.inspire>Inspiration</> equal to <@ba.vup>40%</> of Uika Misumi's ATK and DEF; when targets of this skill receive damage, Uika Misumi will restore <@ba.vup>80</> HP to them",
+      "name": "Cogito Ergo",
+      "desc": "Attack Range expands, all allied units within Attack Range gain Inspiration equal to 40% of Uika Misumi's ATK and DEF; when targets of this skill receive damage, Uika Misumi will restore 80 HP to them"
+     },
+     {
+      "descRaw": "When skill is active, Trait no longer restores HP; every 0.3s, deals <@ba.vup>80%</> of ATK as Arts damage to a random enemy within Attack Range alongside healing an ally within Attack Range by <@ba.vup>20%</> of ATK; all other allied units within Attack Range gain Inspiration equal to <@ba.vup>90%</> of Uika Misumi's ATK",
+      "name": "Paeniteo Ergo",
+      "desc": "When skill is active, Trait no longer restores HP; every 0.3s, deals 80% of ATK as Arts damage to a random enemy within Attack Range alongside healing an ally within Attack Range by 20% of ATK; all other allied units within Attack Range gain Inspiration equal to 90% of Uika Misumi's ATK"
+     }
+    ],
+    "sourceName": "Uika Misumi",
+    "_h": "z9rj9p57y9tk9u58zymi61s01vqhlun157y9tktl"
+   },
+   "chess_char_3_25_b": {
+    "subProfessionName": "Bard",
+    "trait": {
+     "descRaw": "Does not attack but continuously restores the <@ba.kw>HP</> of all allies within range (the HP restored per second is equal to <@ba.kw>10%</> of self ATK). Self is unaffected by <$ba.inspire>Inspiration</>",
+     "moduleDescRaw": "When there are 2 or more other Operators within range, ATK +8% (unaffected by skill)",
+     "desc": "Does not attack but continuously restores the HP of all allies within range (the HP restored per second is equal to 10% of self ATK). Self is unaffected by Inspiration",
+     "moduleDesc": "When there are 2 or more other Operators within range, ATK +8% (unaffected by skill)"
+    },
+    "skill": {
+     "descRaw": "When skill is active, Trait no longer restores HP; every 0.3s, deals <@ba.vup>100%</> of ATK as Arts damage to a random enemy within Attack Range alongside healing an ally within Attack Range by <@ba.vup>25%</> of ATK; all other allied units within Attack Range gain Inspiration equal to <@ba.vup>100%</> of Uika Misumi's ATK",
+     "name": "Paeniteo Ergo",
+     "desc": "When skill is active, Trait no longer restores HP; every 0.3s, deals 100% of ATK as Arts damage to a random enemy within Attack Range alongside healing an ally within Attack Range by 25% of ATK; all other allied units within Attack Range gain Inspiration equal to 100% of Uika Misumi's ATK"
+    },
+    "talents": [
+     {
+      "descRaw": "When skill is inactive, restores HP to the ally with the lowest HP within Attack Range for 35% <@ba.talpu>(+5%)</> of ATK every 3s; when skill is active, prioritizes Sakiko Togawa as the restoration target",
+      "name": "Mask of Lies",
+      "desc": "When skill is inactive, restores HP to the ally with the lowest HP within Attack Range for 35% (+5%) of ATK every 3s; when skill is active, prioritizes Sakiko Togawa as the restoration target"
+     },
+     {
+      "descRaw": "<$ba.fever>Fever</> +5 whenever restoring an <$ba.mujica>Ave Mujica</> member's HP; when <$ba.mujica>Ave Mujica</> members within Attack Range attack, they deal an extra 30% of Uika Misumi's ATK as Arts damage",
+      "name": "Do Not Fear Sorrow",
+      "desc": "Fever +5 whenever restoring an Ave Mujica member's HP; when Ave Mujica members within Attack Range attack, they deal an extra 30% of Uika Misumi's ATK as Arts damage"
+     }
+    ],
+    "module": {
+     "name": "The Meaning of Divination"
+    },
+    "skills": [
+     {
+      "descRaw": "Attack Range expands, all allied units within Attack Range gain <$ba.inspire>Inspiration</> equal to <@ba.vup>55%</> of Uika Misumi's ATK and DEF; when targets of this skill receive damage, Uika Misumi will restore <@ba.vup>100</> HP to them",
+      "name": "Cogito Ergo",
+      "desc": "Attack Range expands, all allied units within Attack Range gain Inspiration equal to 55% of Uika Misumi's ATK and DEF; when targets of this skill receive damage, Uika Misumi will restore 100 HP to them"
+     },
+     {
+      "descRaw": "When skill is active, Trait no longer restores HP; every 0.3s, deals <@ba.vup>100%</> of ATK as Arts damage to a random enemy within Attack Range alongside healing an ally within Attack Range by <@ba.vup>25%</> of ATK; all other allied units within Attack Range gain Inspiration equal to <@ba.vup>100%</> of Uika Misumi's ATK",
+      "name": "Paeniteo Ergo",
+      "desc": "When skill is active, Trait no longer restores HP; every 0.3s, deals 100% of ATK as Arts damage to a random enemy within Attack Range alongside healing an ally within Attack Range by 25% of ATK; all other allied units within Attack Range gain Inspiration equal to 100% of Uika Misumi's ATK"
+     }
+    ],
+    "traitBase": {
+     "descRaw": "Does not attack but continuously restores the <@ba.kw>HP</> of all allies within range (the HP restored per second is equal to <@ba.kw>10%</> of self ATK). Self is unaffected by <$ba.inspire>Inspiration</>",
+     "desc": "Does not attack but continuously restores the HP of all allies within range (the HP restored per second is equal to 10% of self ATK). Self is unaffected by Inspiration"
+    },
+    "talentsBase": [
+     {
+      "descRaw": "When skill is inactive, restores HP to the ally with the lowest HP within Attack Range for 35% <@ba.talpu>(+5%)</> of ATK every 4s; when skill is active, prioritizes Sakiko Togawa as the restoration target",
+      "name": "Mask of Lies",
+      "desc": "When skill is inactive, restores HP to the ally with the lowest HP within Attack Range for 35% (+5%) of ATK every 4s; when skill is active, prioritizes Sakiko Togawa as the restoration target"
+     },
+     {
+      "descRaw": "<$ba.fever>Fever</> +5 whenever restoring an <$ba.mujica>Ave Mujica</> member's HP; when <$ba.mujica>Ave Mujica</> members within Attack Range attack, they deal an extra 30% of Uika Misumi's ATK as Arts damage",
+      "name": "Do Not Fear Sorrow",
+      "desc": "Fever +5 whenever restoring an Ave Mujica member's HP; when Ave Mujica members within Attack Range attack, they deal an extra 30% of Uika Misumi's ATK as Arts damage"
+     }
+    ],
+    "modules": [
+     {
+      "name": "The Meaning of Divination",
+      "traitOverride": {
+       "descRaw": "Does not attack but continuously restores the <@ba.kw>HP</> of all allies within range (the HP restored per second is equal to <@ba.kw>10%</> of self ATK). Self is unaffected by <$ba.inspire>Inspiration</>",
+       "moduleDescRaw": "When there are 2 or more other Operators within range, ATK +8% (unaffected by skill)",
+       "desc": "Does not attack but continuously restores the HP of all allies within range (the HP restored per second is equal to 10% of self ATK). Self is unaffected by Inspiration",
+       "moduleDesc": "When there are 2 or more other Operators within range, ATK +8% (unaffected by skill)"
+      },
+      "talentChanges": [
+       null,
+       {
+        "descRaw": "When skill is inactive, restores HP to the ally with the lowest HP within Attack Range for 35% <@ba.talpu>(+5%)</> of ATK every 3s; when skill is active, prioritizes Sakiko Togawa as the restoration target",
+        "name": "Mask of Lies",
+        "desc": "When skill is inactive, restores HP to the ally with the lowest HP within Attack Range for 35% (+5%) of ATK every 3s; when skill is active, prioritizes Sakiko Togawa as the restoration target"
+       }
+      ]
+     }
+    ],
+    "sourceName": "Uika Misumi",
+    "_h": "z9rjmo9pmo1by940g458ict161mv1v9eluou1by940rj9pkn58xvt161mv1vrjmo9pmog458ictl"
+   },
+   "chess_char_5_27_a": {
+    "subProfessionName": "Earthshaker",
+    "trait": {
+     "descRaw": "Attacks deal <@ba.kw>50%</> ATK as <@ba.kw>AOE</> Physical damage to enemies around the target.",
+     "desc": "Attacks deal 50% ATK as AOE Physical damage to enemies around the target."
+    },
+    "skill": {
+     "descRaw": "Attack Range <@ba.vup>expands</>; each attack strikes 8 times; the first and fifth strikes are worth <@ba.vup>115%</> of ATK, while the other strikes are worth <@ba.vup>10%</> of ATK; attacks target random enemies within Attack Range",
+     "name": "As Strong As Wheat",
+     "desc": "Attack Range expands; each attack strikes 8 times; the first and fifth strikes are worth 115% of ATK, while the other strikes are worth 10% of ATK; attacks target random enemies within Attack Range"
+    },
+    "talents": [
+     {
+      "descRaw": "Nyamu Yūtenji can <$ba.permanentatk>continuously attack</>; attacks have a 10% chance to inflict 6% <$ba.fragile>Fragile</> on enemies for 1.5s",
+      "name": "Ambidextrous",
+      "desc": "Nyamu Yūtenji can continuously attack; attacks have a 10% chance to inflict 6% Fragile on enemies for 1.5s"
+     },
+     {
+      "descRaw": "When deployed, <$ba.fever>Fever</> +3 per second; <$ba.mujica>Ave Mujica</> members gain +4% <@ba.talpu>(+1%)</> ATK",
+      "name": "Do Not Fear Love",
+      "desc": "When deployed, Fever +3 per second; Ave Mujica members gain +4% (+1%) ATK"
+     }
+    ],
+    "module": {
+     "name": "A Young Wheat"
+    },
+    "skills": [
+     {
+      "descRaw": "Attacks become special triple strikes; the first strike is worth <@ba.vup>147%</> of ATK and has an <@ba.vup>expanded</> splash area; the latter two strikes are worth <@ba.vup>20%</> of ATK",
+      "name": "As Fierce As Flame",
+      "desc": "Attacks become special triple strikes; the first strike is worth 147% of ATK and has an expanded splash area; the latter two strikes are worth 20% of ATK"
+     },
+     {
+      "descRaw": "Attack Range <@ba.vup>expands</>; each attack strikes 8 times; the first and fifth strikes are worth <@ba.vup>115%</> of ATK, while the other strikes are worth <@ba.vup>10%</> of ATK; attacks target random enemies within Attack Range",
+      "name": "As Strong As Wheat",
+      "desc": "Attack Range expands; each attack strikes 8 times; the first and fifth strikes are worth 115% of ATK, while the other strikes are worth 10% of ATK; attacks target random enemies within Attack Range"
+     }
+    ],
+    "sourceName": "Nyamu Yūtenji",
+    "_h": "bwzvn7b3y5mcu79j6bxfdbeok2q95ojcb3y5mcxf"
+   },
+   "chess_char_5_27_b": {
+    "subProfessionName": "Earthshaker",
+    "trait": {
+     "descRaw": "Attacks deal <@ba.kw>50%</> ATK as <@ba.kw>AOE</> Physical damage to enemies around the target.",
+     "moduleDescRaw": "When there are 3 or more enemies within the splash area, ATK of the current instance of attack increases to <@ba.kw>115%</>",
+     "desc": "Attacks deal 50% ATK as AOE Physical damage to enemies around the target.",
+     "moduleDesc": "When there are 3 or more enemies within the splash area, ATK of the current instance of attack increases to 115%"
+    },
+    "skill": {
+     "descRaw": "Attack Range <@ba.vup>expands</>; each attack strikes 8 times; the first and fifth strikes are worth <@ba.vup>125%</> of ATK, while the other strikes are worth <@ba.vup>10%</> of ATK; attacks target random enemies within Attack Range",
+     "name": "As Strong As Wheat",
+     "desc": "Attack Range expands; each attack strikes 8 times; the first and fifth strikes are worth 125% of ATK, while the other strikes are worth 10% of ATK; attacks target random enemies within Attack Range"
+    },
+    "talents": [
+     {
+      "descRaw": "Nyamu Yūtenji can <$ba.permanentatk>continuously attack</>; attacks have a 15% chance to inflict 12% <$ba.fragile>Fragile</> on enemies for 3s",
+      "name": "Ambidextrous",
+      "desc": "Nyamu Yūtenji can continuously attack; attacks have a 15% chance to inflict 12% Fragile on enemies for 3s"
+     },
+     {
+      "descRaw": "When deployed, <$ba.fever>Fever</> +3 per second; <$ba.mujica>Ave Mujica</> members gain +9% <@ba.talpu>(+1%)</> ATK",
+      "name": "Do Not Fear Love",
+      "desc": "When deployed, Fever +3 per second; Ave Mujica members gain +9% (+1%) ATK"
+     }
+    ],
+    "module": {
+     "name": "A Young Wheat"
+    },
+    "skills": [
+     {
+      "descRaw": "Attacks become special triple strikes; the first strike is worth <@ba.vup>160%</> of ATK and has an <@ba.vup>expanded</> splash area; the latter two strikes are worth <@ba.vup>20%</> of ATK",
+      "name": "As Fierce As Flame",
+      "desc": "Attacks become special triple strikes; the first strike is worth 160% of ATK and has an expanded splash area; the latter two strikes are worth 20% of ATK"
+     },
+     {
+      "descRaw": "Attack Range <@ba.vup>expands</>; each attack strikes 8 times; the first and fifth strikes are worth <@ba.vup>125%</> of ATK, while the other strikes are worth <@ba.vup>10%</> of ATK; attacks target random enemies within Attack Range",
+      "name": "As Strong As Wheat",
+      "desc": "Attack Range expands; each attack strikes 8 times; the first and fifth strikes are worth 125% of ATK, while the other strikes are worth 10% of ATK; attacks target random enemies within Attack Range"
+     }
+    ],
+    "traitBase": {
+     "descRaw": "Attacks deal <@ba.kw>50%</> ATK as <@ba.kw>AOE</> Physical damage to enemies around the target.",
+     "desc": "Attacks deal 50% ATK as AOE Physical damage to enemies around the target."
+    },
+    "talentsBase": [
+     {
+      "descRaw": "Nyamu Yūtenji can <$ba.permanentatk>continuously attack</>; attacks have a 10% chance to inflict 8% <$ba.fragile>Fragile</> on enemies for 2s",
+      "name": "Ambidextrous",
+      "desc": "Nyamu Yūtenji can continuously attack; attacks have a 10% chance to inflict 8% Fragile on enemies for 2s"
+     },
+     {
+      "descRaw": "When deployed, <$ba.fever>Fever</> +3 per second; <$ba.mujica>Ave Mujica</> members gain +9% <@ba.talpu>(+1%)</> ATK",
+      "name": "Do Not Fear Love",
+      "desc": "When deployed, Fever +3 per second; Ave Mujica members gain +9% (+1%) ATK"
+     }
+    ],
+    "modules": [
+     {
+      "name": "A Young Wheat",
+      "traitOverride": {
+       "descRaw": "Attacks deal <@ba.kw>50%</> ATK as <@ba.kw>AOE</> Physical damage to enemies around the target.",
+       "moduleDescRaw": "When there are 3 or more enemies within the splash area, ATK of the current instance of attack increases to <@ba.kw>115%</>",
+       "desc": "Attacks deal 50% ATK as AOE Physical damage to enemies around the target.",
+       "moduleDesc": "When there are 3 or more enemies within the splash area, ATK of the current instance of attack increases to 115%"
+      },
+      "talentChanges": [
+       {
+        "descRaw": "Nyamu Yūtenji can <$ba.permanentatk>continuously attack</>; attacks have a 15% chance to inflict 12% <$ba.fragile>Fragile</> on enemies for 3s",
+        "name": "Ambidextrous",
+        "desc": "Nyamu Yūtenji can continuously attack; attacks have a 15% chance to inflict 12% Fragile on enemies for 3s"
+       }
+      ]
+     }
+    ],
+    "sourceName": "Nyamu Yūtenji",
+    "_h": "bwzviun74e0iy5g3p29j3irkdbm7k23i5oz10iy5g3zvn7k59j6lrkdbm7k2zviun74ep29j3ixf"
+   },
+   "chess_char_2_24_a": {
+    "subProfessionName": "Ambusher",
+    "trait": {
+     "descRaw": "Deals Damage to <@ba.kw>all targets</> within range\n50% chance to dodge Physical and Arts attacks and is less likely to be <@ba.kw>targeted</> by enemies",
+     "desc": "Deals Damage to all targets within range\n50% chance to dodge Physical and Arts attacks and is less likely to be targeted by enemies"
+    },
+    "skill": {
+     "descRaw": "Inflicts <$ba.fear>Fear</> on enemies within Attack Range for 1.5s; deals <@ba.vup>88%</> of ATK as Arts damage to enemies within Attack Range every second; Talent 1's chance to trigger <$ba.sluggish>Slow</> increases to <@ba.vup>2</>x",
+     "name": "Drifting Soul",
+     "desc": "Inflicts Fear on enemies within Attack Range for 1.5s; deals 88% of ATK as Arts damage to enemies within Attack Range every second; Talent 1's chance to trigger Slow increases to 2x"
+    },
+    "talents": [
+     {
+      "descRaw": "Enemies damaged by Umiri Yahata have a 18% chance of being <$ba.sluggish>Slowed</> for 3s",
+      "name": "Professional",
+      "desc": "Enemies damaged by Umiri Yahata have a 18% chance of being Slowed for 3s"
+     },
+     {
+      "descRaw": "<$ba.fever>Fever</> +2 whenever inflicting <$ba.sluggish>Slow</> or <$ba.fear>Fear</>\nWhen deployed, <$ba.mujica>Ave Mujica</> members deal 8% <@ba.talpu>(+5%)</> more damage to <$ba.sluggish>Slowed</> or <$ba.fear>Feared</> enemies",
+      "name": "Do Not Fear Being Afraid",
+      "desc": "Fever +2 whenever inflicting Slow or Fear\nWhen deployed, Ave Mujica members deal 8% (+5%) more damage to Slowed or Feared enemies"
+     }
+    ],
+    "module": {
+     "name": "Extra Training"
+    },
+    "skills": [
+     {
+      "descRaw": "Performs a <@ba.vup>5-strike attack</>, each strike dealing <@ba.vup>65%</> of ATK as Arts damage to ground enemies within Attack Range\n<@ba.rem>When other <$ba.mujica>Ave Mujica</> members activate their skill, releases this skill one more time</>\n<@ba.rem>Can store 2 charges</>",
+      "name": "Shuddering Strings",
+      "desc": "Performs a 5-strike attack, each strike dealing 65% of ATK as Arts damage to ground enemies within Attack Range\nWhen other Ave Mujica members activate their skill, releases this skill one more time\nCan store 2 charges"
+     },
+     {
+      "descRaw": "Inflicts <$ba.fear>Fear</> on enemies within Attack Range for 1.5s; deals <@ba.vup>88%</> of ATK as Arts damage to enemies within Attack Range every second; Talent 1's chance to trigger <$ba.sluggish>Slow</> increases to <@ba.vup>2</>x",
+      "name": "Drifting Soul",
+      "desc": "Inflicts Fear on enemies within Attack Range for 1.5s; deals 88% of ATK as Arts damage to enemies within Attack Range every second; Talent 1's chance to trigger Slow increases to 2x"
+     }
+    ],
+    "sourceName": "Umiri Yahata",
+    "_h": "sn7ghi3npap7f0s0j07ltqe2rmjdl5943npap7yb"
+   },
+   "chess_char_2_24_b": {
+    "subProfessionName": "Ambusher",
+    "trait": {
+     "descRaw": "Deals Damage to <@ba.kw>all targets</> within range\n65% chance to dodge Physical and Arts attacks and is less likely to be <@ba.kw>targeted</> by enemies",
+     "desc": "Deals Damage to all targets within range\n65% chance to dodge Physical and Arts attacks and is less likely to be targeted by enemies"
+    },
+    "skill": {
+     "descRaw": "Inflicts <$ba.fear>Fear</> on enemies within Attack Range for 1.5s; deals <@ba.vup>100%</> of ATK as Arts damage to enemies within Attack Range every second; Talent 1's chance to trigger <$ba.sluggish>Slow</> increases to <@ba.vup>2.2</>x",
+     "name": "Drifting Soul",
+     "desc": "Inflicts Fear on enemies within Attack Range for 1.5s; deals 100% of ATK as Arts damage to enemies within Attack Range every second; Talent 1's chance to trigger Slow increases to 2.2x"
+    },
+    "talents": [
+     {
+      "descRaw": "Enemies damaged by Umiri Yahata have a 30% chance of being <$ba.sluggish>Slowed</> for 3s; when skill is active, Umiri Yahata's Attack Range expands",
+      "name": "Professional",
+      "desc": "Enemies damaged by Umiri Yahata have a 30% chance of being Slowed for 3s; when skill is active, Umiri Yahata's Attack Range expands"
+     },
+     {
+      "descRaw": "<$ba.fever>Fever</> +2 whenever inflicting <$ba.sluggish>Slow</> or <$ba.fear>Fear</>\nWhen deployed, <$ba.mujica>Ave Mujica</> members deal 15% <@ba.talpu>(+5%)</> more damage to <$ba.sluggish>Slowed</> or <$ba.fear>Feared</> enemies",
+      "name": "Do Not Fear Being Afraid",
+      "desc": "Fever +2 whenever inflicting Slow or Fear\nWhen deployed, Ave Mujica members deal 15% (+5%) more damage to Slowed or Feared enemies"
+     }
+    ],
+    "module": {
+     "name": "Extra Training"
+    },
+    "skills": [
+     {
+      "descRaw": "Performs a <@ba.vup>5-strike attack</>, each strike dealing <@ba.vup>70%</> of ATK as Arts damage to ground enemies within Attack Range\n<@ba.rem>When other <$ba.mujica>Ave Mujica</> members activate their skill, releases this skill one more time</>\n<@ba.rem>Can store 2 charges</>",
+      "name": "Shuddering Strings",
+      "desc": "Performs a 5-strike attack, each strike dealing 70% of ATK as Arts damage to ground enemies within Attack Range\nWhen other Ave Mujica members activate their skill, releases this skill one more time\nCan store 2 charges"
+     },
+     {
+      "descRaw": "Inflicts <$ba.fear>Fear</> on enemies within Attack Range for 1.5s; deals <@ba.vup>100%</> of ATK as Arts damage to enemies within Attack Range every second; Talent 1's chance to trigger <$ba.sluggish>Slow</> increases to <@ba.vup>2.2</>x",
+      "name": "Drifting Soul",
+      "desc": "Inflicts Fear on enemies within Attack Range for 1.5s; deals 100% of ATK as Arts damage to enemies within Attack Range every second; Talent 1's chance to trigger Slow increases to 2.2x"
+     }
+    ],
+    "traitBase": {
+     "descRaw": "Deals Damage to <@ba.kw>all targets</> within range\n50% chance to dodge Physical and Arts attacks and is less likely to be <@ba.kw>targeted</> by enemies",
+     "desc": "Deals Damage to all targets within range\n50% chance to dodge Physical and Arts attacks and is less likely to be targeted by enemies"
+    },
+    "talentsBase": [
+     {
+      "descRaw": "Enemies damaged by Umiri Yahata have a 21% chance of being <$ba.sluggish>Slowed</> for 3s; when skill is active, Umiri Yahata's Attack Range expands",
+      "name": "Professional",
+      "desc": "Enemies damaged by Umiri Yahata have a 21% chance of being Slowed for 3s; when skill is active, Umiri Yahata's Attack Range expands"
+     },
+     {
+      "descRaw": "<$ba.fever>Fever</> +2 whenever inflicting <$ba.sluggish>Slow</> or <$ba.fear>Fear</>\nWhen deployed, <$ba.mujica>Ave Mujica</> members deal 15% <@ba.talpu>(+5%)</> more damage to <$ba.sluggish>Slowed</> or <$ba.fear>Feared</> enemies",
+      "name": "Do Not Fear Being Afraid",
+      "desc": "Fever +2 whenever inflicting Slow or Fear\nWhen deployed, Ave Mujica members deal 15% (+5%) more damage to Slowed or Feared enemies"
+     }
+    ],
+    "modules": [
+     {
+      "name": "Extra Training",
+      "traitOverride": {
+       "descRaw": "Deals Damage to <@ba.kw>all targets</> within range\n65% chance to dodge Physical and Arts attacks and is less likely to be <@ba.kw>targeted</> by enemies",
+       "desc": "Deals Damage to all targets within range\n65% chance to dodge Physical and Arts attacks and is less likely to be targeted by enemies"
+      },
+      "talentChanges": [
+       {
+        "descRaw": "Enemies damaged by Umiri Yahata have a 30% chance of being <$ba.sluggish>Slowed</> for 3s; when skill is active, Umiri Yahata's Attack Range expands",
+        "name": "Professional",
+        "desc": "Enemies damaged by Umiri Yahata have a 30% chance of being Slowed for 3s; when skill is active, Umiri Yahata's Attack Range expands"
+       }
+      ]
+     }
+    ],
+    "sourceName": "Umiri Yahata",
+    "_h": "sn0gemampa8m48s0ywz3tq7mrmo3l5kaampa8m7ghis2s0bmz3tq7mrm0gem48s0ywyb"
    },
    "chess_char_4_27_a": {
     "subProfessionName": "Strategist",
@@ -1087,6 +1684,52 @@
     "eventTypeDesc": "continuously stacking",
     "_h": "z4z4mz"
    },
+   "garrison_x_bf_char_4182_oblvns_01": {
+    "descRaw": "<In battle> When Skill is turned on, the number of activated [Arcane] [Ave Mujica] layers will be increased by +6",
+    "desc": "<In battle> When Skill is turned on, the number of activated [Arcane] [Ave Mujica] layers will be increased by +6",
+    "eventTypeDesc": "continuously stacking",
+    "forgeText": "Khi kích hoạt kỹ năng, +6 Tầng cho Liên minh [Arcane], [Ave Mujica] đang hoạt động",
+    "_h": "hvhvmzuh"
+   },
+   "garrison_x_bf_char_4183_mortis_01": {
+    "descRaw": "<During battle> Every time 4 units are knocked down, the number of activated [Ave Mujica] layers increases by 2.",
+    "desc": "<During battle> Every time 4 units are knocked down, the number of activated [Ave Mujica] layers increases by 2.",
+    "eventTypeDesc": "continuously stacking",
+    "_h": "qvqvmz"
+   },
+   "garrison_x_bf_char_4184_dolris_01": {
+    "descRaw": "<During battle> When Skill is turned on, the activated [Ave Mujica] [Dexterity] layer +2",
+    "desc": "<During battle> When Skill is turned on, the activated [Ave Mujica] [Dexterity] layer +2",
+    "eventTypeDesc": "continuously stacking",
+    "forgeText": "Khi kích hoạt kỹ năng, +2 Tầng cho Liên minh [Ave Mujica], [dexterity] đang hoạt động",
+    "_h": "8f8fmz25"
+   },
+   "garrison_x_bf_char_4185_amoris_01": {
+    "descRaw": "<During battle> Every time an enemy is knocked down, this OperatorATK +8%",
+    "desc": "<During battle> Every time an enemy is knocked down, this OperatorATK +8%",
+    "eventTypeDesc": "combat ability",
+    "_h": "gygy3p"
+   },
+   "garrison_x_bf_char_4185_amoris_02": {
+    "descRaw": "<During battle> Every time a unit is knocked down, the activated [Ave Mujica] [Unyielding] stack +1",
+    "desc": "<During battle> Every time a unit is knocked down, the activated [Ave Mujica] [Unyielding] stack +1",
+    "eventTypeDesc": "continuously stacking",
+    "forgeText": "Khi tiêu diệt địch bằng kỹ năng, +1 Tầng cho Liên minh [Ave Mujica], [Unyielding] đang hoạt động",
+    "_h": "3131mzhz"
+   },
+   "garrison_x_bf_char_4186_tmoris_01": {
+    "descRaw": "<During battle>For every 1500 points of life lost, this OperatorDEF+8%",
+    "desc": "<During battle>For every 1500 points of life lost, this OperatorDEF+8%",
+    "eventTypeDesc": "combat ability",
+    "_h": "e1e13p"
+   },
+   "garrison_x_bf_char_4186_tmoris_02": {
+    "descRaw": "<In battle> For every 1500 points of life lost, the activated [Ave Mujica] [Swift] layer +1 Mujica], [quick] đang hoạt động",
+    "desc": "<In battle> For every 1500 points of life lost, the activated [Ave Mujica] [Swift] layer +1 Mujica], [quick] đang hoạt động",
+    "eventTypeDesc": "continuously stacking",
+    "forgeText": "Khi vào trận, mỗi 1500 HP đã mất, +1 Tầng cho Liên minh [Ave Mujica], [Quick] đang hoạt động",
+    "_h": "yyyymzlw"
+   },
    "garrison_x_bf_char_4199_makiri_01": {
     "descRaw": "<When the rest phase ends> Increase the number of activated [Higashi] [Swift] layers by 3",
     "desc": "<When the rest phase ends> Increase the number of activated [Higashi] [Swift] layers by 3",
@@ -1128,10 +1771,10 @@
     "_h": "9w9w3pjt"
    },
    "garrison_x_bf_char_475_akafyu_01": {
-    "descRaw": "<During battle>For every 200 points of life lost, this OperatorASPD+10",
-    "desc": "<During battle>For every 200 points of life lost, this OperatorASPD+10",
+    "descRaw": "<During battle>For every 200 points of life lost, this OperatorATK+5%, ASPD+10",
+    "desc": "<During battle>For every 200 points of life lost, this OperatorATK+5%, ASPD+10",
     "eventTypeDesc": "combat ability",
-    "_h": "vmvm3p"
+    "_h": "p3p33p"
    },
    "garrison_x_bf_char_478_kirara_01": {
     "descRaw": "<During battle> For every 500 points of life lost, the number of activated [Higashi] [Swift] layers will be increased by +5",
