@@ -670,6 +670,34 @@ class Stats {
 const dictMap = (d, untranslated = (zh, t) => hasCjk(t)) => new Map(Object.entries(d || {}).filter(([k, v]) => !k.startsWith('_') && typeof v === 'string' && v && !untranslated(k, v)));
 
 /**
+ * Deterministic cleanup of dictionary-mode Vietnamese output (no machine translation involved):
+ * the community dictionary sometimes keeps a Chinese term name inside a rich-text tag
+ * (`<$ba.stun>晕眩</>`), in the tag-stripped twin (`desc`, where the same word stands bare), or as a
+ * garbled fragment. Term names come from this run's own translated `terms` overlay
+ * (晕眩 → Choáng, 屏障 → Màn Chắn…); the fragments are the observed garbles and their correct forms
+ * from the same dictionary. Anything still Han afterwards is counted in the report, never hidden.
+ * @param {string} text
+ * @param {{ termNameById?: Record<string,string>, termNameByZh?: Record<string,string> }} terms
+ */
+export function sanitizeViText(text, { termNameById = {}, termNameByZh = {}, bondNameByZh = {} } = {}) {
+  if (typeof text !== 'string' || !hasCjk(text)) return text;
+  let out = text.replace(/<\$([a-z0-9._]+)>([^<]*)<\/>/g, (m, tag, inner) =>
+    (termNameById[tag] && hasCjk(inner) ? `<$${tag}>${termNameById[tag]}</>` : m));
+  // Bracketed bond names ([不屈] / 【迅捷】): authored Forge lines picked up through the UI fallback
+  // carry the Chinese bond name; swap in this run's Vietnamese bond name.
+  out = out.replace(/[\[【]([^\]】]+)[\]】]/g, (m, n) => (bondNameByZh[n] ? `[${bondNameByZh[n]}]` : m));
+  for (const zh of Object.keys(termNameByZh).sort((a, b) => b.length - a.length)) {
+    if (out.includes(zh)) out = out.split(zh).join(termNameByZh[zh]);
+  }
+  for (const [bad, good] of [
+    ['Dự B备', 'Dự bị'],
+    ['Thủ L领', 'Thủ Lĩnh'],
+    ['若攻击目标处于', 'nếu mục tiêu đang ở trong'],
+  ]) out = out.split(bad).join(good);
+  return out;
+}
+
+/**
  * Build the overlay. Exported for tests (they pass in-memory tables).
  * @param {{ zh: object[], en: object[], data: Record<string, any>, fallback?: { remake?: object, pr70?: object, ui?: object }, corrections?: object, source?: object }} input
  *   zh / en: the picked sub-trees of TABLES, in order; corrections: { zh: en } tried before the official texts
@@ -711,11 +739,32 @@ export function buildOverlay({ zh, en, data, fallback = {}, corrections = {}, so
     }
     if (Object.keys(out).length) files[file] = out;
   }
+  // (fork) dictionary-mode vi: sweep leftover Chinese term names/fragments out of the built overlay
+  // with this run's own term translations; the residual count rides along in the report.
+  let hanResidual = 0;
+  if (lang === 'vi') {
+    const termNameById = {};
+    for (const [id, t] of Object.entries(files.terms || {})) if (t?.name && !hasCjk(t.name)) termNameById[id] = t.name;
+    const termNameByZh = {};
+    for (const [id, t] of Object.entries(data.terms || {})) if (t?.name && termNameById[id]) termNameByZh[t.name] = termNameById[id];
+    const bondNameByZh = {};
+    for (const [id, b] of Object.entries(data.bonds || {})) {
+      const viName = files.bonds?.[id]?.name;
+      if (b?.name && viName && !hasCjk(viName)) bondNameByZh[b.name] = viName;
+    }
+    const sweep = (v) => {
+      if (typeof v === 'string') { const o = sanitizeViText(v, { termNameById, termNameByZh, bondNameByZh }); if (hasCjk(o)) hanResidual++; return o; }
+      if (Array.isArray(v)) return v.map(sweep);
+      if (v && typeof v === 'object') return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, sweep(x)]));
+      return v;
+    };
+    for (const file of Object.keys(files)) files[file] = sweep(files[file]);
+  }
   const names = {};
   const nameConflicts = [];
   for (const zhName of [...nameVotes.keys()].sort()) {
     const votes = nameVotes.get(zhName).sort((a, b) => a.prio - b.prio || (a.en < b.en ? -1 : a.en > b.en ? 1 : 0));
-    names[zhName] = votes[0].en;
+    names[zhName] = lang === 'vi' ? sanitizeViText(votes[0].en) : votes[0].en;
     const distinct = [...new Set(votes.map((v) => v.en))];
     if (distinct.length > 1) nameConflicts.push(`${zhName} → ${distinct.join(' | ')}`);
   }
@@ -743,7 +792,7 @@ export function buildOverlay({ zh, en, data, fallback = {}, corrections = {}, so
   };
   const missing = [...stats.missing].sort((a, b) => (a[1].kind < b[1].kind ? -1 : a[1].kind > b[1].kind ? 1 : a[0] < b[0] ? -1 : 1))
     .map(([text, m]) => ({ kind: m.kind, n: m.n, text }));
-  return { overlay, report: { coverage, totals: overlay.meta.totals, pairs: index.pairs, nameConflicts, untranslated: samples, missing } };
+  return { overlay, report: { coverage, totals: overlay.meta.totals, pairs: index.pairs, nameConflicts, untranslated: samples, missing, hanResidual: lang === 'vi' ? hanResidual : 0 } };
 }
 
 async function main() {
@@ -825,6 +874,7 @@ async function main() {
     log(`    ${kind.padEnd(10)} ${String(c.translated).padStart(5)} / ${String(c.texts).padEnd(5)} ${String(c.pct).padStart(5)} %   official ${c.exact + c.template + c.composite} (exact ${c.exact} · template ${c.template} · composite ${c.composite})${fb ? ` · ${fb}` : ''}${c.notes ? ` · notes skipped ${c.notes}` : ''}`);
   }
   log(`  total ${report.totals.translated} / ${report.totals.texts} (${report.totals.pct} %), official ${report.totals.official}; ${Object.keys(overlay.names).length} names (${report.nameConflicts.length} with several ${opts.lang} forms)`);
+  if (report.hanResidual) console.error(`build-i18n: ${report.hanResidual} string(s) still contain Han characters after sanitizing (see report)`);
   if (opts.check) {
     const cur = existsSync(opts.out) ? await readFile(opts.out, 'utf8') : '';
     if (cur !== text) { console.error(`build-i18n --check: ${relative(ROOT, opts.out)} is out of date (run node tools/build-i18n.mjs)`); process.exit(1); }

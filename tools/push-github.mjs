@@ -351,12 +351,12 @@ async function main() {
     }
     if (!url && existingUrl && parseHttpsUrl(existingUrl)) {
       const kept = existingUrl.replace(/\/+$/, '');
-      const typed = await ask(`Dùng remote "${remote}" hiện tại ${maskUrl(kept)}? Enter = dùng, hoặc nhập URL HTTPS khác để ghi đè: `);
+      const typed = await ask(`Dùng remote "${remote}" hiện tại ${maskUrl(kept)}? Enter = dùng, hoặc nhập/dán (Ctrl+V, chuột phải) URL HTTPS khác để ghi đè: `);
       url = typed ? parseHttpsUrl(typed) : kept;
       if (!url) { say('LỖI: URL mới không hợp lệ (cần https:// và không chứa user:password@).'); return 2; }
     }
     if (!url) {
-      const typed = await ask(`Nhập URL HTTPS của repo GitHub (ví dụ https://github.com/<owner>/<repo>.git): `);
+      const typed = await ask(`Nhập/dán (Ctrl+V hoặc chuột phải) URL HTTPS của repo GitHub, kiểm tra lại rồi Enter (ví dụ https://github.com/<owner>/<repo>.git): `);
       url = parseHttpsUrl(typed || opts.url || process.env.PUSH_GITHUB_URL);
       if (!url) { say('LỖI: chưa có URL HTTPS hợp lệ. Chạy lại với --url https://github.com/<owner>/<repo>.git'); return 2; }
     }

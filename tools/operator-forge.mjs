@@ -23,6 +23,8 @@ import { compileGarrisonBlocks } from '../shared/attribute-blocks.js';
 import {
   applyShippedMemberships, resolveShippedPair, stripShippedMemberships,
 } from '../shared/shipped-forge-overlay.js';
+import { RETIRED_PRESET_CHESS_IDS } from '../shared/forge-preset-ids.js';
+import { validateCustomOperators } from '../shared/forge-overlay-validate.js';
 import {
   loadGamedata, loadResearch, buildChess, buildTokens, phaseIdx,
   operatorAttackAnims, operatorBeginAnims,
@@ -264,22 +266,67 @@ export function moduleOptions(charId, { uniequip = {}, battleEquip = {} } = {}) 
   return out.sort((a, b) => String(a.type).localeCompare(String(b.type), 'en', { numeric: true }));
 }
 
-/** Allocate a fresh `_a`/`_b` pair without colliding with pool, hidden or DIY ids. */
-export function allocateChessIds(tier, chess = {}) {
-  let nn = 0;
-  for (const id of Object.keys(chess)) {
-    const m = /^chess_char_(\d+)_(\d+)_[ab]$/.exec(id);
+/**
+ * Allocate a fresh `_a`/`_b` pair without colliding with pool, hidden or DIY ids. Never reuses a
+ * retired preset id (RETIRED_PRESET_CHESS_IDS), an id reserved by the custom overlay, or a suffix at
+ * or below the persisted high-water mark — a deleted/tier-edited operator's id stays retired, so the
+ * Loadout preset filter and stored v1 loadouts can never point at a different live operator.
+ * @param {number|string} tier @param {object} [chess] current chess table
+ * @param {{reservedIds?: Iterable<string>, highWater?: object}} [opts]
+ */
+export function allocateChessIds(tier, chess = {}, opts = {}) {
+  const reserved = new Set([...(opts.reservedIds || []), ...RETIRED_PRESET_CHESS_IDS]);
+  const hw = opts.highWater && typeof opts.highWater === 'object' ? opts.highWater : {};
+  let nn = Math.max(0, Number(hw.byTier?.[tier]) || 0);
+  const scan = (id) => {
+    const m = /^chess_char_(\d+)_(\d+)_[ab]$/.exec(id || '');
     if (m && Number(m[1]) === Number(tier)) nn = Math.max(nn, Number(m[2]));
+  };
+  for (const id of Object.keys(chess)) scan(id);
+  for (const id of reserved) scan(id);
+  let identifier = Math.max(0, Number(hw.identifier) || 0);
+  let sortId = Math.max(0, Number(hw.shopSortId) || 0);
+  for (const rec of Object.values(chess)) {
+    identifier = Math.max(identifier, num(rec.identifier, 0));
+    sortId = Math.max(sortId, num(rec.shopSortId, 0));
   }
-  let identifier = 0;
-  for (const rec of Object.values(chess)) identifier = Math.max(identifier, num(rec.identifier, 0));
-  let sortId = 0;
-  for (const rec of Object.values(chess)) sortId = Math.max(sortId, num(rec.shopSortId, 0));
-  const pad = String(nn + 1).padStart(2, '0');
+  let baseId, goldenId;
+  do {
+    nn += 1;
+    const pad = String(nn).padStart(2, '0');
+    baseId = `chess_char_${tier}_${pad}_a`; goldenId = `chess_char_${tier}_${pad}_b`;
+  } while (reserved.has(baseId) || reserved.has(goldenId) || chess[baseId] || chess[goldenId]);
   return {
-    baseId: `chess_char_${tier}_${pad}_a`, goldenId: `chess_char_${tier}_${pad}_b`,
+    baseId, goldenId,
     identifier: identifier + 1, goldenIdentifier: identifier + 2, shopSortId: sortId + 1,
   };
+}
+
+/** Monotonically raise custom.chessIdHighWater over the given records; never decreases (delete-safe). */
+export function bumpChessIdHighWater(custom, records = []) {
+  const hw = (custom.chessIdHighWater && typeof custom.chessIdHighWater === 'object') ? custom.chessIdHighWater : {};
+  hw.byTier = hw.byTier && typeof hw.byTier === 'object' ? hw.byTier : {};
+  for (const rec of records) {
+    const m = /^chess_char_(\d+)_(\d+)_[ab]$/.exec(rec?.chessId || '');
+    if (m) hw.byTier[m[1]] = Math.max(Number(hw.byTier[m[1]]) || 0, Number(m[2]));
+    hw.identifier = Math.max(Number(hw.identifier) || 0, num(rec?.identifier, 0));
+    hw.shopSortId = Math.max(Number(hw.shopSortId) || 0, num(rec?.shopSortId, 0));
+  }
+  custom.chessIdHighWater = hw;
+  return hw;
+}
+
+/** Ids the allocator must never hand out again: every id the custom overlay or its history mentions. */
+export function reservedCustomChessIds(custom) {
+  const ids = new Set();
+  if (!custom || typeof custom !== 'object') return ids;
+  for (const id of Object.keys(custom.chess || {})) ids.add(id);
+  for (const e of Object.values(custom.entries || {})) { if (e?.baseId) ids.add(e.baseId); if (e?.goldenId) ids.add(e.goldenId); }
+  for (const id of Object.keys(custom.shippedReplacements || {})) ids.add(id);
+  for (const up of Object.values(custom.shippedReplacements || {})) {
+    for (const id of Object.keys(up?.replacement?.chess || {})) ids.add(id);
+  }
+  return ids;
 }
 
 /** Which existing bond ids could plausibly belong to this operator? (Wiki faction hints + official nation/team.) */
@@ -299,11 +346,18 @@ export async function buildOperatorRecords({
   query: _query, charId, tier, bonds = [], garrisons = [], defaultSkillIndex = null, moduleId = null,
   wiki = null, charTableOverride = null, tablesOverride = null, garrisonRecords = {},
 }) {
-  const [tables, chessNow, bondsNow, garrisonsNow, assets07] = await Promise.all([
+  const [tables, chessNow, bondsNow, garrisonsNow, assets07, customNow, customBondsNow] = await Promise.all([
     loadTables(), readJson(join(DATA_DIR, 'chess.json'), {}),
     readJson(join(DATA_DIR, 'bonds.json'), {}), readJson(join(DATA_DIR, 'garrisons.json'), {}),
     loadResearch('07-assets.json'),
+    readJson(join(DATA_DIR, 'custom-operators.json'), {}),
+    readJson(join(DATA_DIR, 'custom-bonds.json'), {}),
   ]);
+  // Bond Forge bonds are offered by /meta from the overlays before they reach bonds.json at a rebuild;
+  // a picked bond must survive into the record, and an unknown one must fail loudly, not be dropped.
+  const bondTable = { ...(customBondsNow?.bonds || {}), ...(customNow?.bonds || {}), ...bondsNow };
+  for (const [id, rec] of Object.entries(bondTable)) if (!rec.bondId) rec.bondId = id;
+  const garrisonTable = { ...(customNow?.garrisonRecords || {}), ...garrisonsNow };
   // Authored garrison records are not in data/garrisons.json until Apply; let the generated pair reference them now.
   const garrisonsForBuild = { ...garrisonsNow, ...garrisonRecords };
   // The translation pass rebuilds the same pair with official EN tables; everything else stays the CN data.
@@ -312,14 +366,20 @@ export async function buildOperatorRecords({
   const char = charTableOverride || charTable[charId];
   if (!char) throw new Error(`char ${charId} not found in character_table`);
   char.__charId = charId; // private hint for chooseSkillIndex
-  const ids = allocateChessIds(tier, chessNow);
+  const ids = allocateChessIds(tier, chessNow, {
+    reservedIds: reservedCustomChessIds(customNow), highWater: customNow?.chessIdHighWater,
+  });
   const e1 = char.phases?.[1] || char.phases?.[char.phases.length - 1] || {};
   const e2 = char.phases?.[2] || e1;
   const mods = moduleOptions(charId, { uniequip, battleEquip });
   const pickedMod = moduleId === 'none' ? null : mods.find((m) => m.id === moduleId) || mods[0] || null;
   const sIdx = chooseSkillIndex(char, ac, defaultSkillIndex, { phase: 1, level: e1.maxLevel || 1 });
-  const bondIds = uniq(bonds).filter((b) => bondsNow[b]);
-  const garrisonIds = uniq(garrisons).filter((g) => garrisonsForBuild[g]);
+  const unknownBonds = uniq(bonds).filter((b) => !bondTable[b]);
+  if (unknownBonds.length) throw new Error(`unknown bond id(s): ${unknownBonds.join(', ')}`);
+  const bondIds = uniq(bonds);
+  const unknownGarrisons = uniq(garrisons).filter((g) => !garrisonsForBuild[g] && !garrisonTable[g]);
+  if (unknownGarrisons.length) throw new Error(`unknown garrison id(s): ${unknownGarrisons.join(', ')}`);
+  const garrisonIds = uniq(garrisons).filter((g) => garrisonsForBuild[g] || garrisonTable[g]);
   const normalStatus = { evolvePhase: 1, charLevel: e1.maxLevel || 1, skillLevel: 7, equipLevel: 0 };
   const goldenStatus = { evolvePhase: 2, charLevel: e2.maxLevel || normalStatus.charLevel, skillLevel: 10, equipLevel: pickedMod?.maxLevel || 0 };
 
@@ -534,8 +594,9 @@ export async function buildTranslations(built, { log = () => {} } = {}) {
 export async function buildAuthoredTranslations(records = {}, { log = () => {}, root = ROOT } = {}) {
   const authored = Object.values(records).filter((r) => typeof r?.desc === 'string' && HAN.test(r.desc));
   const strings = [...new Set(authored.map((r) => r.desc))];
+  const zhToVi = await loadZhToViBondNames(root);
   const authoredVi = Object.fromEntries(authored.filter((r) => typeof r.forgeText === 'string' && r.forgeText.trim())
-    .map((r) => [r.desc, r.forgeText.trim()]));
+    .map((r) => [r.desc, localizeAuthoredBondNames(r.forgeText.trim(), zhToVi)]));
   const dicts = await loadDictionaries({ root });
   const machine = {};
   for (const lang of FORGE_LANGS) {
@@ -574,6 +635,10 @@ export async function regenerateForgeI18n({ root = ROOT, log = () => {} } = {}) 
   const custom = await readJson(customPath, {});
   customI18n.dataOverlays ||= {};
   for (const lang of FORGE_LANGS) customI18n[lang] ||= {};
+  // Stale dictionary entries (their authored record was edited away) keep polluted flat-pack values
+  // alive through the merge below; sanitize the whole vi dictionary, not only live records.
+  const zhToViBondNames = await loadZhToViBondNames(root);
+  for (const k of Object.keys(customI18n.vi)) customI18n.vi[k] = localizeAuthoredBondNames(customI18n.vi[k], zhToViBondNames);
 
   const authored = Object.values(custom.garrisonRecords || {})
     .filter((r) => typeof r?.desc === 'string' && HAN.test(r.desc));
@@ -591,7 +656,7 @@ export async function regenerateForgeI18n({ root = ROOT, log = () => {} } = {}) 
       const strings = [...new Set(records.map((r) => r.desc))];
       const todo = strings.filter((s) => !dict[s]);
       if (lang === 'vi') {
-        for (const r of records) if (typeof r.forgeText === 'string' && r.forgeText.trim()) dict[r.desc] = r.forgeText.trim();
+        for (const r of records) if (typeof r.forgeText === 'string' && r.forgeText.trim()) dict[r.desc] = localizeAuthoredBondNames(r.forgeText.trim(), zhToViBondNames);
       } else if (todo.length) {
         Object.assign(dict, await translateStrings(todo, lang, { dict, log }));
         translated += Object.keys(dict).filter((s) => todo.includes(s)).length;
@@ -1067,12 +1132,46 @@ export function normalizeGarrisonSpec(options = {}) {
   };
 }
 
+/**
+ * Replace bracketed Chinese bond names in an authored Vietnamese line with their Vietnamese names.
+ * Legacy forgeText embeds the /meta (Chinese) name because the compiler used a.name; the vi overlay
+ * shows forgeText verbatim, so the swap happens here at translation-build time. descCanonical and
+ * the stored forgeText are untouched (canonical/machine fields, not display surface).
+ * @param {string} text @param {Record<string,string>} zhToVi Chinese bond name → Vietnamese bond name
+ */
+export function localizeAuthoredBondNames(text, zhToVi = {}) {
+  if (typeof text !== 'string') return text;
+  return text.replace(/\[([^\]]+)\]/g, (m, n) => (zhToVi[n] ? `[${zhToVi[n]}]` : m));
+}
+
+/** { bondId: Vietnamese bond name } from the shipped vi data overlay (data/i18n/vi.json). */
+export async function loadViBondNames(root = ROOT) {
+  const vi = await readJson(join(root, 'data', 'i18n', 'vi.json'), {});
+  const out = {};
+  for (const [id, r] of Object.entries(vi?.files?.bonds || {})) if (r?.name) out[id] = r.name;
+  return out;
+}
+
+/** { Chinese bond name: Vietnamese bond name } for shipped bonds (Bond Forge names pass through). */
+export async function loadZhToViBondNames(root = ROOT) {
+  const [bonds, viNames] = await Promise.all([
+    readJson(join(root, 'data', 'bonds.json'), {}), loadViBondNames(root),
+  ]);
+  const map = {};
+  for (const b of Object.values(bonds)) {
+    const vi = b?.bondId && viNames[b.bondId];
+    if (vi && b.name && HAN.test(b.name) && !HAN.test(vi)) map[b.name] = vi;
+  }
+  return map;
+}
+
 /** Compile the optional authored attributes before the chess pair is built, so the pair can reference the new records. */
-export function prepareAuthoredGarrisons(options = {}, { alliances = [], charId = '', garrisonsNow = {} } = {}) {
+export function prepareAuthoredGarrisons(options = {}, { alliances = [], charId = '', garrisonsNow = {}, viBondNames = {} } = {}) {
   const spec = normalizeGarrisonSpec(options);
   const empty = { effects: [], records: {}, garrisonIds: [], options: { ...spec, dsl: [] } };
   const allyList = (Array.isArray(alliances) ? alliances : []).map((b) => ({
-    id: b?.bondId || b?.id, name: b?.name || b?.effectName || b?.bondId, type: b?.bondType || null,
+    id: b?.bondId || b?.id, name: b?.name || b?.effectName || b?.bondId,
+    nameVi: b?.nameVi || viBondNames[b?.bondId || b?.id] || null, type: b?.bondType || null,
     core: !!b?.isCore, desc: b?.desc || b?.effectDesc || null,
   })).filter((b) => b.id);
   // Structured blocks first; the legacy text compiler remains only as the migration fallback for
@@ -1155,6 +1254,51 @@ function entryFromBuilt(built, assetInfo) {
   };
 }
 
+/** Restore every backed-up file (and delete files that did not exist before) after a failed write. */
+async function restoreForgeBackup(files, old, backup) {
+  for (const [k, fp] of Object.entries(files)) {
+    const bak = join(backup, `${k}.json`);
+    try {
+      if (old[k] !== null && existsSync(bak)) await writeFile(fp, await readFile(bak));
+      else if (old[k] === null) await rm(fp, { force: true });
+    } catch { /* best effort: the original error is what the caller reports */ }
+  }
+}
+
+/**
+ * Write all files (custom overlay first — it is the rebuild source of truth), then read back and
+ * verify; any failure restores the backup taken before the mutation and rethrows.
+ * @param {object} files key → path @param {object} next key → value @param {object} old pre-write values
+ * @param {string} backup backup dir @param {(saved:object)=>void} verify throws on inconsistency
+ */
+async function writeForgeFilesVerified(files, next, old, backup, verify) {
+  const order = ['custom', 'customI18n', 'chess', 'tokens', 'bonds', 'garrisons', 'assets'];
+  const keys = [...order.filter((k) => files[k]), ...Object.keys(files).filter((k) => !order.includes(k))];
+  const indented = new Set(['custom', 'assets', 'customI18n', ...FORGE_LANGS.map((lang) => `dataOverlay${langKey(lang)}`)]);
+  try {
+    for (const k of keys) {
+      if (next[k] == null) continue;
+      await writeJson(files[k], next[k], indented.has(k) ? 1 : 0);
+    }
+    const saved = {};
+    for (const k of ['custom', 'chess']) if (files[k]) saved[k] = await readJson(files[k], null);
+    verify?.(saved);
+  } catch (e) {
+    await restoreForgeBackup(files, old, backup);
+    throw e;
+  }
+}
+
+/** Refuse a prepared pair whose allocated ids now belong to a different operator (stale preview). */
+function assertBuiltIdsFree(built, chessNow, charId = built.charId) {
+  for (const id of [built.ids?.baseId, built.ids?.goldenId]) {
+    const cur = chessNow?.[id];
+    if (cur && cur.charId !== charId) {
+      throw Object.assign(new Error(`chess id ${id} now belongs to ${cur.charId}; preview is stale — run preview again`), { status: 409 });
+    }
+  }
+}
+
 /** Write every touched file atomically, after backing up the previous versions. */
 export async function applyPrepared(built, assetInfo, { log = () => {}, translations = null, root = ROOT } = {}) {
   // `root` is fixture-safe: every file the forge writes, including both language overlays, stays under one tree.
@@ -1179,6 +1323,8 @@ export async function applyPrepared(built, assetInfo, { log = () => {}, translat
   };
   const readAll = async () => Object.fromEntries(await Promise.all(Object.entries(files).map(async ([k, p]) => [k, await readJson(p, null)])));
   const old = await readAll();
+  assertBuiltIdsFree(built, old.chess || {});
+  assertBuiltIdsFree(built, old.custom?.chess || {});
   await mkdir(backup, { recursive: true });
   for (const [k, p] of Object.entries(files)) if (old[k] !== null && existsSync(p)) {
     const buf = await readFile(p);
@@ -1220,6 +1366,11 @@ export async function applyPrepared(built, assetInfo, { log = () => {}, translat
   }
   custom.entries[built.charId] = entryFromBuilt(built, assetInfo);
   if (!custom.operators.includes(built.charId)) custom.operators.push(built.charId);
+  bumpChessIdHighWater(custom, [...Object.values(custom.chess || {}), ...Object.values(built.records)]);
+  const overlayErrors = overlayErrorsFor(custom, built.charId);
+  if (overlayErrors.length) {
+    throw Object.assign(new Error(`custom-operators overlay inconsistent, nothing written: ${overlayErrors.join('; ')}`), { status: 422 });
+  }
 
   const next = {
     chess: mergeJson(old.chess || {}, built.records),
@@ -1255,11 +1406,12 @@ export async function applyPrepared(built, assetInfo, { log = () => {}, translat
   next.research03 = r03;
   next.research07 = r07;
 
-  const indented = new Set(['custom', 'assets', 'customI18n', ...FORGE_LANGS.map((lang) => `dataOverlay${langKey(lang)}`)]);
-  for (const [k, fp] of Object.entries(files)) {
-    if (next[k] == null) continue;
-    await writeJson(fp, next[k], indented.has(k) ? 1 : 0);
-  }
+  await writeForgeFilesVerified(files, next, old, backup, (saved) => {
+    const errs = overlayErrorsFor(saved.custom, built.charId);
+    const base = saved.chess?.[built.ids.baseId], golden = saved.chess?.[built.ids.goldenId];
+    if (!base || !golden) errs.push(`${built.charId}: pair missing from chess.json after write`);
+    if (errs.length) throw new Error(`forge write verification failed, rolled back: ${errs.join('; ')}`);
+  });
   log(`[forge] wrote ${Object.keys(files).length} files; backup: ${backup}`);
   return {
     backup, baseId: built.ids.baseId, goldenId: built.ids.goldenId,
@@ -1432,6 +1584,8 @@ function dropMemberships(data, removedChess) {
 
 /** Remove one operator's footprint from both overlays and shipped data, leaving the new pair to be merged in. */
 function removeOperatorFootprint(next, { charId, entry, removedChess, removedTokens, removedGarrisons = new Set() }) {
+  // Seed/raise the high-water mark before deleting records, so their ids are never reallocated.
+  bumpChessIdHighWater(next.custom, Object.values(next.custom.chess || {}));
   delete next.custom.entries[charId];
   next.custom.operators = (next.custom.operators || []).filter((id) => id !== charId);
   for (const id of removedChess) delete next.custom.chess[id];
@@ -1492,11 +1646,15 @@ async function readAndBackupForgeFiles(files, root) {
   return { old, next, backup };
 }
 
-async function writeForgeFiles(files, next) {
-  const indented = new Set(['custom', 'assets', 'customI18n', ...FORGE_LANGS.map((lang) => `dataOverlay${langKey(lang)}`)]);
-  for (const [k, fp] of Object.entries(files)) if (next[k] != null) {
-    await writeJson(fp, next[k], indented.has(k) ? 1 : 0);
-  }
+/** Overlay errors concerning one operator; pre-existing drift elsewhere surfaces at build time. */
+const overlayErrorsFor = (custom, charId) =>
+  validateCustomOperators(custom).filter((e) => !charId || e.includes(charId));
+
+async function writeForgeFiles(files, next, old, backup, scopeCharId = null) {
+  await writeForgeFilesVerified(files, next, old, backup, (saved) => {
+    const errs = overlayErrorsFor(saved.custom, scopeCharId);
+    if (errs.length) throw new Error(`forge write verification failed, rolled back: ${errs.join('; ')}`);
+  });
 }
 
 /** Merge the freshly prepared pair back into an already-cleaned tree (used by an edit, never by a fresh apply). */
@@ -1522,6 +1680,7 @@ function mergeNewOperator(next, built, assetInfo, translations) {
   }
   custom.entries[built.charId] = entryFromBuilt(built, assetInfo);
   if (!custom.operators.includes(built.charId)) custom.operators.push(built.charId);
+  bumpChessIdHighWater(custom, [...Object.values(custom.chess || {}), ...Object.values(built.records)]);
 
   next.chess = mergeJson(next.chess || {}, built.records);
   next.tokens = mergeJson(next.tokens || {}, built.tokens);
@@ -1571,7 +1730,7 @@ export async function deleteOperator(selector, { log = () => {}, root = ROOT } =
   const deletedFiles = await deleteUnreferencedAssets(removedRefs, next.assets, join(root, 'public', 'assets'), log);
   await finalizeManifest(next.assets, join(root, 'public', 'assets'));
   for (const lang of FORGE_LANGS) next[`dataOverlay${langKey(lang)}`] = mergeForgeDataOverlays(next.customI18n, lang, old[`dataOverlay${langKey(lang)}`]);
-  await writeForgeFiles(files, next);
+  await writeForgeFiles(files, next, old, backup, charId);
   log(`[forge] deleted ${charId}: ${removedChess.size} chess, ${removedTokens.size} tokens, ${deletedFiles.length} asset files; backup: ${backup}`);
   return {
     backup, charId, name: entry.name || charId, removedChess: [...removedChess],
@@ -1595,10 +1754,14 @@ export async function updateOperator(selector, prepared, { log = () => {}, root 
   const { old, next, backup } = await readAndBackupForgeFiles(files, root);
   const removedRefs = operatorAssetRefs(old.assets, charId);
   removeOperatorFootprint(next, { charId, entry, removedChess, removedTokens, removedGarrisons });
+  assertBuiltIdsFree(built, next.chess || {});
+  assertBuiltIdsFree(built, next.custom?.chess || {});
   mergeNewOperator(next, built, assetInfo, translations);
+  const overlayErrors = overlayErrorsFor(next.custom, charId);
+  if (overlayErrors.length) throw Object.assign(new Error(`custom-operators overlay inconsistent, nothing written: ${overlayErrors.join('; ')}`), { status: 422 });
   const deletedFiles = await deleteUnreferencedAssets(removedRefs, next.assets, join(root, 'public', 'assets'), log);
   await finalizeManifest(next.assets, join(root, 'public', 'assets'));
-  await writeForgeFiles(files, next);
+  await writeForgeFiles(files, next, old, backup, charId);
   const result = {
     backup, charId, name: custom.entries[charId]?.name || built.records[built.ids.baseId].name,
     baseId: built.ids.baseId, goldenId: built.ids.goldenId, tier: built.tier,
@@ -1687,6 +1850,7 @@ export async function prepareShippedEdit(options = {}, { root = ROOT } = {}) {
   const authored = prepareAuthoredGarrisons({ ...options, garrisonSpec: spec }, {
     alliances: [...Object.values(bonds), ...Object.values(custom.bonds || {})],
     charId: base.charId, garrisonsNow: { ...garrisons, ...(custom.garrisonRecords || {}) },
+    viBondNames: await loadViBondNames(root),
   });
   for (const id of Object.keys(authored.records)) {
     const previous = garrisons[id] || custom.garrisonRecords?.[id];
@@ -1894,7 +2058,7 @@ export async function applyShippedEdit(prepared, { log = () => {}, root = ROOT }
     },
   };
 
-  await writeForgeFiles(files, next);
+  await writeForgeFiles(files, next, old, backup, pair.base.charId);
   const result = {
     backup, charId: pair.base.charId, name: pair.base.name || pair.base.charId,
     baseId: pair.baseId, goldenId: pair.goldenId,
@@ -1913,7 +2077,7 @@ export async function revertShippedEdit(options = {}, { log = () => {}, root = R
     : String(options.chessId || options.baseId || options.goldenId || options.charId || '').trim();
   if (!selector) throw Object.assign(new Error('missing chessId'), { status: 400 });
   const files = shippedFiles(root);
-  const { next, backup } = await readAndBackupForgeFiles(files, root);
+  const { old, next, backup } = await readAndBackupForgeFiles(files, root);
   const custom = ensureCustom(next);
   next.garrisons ||= {};
   const updates = custom.shippedReplacements;
@@ -1976,7 +2140,7 @@ export async function revertShippedEdit(options = {}, { log = () => {}, root = R
 
   delete updates[key];
   delete custom.shippedOriginals[key];
-  await writeForgeFiles(files, next);
+  await writeForgeFiles(files, next, old, backup, charId);
   const result = {
     backup, charId, name, baseId, goldenId,
     reverted: true, removedGarrisons,
@@ -2011,6 +2175,7 @@ export async function prepareOperator(options = {}, { log = () => {} } = {}) {
   const spec = normalizeGarrisonSpec(options);
   const authored = prepareAuthoredGarrisons(options, {
     alliances: Object.values(bondsNow), charId: wiki.charId, garrisonsNow,
+    viBondNames: await loadViBondNames(ROOT),
   });
   const garrisons = uniq([...spec.picked, ...authored.garrisonIds]);
   const built = await buildOperatorRecords({

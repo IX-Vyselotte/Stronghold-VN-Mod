@@ -2,7 +2,7 @@
  "version": 1,
  "lang": "vi",
  "meta": {
-  "generator": "tools/bond-forge.mjs"
+  "generator": "tools/operator-forge-i18n.mjs"
  },
  "names": {
   "Higashi": "Higashi",
@@ -10,8 +10,8 @@
   "ASPD +{0} theo tầng hiện tại. Gây thêm {1:0%} sát thương.": "ASPD +{0} theo tầng hiện tại. Gây thêm {1:0%} sát thương.",
   "ASPD +{0} theo tầng hiện tại (tối đa 150). Gây thêm {1:0%} sát thương, bỏ qua {2:0.0%} DEF và {3:0.0%} RES.": "ASPD +{0} theo tầng hiện tại (tối đa 150). Gây thêm {1:0%} sát thương, bỏ qua {2:0.0%} DEF và {3:0.0%} RES.",
   "Ave Mujica": "Ave Mujica",
-  "Khi có 3 thành viên Ave Mujica trên Battle Zone\n[3] Khúc Dạo Đầu\nCác thành viên Ave Mujica: mỗi 10 Stage Tension +2.0% ATK, +1.5 ASPD; tối đa +20% ATK, +15 ASPD. Khi đạt 60 Stage Tension lần đầu mỗi đợt, Unmasked 10s: đòn đánh gây thêm 10% sát thương chuẩn dựa trên sát thương gốc; nhận thêm +15% sát thương.\n\nKhi có 5 thành viên Ave Mujica trên Battle Zone\n[5] Hồi Diễn\nNâng cấp [3]: mỗi 10 Stage Tension +3.5% ATK, +2.5 ASPD; tối đa +35% ATK, +25 ASPD. Unmasked 15s, gây thêm 15% sát thương chuẩn; nhận thêm +15% sát thương.\n\nStage Tension: tối đa 100/đợt, đặt lại mỗi đợt; +8 mỗi thành viên trên Battle Zone khi bắt đầu đợt; +8 mỗi khi thành viên kích hoạt kỹ năng; +3 khi thành viên hạ gục kẻ địch hoặc nhận sát thương >15% HP tối đa (hồi chiêu 1s); +1 mỗi 3s cho mỗi thành viên trên Bench. Tối đa 5 nhân vật.": "Khi có 3 thành viên Ave Mujica trên Battle Zone\n[3] Khúc Dạo Đầu\nCác thành viên Ave Mujica: mỗi 10 Stage Tension +2.0% ATK, +1.5 ASPD; tối đa +20% ATK, +15 ASPD. Khi đạt 60 Stage Tension lần đầu mỗi đợt, Unmasked 10s: đòn đánh gây thêm 10% sát thương chuẩn dựa trên sát thương gốc; nhận thêm +15% sát thương.\n\nKhi có 5 thành viên Ave Mujica trên Battle Zone\n[5] Hồi Diễn\nNâng cấp [3]: mỗi 10 Stage Tension +3.5% ATK, +2.5 ASPD; tối đa +35% ATK, +25 ASPD. Unmasked 15s, gây thêm 15% sát thương chuẩn; nhận thêm +15% sát thương.\n\nStage Tension: tối đa 100/đợt, đặt lại mỗi đợt; +8 mỗi thành viên trên Battle Zone khi bắt đầu đợt; +8 mỗi khi thành viên kích hoạt kỹ năng; +3 khi thành viên hạ gục kẻ địch hoặc nhận sát thương >15% HP tối đa (hồi chiêu 1s); +1 mỗi 3s cho mỗi thành viên trên Bench. Tối đa 5 nhân vật.",
-  "Các thành viên Ave Mujica: mỗi 10 Stage Tension +{4:0.0%} ATK, +{5:0.0} ASPD; tối đa +{2:0.0%} ATK, +{3:0.0} ASPD. Hiện tại +{0:0.0%} ATK, +{1:0.0} ASPD.\nKhi đạt 60 Stage Tension lần đầu mỗi đợt, Unmasked {7:0}s: đòn đánh gây thêm {6:0%} sát thương chuẩn dựa trên sát thương gốc; nhận thêm +15% sát thương.": "Khi có 3 thành viên Ave Mujica trên Battle Zone\n[3] Khúc Dạo Đầu\nCác thành viên Ave Mujica: mỗi 10 Stage Tension +2.0% ATK, +1.5 ASPD; tối đa +20% ATK, +15 ASPD. Khi đạt 60 Stage Tension lần đầu mỗi đợt, Unmasked 10s: đòn đánh gây thêm 10% sát thương chuẩn dựa trên sát thương gốc; nhận thêm +15% sát thương.\n\nKhi có 5 thành viên Ave Mujica trên Battle Zone\n[5] Hồi Diễn\nNâng cấp [3]: mỗi 10 Stage Tension +3.5% ATK, +2.5 ASPD; tối đa +35% ATK, +25 ASPD. Unmasked 15s, gây thêm 15% sát thương chuẩn; nhận thêm +15% sát thương.\n\nStage Tension: tối đa 100/đợt, đặt lại mỗi đợt; +8 mỗi thành viên trên Battle Zone khi bắt đầu đợt; +8 mỗi khi thành viên kích hoạt kỹ năng; +3 khi thành viên hạ gục kẻ địch hoặc nhận sát thương >15% HP tối đa (hồi chiêu 1s); +1 mỗi 3s cho mỗi thành viên trên Bench. Tối đa 5 nhân vật."
+  "<Có 3 thành viên Ave Mujica trên sân> Khúc Dạo Đầu: Các thành viên Ave Mujica được tăng chỉ số theo số Stage Tension. Mỗi 10 Stage Tension +2.0% ATK, +1.5 ASPD; tối đa +20% ATK, +15 ASPD. Khi đạt 60 Stage Tension lần đầu mỗi đợt, kích hoạt Unmasked trong10s: đòn đánh gây thêm 10% sát thương chuẩn dựa trên sát thương gốc; +15% sát thương phải chịu.\n\n<Có 5 thành viên Ave Mujica trên sân> Hồi Diễn: Các thành viên Ave Mujica được tăng chỉ số theo số Stage Tension. Mỗi 10 Stage Tension +3.5% ATK, +2.5 ASPD; tối đa +35% ATK, +25 ASPD. Khi đạt 60 Stage Tension lần đầu mỗi đợt, kích hoạt Unmasked 15s, gây thêm 15% sát thương chuẩn; +15% sát thương phải chịu.\n\nStage Tension: tối đa 100/đợt, đặt lại mỗi đợt; +8 mỗi thành viên trên Battle Zone khi bắt đầu đợt; +8 mỗi khi thành viên kích hoạt kỹ năng; +3 khi thành viên hạ gục kẻ địch hoặc nhận sát thương >15% HP tối đa (hồi chiêu 1s); +1 mỗi 3s cho mỗi thành viên trên Bench. Tối đa 5 nhân vật.": "<Có 3 thành viên Ave Mujica trên sân> Khúc Dạo Đầu: Các thành viên Ave Mujica được tăng chỉ số theo số Stage Tension. Mỗi 10 Stage Tension +2.0% ATK, +1.5 ASPD; tối đa +20% ATK, +15 ASPD. Khi đạt 60 Stage Tension lần đầu mỗi đợt, kích hoạt Unmasked trong10s: đòn đánh gây thêm 10% sát thương chuẩn dựa trên sát thương gốc; +15% sát thương phải chịu.\n\n<Có 5 thành viên Ave Mujica trên sân> Hồi Diễn: Các thành viên Ave Mujica được tăng chỉ số theo số Stage Tension. Mỗi 10 Stage Tension +3.5% ATK, +2.5 ASPD; tối đa +35% ATK, +25 ASPD. Khi đạt 60 Stage Tension lần đầu mỗi đợt, kích hoạt Unmasked 15s, gây thêm 15% sát thương chuẩn; +15% sát thương phải chịu.\n\nStage Tension: tối đa 100/đợt, đặt lại mỗi đợt; +8 mỗi thành viên trên Battle Zone khi bắt đầu đợt; +8 mỗi khi thành viên kích hoạt kỹ năng; +3 khi thành viên hạ gục kẻ địch hoặc nhận sát thương >15% HP tối đa (hồi chiêu 1s); +1 mỗi 3s cho mỗi thành viên trên Bench. Tối đa 5 nhân vật.",
+  "Các thành viên Ave Mujica: mỗi 10 Stage Tension +{4:0.0%} ATK, +{5:0.0} ASPD; tối đa +{2:0.0%} ATK, +{3:0.0} ASPD. Hiện tại +{0:0.0%} ATK, +{1:0.0} ASPD.\nKhi đạt 60 Stage Tension lần đầu mỗi đợt, Unmasked {7:0}s: đòn đánh gây thêm {6:0%} sát thương chuẩn dựa trên sát thương gốc; nhận thêm +15% sát thương.": "<Có 3 thành viên Ave Mujica trên sân> Khúc Dạo Đầu: Các thành viên Ave Mujica được tăng chỉ số theo số Stage Tension. Mỗi 10 Stage Tension +2.0% ATK, +1.5 ASPD; tối đa +20% ATK, +15 ASPD. Khi đạt 60 Stage Tension lần đầu mỗi đợt, kích hoạt Unmasked trong10s: đòn đánh gây thêm 10% sát thương chuẩn dựa trên sát thương gốc; +15% sát thương phải chịu.\n\n<Có 5 thành viên Ave Mujica trên sân> Hồi Diễn: Các thành viên Ave Mujica được tăng chỉ số theo số Stage Tension. Mỗi 10 Stage Tension +3.5% ATK, +2.5 ASPD; tối đa +35% ATK, +25 ASPD. Khi đạt 60 Stage Tension lần đầu mỗi đợt, kích hoạt Unmasked 15s, gây thêm 15% sát thương chuẩn; +15% sát thương phải chịu.\n\nStage Tension: tối đa 100/đợt, đặt lại mỗi đợt; +8 mỗi thành viên trên Battle Zone khi bắt đầu đợt; +8 mỗi khi thành viên kích hoạt kỹ năng; +3 khi thành viên hạ gục kẻ địch hoặc nhận sát thương >15% HP tối đa (hồi chiêu 1s); +1 mỗi 3s cho mỗi thành viên trên Bench. Tối đa 5 nhân vật."
  },
  "files": {
   "bonds": {
@@ -35,8 +35,8 @@
    "aveMujicaShip": {
     "name": "Ave Mujica",
     "effectName": "Ave Mujica",
-    "desc": "Khi có 3 thành viên Ave Mujica trên Battle Zone\n[3] Khúc Dạo Đầu\nCác thành viên Ave Mujica: mỗi 10 Stage Tension +2.0% ATK, +1.5 ASPD; tối đa +20% ATK, +15 ASPD. Khi đạt 60 Stage Tension lần đầu mỗi đợt, Unmasked 10s: đòn đánh gây thêm 10% sát thương chuẩn dựa trên sát thương gốc; nhận thêm +15% sát thương.\n\nKhi có 5 thành viên Ave Mujica trên Battle Zone\n[5] Hồi Diễn\nNâng cấp [3]: mỗi 10 Stage Tension +3.5% ATK, +2.5 ASPD; tối đa +35% ATK, +25 ASPD. Unmasked 15s, gây thêm 15% sát thương chuẩn; nhận thêm +15% sát thương.\n\nStage Tension: tối đa 100/đợt, đặt lại mỗi đợt; +8 mỗi thành viên trên Battle Zone khi bắt đầu đợt; +8 mỗi khi thành viên kích hoạt kỹ năng; +3 khi thành viên hạ gục kẻ địch hoặc nhận sát thương >15% HP tối đa (hồi chiêu 1s); +1 mỗi 3s cho mỗi thành viên trên Bench. Tối đa 5 nhân vật.",
-    "effectDesc": "Khi có 3 thành viên Ave Mujica trên Battle Zone\n[3] Khúc Dạo Đầu\nCác thành viên Ave Mujica: mỗi 10 Stage Tension +2.0% ATK, +1.5 ASPD; tối đa +20% ATK, +15 ASPD. Khi đạt 60 Stage Tension lần đầu mỗi đợt, Unmasked 10s: đòn đánh gây thêm 10% sát thương chuẩn dựa trên sát thương gốc; nhận thêm +15% sát thương.\n\nKhi có 5 thành viên Ave Mujica trên Battle Zone\n[5] Hồi Diễn\nNâng cấp [3]: mỗi 10 Stage Tension +3.5% ATK, +2.5 ASPD; tối đa +35% ATK, +25 ASPD. Unmasked 15s, gây thêm 15% sát thương chuẩn; nhận thêm +15% sát thương.\n\nStage Tension: tối đa 100/đợt, đặt lại mỗi đợt; +8 mỗi thành viên trên Battle Zone khi bắt đầu đợt; +8 mỗi khi thành viên kích hoạt kỹ năng; +3 khi thành viên hạ gục kẻ địch hoặc nhận sát thương >15% HP tối đa (hồi chiêu 1s); +1 mỗi 3s cho mỗi thành viên trên Bench. Tối đa 5 nhân vật.",
+    "desc": "<Có 3 thành viên Ave Mujica trên sân> Khúc Dạo Đầu: Các thành viên Ave Mujica được tăng chỉ số theo số Stage Tension. Mỗi 10 Stage Tension +2.0% ATK, +1.5 ASPD; tối đa +20% ATK, +15 ASPD. Khi đạt 60 Stage Tension lần đầu mỗi đợt, kích hoạt Unmasked trong10s: đòn đánh gây thêm 10% sát thương chuẩn dựa trên sát thương gốc; +15% sát thương phải chịu.\n\n<Có 5 thành viên Ave Mujica trên sân> Hồi Diễn: Các thành viên Ave Mujica được tăng chỉ số theo số Stage Tension. Mỗi 10 Stage Tension +3.5% ATK, +2.5 ASPD; tối đa +35% ATK, +25 ASPD. Khi đạt 60 Stage Tension lần đầu mỗi đợt, kích hoạt Unmasked 15s, gây thêm 15% sát thương chuẩn; +15% sát thương phải chịu.\n\nStage Tension: tối đa 100/đợt, đặt lại mỗi đợt; +8 mỗi thành viên trên Battle Zone khi bắt đầu đợt; +8 mỗi khi thành viên kích hoạt kỹ năng; +3 khi thành viên hạ gục kẻ địch hoặc nhận sát thương >15% HP tối đa (hồi chiêu 1s); +1 mỗi 3s cho mỗi thành viên trên Bench. Tối đa 5 nhân vật.",
+    "effectDesc": "<Có 3 thành viên Ave Mujica trên sân> Khúc Dạo Đầu: Các thành viên Ave Mujica được tăng chỉ số theo số Stage Tension. Mỗi 10 Stage Tension +2.0% ATK, +1.5 ASPD; tối đa +20% ATK, +15 ASPD. Khi đạt 60 Stage Tension lần đầu mỗi đợt, kích hoạt Unmasked trong10s: đòn đánh gây thêm 10% sát thương chuẩn dựa trên sát thương gốc; +15% sát thương phải chịu.\n\n<Có 5 thành viên Ave Mujica trên sân> Hồi Diễn: Các thành viên Ave Mujica được tăng chỉ số theo số Stage Tension. Mỗi 10 Stage Tension +3.5% ATK, +2.5 ASPD; tối đa +35% ATK, +25 ASPD. Khi đạt 60 Stage Tension lần đầu mỗi đợt, kích hoạt Unmasked 15s, gây thêm 15% sát thương chuẩn; +15% sát thương phải chịu.\n\nStage Tension: tối đa 100/đợt, đặt lại mỗi đợt; +8 mỗi thành viên trên Battle Zone khi bắt đầu đợt; +8 mỗi khi thành viên kích hoạt kỹ năng; +3 khi thành viên hạ gục kẻ địch hoặc nhận sát thương >15% HP tối đa (hồi chiêu 1s); +1 mỗi 3s cho mỗi thành viên trên Bench. Tối đa 5 nhân vật.",
     "customForgeEffects": {
      "tierEffects": [
       {
@@ -47,7 +47,7 @@
       }
      ]
     },
-    "_h": "zwzw1j1o1o1o"
+    "_h": "zwzwe51o1o1o"
    }
   },
   "chess": {
@@ -385,6 +385,599 @@
     ],
     "sourceName": "Saga",
     "_h": "twtljytljyxo9tntnnwkydpzlmqtmn053k0exbdbxfxo9tnttltlnnwkyd38lm16mntljytljypzlmqt7e5c5cs8wk5eo2"
+   },
+   "chess_char_6_25_a": {
+    "subProfessionName": "Lãnh Chúa",
+    "trait": {
+     "descRaw": "Có thể thực hiện <@ba.kw>đòn đánh tầm xa</>, nhưng lúc này Công giảm xuống còn 80%",
+     "desc": "Có thể thực hiện đòn đánh tầm xa, nhưng lúc này Công giảm xuống còn 80%"
+    },
+    "skill": {
+     "descRaw": "Phạm vi tấn công mở rộng, đòn đánh đồng thời sử dụng âm sắc <@ba.vup>Piano</> và <@ba.vup>Organ</> để biểu diễn, mỗi âm sắc tấu ra <@ba.vup>2</> nốt nhạc lần lượt gây Sát Thương Vật Lý và Sát Thương Phép tương đương <@ba.vup>180%</> Công, đồng thời lần lượt truy đuổi kẻ địch có Kháng Phép và Giáp cao nhất.\n<@ba.rem>Trong thời gian <$ba.fever>Fever</>, thành viên <$ba.mujica>Ave Mujica</> không rút lui khi chịu sát thương chí mạng và sẽ rời sân sau khi <$ba.fever>Fever</> kết thúc</>",
+     "name": "Crescent Moon Echoes",
+     "desc": "Phạm vi tấn công mở rộng, đòn đánh đồng thời sử dụng âm sắc Piano và Organ để biểu diễn, mỗi âm sắc tấu ra 2 nốt nhạc lần lượt gây Sát Thương Vật Lý và Sát Thương Phép tương đương 180% Công, đồng thời lần lượt truy đuổi kẻ địch có Kháng Phép và Giáp cao nhất.\nTrong thời gian Fever, thành viên Ave Mujica không rút lui khi chịu sát thương chí mạng và sẽ rời sân sau khi Fever kết thúc"
+    },
+    "talents": [
+     {
+      "descRaw": "Sakiko Togawa có thể <$ba.permanentatk>tấn công liên tục</> và đòn đánh sẽ tấu lên các nốt nhạc truy đuổi kẻ địch; nốt nhạc sẽ biến mất sau một khoảng thời gian trôi ra ngoài phạm vi tấn công. Với mỗi nốt nhạc đang tồn tại, thành viên <$ba.mujica>Ave Mujica</> bỏ qua 2.5% Giáp và 1.5% Kháng Phép của kẻ địch (cộng dồn tối đa 10 tầng)",
+      "name": "Notes of Ode",
+      "desc": "Sakiko Togawa có thể tấn công liên tục và đòn đánh sẽ tấu lên các nốt nhạc truy đuổi kẻ địch; nốt nhạc sẽ biến mất sau một khoảng thời gian trôi ra ngoài phạm vi tấn công. Với mỗi nốt nhạc đang tồn tại, thành viên Ave Mujica bỏ qua 2.5% Giáp và 1.5% Kháng Phép của kẻ địch (cộng dồn tối đa 10 tầng)"
+     },
+     {
+      "descRaw": "Khi gây sát thương lên kẻ địch, <$ba.fever>Fever</> +2; nếu phạm vi tấn công của thành viên <$ba.mujica>Ave Mujica</> khác giao với phạm vi tấn công ban đầu của bản thân, phạm vi đó sẽ được xem như phần mở rộng phạm vi tấn công của bản thân; Tốc Đánh của cán viên trong phạm vi tấn công +9<@ba.talpu> (+4)</>",
+      "name": "Do Not Fear Forgetting",
+      "desc": "Khi gây sát thương lên kẻ địch, Fever +2; nếu phạm vi tấn công của thành viên Ave Mujica khác giao với phạm vi tấn công ban đầu của bản thân, phạm vi đó sẽ được xem như phần mở rộng phạm vi tấn công của bản thân; Tốc Đánh của cán viên trong phạm vi tấn công +9 (+4)"
+     }
+    ],
+    "module": {
+     "name": "A Silent Pact"
+    },
+    "skills": [
+     {
+      "descRaw": "Tấu ra <@ba.vup>8</> nốt nhạc. Sát Thương Phép mỗi nốt nhạc gây ra giảm dần lần lượt từ <@ba.vup>80%</> xuống còn <@ba.vup>4%</> Công.\n<@ba.rem>Có thể tích trữ 2 lần; khi tích trữ đạt tối đa sẽ tự động kích hoạt một lần</>",
+      "name": "New Moon Awakening",
+      "desc": "Tấu ra 8 nốt nhạc. Sát Thương Phép mỗi nốt nhạc gây ra giảm dần lần lượt từ 80% xuống còn 4% Công.\nCó thể tích trữ 2 lần; khi tích trữ đạt tối đa sẽ tự động kích hoạt một lần"
+     },
+     {
+      "descRaw": "<@ba.rem>Có thể chuyển đổi giữa âm sắc <@ba.vup>Piano (mặc định)</> hoặc <@ba.vup>Organ</> để biểu diễn:</>\n<@ba.vup>Piano</>: Công <@ba.vup>+75%</>, nốt nhạc bay nhanh hơn, sau khi trúng mục tiêu sẽ xuyên qua kẻ địch và gây <@ba.vup>Sát Thương Vật Lý</>\n<@ba.vup>Organ</>: Tốc Đánh <@ba.vup>+110</>, nốt nhạc gây <@ba.vup>Sát Thương Phép</> và bay chậm hơn\n<@ba.rem>Trong thời gian <$ba.fever>Fever</>, đòn đánh trở thành hai lần đánh liên tiếp theo âm sắc hiện tại</>",
+      "name": "Full Moon Masquerade",
+      "desc": "Có thể chuyển đổi giữa âm sắc Piano (mặc định) hoặc Organ để biểu diễn:\nPiano: Công +75%, nốt nhạc bay nhanh hơn, sau khi trúng mục tiêu sẽ xuyên qua kẻ địch và gây Sát Thương Vật Lý\nOrgan: Tốc Đánh +110, nốt nhạc gây Sát Thương Phép và bay chậm hơn\nTrong thời gian Fever, đòn đánh trở thành hai lần đánh liên tiếp theo âm sắc hiện tại"
+     },
+     {
+      "descRaw": "Phạm vi tấn công mở rộng, đòn đánh đồng thời sử dụng âm sắc <@ba.vup>Piano</> và <@ba.vup>Organ</> để biểu diễn, mỗi âm sắc tấu ra <@ba.vup>2</> nốt nhạc lần lượt gây Sát Thương Vật Lý và Sát Thương Phép tương đương <@ba.vup>180%</> Công, đồng thời lần lượt truy đuổi kẻ địch có Kháng Phép và Giáp cao nhất.\n<@ba.rem>Trong thời gian <$ba.fever>Fever</>, thành viên <$ba.mujica>Ave Mujica</> không rút lui khi chịu sát thương chí mạng và sẽ rời sân sau khi <$ba.fever>Fever</> kết thúc</>",
+      "name": "Crescent Moon Echoes",
+      "desc": "Phạm vi tấn công mở rộng, đòn đánh đồng thời sử dụng âm sắc Piano và Organ để biểu diễn, mỗi âm sắc tấu ra 2 nốt nhạc lần lượt gây Sát Thương Vật Lý và Sát Thương Phép tương đương 180% Công, đồng thời lần lượt truy đuổi kẻ địch có Kháng Phép và Giáp cao nhất.\nTrong thời gian Fever, thành viên Ave Mujica không rút lui khi chịu sát thương chí mạng và sẽ rời sân sau khi Fever kết thúc"
+     }
+    ],
+    "sourceName": "Sakiko Togawa",
+    "_h": "5y69jzme3khrda2eujskvkbxxzi3qauc7oo884me3khr9n"
+   },
+   "chess_char_6_25_b": {
+    "subProfessionName": "Lãnh Chúa",
+    "trait": {
+     "descRaw": "Có thể thực hiện <@ba.kw>đòn đánh tầm xa</>, nhưng lúc này Công giảm xuống còn 80%",
+     "moduleDescRaw": "Khi có từ 2 kẻ địch trở lên trong phạm vi tấn công, Tốc Đánh <@ba.vup>+12</>",
+     "desc": "Có thể thực hiện đòn đánh tầm xa, nhưng lúc này Công giảm xuống còn 80%",
+     "moduleDesc": "Khi có từ 2 kẻ địch trở lên trong phạm vi tấn công, Tốc Đánh +12"
+    },
+    "skill": {
+     "descRaw": "Phạm vi tấn công mở rộng, đòn đánh đồng thời sử dụng âm sắc <@ba.vup>Piano</> và <@ba.vup>Organ</> để biểu diễn, mỗi âm sắc tấu ra <@ba.vup>2</> nốt nhạc lần lượt gây Sát Thương Vật Lý và Sát Thương Phép tương đương <@ba.vup>220%</> Công, đồng thời lần lượt truy đuổi kẻ địch có Kháng Phép và Giáp cao nhất.\n<@ba.rem>Trong thời gian <$ba.fever>Fever</>, thành viên <$ba.mujica>Ave Mujica</> không rút lui khi chịu sát thương chí mạng và sẽ rời sân sau khi <$ba.fever>Fever</> kết thúc</>",
+     "name": "Crescent Moon Echoes",
+     "desc": "Phạm vi tấn công mở rộng, đòn đánh đồng thời sử dụng âm sắc Piano và Organ để biểu diễn, mỗi âm sắc tấu ra 2 nốt nhạc lần lượt gây Sát Thương Vật Lý và Sát Thương Phép tương đương 220% Công, đồng thời lần lượt truy đuổi kẻ địch có Kháng Phép và Giáp cao nhất.\nTrong thời gian Fever, thành viên Ave Mujica không rút lui khi chịu sát thương chí mạng và sẽ rời sân sau khi Fever kết thúc"
+    },
+    "talents": [
+     {
+      "descRaw": "Sakiko Togawa có thể <$ba.permanentatk>tấn công liên tục</> và đòn đánh sẽ tấu lên các nốt nhạc truy đuổi kẻ địch; nốt nhạc sẽ biến mất sau một khoảng thời gian trôi ra ngoài phạm vi tấn công. Với mỗi nốt nhạc đang tồn tại, thành viên <$ba.mujica>Ave Mujica</> bỏ qua 5% Giáp và 2.5% Kháng Phép của kẻ địch (cộng dồn tối đa 12 tầng); trong thời gian Kỹ Năng, đòn đánh tầm xa không còn bị giảm Công",
+      "name": "Notes of Ode",
+      "desc": "Sakiko Togawa có thể tấn công liên tục và đòn đánh sẽ tấu lên các nốt nhạc truy đuổi kẻ địch; nốt nhạc sẽ biến mất sau một khoảng thời gian trôi ra ngoài phạm vi tấn công. Với mỗi nốt nhạc đang tồn tại, thành viên Ave Mujica bỏ qua 5% Giáp và 2.5% Kháng Phép của kẻ địch (cộng dồn tối đa 12 tầng); trong thời gian Kỹ Năng, đòn đánh tầm xa không còn bị giảm Công"
+     },
+     {
+      "descRaw": "Khi gây sát thương lên kẻ địch, <$ba.fever>Fever</> +3; nếu phạm vi tấn công của thành viên <$ba.mujica>Ave Mujica</> khác giao với phạm vi tấn công ban đầu của bản thân, phạm vi đó sẽ được xem như phần mở rộng phạm vi tấn công của bản thân; Tốc Đánh của cán viên trong phạm vi tấn công +16<@ba.talpu> (+4)</>",
+      "name": "Do Not Fear Forgetting",
+      "desc": "Khi gây sát thương lên kẻ địch, Fever +3; nếu phạm vi tấn công của thành viên Ave Mujica khác giao với phạm vi tấn công ban đầu của bản thân, phạm vi đó sẽ được xem như phần mở rộng phạm vi tấn công của bản thân; Tốc Đánh của cán viên trong phạm vi tấn công +16 (+4)"
+     }
+    ],
+    "module": {
+     "name": "A Silent Pact"
+    },
+    "skills": [
+     {
+      "descRaw": "Tấu ra <@ba.vup>8</> nốt nhạc. Sát Thương Phép mỗi nốt nhạc gây ra giảm dần lần lượt từ <@ba.vup>100%</> xuống còn <@ba.vup>5%</> Công.\n<@ba.rem>Có thể tích trữ 2 lần; khi tích trữ đạt tối đa sẽ tự động kích hoạt một lần</>",
+      "name": "New Moon Awakening",
+      "desc": "Tấu ra 8 nốt nhạc. Sát Thương Phép mỗi nốt nhạc gây ra giảm dần lần lượt từ 100% xuống còn 5% Công.\nCó thể tích trữ 2 lần; khi tích trữ đạt tối đa sẽ tự động kích hoạt một lần"
+     },
+     {
+      "descRaw": "<@ba.rem>Có thể chuyển đổi giữa âm sắc <@ba.vup>Piano (mặc định)</> hoặc <@ba.vup>Organ</> để biểu diễn:</>\n<@ba.vup>Piano</>: Công <@ba.vup>+110%</>, nốt nhạc bay nhanh hơn, sau khi trúng mục tiêu sẽ xuyên qua kẻ địch và gây <@ba.vup>Sát Thương Vật Lý</>\n<@ba.vup>Organ</>: Tốc Đánh <@ba.vup>+140</>, nốt nhạc gây <@ba.vup>Sát Thương Phép</> và bay chậm hơn\n<@ba.rem>Trong thời gian <$ba.fever>Fever</>, đòn đánh trở thành hai lần đánh liên tiếp theo âm sắc hiện tại</>",
+      "name": "Full Moon Masquerade",
+      "desc": "Có thể chuyển đổi giữa âm sắc Piano (mặc định) hoặc Organ để biểu diễn:\nPiano: Công +110%, nốt nhạc bay nhanh hơn, sau khi trúng mục tiêu sẽ xuyên qua kẻ địch và gây Sát Thương Vật Lý\nOrgan: Tốc Đánh +140, nốt nhạc gây Sát Thương Phép và bay chậm hơn\nTrong thời gian Fever, đòn đánh trở thành hai lần đánh liên tiếp theo âm sắc hiện tại"
+     },
+     {
+      "descRaw": "Phạm vi tấn công mở rộng, đòn đánh đồng thời sử dụng âm sắc <@ba.vup>Piano</> và <@ba.vup>Organ</> để biểu diễn, mỗi âm sắc tấu ra <@ba.vup>2</> nốt nhạc lần lượt gây Sát Thương Vật Lý và Sát Thương Phép tương đương <@ba.vup>220%</> Công, đồng thời lần lượt truy đuổi kẻ địch có Kháng Phép và Giáp cao nhất.\n<@ba.rem>Trong thời gian <$ba.fever>Fever</>, thành viên <$ba.mujica>Ave Mujica</> không rút lui khi chịu sát thương chí mạng và sẽ rời sân sau khi <$ba.fever>Fever</> kết thúc</>",
+      "name": "Crescent Moon Echoes",
+      "desc": "Phạm vi tấn công mở rộng, đòn đánh đồng thời sử dụng âm sắc Piano và Organ để biểu diễn, mỗi âm sắc tấu ra 2 nốt nhạc lần lượt gây Sát Thương Vật Lý và Sát Thương Phép tương đương 220% Công, đồng thời lần lượt truy đuổi kẻ địch có Kháng Phép và Giáp cao nhất.\nTrong thời gian Fever, thành viên Ave Mujica không rút lui khi chịu sát thương chí mạng và sẽ rời sân sau khi Fever kết thúc"
+     }
+    ],
+    "traitBase": {
+     "descRaw": "Có thể thực hiện <@ba.kw>đòn đánh tầm xa</>, nhưng lúc này Công giảm xuống còn 80%",
+     "desc": "Có thể thực hiện đòn đánh tầm xa, nhưng lúc này Công giảm xuống còn 80%"
+    },
+    "talentsBase": [
+     {
+      "descRaw": "Sakiko Togawa có thể <$ba.permanentatk>tấn công liên tục</> và đòn đánh sẽ tấu lên các nốt nhạc truy đuổi kẻ địch; nốt nhạc sẽ biến mất sau một khoảng thời gian trôi ra ngoài phạm vi tấn công. Với mỗi nốt nhạc đang tồn tại, thành viên <$ba.mujica>Ave Mujica</> bỏ qua 3% Giáp và 2% Kháng Phép của kẻ địch (cộng dồn tối đa 10 tầng)",
+      "name": "Notes of Ode",
+      "desc": "Sakiko Togawa có thể tấn công liên tục và đòn đánh sẽ tấu lên các nốt nhạc truy đuổi kẻ địch; nốt nhạc sẽ biến mất sau một khoảng thời gian trôi ra ngoài phạm vi tấn công. Với mỗi nốt nhạc đang tồn tại, thành viên Ave Mujica bỏ qua 3% Giáp và 2% Kháng Phép của kẻ địch (cộng dồn tối đa 10 tầng)"
+     },
+     {
+      "descRaw": "Khi gây sát thương lên kẻ địch, <$ba.fever>Fever</> +3; nếu phạm vi tấn công của thành viên <$ba.mujica>Ave Mujica</> khác giao với phạm vi tấn công ban đầu của bản thân, phạm vi đó sẽ được xem như phần mở rộng phạm vi tấn công của bản thân; Tốc Đánh của cán viên trong phạm vi tấn công +16<@ba.talpu> (+4)</>",
+      "name": "Do Not Fear Forgetting",
+      "desc": "Khi gây sát thương lên kẻ địch, Fever +3; nếu phạm vi tấn công của thành viên Ave Mujica khác giao với phạm vi tấn công ban đầu của bản thân, phạm vi đó sẽ được xem như phần mở rộng phạm vi tấn công của bản thân; Tốc Đánh của cán viên trong phạm vi tấn công +16 (+4)"
+     }
+    ],
+    "modules": [
+     {
+      "name": "A Silent Pact",
+      "traitOverride": {
+       "descRaw": "Có thể thực hiện <@ba.kw>đòn đánh tầm xa</>, nhưng lúc này Công giảm xuống còn 80%",
+       "moduleDescRaw": "Khi có từ 2 kẻ địch trở lên trong phạm vi tấn công, Tốc Đánh <@ba.vup>+12</>",
+       "desc": "Có thể thực hiện đòn đánh tầm xa, nhưng lúc này Công giảm xuống còn 80%",
+       "moduleDesc": "Khi có từ 2 kẻ địch trở lên trong phạm vi tấn công, Tốc Đánh +12"
+      },
+      "talentChanges": [
+       {
+        "descRaw": "Sakiko Togawa có thể <$ba.permanentatk>tấn công liên tục</> và đòn đánh sẽ tấu lên các nốt nhạc truy đuổi kẻ địch; nốt nhạc sẽ biến mất sau một khoảng thời gian trôi ra ngoài phạm vi tấn công. Với mỗi nốt nhạc đang tồn tại, thành viên <$ba.mujica>Ave Mujica</> bỏ qua 5% Giáp và 2.5% Kháng Phép của kẻ địch (cộng dồn tối đa 12 tầng); trong thời gian Kỹ Năng, đòn đánh tầm xa không còn bị giảm Công",
+        "name": "Notes of Ode",
+        "desc": "Sakiko Togawa có thể tấn công liên tục và đòn đánh sẽ tấu lên các nốt nhạc truy đuổi kẻ địch; nốt nhạc sẽ biến mất sau một khoảng thời gian trôi ra ngoài phạm vi tấn công. Với mỗi nốt nhạc đang tồn tại, thành viên Ave Mujica bỏ qua 5% Giáp và 2.5% Kháng Phép của kẻ địch (cộng dồn tối đa 12 tầng); trong thời gian Kỹ Năng, đòn đánh tầm xa không còn bị giảm Công"
+       }
+      ]
+     }
+    ],
+    "sourceName": "Sakiko Togawa",
+    "_h": "5y69bjjzp4fp3kp0et2e54xbvkgqxz1dqat0hro80ffp3kp069jzm82eu1xbvkgqxz69bjjzp4et2e549n"
+   },
+   "chess_char_1_23_a": {
+    "subProfessionName": "Khôi Lỗi Sư",
+    "trait": {
+     "descRaw": "Khi chịu sát thương chí mạng sẽ không rút lui mà chuyển sang <Thế Thân> chiến đấu (Thế Thân có số Chặn bằng 0), sau 20 giây bản thể sẽ thay thế lại <Thế Thân>",
+     "desc": "Khi chịu sát thương chí mạng sẽ không rút lui mà chuyển sang <Thế Thân> chiến đấu (Thế Thân có số Chặn bằng 0), sau 20 giây bản thể sẽ thay thế lại <Thế Thân>"
+    },
+    "skill": {
+     "descRaw": "Phạm vi tấn công mở rộng, khoảng thời gian giữa các đòn đánh rút ngắn nhẹ, mỗi đòn đánh trở thành 3 phát bắn liên tiếp gây Sát Thương Phép bằng <@ba.vup>90%</> Công lên các mục tiêu ngẫu nhiên trong phạm vi tấn công; mỗi lần đánh trúng kẻ địch, bản thân chịu <@ba.vdown>20</> Sát Thương Phép",
+     "name": "Destruction and Renewal",
+     "desc": "Phạm vi tấn công mở rộng, khoảng thời gian giữa các đòn đánh rút ngắn nhẹ, mỗi đòn đánh trở thành 3 phát bắn liên tiếp gây Sát Thương Phép bằng 90% Công lên các mục tiêu ngẫu nhiên trong phạm vi tấn công; mỗi lần đánh trúng kẻ địch, bản thân chịu 20 Sát Thương Phép"
+    },
+    "talents": [
+     {
+      "descRaw": "30% Sát Thương Vật Lý và Sát Thương Phép mà Mutsumi Wakaba và <Thế Thân> phải chịu sẽ chuyển hóa thành một nửa lượng <$ba.dt.apoptosis>Tổn Thương Héo Tàn</>; <Thế Thân> không tấn công, Giáp +14% <@ba.talpu>(+4%)</>; khi thành viên <$ba.mujica>Ave Mujica</> tấn công có 10% xác suất rút ngắn thời gian duy trì của Thế Thân đi 1 giây",
+      "name": "Another 'Her'",
+      "desc": "30% Sát Thương Vật Lý và Sát Thương Phép mà Mutsumi Wakaba và <Thế Thân> phải chịu sẽ chuyển hóa thành một nửa lượng Tổn Thương Héo Tàn; <Thế Thân> không tấn công, Giáp +14% (+4%); khi thành viên Ave Mujica tấn công có 10% xác suất rút ngắn thời gian duy trì của Thế Thân đi 1 giây"
+     },
+     {
+      "descRaw": "Mỗi khi bản thân chịu sát thương hoặc tổn thương, tăng <$ba.fever>Fever</> +2; khi có mặt trên sân, Máu tối đa của thành viên <$ba.mujica>Ave Mujica</> +5%",
+      "name": "Do Not Fear Death",
+      "desc": "Mỗi khi bản thân chịu sát thương hoặc tổn thương, tăng Fever +2; khi có mặt trên sân, Máu tối đa của thành viên Ave Mujica +5%"
+     }
+    ],
+    "module": {
+     "name": "New Friends"
+    },
+    "skills": [
+     {
+      "descRaw": "Giáp <@ba.vup>+80%</>, Chặn <@ba.vup>+2</>, dễ trở thành mục tiêu tấn công của kẻ địch hơn; nếu bị hạ gục trong thời gian Kỹ Năng, <Thế Thân> cũng có thể chặn kẻ địch và hưởng hiệu ứng Kỹ Năng cho đến khi <Thế Thân> rời sân",
+      "name": "Belua Multorum es Capitums",
+      "desc": "Giáp +80%, Chặn +2, dễ trở thành mục tiêu tấn công của kẻ địch hơn; nếu bị hạ gục trong thời gian Kỹ Năng, <Thế Thân> cũng có thể chặn kẻ địch và hưởng hiệu ứng Kỹ Năng cho đến khi <Thế Thân> rời sân"
+     },
+     {
+      "descRaw": "Phạm vi tấn công mở rộng, khoảng thời gian giữa các đòn đánh rút ngắn nhẹ, mỗi đòn đánh trở thành 3 phát bắn liên tiếp gây Sát Thương Phép bằng <@ba.vup>90%</> Công lên các mục tiêu ngẫu nhiên trong phạm vi tấn công; mỗi lần đánh trúng kẻ địch, bản thân chịu <@ba.vdown>20</> Sát Thương Phép",
+      "name": "Destruction and Renewal",
+      "desc": "Phạm vi tấn công mở rộng, khoảng thời gian giữa các đòn đánh rút ngắn nhẹ, mỗi đòn đánh trở thành 3 phát bắn liên tiếp gây Sát Thương Phép bằng 90% Công lên các mục tiêu ngẫu nhiên trong phạm vi tấn công; mỗi lần đánh trúng kẻ địch, bản thân chịu 20 Sát Thương Phép"
+     }
+    ],
+    "sourceName": "Mutsumi Wakaba",
+    "_h": "7adgdgjqrwm554n7pnhptza4cz7ttsgrjqrwm5zg"
+   },
+   "chess_char_1_23_b": {
+    "subProfessionName": "Khôi Lỗi Sư",
+    "trait": {
+     "descRaw": "Không rút lui khi chịu sát thương chí mạng mà chuyển sang <Thế Thân> chiến đấu (Thế Thân có số lượng Chặn bằng 0 nhưng Máu được <@ba.kw>tăng lên</>), sau 20 giây bản thân sẽ đổi chỗ lại với <Thế Thân>",
+     "desc": "Không rút lui khi chịu sát thương chí mạng mà chuyển sang <Thế Thân> chiến đấu (Thế Thân có số lượng Chặn bằng 0 nhưng Máu được tăng lên), sau 20 giây bản thân sẽ đổi chỗ lại với <Thế Thân>"
+    },
+    "skill": {
+     "descRaw": "Phạm vi tấn công mở rộng, khoảng thời gian giữa các đòn đánh rút ngắn nhẹ, mỗi đòn đánh trở thành 3 phát bắn liên tiếp gây Sát Thương Phép bằng <@ba.vup>120%</> Công lên các mục tiêu ngẫu nhiên trong phạm vi tấn công; mỗi lần đánh trúng kẻ địch, bản thân chịu <@ba.vdown>20</> Sát Thương Phép",
+     "name": "Destruction and Renewal",
+     "desc": "Phạm vi tấn công mở rộng, khoảng thời gian giữa các đòn đánh rút ngắn nhẹ, mỗi đòn đánh trở thành 3 phát bắn liên tiếp gây Sát Thương Phép bằng 120% Công lên các mục tiêu ngẫu nhiên trong phạm vi tấn công; mỗi lần đánh trúng kẻ địch, bản thân chịu 20 Sát Thương Phép"
+    },
+    "talents": [
+     {
+      "descRaw": "30% Sát Thương Vật Lý và Sát Thương Phép mà Mutsumi Wakaba và <Thế Thân> phải chịu sẽ chuyển hóa thành một nửa lượng <$ba.dt.apoptosis>Tổn Thương Héo Tàn</>; <Thế Thân> không tấn công, Giáp +30% <@ba.talpu>(+4%)</>; khi thành viên <$ba.mujica>Ave Mujica</> tấn công có 20% xác suất rút ngắn thời gian duy trì của Thế Thân đi 1 giây",
+      "name": "Another 'Her'",
+      "desc": "30% Sát Thương Vật Lý và Sát Thương Phép mà Mutsumi Wakaba và <Thế Thân> phải chịu sẽ chuyển hóa thành một nửa lượng Tổn Thương Héo Tàn; <Thế Thân> không tấn công, Giáp +30% (+4%); khi thành viên Ave Mujica tấn công có 20% xác suất rút ngắn thời gian duy trì của Thế Thân đi 1 giây"
+     },
+     {
+      "descRaw": "Mỗi khi bản thân chịu sát thương hoặc tổn thương, tăng <$ba.fever>Fever</> +3; khi có mặt trên sân, Máu tối đa của thành viên <$ba.mujica>Ave Mujica</> +10%",
+      "name": "Do Not Fear Death",
+      "desc": "Mỗi khi bản thân chịu sát thương hoặc tổn thương, tăng Fever +3; khi có mặt trên sân, Máu tối đa của thành viên Ave Mujica +10%"
+     }
+    ],
+    "module": {
+     "name": "New Friends"
+    },
+    "skills": [
+     {
+      "descRaw": "Giáp <@ba.vup>+120%</>, Chặn <@ba.vup>+2</>, dễ trở thành mục tiêu tấn công của kẻ địch hơn; nếu bị hạ gục trong thời gian Kỹ Năng, <Thế Thân> cũng có thể chặn kẻ địch và hưởng hiệu ứng Kỹ Năng cho đến khi <Thế Thân> rời sân",
+      "name": "Belua Multorum es Capitums",
+      "desc": "Giáp +120%, Chặn +2, dễ trở thành mục tiêu tấn công của kẻ địch hơn; nếu bị hạ gục trong thời gian Kỹ Năng, <Thế Thân> cũng có thể chặn kẻ địch và hưởng hiệu ứng Kỹ Năng cho đến khi <Thế Thân> rời sân"
+     },
+     {
+      "descRaw": "Phạm vi tấn công mở rộng, khoảng thời gian giữa các đòn đánh rút ngắn nhẹ, mỗi đòn đánh trở thành 3 phát bắn liên tiếp gây Sát Thương Phép bằng <@ba.vup>120%</> Công lên các mục tiêu ngẫu nhiên trong phạm vi tấn công; mỗi lần đánh trúng kẻ địch, bản thân chịu <@ba.vdown>20</> Sát Thương Phép",
+      "name": "Destruction and Renewal",
+      "desc": "Phạm vi tấn công mở rộng, khoảng thời gian giữa các đòn đánh rút ngắn nhẹ, mỗi đòn đánh trở thành 3 phát bắn liên tiếp gây Sát Thương Phép bằng 120% Công lên các mục tiêu ngẫu nhiên trong phạm vi tấn công; mỗi lần đánh trúng kẻ địch, bản thân chịu 20 Sát Thương Phép"
+     }
+    ],
+    "traitBase": {
+     "descRaw": "Khi chịu sát thương chí mạng sẽ không rút lui mà chuyển sang <Thế Thân> chiến đấu (Thế Thân có số Chặn bằng 0), sau 20 giây bản thể sẽ thay thế lại <Thế Thân>",
+     "desc": "Khi chịu sát thương chí mạng sẽ không rút lui mà chuyển sang <Thế Thân> chiến đấu (Thế Thân có số Chặn bằng 0), sau 20 giây bản thể sẽ thay thế lại <Thế Thân>"
+    },
+    "talentsBase": [
+     {
+      "descRaw": "30% Sát Thương Vật Lý và Sát Thương Phép mà Mutsumi Wakaba và <Thế Thân> phải chịu sẽ chuyển hóa thành một nửa lượng <$ba.dt.apoptosis>Tổn Thương Héo Tàn</>; <Thế Thân> không tấn công, Giáp +24% <@ba.talpu>(+4%)</>; khi thành viên <$ba.mujica>Ave Mujica</> tấn công có 20% xác suất rút ngắn thời gian duy trì của Thế Thân đi 1 giây",
+      "name": "Another 'Her'",
+      "desc": "30% Sát Thương Vật Lý và Sát Thương Phép mà Mutsumi Wakaba và <Thế Thân> phải chịu sẽ chuyển hóa thành một nửa lượng Tổn Thương Héo Tàn; <Thế Thân> không tấn công, Giáp +24% (+4%); khi thành viên Ave Mujica tấn công có 20% xác suất rút ngắn thời gian duy trì của Thế Thân đi 1 giây"
+     },
+     {
+      "descRaw": "Mỗi khi bản thân chịu sát thương hoặc tổn thương, tăng <$ba.fever>Fever</> +3; khi có mặt trên sân, Máu tối đa của thành viên <$ba.mujica>Ave Mujica</> +10%",
+      "name": "Do Not Fear Death",
+      "desc": "Mỗi khi bản thân chịu sát thương hoặc tổn thương, tăng Fever +3; khi có mặt trên sân, Máu tối đa của thành viên Ave Mujica +10%"
+     }
+    ],
+    "modules": [
+     {
+      "name": "New Friends",
+      "traitOverride": {
+       "descRaw": "Không rút lui khi chịu sát thương chí mạng mà chuyển sang <Thế Thân> chiến đấu (Thế Thân có số lượng Chặn bằng 0 nhưng Máu được <@ba.kw>tăng lên</>), sau 20 giây bản thân sẽ đổi chỗ lại với <Thế Thân>",
+       "desc": "Không rút lui khi chịu sát thương chí mạng mà chuyển sang <Thế Thân> chiến đấu (Thế Thân có số lượng Chặn bằng 0 nhưng Máu được tăng lên), sau 20 giây bản thân sẽ đổi chỗ lại với <Thế Thân>"
+      },
+      "talentChanges": [
+       {
+        "descRaw": "30% Sát Thương Vật Lý và Sát Thương Phép mà Mutsumi Wakaba và <Thế Thân> phải chịu sẽ chuyển hóa thành một nửa lượng <$ba.dt.apoptosis>Tổn Thương Héo Tàn</>; <Thế Thân> không tấn công, Giáp +30% <@ba.talpu>(+4%)</>; khi thành viên <$ba.mujica>Ave Mujica</> tấn công có 20% xác suất rút ngắn thời gian duy trì của Thế Thân đi 1 giây",
+        "name": "Another 'Her'",
+        "desc": "30% Sát Thương Vật Lý và Sát Thương Phép mà Mutsumi Wakaba và <Thế Thân> phải chịu sẽ chuyển hóa thành một nửa lượng Tổn Thương Héo Tàn; <Thế Thân> không tấn công, Giáp +30% (+4%); khi thành viên Ave Mujica tấn công có 20% xác suất rút ngắn thời gian duy trì của Thế Thân đi 1 giây"
+       }
+      ]
+     }
+    ],
+    "sourceName": "Mutsumi Wakaba",
+    "_h": "7a5nx3tqrw91drn7qwngtz0hcz3atspqtqrw91dgdgngn73xngtz0hcz5nx3drn7qwzg"
+   },
+   "chess_char_3_25_a": {
+    "subProfessionName": "Thi Ca",
+    "trait": {
+     "descRaw": "Không tấn công, liên tục hồi <@ba.kw>Máu</> cho toàn bộ đồng minh trong phạm vi (mỗi giây bằng <@ba.kw>10%</> Công của bản thân), bản thân không chịu ảnh hưởng của <$ba.inspire>Cổ Vũ</>",
+     "desc": "Không tấn công, liên tục hồi Máu cho toàn bộ đồng minh trong phạm vi (mỗi giây bằng 10% Công của bản thân), bản thân không chịu ảnh hưởng của Cổ Vũ"
+    },
+    "skill": {
+     "descRaw": "Trong thời gian Kỹ Năng, Đặc Tính không còn hồi Máu; mỗi 0.3 giây gây Sát Thương Phép bằng <@ba.vup>80%</> Công lên một kẻ địch ngẫu nhiên trong Phạm vi tấn công và hồi lượng Máu bằng <@ba.vup>20%</> Công cho một đơn vị đồng minh; toàn bộ đơn vị đồng minh khác trong Phạm vi tấn công nhận hiệu ứng Cổ Vũ bằng <@ba.vup>90%</> Công của Uika Misumi",
+     "name": "Paeniteo Ergo",
+     "desc": "Trong thời gian Kỹ Năng, Đặc Tính không còn hồi Máu; mỗi 0.3 giây gây Sát Thương Phép bằng 80% Công lên một kẻ địch ngẫu nhiên trong Phạm vi tấn công và hồi lượng Máu bằng 20% Công cho một đơn vị đồng minh; toàn bộ đơn vị đồng minh khác trong Phạm vi tấn công nhận hiệu ứng Cổ Vũ bằng 90% Công của Uika Misumi"
+    },
+    "talents": [
+     {
+      "descRaw": "Khi chưa kích hoạt Kỹ Năng, mỗi 4 giây hồi cho đơn vị đồng minh có Máu thấp nhất trong Phạm vi tấn công lượng Máu bằng 25% <@ba.talpu>(+5%)</> Công; trong thời gian Kỹ Năng, ưu tiên chọn Sakiko Togawa làm mục tiêu hồi phục",
+      "name": "Mask of Lies",
+      "desc": "Khi chưa kích hoạt Kỹ Năng, mỗi 4 giây hồi cho đơn vị đồng minh có Máu thấp nhất trong Phạm vi tấn công lượng Máu bằng 25% (+5%) Công; trong thời gian Kỹ Năng, ưu tiên chọn Sakiko Togawa làm mục tiêu hồi phục"
+     },
+     {
+      "descRaw": "Khi hồi Máu cho thành viên <$ba.mujica>Ave Mujica</>, tăng <$ba.fever>Fever</> +3; khi thành viên <$ba.mujica>Ave Mujica</> trong Phạm vi tấn công thực hiện đòn đánh, gây kèm Sát Thương Phép bằng 15% Công của Uika Misumi",
+      "name": "Do Not Fear Sorrow",
+      "desc": "Khi hồi Máu cho thành viên Ave Mujica, tăng Fever +3; khi thành viên Ave Mujica trong Phạm vi tấn công thực hiện đòn đánh, gây kèm Sát Thương Phép bằng 15% Công của Uika Misumi"
+     }
+    ],
+    "module": {
+     "name": "The Meaning of Divination"
+    },
+    "skills": [
+     {
+      "descRaw": "Mở rộng Phạm vi tấn công, toàn bộ đơn vị đồng minh trong Phạm vi tấn công nhận hiệu ứng <$ba.inspire>Cổ Vũ</> bằng <@ba.vup>40%</> Công và Giáp của Uika Misumi; khi mục tiêu chịu sát thương, Uika Misumi sẽ hồi cho mục tiêu đó <@ba.vup>80</> Máu",
+      "name": "Cogito Ergo",
+      "desc": "Mở rộng Phạm vi tấn công, toàn bộ đơn vị đồng minh trong Phạm vi tấn công nhận hiệu ứng Cổ Vũ bằng 40% Công và Giáp của Uika Misumi; khi mục tiêu chịu sát thương, Uika Misumi sẽ hồi cho mục tiêu đó 80 Máu"
+     },
+     {
+      "descRaw": "Trong thời gian Kỹ Năng, Đặc Tính không còn hồi Máu; mỗi 0.3 giây gây Sát Thương Phép bằng <@ba.vup>80%</> Công lên một kẻ địch ngẫu nhiên trong Phạm vi tấn công và hồi lượng Máu bằng <@ba.vup>20%</> Công cho một đơn vị đồng minh; toàn bộ đơn vị đồng minh khác trong Phạm vi tấn công nhận hiệu ứng Cổ Vũ bằng <@ba.vup>90%</> Công của Uika Misumi",
+      "name": "Paeniteo Ergo",
+      "desc": "Trong thời gian Kỹ Năng, Đặc Tính không còn hồi Máu; mỗi 0.3 giây gây Sát Thương Phép bằng 80% Công lên một kẻ địch ngẫu nhiên trong Phạm vi tấn công và hồi lượng Máu bằng 20% Công cho một đơn vị đồng minh; toàn bộ đơn vị đồng minh khác trong Phạm vi tấn công nhận hiệu ứng Cổ Vũ bằng 90% Công của Uika Misumi"
+     }
+    ],
+    "sourceName": "Uika Misumi",
+    "_h": "z9rj9p57y9tk9u58zymi61s01vqhlun157y9tktl"
+   },
+   "chess_char_3_25_b": {
+    "subProfessionName": "Thi Ca",
+    "trait": {
+     "descRaw": "Không tấn công, liên tục hồi <@ba.kw>Máu</> cho toàn bộ đồng minh trong phạm vi (mỗi giây bằng <@ba.kw>10%</> Công của bản thân), bản thân không chịu ảnh hưởng của <$ba.inspire>Cổ Vũ</>",
+     "moduleDescRaw": "Khi trong phạm vi tấn công có từ 2 cán viên khác trở lên, Công +8% (không bị ảnh hưởng bởi Kỹ Năng)",
+     "desc": "Không tấn công, liên tục hồi Máu cho toàn bộ đồng minh trong phạm vi (mỗi giây bằng 10% Công của bản thân), bản thân không chịu ảnh hưởng của Cổ Vũ",
+     "moduleDesc": "Khi trong phạm vi tấn công có từ 2 cán viên khác trở lên, Công +8% (không bị ảnh hưởng bởi Kỹ Năng)"
+    },
+    "skill": {
+     "descRaw": "Trong thời gian Kỹ Năng, Đặc Tính không còn hồi Máu; mỗi 0.3 giây gây Sát Thương Phép bằng <@ba.vup>100%</> Công lên một kẻ địch ngẫu nhiên trong Phạm vi tấn công và hồi lượng Máu bằng <@ba.vup>25%</> Công cho một đơn vị đồng minh; toàn bộ đơn vị đồng minh khác trong Phạm vi tấn công nhận hiệu ứng Cổ Vũ bằng <@ba.vup>100%</> Công của Uika Misumi",
+     "name": "Paeniteo Ergo",
+     "desc": "Trong thời gian Kỹ Năng, Đặc Tính không còn hồi Máu; mỗi 0.3 giây gây Sát Thương Phép bằng 100% Công lên một kẻ địch ngẫu nhiên trong Phạm vi tấn công và hồi lượng Máu bằng 25% Công cho một đơn vị đồng minh; toàn bộ đơn vị đồng minh khác trong Phạm vi tấn công nhận hiệu ứng Cổ Vũ bằng 100% Công của Uika Misumi"
+    },
+    "talents": [
+     {
+      "descRaw": "Khi chưa kích hoạt Kỹ Năng, mỗi 3 giây hồi cho đơn vị đồng minh có Máu thấp nhất trong Phạm vi tấn công lượng Máu bằng 35% <@ba.talpu>(+5%)</> Công; trong thời gian Kỹ Năng, ưu tiên chọn Sakiko Togawa làm mục tiêu hồi phục",
+      "name": "Mask of Lies",
+      "desc": "Khi chưa kích hoạt Kỹ Năng, mỗi 3 giây hồi cho đơn vị đồng minh có Máu thấp nhất trong Phạm vi tấn công lượng Máu bằng 35% (+5%) Công; trong thời gian Kỹ Năng, ưu tiên chọn Sakiko Togawa làm mục tiêu hồi phục"
+     },
+     {
+      "descRaw": "Khi hồi Máu cho thành viên <$ba.mujica>Ave Mujica</>, tăng <$ba.fever>Fever</> +5; khi thành viên <$ba.mujica>Ave Mujica</> trong Phạm vi tấn công thực hiện đòn đánh, gây kèm Sát Thương Phép bằng 30% Công của Uika Misumi",
+      "name": "Do Not Fear Sorrow",
+      "desc": "Khi hồi Máu cho thành viên Ave Mujica, tăng Fever +5; khi thành viên Ave Mujica trong Phạm vi tấn công thực hiện đòn đánh, gây kèm Sát Thương Phép bằng 30% Công của Uika Misumi"
+     }
+    ],
+    "module": {
+     "name": "The Meaning of Divination"
+    },
+    "skills": [
+     {
+      "descRaw": "Mở rộng Phạm vi tấn công, toàn bộ đơn vị đồng minh trong Phạm vi tấn công nhận hiệu ứng <$ba.inspire>Cổ Vũ</> bằng <@ba.vup>55%</> Công và Giáp của Uika Misumi; khi mục tiêu chịu sát thương, Uika Misumi sẽ hồi cho mục tiêu đó <@ba.vup>100</> Máu",
+      "name": "Cogito Ergo",
+      "desc": "Mở rộng Phạm vi tấn công, toàn bộ đơn vị đồng minh trong Phạm vi tấn công nhận hiệu ứng Cổ Vũ bằng 55% Công và Giáp của Uika Misumi; khi mục tiêu chịu sát thương, Uika Misumi sẽ hồi cho mục tiêu đó 100 Máu"
+     },
+     {
+      "descRaw": "Trong thời gian Kỹ Năng, Đặc Tính không còn hồi Máu; mỗi 0.3 giây gây Sát Thương Phép bằng <@ba.vup>100%</> Công lên một kẻ địch ngẫu nhiên trong Phạm vi tấn công và hồi lượng Máu bằng <@ba.vup>25%</> Công cho một đơn vị đồng minh; toàn bộ đơn vị đồng minh khác trong Phạm vi tấn công nhận hiệu ứng Cổ Vũ bằng <@ba.vup>100%</> Công của Uika Misumi",
+      "name": "Paeniteo Ergo",
+      "desc": "Trong thời gian Kỹ Năng, Đặc Tính không còn hồi Máu; mỗi 0.3 giây gây Sát Thương Phép bằng 100% Công lên một kẻ địch ngẫu nhiên trong Phạm vi tấn công và hồi lượng Máu bằng 25% Công cho một đơn vị đồng minh; toàn bộ đơn vị đồng minh khác trong Phạm vi tấn công nhận hiệu ứng Cổ Vũ bằng 100% Công của Uika Misumi"
+     }
+    ],
+    "traitBase": {
+     "descRaw": "Không tấn công, liên tục hồi <@ba.kw>Máu</> cho toàn bộ đồng minh trong phạm vi (mỗi giây bằng <@ba.kw>10%</> Công của bản thân), bản thân không chịu ảnh hưởng của <$ba.inspire>Cổ Vũ</>",
+     "desc": "Không tấn công, liên tục hồi Máu cho toàn bộ đồng minh trong phạm vi (mỗi giây bằng 10% Công của bản thân), bản thân không chịu ảnh hưởng của Cổ Vũ"
+    },
+    "talentsBase": [
+     {
+      "descRaw": "Khi chưa kích hoạt Kỹ Năng, mỗi 4 giây hồi cho đơn vị đồng minh có Máu thấp nhất trong Phạm vi tấn công lượng Máu bằng 35% <@ba.talpu>(+5%)</> Công; trong thời gian Kỹ Năng, ưu tiên chọn Sakiko Togawa làm mục tiêu hồi phục",
+      "name": "Mask of Lies",
+      "desc": "Khi chưa kích hoạt Kỹ Năng, mỗi 4 giây hồi cho đơn vị đồng minh có Máu thấp nhất trong Phạm vi tấn công lượng Máu bằng 35% (+5%) Công; trong thời gian Kỹ Năng, ưu tiên chọn Sakiko Togawa làm mục tiêu hồi phục"
+     },
+     {
+      "descRaw": "Khi hồi Máu cho thành viên <$ba.mujica>Ave Mujica</>, tăng <$ba.fever>Fever</> +5; khi thành viên <$ba.mujica>Ave Mujica</> trong Phạm vi tấn công thực hiện đòn đánh, gây kèm Sát Thương Phép bằng 30% Công của Uika Misumi",
+      "name": "Do Not Fear Sorrow",
+      "desc": "Khi hồi Máu cho thành viên Ave Mujica, tăng Fever +5; khi thành viên Ave Mujica trong Phạm vi tấn công thực hiện đòn đánh, gây kèm Sát Thương Phép bằng 30% Công của Uika Misumi"
+     }
+    ],
+    "modules": [
+     {
+      "name": "The Meaning of Divination",
+      "traitOverride": {
+       "descRaw": "Không tấn công, liên tục hồi <@ba.kw>Máu</> cho toàn bộ đồng minh trong phạm vi (mỗi giây bằng <@ba.kw>10%</> Công của bản thân), bản thân không chịu ảnh hưởng của <$ba.inspire>Cổ Vũ</>",
+       "moduleDescRaw": "Khi trong phạm vi tấn công có từ 2 cán viên khác trở lên, Công +8% (không bị ảnh hưởng bởi Kỹ Năng)",
+       "desc": "Không tấn công, liên tục hồi Máu cho toàn bộ đồng minh trong phạm vi (mỗi giây bằng 10% Công của bản thân), bản thân không chịu ảnh hưởng của Cổ Vũ",
+       "moduleDesc": "Khi trong phạm vi tấn công có từ 2 cán viên khác trở lên, Công +8% (không bị ảnh hưởng bởi Kỹ Năng)"
+      },
+      "talentChanges": [
+       null,
+       {
+        "descRaw": "Khi chưa kích hoạt Kỹ Năng, mỗi 3 giây hồi cho đơn vị đồng minh có Máu thấp nhất trong Phạm vi tấn công lượng Máu bằng 35% <@ba.talpu>(+5%)</> Công; trong thời gian Kỹ Năng, ưu tiên chọn Sakiko Togawa làm mục tiêu hồi phục",
+        "name": "Mask of Lies",
+        "desc": "Khi chưa kích hoạt Kỹ Năng, mỗi 3 giây hồi cho đơn vị đồng minh có Máu thấp nhất trong Phạm vi tấn công lượng Máu bằng 35% (+5%) Công; trong thời gian Kỹ Năng, ưu tiên chọn Sakiko Togawa làm mục tiêu hồi phục"
+       }
+      ]
+     }
+    ],
+    "sourceName": "Uika Misumi",
+    "_h": "z9rjmo9pmo1by940g458ict161mv1v9eluou1by940rj9pkn58xvt161mv1vrjmo9pmog458ictl"
+   },
+   "chess_char_5_27_a": {
+    "subProfessionName": "Chấn Địa Giả",
+    "trait": {
+     "descRaw": "Đòn đánh khiến các kẻ địch khác xung quanh mục tiêu chịu Sát Thương Vật Lý <@ba.kw>diện rộng</> tương đương <@ba.kw>50%</> Công",
+     "desc": "Đòn đánh khiến các kẻ địch khác xung quanh mục tiêu chịu Sát Thương Vật Lý diện rộng tương đương 50% Công"
+    },
+    "skill": {
+     "descRaw": "Phạm vi tấn công <@ba.vup>mở rộng</>, đòn đánh trở thành chuỗi tám đòn đặc biệt, trong đó đòn thứ nhất và thứ năm có Công bằng <@ba.vup>115%</>; các đòn còn lại có Công bằng <@ba.vup>10%</>. Tấn công ngẫu nhiên mục tiêu trong phạm vi tấn công",
+     "name": "As Strong As Wheat",
+     "desc": "Phạm vi tấn công mở rộng, đòn đánh trở thành chuỗi tám đòn đặc biệt, trong đó đòn thứ nhất và thứ năm có Công bằng 115%; các đòn còn lại có Công bằng 10%. Tấn công ngẫu nhiên mục tiêu trong phạm vi tấn công"
+    },
+    "talents": [
+     {
+      "descRaw": "Nyamu Yūtenji có thể <$ba.permanentatk>tấn công liên tục</>; khi tấn công có 10% xác suất khiến kẻ địch chịu 6% <$ba.fragile>Mỏng Manh</> trong 1.5 giây",
+      "name": "Ambidextrous",
+      "desc": "Nyamu Yūtenji có thể tấn công liên tục; khi tấn công có 10% xác suất khiến kẻ địch chịu 6% Mỏng Manh trong 1.5 giây"
+     },
+     {
+      "descRaw": "Khi có mặt trên sân, mỗi giây tăng <$ba.fever>Fever</> +3; thành viên <$ba.mujica>Ave Mujica</> nhận +4% <@ba.talpu>(+1%)</> Công",
+      "name": "Do Not Fear Love",
+      "desc": "Khi có mặt trên sân, mỗi giây tăng Fever +3; thành viên Ave Mujica nhận +4% (+1%) Công"
+     }
+    ],
+    "module": {
+     "name": "A Young Wheat"
+    },
+    "skills": [
+     {
+      "descRaw": "Đòn đánh trở thành chuỗi ba đòn đặc biệt, trong đó đòn đầu tiên có Công bằng <@ba.vup>147%</> và phạm vi nổ lan <@ba.vup>mở rộng</>; hai đòn sau có Công bằng <@ba.vup>20%</>",
+      "name": "As Fierce As Flame",
+      "desc": "Đòn đánh trở thành chuỗi ba đòn đặc biệt, trong đó đòn đầu tiên có Công bằng 147% và phạm vi nổ lan mở rộng; hai đòn sau có Công bằng 20%"
+     },
+     {
+      "descRaw": "Phạm vi tấn công <@ba.vup>mở rộng</>, đòn đánh trở thành chuỗi tám đòn đặc biệt, trong đó đòn thứ nhất và thứ năm có Công bằng <@ba.vup>115%</>; các đòn còn lại có Công bằng <@ba.vup>10%</>. Tấn công ngẫu nhiên mục tiêu trong phạm vi tấn công",
+      "name": "As Strong As Wheat",
+      "desc": "Phạm vi tấn công mở rộng, đòn đánh trở thành chuỗi tám đòn đặc biệt, trong đó đòn thứ nhất và thứ năm có Công bằng 115%; các đòn còn lại có Công bằng 10%. Tấn công ngẫu nhiên mục tiêu trong phạm vi tấn công"
+     }
+    ],
+    "sourceName": "Nyamu Yūtenji",
+    "_h": "bwzvn7b3y5mcu79j6bxfdbeok2q95ojcb3y5mcxf"
+   },
+   "chess_char_5_27_b": {
+    "subProfessionName": "Chấn Địa Giả",
+    "trait": {
+     "descRaw": "Đòn đánh khiến các kẻ địch khác xung quanh mục tiêu chịu Sát Thương Vật Lý <@ba.kw>diện rộng</> tương đương <@ba.kw>50%</> Công",
+     "moduleDescRaw": "Khi trong phạm vi nổ lan có từ 3 kẻ địch trở lên, Công của đòn đánh đó tăng lên <@ba.kw>115%</>",
+     "desc": "Đòn đánh khiến các kẻ địch khác xung quanh mục tiêu chịu Sát Thương Vật Lý diện rộng tương đương 50% Công",
+     "moduleDesc": "Khi trong phạm vi nổ lan có từ 3 kẻ địch trở lên, Công của đòn đánh đó tăng lên 115%"
+    },
+    "skill": {
+     "descRaw": "Phạm vi tấn công <@ba.vup>mở rộng</>, đòn đánh trở thành chuỗi tám đòn đặc biệt, trong đó đòn thứ nhất và thứ năm có Công bằng <@ba.vup>125%</>; các đòn còn lại có Công bằng <@ba.vup>10%</>. Tấn công ngẫu nhiên mục tiêu trong phạm vi tấn công",
+     "name": "As Strong As Wheat",
+     "desc": "Phạm vi tấn công mở rộng, đòn đánh trở thành chuỗi tám đòn đặc biệt, trong đó đòn thứ nhất và thứ năm có Công bằng 125%; các đòn còn lại có Công bằng 10%. Tấn công ngẫu nhiên mục tiêu trong phạm vi tấn công"
+    },
+    "talents": [
+     {
+      "descRaw": "Nyamu Yūtenji có thể <$ba.permanentatk>tấn công liên tục</>; khi tấn công có 15% xác suất khiến kẻ địch chịu 12% <$ba.fragile>Mỏng Manh</> trong 3 giây",
+      "name": "Ambidextrous",
+      "desc": "Nyamu Yūtenji có thể tấn công liên tục; khi tấn công có 15% xác suất khiến kẻ địch chịu 12% Mỏng Manh trong 3 giây"
+     },
+     {
+      "descRaw": "Khi có mặt trên sân, mỗi giây tăng <$ba.fever>Fever</> +3; thành viên <$ba.mujica>Ave Mujica</> nhận +9% <@ba.talpu>(+1%)</> Công",
+      "name": "Do Not Fear Love",
+      "desc": "Khi có mặt trên sân, mỗi giây tăng Fever +3; thành viên Ave Mujica nhận +9% (+1%) Công"
+     }
+    ],
+    "module": {
+     "name": "A Young Wheat"
+    },
+    "skills": [
+     {
+      "descRaw": "Đòn đánh trở thành chuỗi ba đòn đặc biệt, trong đó đòn đầu tiên có Công bằng <@ba.vup>160%</> và phạm vi nổ lan <@ba.vup>mở rộng</>; hai đòn sau có Công bằng <@ba.vup>20%</>",
+      "name": "As Fierce As Flame",
+      "desc": "Đòn đánh trở thành chuỗi ba đòn đặc biệt, trong đó đòn đầu tiên có Công bằng 160% và phạm vi nổ lan mở rộng; hai đòn sau có Công bằng 20%"
+     },
+     {
+      "descRaw": "Phạm vi tấn công <@ba.vup>mở rộng</>, đòn đánh trở thành chuỗi tám đòn đặc biệt, trong đó đòn thứ nhất và thứ năm có Công bằng <@ba.vup>125%</>; các đòn còn lại có Công bằng <@ba.vup>10%</>. Tấn công ngẫu nhiên mục tiêu trong phạm vi tấn công",
+      "name": "As Strong As Wheat",
+      "desc": "Phạm vi tấn công mở rộng, đòn đánh trở thành chuỗi tám đòn đặc biệt, trong đó đòn thứ nhất và thứ năm có Công bằng 125%; các đòn còn lại có Công bằng 10%. Tấn công ngẫu nhiên mục tiêu trong phạm vi tấn công"
+     }
+    ],
+    "traitBase": {
+     "descRaw": "Đòn đánh khiến các kẻ địch khác xung quanh mục tiêu chịu Sát Thương Vật Lý <@ba.kw>diện rộng</> tương đương <@ba.kw>50%</> Công",
+     "desc": "Đòn đánh khiến các kẻ địch khác xung quanh mục tiêu chịu Sát Thương Vật Lý diện rộng tương đương 50% Công"
+    },
+    "talentsBase": [
+     {
+      "descRaw": "Nyamu Yūtenji có thể <$ba.permanentatk>tấn công liên tục</>; khi tấn công có 10% xác suất khiến kẻ địch chịu 8% <$ba.fragile>Mỏng Manh</> trong 2 giây",
+      "name": "Ambidextrous",
+      "desc": "Nyamu Yūtenji có thể tấn công liên tục; khi tấn công có 10% xác suất khiến kẻ địch chịu 8% Mỏng Manh trong 2 giây"
+     },
+     {
+      "descRaw": "Khi có mặt trên sân, mỗi giây tăng <$ba.fever>Fever</> +3; thành viên <$ba.mujica>Ave Mujica</> nhận +9% <@ba.talpu>(+1%)</> Công",
+      "name": "Do Not Fear Love",
+      "desc": "Khi có mặt trên sân, mỗi giây tăng Fever +3; thành viên Ave Mujica nhận +9% (+1%) Công"
+     }
+    ],
+    "modules": [
+     {
+      "name": "A Young Wheat",
+      "traitOverride": {
+       "descRaw": "Đòn đánh khiến các kẻ địch khác xung quanh mục tiêu chịu Sát Thương Vật Lý <@ba.kw>diện rộng</> tương đương <@ba.kw>50%</> Công",
+       "moduleDescRaw": "Khi trong phạm vi nổ lan có từ 3 kẻ địch trở lên, Công của đòn đánh đó tăng lên <@ba.kw>115%</>",
+       "desc": "Đòn đánh khiến các kẻ địch khác xung quanh mục tiêu chịu Sát Thương Vật Lý diện rộng tương đương 50% Công",
+       "moduleDesc": "Khi trong phạm vi nổ lan có từ 3 kẻ địch trở lên, Công của đòn đánh đó tăng lên 115%"
+      },
+      "talentChanges": [
+       {
+        "descRaw": "Nyamu Yūtenji có thể <$ba.permanentatk>tấn công liên tục</>; khi tấn công có 15% xác suất khiến kẻ địch chịu 12% <$ba.fragile>Mỏng Manh</> trong 3 giây",
+        "name": "Ambidextrous",
+        "desc": "Nyamu Yūtenji có thể tấn công liên tục; khi tấn công có 15% xác suất khiến kẻ địch chịu 12% Mỏng Manh trong 3 giây"
+       }
+      ]
+     }
+    ],
+    "sourceName": "Nyamu Yūtenji",
+    "_h": "bwzviun74e0iy5g3p29j3irkdbm7k23i5oz10iy5g3zvn7k59j6lrkdbm7k2zviun74ep29j3ixf"
+   },
+   "chess_char_2_24_a": {
+    "subProfessionName": "Phục Kích",
+    "trait": {
+     "descRaw": "Gây sát thương lên <@ba.kw>toàn bộ kẻ địch</> trong Phạm vi tấn công\nCó 50% né tránh vật lý và phép thuật, đồng thời ít có khả năng trở thành <@ba.kw>mục tiêu tấn công</> của kẻ địch",
+     "desc": "Gây sát thương lên toàn bộ kẻ địch trong Phạm vi tấn công\nCó 50% né tránh vật lý và phép thuật, đồng thời ít có khả năng trở thành mục tiêu tấn công của kẻ địch"
+    },
+    "skill": {
+     "descRaw": "Lập tức khiến kẻ địch trong Phạm vi tấn công bị <$ba.fear>Hoảng Sợ</> trong 1.5 giây; mỗi giây gây Sát Thương Phép bằng <@ba.vup>88%</> Công lên kẻ địch trong Phạm vi tấn công; xác suất gây <$ba.sluggish>Trì Trệ</> của Thiên Phú 1 tăng lên <@ba.vup>2</> lần",
+     "name": "Drifting Soul",
+     "desc": "Lập tức khiến kẻ địch trong Phạm vi tấn công bị Hoảng Sợ trong 1.5 giây; mỗi giây gây Sát Thương Phép bằng 88% Công lên kẻ địch trong Phạm vi tấn công; xác suất gây Trì Trệ của Thiên Phú 1 tăng lên 2 lần"
+    },
+    "talents": [
+     {
+      "descRaw": "Kẻ địch chịu sát thương từ Umiri Yahata có 18% xác suất bị <$ba.sluggish>Trì Trệ</> trong 3 giây",
+      "name": "Professional",
+      "desc": "Kẻ địch chịu sát thương từ Umiri Yahata có 18% xác suất bị Trì Trệ trong 3 giây"
+     },
+     {
+      "descRaw": "Khi gây <$ba.sluggish>Trì Trệ</> hoặc <$ba.fear>Hoảng Sợ</>, tăng <$ba.fever>Fever</> +2;\nKhi có mặt trên sân, sát thương mà thành viên <$ba.mujica>Ave Mujica</> gây lên kẻ địch đang chịu <$ba.sluggish>Trì Trệ</> hoặc <$ba.fear>Hoảng Sợ</> tăng 8% <@ba.talpu>(+5%)</>",
+      "name": "Do Not Fear Being Afraid",
+      "desc": "Khi gây Trì Trệ hoặc Hoảng Sợ, tăng Fever +2;\nKhi có mặt trên sân, sát thương mà thành viên Ave Mujica gây lên kẻ địch đang chịu Trì Trệ hoặc Hoảng Sợ tăng 8% (+5%)"
+     }
+    ],
+    "module": {
+     "name": "Extra Training"
+    },
+    "skills": [
+     {
+      "descRaw": "Tung một đòn <@ba.vup>liên kích 5 lần</>, mỗi lần gây Sát Thương Phép bằng <@ba.vup>65%</> Công lên kẻ địch mặt đất trong Phạm vi tấn công.\n<@ba.rem>Khi thành viên <$ba.mujica>Ave Mujica</> khác kích hoạt Kỹ Năng, thi triển thêm một lần nữa</>\n<@ba.rem>Có thể tích trữ 2 lần</>",
+      "name": "Shuddering Strings",
+      "desc": "Tung một đòn liên kích 5 lần, mỗi lần gây Sát Thương Phép bằng 65% Công lên kẻ địch mặt đất trong Phạm vi tấn công.\nKhi thành viên Ave Mujica khác kích hoạt Kỹ Năng, thi triển thêm một lần nữa\nCó thể tích trữ 2 lần"
+     },
+     {
+      "descRaw": "Lập tức khiến kẻ địch trong Phạm vi tấn công bị <$ba.fear>Hoảng Sợ</> trong 1.5 giây; mỗi giây gây Sát Thương Phép bằng <@ba.vup>88%</> Công lên kẻ địch trong Phạm vi tấn công; xác suất gây <$ba.sluggish>Trì Trệ</> của Thiên Phú 1 tăng lên <@ba.vup>2</> lần",
+      "name": "Drifting Soul",
+      "desc": "Lập tức khiến kẻ địch trong Phạm vi tấn công bị Hoảng Sợ trong 1.5 giây; mỗi giây gây Sát Thương Phép bằng 88% Công lên kẻ địch trong Phạm vi tấn công; xác suất gây Trì Trệ của Thiên Phú 1 tăng lên 2 lần"
+     }
+    ],
+    "sourceName": "Umiri Yahata",
+    "_h": "sn7ghi3npap7f0s0j07ltqe2rmjdl5943npap7yb"
+   },
+   "chess_char_2_24_b": {
+    "subProfessionName": "Phục Kích",
+    "trait": {
+     "descRaw": "Gây sát thương lên <@ba.kw>toàn bộ kẻ địch</> trong Phạm vi tấn công\nCó 65% né tránh vật lý và phép thuật, đồng thời ít có khả năng trở thành <@ba.kw>mục tiêu tấn công</> của kẻ địch",
+     "desc": "Gây sát thương lên toàn bộ kẻ địch trong Phạm vi tấn công\nCó 65% né tránh vật lý và phép thuật, đồng thời ít có khả năng trở thành mục tiêu tấn công của kẻ địch"
+    },
+    "skill": {
+     "descRaw": "Lập tức khiến kẻ địch trong Phạm vi tấn công bị <$ba.fear>Hoảng Sợ</> trong 1.5 giây; mỗi giây gây Sát Thương Phép bằng <@ba.vup>100%</> Công lên kẻ địch trong Phạm vi tấn công; xác suất gây <$ba.sluggish>Trì Trệ</> của Thiên Phú 1 tăng lên <@ba.vup>2.2</> lần",
+     "name": "Drifting Soul",
+     "desc": "Lập tức khiến kẻ địch trong Phạm vi tấn công bị Hoảng Sợ trong 1.5 giây; mỗi giây gây Sát Thương Phép bằng 100% Công lên kẻ địch trong Phạm vi tấn công; xác suất gây Trì Trệ của Thiên Phú 1 tăng lên 2.2 lần"
+    },
+    "talents": [
+     {
+      "descRaw": "Kẻ địch chịu sát thương từ Umiri Yahata có 30% xác suất bị <$ba.sluggish>Trì Trệ</> trong 3 giây; trong thời gian Kỹ Năng, Phạm vi tấn công của Umiri Yahata được mở rộng",
+      "name": "Professional",
+      "desc": "Kẻ địch chịu sát thương từ Umiri Yahata có 30% xác suất bị Trì Trệ trong 3 giây; trong thời gian Kỹ Năng, Phạm vi tấn công của Umiri Yahata được mở rộng"
+     },
+     {
+      "descRaw": "Khi gây <$ba.sluggish>Trì Trệ</> hoặc <$ba.fear>Hoảng Sợ</>, tăng <$ba.fever>Fever</> +2;\nKhi có mặt trên sân, sát thương mà thành viên <$ba.mujica>Ave Mujica</> gây lên kẻ địch đang chịu <$ba.sluggish>Trì Trệ</> hoặc <$ba.fear>Hoảng Sợ</> tăng 15% <@ba.talpu>(+5%)</>",
+      "name": "Do Not Fear Being Afraid",
+      "desc": "Khi gây Trì Trệ hoặc Hoảng Sợ, tăng Fever +2;\nKhi có mặt trên sân, sát thương mà thành viên Ave Mujica gây lên kẻ địch đang chịu Trì Trệ hoặc Hoảng Sợ tăng 15% (+5%)"
+     }
+    ],
+    "module": {
+     "name": "Extra Training"
+    },
+    "skills": [
+     {
+      "descRaw": "Tung một đòn <@ba.vup>liên kích 5 lần</>, mỗi lần gây Sát Thương Phép bằng <@ba.vup>70%</> Công lên kẻ địch mặt đất trong Phạm vi tấn công.\n<@ba.rem>Khi thành viên <$ba.mujica>Ave Mujica</> khác kích hoạt Kỹ Năng, thi triển thêm một lần nữa</>\n<@ba.rem>Có thể tích trữ 2 lần</>",
+      "name": "Shuddering Strings",
+      "desc": "Tung một đòn liên kích 5 lần, mỗi lần gây Sát Thương Phép bằng 70% Công lên kẻ địch mặt đất trong Phạm vi tấn công.\nKhi thành viên Ave Mujica khác kích hoạt Kỹ Năng, thi triển thêm một lần nữa\nCó thể tích trữ 2 lần"
+     },
+     {
+      "descRaw": "Lập tức khiến kẻ địch trong Phạm vi tấn công bị <$ba.fear>Hoảng Sợ</> trong 1.5 giây; mỗi giây gây Sát Thương Phép bằng <@ba.vup>100%</> Công lên kẻ địch trong Phạm vi tấn công; xác suất gây <$ba.sluggish>Trì Trệ</> của Thiên Phú 1 tăng lên <@ba.vup>2.2</> lần",
+      "name": "Drifting Soul",
+      "desc": "Lập tức khiến kẻ địch trong Phạm vi tấn công bị Hoảng Sợ trong 1.5 giây; mỗi giây gây Sát Thương Phép bằng 100% Công lên kẻ địch trong Phạm vi tấn công; xác suất gây Trì Trệ của Thiên Phú 1 tăng lên 2.2 lần"
+     }
+    ],
+    "traitBase": {
+     "descRaw": "Gây sát thương lên <@ba.kw>toàn bộ kẻ địch</> trong Phạm vi tấn công\nCó 50% né tránh vật lý và phép thuật, đồng thời ít có khả năng trở thành <@ba.kw>mục tiêu tấn công</> của kẻ địch",
+     "desc": "Gây sát thương lên toàn bộ kẻ địch trong Phạm vi tấn công\nCó 50% né tránh vật lý và phép thuật, đồng thời ít có khả năng trở thành mục tiêu tấn công của kẻ địch"
+    },
+    "talentsBase": [
+     {
+      "descRaw": "Kẻ địch chịu sát thương từ Umiri Yahata có 21% xác suất bị <$ba.sluggish>Trì Trệ</> trong 3 giây; trong thời gian Kỹ Năng, Phạm vi tấn công của Umiri Yahata được mở rộng",
+      "name": "Professional",
+      "desc": "Kẻ địch chịu sát thương từ Umiri Yahata có 21% xác suất bị Trì Trệ trong 3 giây; trong thời gian Kỹ Năng, Phạm vi tấn công của Umiri Yahata được mở rộng"
+     },
+     {
+      "descRaw": "Khi gây <$ba.sluggish>Trì Trệ</> hoặc <$ba.fear>Hoảng Sợ</>, tăng <$ba.fever>Fever</> +2;\nKhi có mặt trên sân, sát thương mà thành viên <$ba.mujica>Ave Mujica</> gây lên kẻ địch đang chịu <$ba.sluggish>Trì Trệ</> hoặc <$ba.fear>Hoảng Sợ</> tăng 15% <@ba.talpu>(+5%)</>",
+      "name": "Do Not Fear Being Afraid",
+      "desc": "Khi gây Trì Trệ hoặc Hoảng Sợ, tăng Fever +2;\nKhi có mặt trên sân, sát thương mà thành viên Ave Mujica gây lên kẻ địch đang chịu Trì Trệ hoặc Hoảng Sợ tăng 15% (+5%)"
+     }
+    ],
+    "modules": [
+     {
+      "name": "Extra Training",
+      "traitOverride": {
+       "descRaw": "Gây sát thương lên <@ba.kw>toàn bộ kẻ địch</> trong Phạm vi tấn công\nCó 65% né tránh vật lý và phép thuật, đồng thời ít có khả năng trở thành <@ba.kw>mục tiêu tấn công</> của kẻ địch",
+       "desc": "Gây sát thương lên toàn bộ kẻ địch trong Phạm vi tấn công\nCó 65% né tránh vật lý và phép thuật, đồng thời ít có khả năng trở thành mục tiêu tấn công của kẻ địch"
+      },
+      "talentChanges": [
+       {
+        "descRaw": "Kẻ địch chịu sát thương từ Umiri Yahata có 30% xác suất bị <$ba.sluggish>Trì Trệ</> trong 3 giây; trong thời gian Kỹ Năng, Phạm vi tấn công của Umiri Yahata được mở rộng",
+        "name": "Professional",
+        "desc": "Kẻ địch chịu sát thương từ Umiri Yahata có 30% xác suất bị Trì Trệ trong 3 giây; trong thời gian Kỹ Năng, Phạm vi tấn công của Umiri Yahata được mở rộng"
+       }
+      ]
+     }
+    ],
+    "sourceName": "Umiri Yahata",
+    "_h": "sn0gemampa8m48s0ywz3tq7mrmo3l5kaampa8m7ghis2s0bmz3tq7mrm0gem48s0ywyb"
    },
    "chess_char_4_27_a": {
     "subProfessionName": "Sách Sĩ",
@@ -1070,8 +1663,8 @@
   },
   "garrisons": {
    "garrison_x_bf_char_289_gyuki_01": {
-    "descRaw": "<When obtained> +2 Tầng cho Liên minh [Higashi], [不屈] (không cần các Liên minh đang hoạt động)",
-    "desc": "<When obtained> +2 Tầng cho Liên minh [Higashi], [不屈] (không cần các Liên minh đang hoạt động)",
+    "descRaw": "<When obtained> +2 Tầng cho Liên minh [Higashi], [Bất Khuất] (không cần các Liên minh đang hoạt động)",
+    "desc": "<When obtained> +2 Tầng cho Liên minh [Higashi], [Bất Khuất] (không cần các Liên minh đang hoạt động)",
     "eventTypeDesc": "Cộng dồn một lần",
     "forgeText": "<Khi lấy được> +2 Tầng cho Liên minh [Higashi], [Bất khuất] (không cần các Liên minh đang hoạt động)",
     "_h": "r1r1jf3e"
@@ -1083,8 +1676,8 @@
     "_h": "t0t03p"
    },
    "garrison_x_bf_char_343_tknogi_01": {
-    "descRaw": "Khi kích hoạt kỹ năng lần đầu, +2 Tầng cho Liên minh [Higashi], [助力] đang hoạt động",
-    "desc": "Khi kích hoạt kỹ năng lần đầu, +2 Tầng cho Liên minh [Higashi], [助力] đang hoạt động",
+    "descRaw": "Khi kích hoạt kỹ năng lần đầu, +2 Tầng cho Liên minh [Higashi], [Trợ Lực] đang hoạt động",
+    "desc": "Khi kích hoạt kỹ năng lần đầu, +2 Tầng cho Liên minh [Higashi], [Trợ Lực] đang hoạt động",
     "eventTypeDesc": "Cộng dồn liên tục",
     "forgeText": "Khi kích hoạt kỹ năng lần đầu, +2 Tầng cho Liên minh [Higashi], [boost] đang hoạt động",
     "_h": "kekemzdj"
@@ -1101,16 +1694,62 @@
     "eventTypeDesc": "Cộng dồn liên tục",
     "_h": "z4z4mz"
    },
+   "garrison_x_bf_char_4182_oblvns_01": {
+    "descRaw": "Khi kích hoạt kỹ năng, +6 Tầng cho Liên minh [Bí Thuật], [Ave Mujica] đang hoạt động",
+    "desc": "Khi kích hoạt kỹ năng, +6 Tầng cho Liên minh [Bí Thuật], [Ave Mujica] đang hoạt động",
+    "eventTypeDesc": "Cộng dồn liên tục",
+    "forgeText": "Khi kích hoạt kỹ năng, +6 Tầng cho Liên minh [Arcane], [Ave Mujica] đang hoạt động",
+    "_h": "hvhvmzuh"
+   },
+   "garrison_x_bf_char_4183_mortis_01": {
+    "descRaw": "Cứ mỗi 4 kẻ địch bị tiêu diệt, +2 Tầng cho Liên minh [Ave Mujica] đang hoạt động",
+    "desc": "Cứ mỗi 4 kẻ địch bị tiêu diệt, +2 Tầng cho Liên minh [Ave Mujica] đang hoạt động",
+    "eventTypeDesc": "Cộng dồn liên tục",
+    "_h": "qvqvmz"
+   },
+   "garrison_x_bf_char_4184_dolris_01": {
+    "descRaw": "Khi kích hoạt kỹ năng, +2 Tầng cho Liên minh [Ave Mujica], [Linh Hoạt] đang hoạt động",
+    "desc": "Khi kích hoạt kỹ năng, +2 Tầng cho Liên minh [Ave Mujica], [Linh Hoạt] đang hoạt động",
+    "eventTypeDesc": "Cộng dồn liên tục",
+    "forgeText": "Khi kích hoạt kỹ năng, +2 Tầng cho Liên minh [Ave Mujica], [khéo léo] đang hoạt động",
+    "_h": "8f8fmz25"
+   },
+   "garrison_x_bf_char_4185_amoris_01": {
+    "descRaw": "Khi tiêu diệt địch bằng kỹ năng, Đặc vụ này nhận +8% ATK",
+    "desc": "Khi tiêu diệt địch bằng kỹ năng, Đặc vụ này nhận +8% ATK",
+    "eventTypeDesc": "Năng lực tác chiến",
+    "_h": "gygy3p"
+   },
+   "garrison_x_bf_char_4185_amoris_02": {
+    "descRaw": "Khi tiêu diệt địch bằng kỹ năng, +1 Tầng cho Liên minh [Ave Mujica], [Bất Khuất] đang hoạt động",
+    "desc": "Khi tiêu diệt địch bằng kỹ năng, +1 Tầng cho Liên minh [Ave Mujica], [Bất Khuất] đang hoạt động",
+    "eventTypeDesc": "Cộng dồn liên tục",
+    "forgeText": "Khi tiêu quân bằng kỹ năng, +1 Tầng cho Liên minh [Ave Mujica], [Bất khuất] đang hoạt động",
+    "_h": "3131mzhz"
+   },
+   "garrison_x_bf_char_4186_tmoris_01": {
+    "descRaw": "Khi vào trận, mỗi 1500 HP đã mất, Đặc vụ này nhận +8% DEF",
+    "desc": "Khi vào trận, mỗi 1500 HP đã mất, Đặc vụ này nhận +8% DEF",
+    "eventTypeDesc": "Năng lực tác chiến",
+    "_h": "e1e13p"
+   },
+   "garrison_x_bf_char_4186_tmoris_02": {
+    "descRaw": "Khi vào trận, mỗi 1500 HP đã mất, +1 Tầng cho Liên minh [Ave Mujica], [Thần Tốc] đang hoạt động",
+    "desc": "Khi vào trận, mỗi 1500 HP đã mất, +1 Tầng cho Liên minh [Ave Mujica], [Thần Tốc] đang hoạt động",
+    "eventTypeDesc": "Cộng dồn liên tục",
+    "forgeText": "Khi vào trận, mỗi 1500 HP đã mất, +1 Tầng cho Liên minh [Ave Mujica], [Quick] đang hoạt động",
+    "_h": "yyyymzlw"
+   },
    "garrison_x_bf_char_4199_makiri_01": {
-    "descRaw": "<When rest phase ends> +3 Tầng cho Liên minh [Higashi], [迅捷] đang hoạt động",
-    "desc": "<When rest phase ends> +3 Tầng cho Liên minh [Higashi], [迅捷] đang hoạt động",
+    "descRaw": "<When rest phase ends> +3 Tầng cho Liên minh [Higashi], [Thần Tốc] đang hoạt động",
+    "desc": "<When rest phase ends> +3 Tầng cho Liên minh [Higashi], [Thần Tốc] đang hoạt động",
     "eventTypeDesc": "Cộng dồn liên tục",
     "forgeText": "<Khi giai đoạn nghỉ ngơi kết thúc> +3 Tầng cho Liên minh [Higashi], [ Swift ] đang hoạt động",
     "_h": "j0j0mzju"
    },
    "garrison_x_bf_char_4202_haruka_01": {
-    "descRaw": "Cứ mỗi 5 Tầng Liên minh [灵巧], Đặc vụ này nhận +5% ATK, +10% HP",
-    "desc": "Cứ mỗi 5 Tầng Liên minh [灵巧], Đặc vụ này nhận +5% ATK, +10% HP",
+    "descRaw": "Cứ mỗi 5 Tầng Liên minh [Linh Hoạt], Đặc vụ này nhận +5% ATK, +10% HP",
+    "desc": "Cứ mỗi 5 Tầng Liên minh [Linh Hoạt], Đặc vụ này nhận +5% ATK, +10% HP",
     "eventTypeDesc": "Năng lực tác chiến",
     "forgeText": "Cứ mỗi 5 Tầng Liên minh [khéo léo], Đặc vụ này nhận +5% ATK, +10% HP",
     "_h": "ruru3pdr"
@@ -1122,8 +1761,8 @@
     "_h": "srsrmz"
    },
    "garrison_x_bf_char_4203_kichi_01": {
-    "descRaw": "Cứ mỗi 5 Tầng Liên minh [精准], Đặc vụ này nhận +8% ATK, +5 ASPD",
-    "desc": "Cứ mỗi 5 Tầng Liên minh [精准], Đặc vụ này nhận +8% ATK, +5 ASPD",
+    "descRaw": "Cứ mỗi 5 Tầng Liên minh [Chuẩn Xác], Đặc vụ này nhận +8% ATK, +5 ASPD",
+    "desc": "Cứ mỗi 5 Tầng Liên minh [Chuẩn Xác], Đặc vụ này nhận +8% ATK, +5 ASPD",
     "eventTypeDesc": "Năng lực tác chiến",
     "forgeText": "Cứ mỗi 5 Tầng Liên minh [chính xác], Đặc vụ này nhận +8% ATK, +5 ASPD",
     "_h": "kvkv3pul"
@@ -1135,21 +1774,21 @@
     "_h": "z4z4mz"
    },
    "garrison_x_bf_char_437_mizuki_01": {
-    "descRaw": "Cứ mỗi 10 Tầng Liên minh [精准], Đặc vụ này nhận +10% ATK, +5% HP, +5% DEF",
-    "desc": "Cứ mỗi 10 Tầng Liên minh [精准], Đặc vụ này nhận +10% ATK, +5% HP, +5% DEF",
+    "descRaw": "Cứ mỗi 10 Tầng Liên minh [Chuẩn Xác], Đặc vụ này nhận +10% ATK, +5% HP, +5% DEF",
+    "desc": "Cứ mỗi 10 Tầng Liên minh [Chuẩn Xác], Đặc vụ này nhận +10% ATK, +5% HP, +5% DEF",
     "eventTypeDesc": "Năng lực tác chiến",
     "forgeText": "Cứ mỗi 10 Tầng Liên minh [Chính xác], Đặc vụ này nhận +10% ATK, +5% HP, +5% DEF",
     "_h": "9w9w3pjt"
    },
    "garrison_x_bf_char_475_akafyu_01": {
-    "descRaw": "Khi vào trận, mỗi 200 HP đã mất, Đặc vụ này nhận +10 ASPD",
-    "desc": "Khi vào trận, mỗi 200 HP đã mất, Đặc vụ này nhận +10 ASPD",
+    "descRaw": "Khi vào trận, mỗi 200 HP đã mất, Đặc vụ này nhận +5% ATK, +10 ASPD",
+    "desc": "Khi vào trận, mỗi 200 HP đã mất, Đặc vụ này nhận +5% ATK, +10 ASPD",
     "eventTypeDesc": "Năng lực tác chiến",
-    "_h": "vmvm3p"
+    "_h": "p3p33p"
    },
    "garrison_x_bf_char_478_kirara_01": {
-    "descRaw": "Khi vào trận, mỗi 500 HP đã mất, +5 Tầng cho Liên minh [Higashi], [迅捷] đang hoạt động",
-    "desc": "Khi vào trận, mỗi 500 HP đã mất, +5 Tầng cho Liên minh [Higashi], [迅捷] đang hoạt động",
+    "descRaw": "Khi vào trận, mỗi 500 HP đã mất, +5 Tầng cho Liên minh [Higashi], [Thần Tốc] đang hoạt động",
+    "desc": "Khi vào trận, mỗi 500 HP đã mất, +5 Tầng cho Liên minh [Higashi], [Thần Tốc] đang hoạt động",
     "eventTypeDesc": "Cộng dồn liên tục",
     "forgeText": "Khi vào trận, mỗi 500 HP đã mất, +5 Tầng cho Liên minh [Higashi], [Swift] đang hoạt động",
     "_h": "cfcfmzlz"
