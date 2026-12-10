@@ -21,7 +21,7 @@ test('deleteOperator removes the selected operator from data, overlay, assets an
   mkdirSync(path.dirname(avatar), { recursive: true });
   writeFileSync(avatar, 'fake png');
   const voiceCn = path.join(root, 'public', 'assets', 'audio', 'voice', 'cn', 'char_test_x', 'wiki-017.ogg');
-  const voiceJp = path.join(root, 'public', 'assets', 'audio', 'voice', 'jp', 'char_test_x', 'wiki-017.ogg');
+  const voiceJp = path.join(root, 'public', 'assets', 'audio', 'voice', 'jp', 'char_test_x', 'wiki-Mr._Nothing-017-CN-Nankinese.ogg');
   for (const p of [voiceCn, voiceJp]) { mkdirSync(path.dirname(p), { recursive: true }); writeFileSync(p, 'fake ogg'); }
   const write = (rel, value) => {
     const p = path.join(root, rel);
@@ -66,7 +66,7 @@ test('deleteOperator removes the selected operator from data, overlay, assets an
         ] },
         char_other: { start: '/assets/audio/voice/cn/char_other/cn_001.mp3' },
       },
-      voiceJp: { char_test_x: { start: '/assets/audio/voice/jp/char_test_x/wiki-017.ogg' } },
+      voiceJp: { char_test_x: { start: '/assets/audio/voice/jp/char_test_x/wiki-Mr._Nothing-017-CN-Nankinese.ogg' } },
       voiceNativeLangType: { char_test_x: 'CN_TOPOLECT', char_other: 'ITA' },
     },
   });

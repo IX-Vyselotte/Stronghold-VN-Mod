@@ -14,14 +14,14 @@ import { buildForgeDataOverlay } from '../tools/operator-forge-i18n.mjs';
 
 const read = (p) => JSON.parse(readFileSync(p, 'utf8'));
 
-function fixture() {
+function fixture({ oldVoiceName = 'wiki-001.ogg' } = {}) {
   const root = mkdtempSync(path.join(tmpdir(), 'sp-forge-edit-'));
   const write = (rel, value) => {
     const p = path.join(root, rel);
     mkdirSync(path.dirname(p), { recursive: true });
     writeFileSync(p, JSON.stringify(value));
   };
-  const oldVoice = path.join(root, 'public/assets/audio/voice/jp/char_test_x/wiki-001.ogg');
+  const oldVoice = path.join(root, `public/assets/audio/voice/jp/char_test_x/${oldVoiceName}`);
   const newVoice = path.join(root, 'public/assets/audio/voice/jp/char_test_x/wiki-042.ogg');
   for (const p of [oldVoice, newVoice]) { mkdirSync(path.dirname(p), { recursive: true }); writeFileSync(p, 'fake ogg'); }
 
@@ -55,8 +55,8 @@ function fixture() {
       char_other: { avatar: '/assets/char/avatar/char_other.png' },
     },
     audio: {
-      voice: { char_test_x: { start: ['/assets/audio/voice/cn/char_test_x/cn_001.mp3', '/assets/audio/voice/cn/char_test_x/wiki-001.ogg'] } },
-      voiceJp: { char_test_x: { start: '/assets/audio/voice/jp/char_test_x/wiki-001.ogg' } },
+      voice: { char_test_x: { start: ['/assets/audio/voice/cn/char_test_x/cn_001.mp3', `/assets/audio/voice/cn/char_test_x/${oldVoiceName}`] } },
+      voiceJp: { char_test_x: { start: `/assets/audio/voice/jp/char_test_x/${oldVoiceName}` } },
       voiceNativeLangType: { char_test_x: 'CN_TOPOLECT', char_other: 'ITA' },
     },
   });
@@ -129,6 +129,17 @@ function prepared() {
     },
   };
 }
+
+test('named wiki voices are detected and replaced without removing shipped lines', async () => {
+  const { root, oldVoice, newVoice } = fixture({ oldVoiceName: 'wiki-Mr._Nothing-017-CN-Nankinese.ogg' });
+  assert.equal(hasForgeVoices(read(path.join(root, 'data/assets.json')), 'char_test_x'), true);
+  await updateOperator('char_test_x', prepared(), { root, log: () => {} });
+  const assets = read(path.join(root, 'data/assets.json'));
+  assert.equal(assets.audio.voice.char_test_x.start, '/assets/audio/voice/cn/char_test_x/cn_001.mp3');
+  assert.equal(assets.audio.voiceJp.char_test_x.start, '/assets/audio/voice/jp/char_test_x/wiki-042.ogg');
+  assert.equal(existsSync(oldVoice), false, 'unreferenced named wiki file is removed');
+  assert.equal(existsSync(newVoice), true, 'replacement voice file survives');
+});
 
 test('updateOperator replaces an operator at a new tier with one backup and no stale memberships', async () => {
   const { root, oldVoice, newVoice } = fixture();
@@ -217,7 +228,10 @@ function post(body, { remote = '127.0.0.1', trustProxy = false, onApplied } = {}
   const req = Readable.from([Buffer.from(JSON.stringify(body))]);
   req.method = 'POST';
   req.socket = { remoteAddress: remote };
-  req.headers = {};
+  req.headers = {
+    'content-type': 'application/json', host: 'localhost', origin: 'http://localhost',
+    'x-sp-forge': '1', 'sec-fetch-site': 'same-origin',
+  };
   const res = {
     status: 0, payload: null,
     writeHead(status) { this.status = status; },

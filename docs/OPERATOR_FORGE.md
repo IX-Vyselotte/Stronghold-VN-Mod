@@ -170,7 +170,7 @@ four dubs and the operator's own-language dub; picking CN / JP / EN / KR / nativ
 Chinese tree whenever one is available so `audio.js` still has its per-line fallback. The player's normal Settings
 dub pick is unchanged — this selector controls which files the forge installs, not a forced playback language. The
 choice (`voices`, `voiceLang`, `voiceVariety`) is stored on the `/meta` entry; an edit pre-ticks the old state (entries
-from before it was stored are detected from their retrieved `wiki-<digits>.ogg` lines) and reruns or removes that voice
+from before it was stored are detected from their retrieved `wiki-<token>.ogg` lines) and reruns or removes that voice
 pass. Shipped voice lines are never deleted.
 
 The source is `https://arknights.wiki.gg`. `tools/operator-forge-voice.mjs` asks the MediaWiki API for the rendered
@@ -190,8 +190,11 @@ a repeated skill or deployment no longer says the same sentence; no extra weight
 rows and their files come from the same rendered wiki page [src: docs/OPERATOR_FORGE.md §Battle voices,
 public/js/audio.js:2689, public/js/screens/game.js:766]. Turning it off keeps the official placeType mapping.
 
-One stable local filename (`audio/voice/<cn|jp|en|kr|native>/<charId>/wiki-<digits>.ogg`) is used for every dub of a
-row, so the runtime's per-line fallback finds the same Chinese line when one dub is missing. The four player-selectable
+One stable local filename (`audio/voice/<cn|jp|en|kr|native>/<charId>/wiki-<token>.ogg`) is used for every dub of a
+row. The token is the source filename's numeric suffix when available, otherwise its sanitized stem (letters, digits,
+periods, underscores and hyphens), as produced by `tools/operator-forge-voice.mjs` `lineToken` / `safeName`. For example,
+Mr. Nothing's Nankinese lines retain `Mr._Nothing-017-CN-Nankinese`. Detection, edit/delete cleanup and manifest checks
+accept both forms. The shared token lets the runtime's per-line fallback find the same Chinese line when one dub is missing. The four player-selectable
 dubs fill `audio.voice`, `audio.voiceJp`, `audio.voiceEn` and `audio.voiceKr`; an extra native button fills
 `audio.voiceNative` and sets `audio.voiceNativeLangType[charId]` from the wiki label (`IT`/`ITA` → `ITA`, `DE`/`GER`
 → `GER`, `RU`/`RUS` → `RUS`, `FR`/`FRE` → `FRE`, `ES`/`SPA` → `SPA`, `SIC`/`CN-Sichuanese` → `CN_TOPOLECT`). Those
@@ -203,7 +206,7 @@ client still lists, previews, selects and preloads its only dub.
 A dialogue page that does not exist (the Stronghold Protocol variants do not have one), a network error, or a missing
 dub is a soft miss: the forge applies normally, the operator simply lacks that voice, and `/preview` lists the miss in
 its `warnings` and `voice` summary. Existing official voice lines are kept first; retrieved lines are appended only
-once, so rerunning the forge does not duplicate them. `/delete` removes only the retrieved `wiki-<digits>.ogg`
+once, so rerunning the forge does not duplicate them. `/delete` removes only the retrieved `wiki-<token>.ogg`
 lines and their files; an operator that already had shipped voice lines keeps them. All downloaded Ogg files live
 under the ignored `public/assets/` directory; none are committed.
 
@@ -219,6 +222,11 @@ Settings link), so the export controls exist only on the desktop/server page. To
 `SP_*` environment variables; see `tools/android/README.md`.
 
 ## Display translation
+
+**Incomplete source exports.** Forge APIs load on their first request. A missing dependency in the Operator Forge
+returns HTTP 503 with `FORGE_UNAVAILABLE` and a diagnostic instead of preventing the game server from starting.
+Normal game requests do not import the Forge's build tools. An installed module that fails with another error still
+follows the existing error path. Restore the complete tool dependencies and restart the server to enable that API.
 
 Shipped operators use two layers (docs/I18N.md §1–2): UI labels come from `public/i18n/<lang>.json` through `t()`,
 while operator names, traits, skills, talents and modules come from the path-keyed game-data overlay

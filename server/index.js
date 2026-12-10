@@ -52,8 +52,7 @@ import http from 'node:http';
 import path from 'node:path';
 import { getData, loadData, resetData, resetVersionData } from './data.js';
 import { sendSession } from './net.js';
-import { createOperatorForgeRoutes } from './operator-forge.js';
-import { createBondForgeRoutes } from './bond-forge.js';
+import { createLazyToolRoutes } from './http/lazyTools.js';
 import { getBotStrategy, getBotStrategySeats } from './match/botStrategies.js';
 import { noteLlmIgnored, releaseIgnoresExternalAi, validateExternalConfig } from './match/llmGate.js';
 import { ROOT, listenAddress, bindCandidates, serveDirs, makeLogger, parseTrustProxy, assetIndexOptionsFrom, versionsFrom, parseRoomCode } from './http/config.js';
@@ -260,14 +259,22 @@ export async function startServer(opts = {}) {
     log.info?.(`[forge] game data reloaded (generation ${dataGeneration}); notified ${reached} client(s)`);
   };
   // Operator Forge: POST API for the browser tool. It must be checked before the GET/HEAD-only static guard.
-  const handleForge = createOperatorForgeRoutes({
-    log,
-    trustProxy: network.opts.trustProxy,
-    dataGeneration: () => dataGeneration,
-    onApplied: reloadGameData,
+  const handleForge = createLazyToolRoutes({
+    prefix: '/api/operator-forge',
+    load: async () => (await import('./operator-forge.js')).createOperatorForgeRoutes,
+    options: {
+      log,
+      trustProxy: network.opts.trustProxy,
+      dataGeneration: () => dataGeneration,
+      onApplied: reloadGameData,
+    },
   });
   // Bond Forge: a second standalone browser tool. Both APIs must run before the static GET/HEAD guard.
-  const handleBondForge = createBondForgeRoutes({ log, trustProxy: network.opts.trustProxy, onApplied: reloadGameData });
+  const handleBondForge = createLazyToolRoutes({
+    prefix: '/api/bond-forge',
+    load: async () => (await import('./bond-forge.js')).createBondForgeRoutes,
+    options: { log, trustProxy: network.opts.trustProxy, onApplied: reloadGameData },
+  });
   const handleTools = async (req, res, parts) => (await handleForge(req, res, parts)) || (await handleBondForge(req, res, parts));
   const trustedRuntime = await createTrustedRuntime({registry:packs,log});
   lobby.trustedRuntime = trustedRuntime;
