@@ -80,7 +80,9 @@ between the client net and that server.
 `node tools/android/preflight.mjs` (also run by `build-android.bat` before every build) checks Node,
 JDK, SDK tools (including `aapt2`/`d8.jar`/platform jar for base rebuilds), the keystore, the native base
 and its `assets/local/boot.js`, plus the repo inputs (`public/`, `data/`, `shared/`, `server/sim/`,
-`public/assets/`). Every failure names the exact missing path and the fix.
+`public/assets/`). Every failure names the exact missing path and the fix. With `--rebuild-base`
+(which `build-android.bat /rebuild-base` passes through) a missing base/boot.js is only a warning,
+because the build recreates the base before packing instead of the launcher stopping here.
 
 ## Progress, caching and what is APK-only
 

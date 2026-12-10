@@ -2,16 +2,17 @@
  "version": 1,
  "lang": "en",
  "meta": {
-  "generator": "tools/operator-forge-i18n.mjs"
+  "generator": "tools/bond-forge.mjs"
  },
  "names": {
-  "ASPD +{0} theo tầng hiện tại. Gây thêm {1:0%} sát thương.": "ASPD +{0} at the current layer count. Deal {1:0%} more damage.",
-  "ASPD +{0} theo tầng hiện tại (tối đa 150). Gây thêm {1:0%} sát thương, bỏ qua {2:0.0%} DEF và {3:0.0%} RES.": "ASPD +{0} at the current layer count (up to 150). Deal {1:0%} more damage; ignore {2:0.0%} DEF and {3:0.0%} RES.",
   "Higashi": "Higashi",
-  "<Khi có 3 đặc vụ Higashi trên sân> Các đặc vụ Higashi tăng +12 ASPD, mỗi tầng tăng thêm 0,4 ASPD, và gây thêm 15% sát thương.\n<Khi có 6 đặc vụ Higashi trên sân> Các đặc vụ Higashi tăng +25 ASPD, mỗi tầng tăng thêm 0,8 ASPD (tối đa +150 ASPD), gây thêm 30% sát thương, đồng thời bỏ qua 20% DEF và 20% RES, mỗi tầng bỏ qua thêm 0,15% DEF và 0,15% RES.": "<When 3 Higashi operators are deployed> Higashi operators gain +12 ASPD plus 0.4 ASPD per stack, and deal 15% more damage.\n<When 6 Higashi operators are deployed> Higashi operators gain +25 ASPD plus 0.8 ASPD per stack (up to +150 ASPD), deal 30% more damage, and ignore 20% DEF and 20% RES, plus another 0.15% DEF and RES ignore per stack.",
+  "<Khi có 3 cán viên Higashi trên sân> Các cán viên Higashi tăng +12 ASPD, mỗi tầng tăng thêm 0,4 ASPD, và gây thêm 15% sát thương.\n<Khi có 6 cán viên Higashi trên sân> Các cán viên Higashi tăng +25 ASPD, mỗi tầng tăng thêm 0,8 ASPD (tối đa +150 ASPD), gây thêm 30% sát thương, đồng thời bỏ qua 20% DEF và 20% RES, mỗi tầng bỏ qua thêm 0,15% DEF và 0,15% RES.": "<When 3 Higashi operators are deployed> Higashi operators gain +12 ASPD plus 0.4 ASPD per stack, and deal 15% more damage.\n<When 6 Higashi operators are deployed> Higashi operators gain +25 ASPD plus 0.8 ASPD per stack (up to +150 ASPD), deal 30% more damage, and ignore 20% DEF and 20% RES, plus another 0.15% DEF and RES ignore per stack.",
   "Ave Mujica": "Ave Mujica",
   "<Có 3 thành viên Ave Mujica trên sân> Khúc Dạo Đầu: Các thành viên Ave Mujica được tăng chỉ số theo số Stage Tension. Mỗi 10 Stage Tension +2.0% ATK, +1.5 ASPD; tối đa +20% ATK, +15 ASPD. Khi đạt 60 Stage Tension lần đầu mỗi đợt, kích hoạt Unmasked trong10s: đòn đánh gây thêm 10% sát thương chuẩn dựa trên sát thương gốc; +15% sát thương phải chịu.\n\n<Có 5 thành viên Ave Mujica trên sân> Hồi Diễn: Các thành viên Ave Mujica được tăng chỉ số theo số Stage Tension. Mỗi 10 Stage Tension +3.5% ATK, +2.5 ASPD; tối đa +35% ATK, +25 ASPD. Khi đạt 60 Stage Tension lần đầu mỗi đợt, kích hoạt Unmasked 15s, gây thêm 15% sát thương chuẩn; +15% sát thương phải chịu.\n\nStage Tension: tối đa 100/đợt, đặt lại mỗi đợt; +8 mỗi thành viên trên Battle Zone khi bắt đầu đợt; +8 mỗi khi thành viên kích hoạt kỹ năng; +3 khi thành viên hạ gục kẻ địch hoặc nhận sát thương >15% HP tối đa (hồi chiêu 1s); +1 mỗi 3s cho mỗi thành viên trên Bench. Tối đa 5 nhân vật.": "<3 Ave Mujica members deployed> Prelude: Ave Mujica members gain stats based on Stage Tension. For every 10 Stage Tension, gain +2.0% ATK and +1.5 ASPD, up to +20% ATK and +15 ASPD. Upon reaching 60 Stage Tension for the first time each wave, enter Unmasked for 10s: attacks deal an additional 10% of original damage as True Damage, and take +15% increased damage.\n\n<5 Ave Mujica members deployed> Encore: Ave Mujica members gain stats based on Stage Tension. For every 10 Stage Tension, gain +3.5% ATK and +2.5 ASPD, up to +35% ATK and +25 ASPD. Upon reaching 60 Stage Tension for the first time each wave, enter Unmasked for 15s: attacks deal an additional 15% of original damage as True Damage, and take +15% increased damage.\n\nStage Tension: Max 100 per wave, resets every wave; +8 per member in the Battle Zone at the start of a wave; +8 whenever a member activates a skill; +3 when a member defeats an enemy or takes damage greater than 15% Max HP (1s cooldown); +1 every 3s for each member on the Bench. Max 5 characters.",
-  "Các thành viên Ave Mujica: mỗi 10 Stage Tension +{4:0.0%} ATK, +{5:0.0} ASPD; tối đa +{2:0.0%} ATK, +{3:0.0} ASPD. Hiện tại +{0:0.0%} ATK, +{1:0.0} ASPD.\nKhi đạt 60 Stage Tension lần đầu mỗi đợt, Unmasked {7:0}s: đòn đánh gây thêm {6:0%} sát thương chuẩn dựa trên sát thương gốc; nhận thêm +15% sát thương.": "<3 Ave Mujica members deployed> Prelude: Ave Mujica members gain stats based on Stage Tension. For every 10 Stage Tension, gain +2.0% ATK and +1.5 ASPD, up to +20% ATK and +15 ASPD. Upon reaching 60 Stage Tension for the first time each wave, enter Unmasked for 10s: attacks deal an additional 10% of original damage as True Damage, and take +15% increased damage.\n\n<5 Ave Mujica members deployed> Encore: Ave Mujica members gain stats based on Stage Tension. For every 10 Stage Tension, gain +3.5% ATK and +2.5 ASPD, up to +35% ATK and +25 ASPD. Upon reaching 60 Stage Tension for the first time each wave, enter Unmasked for 15s: attacks deal an additional 15% of original damage as True Damage, and take +15% increased damage.\n\nStage Tension: Max 100 per wave, resets every wave; +8 per member in the Battle Zone at the start of a wave; +8 whenever a member activates a skill; +3 when a member defeats an enemy or takes damage greater than 15% Max HP (1s cooldown); +1 every 3s for each member on the Bench. Max 5 characters."
+  "Các thành viên Ave Mujica: mỗi 10 Stage Tension +{4:0.0%} ATK, +{5:0.0} ASPD; tối đa +{2:0.0%} ATK, +{3:0.0} ASPD. Hiện tại +{0:0.0%} ATK, +{1:0.0} ASPD.\nKhi đạt 60 Stage Tension lần đầu mỗi đợt, Unmasked {7:0}s: đòn đánh gây thêm {6:0%} sát thương chuẩn dựa trên sát thương gốc; nhận thêm +15% sát thương.": "<3 Ave Mujica members deployed> Prelude: Ave Mujica members gain stats based on Stage Tension. For every 10 Stage Tension, gain +2.0% ATK and +1.5 ASPD, up to +20% ATK and +15 ASPD. Upon reaching 60 Stage Tension for the first time each wave, enter Unmasked for 10s: attacks deal an additional 10% of original damage as True Damage, and take +15% increased damage.\n\n<5 Ave Mujica members deployed> Encore: Ave Mujica members gain stats based on Stage Tension. For every 10 Stage Tension, gain +3.5% ATK and +2.5 ASPD, up to +35% ATK and +25 ASPD. Upon reaching 60 Stage Tension for the first time each wave, enter Unmasked for 15s: attacks deal an additional 15% of original damage as True Damage, and take +15% increased damage.\n\nStage Tension: Max 100 per wave, resets every wave; +8 per member in the Battle Zone at the start of a wave; +8 whenever a member activates a skill; +3 when a member defeats an enemy or takes damage greater than 15% Max HP (1s cooldown); +1 every 3s for each member on the Bench. Max 5 characters.",
+  "Chợ Đen": "Black Market",
+  "<Khi có 2 cán viên Chợ Đen khác nhau trên sân hoặc ở Bench> Khi bán cán viên Chợ Đen: 28% nhận 3 Quỹ (tối đa 3 lần mỗi vòng; 15% nhận thêm 1 trang bị thường, tối đa 1 lần mỗi trận), 28% mất 2 Quỹ (nếu Quỹ không đủ, sẽ trừ phần thiếu vào Điểm Căn Cứ), 1.5% + 0.2% mỗi 10 tầng NỔ HŨ nhận 6 Quỹ và 2 trang bị ngẫu nhiên, hoặc 2 cán viên của Liên minh có số tầng cao nhất (không tính Chợ Đen); 1.5% + 0.2% mỗi 10 tầng MẤT SẠCH xóa toàn bộ cán viên trên sân và toàn bộ trang bị chưa gắn trong kho (giữ cán viên ở Bench cùng trang bị đang gắn). Sự kiện cực đoan tối đa 1 lần mỗi trận, dùng chung cho cả hai nhánh.\n\n<Khi có 4 cán viên Chợ Đen khác nhau trên sân hoặc ở hàng chờ> Khi bán cán viên Chợ Đen: 34% nhận 4 Quỹ (tối đa 4 lần mỗi vòng; 25% nhận thêm 1 trang bị thường, tối đa 2 lần mỗi trận), 34% mất 3 Quỹ (nếu Quỹ không đủ sẽ trừ phần thiếu vào Điểm Căn Cứ), 2.5% + 0.2% mỗi 10 tầng NỔ HŨ nhận toàn bộ trang bị khả dụng trong pool, hoặc toàn bộ cán viên của Liên minh có số tầng cao nhất (không tính Chợ Đen); 2.5% + 0.2% mỗi 10 tầng MẤT SẠCH xóa toàn bộ cán viên trên sân và Bench cùng toàn bộ trang bị (giữ Quỹ và số tầng; nếu Quỹ dưới 2 thì bù 4 Quỹ).\n\nTầng Chợ Đen: tối đa 120 mỗi trận; chỉ cán viên Chợ Đen trên sân mới tích tầng — +3 mỗi lần tung kỹ năng, +2 mỗi 3 kẻ địch bị cán viên Chợ Đen hạ gục, +2 mỗi 1.200 sát thương đã chịu cộng dồn. Mỗi 10 tầng Chợ Đen: +2.5% ATK, +3% DEF, +2 ASPD. Từ 40 tầng Chợ Đen giảm sát thương +10%; từ 80 tầng thêm +10%. Ở 80+ tầng, lần đầu HP xuống dưới 50% sẽ hồi 15% HP tối đa (mỗi trận 1 lần).": "<When 2 Bench Black Market are distinct field in on operators or the> When selling a Black Market operator: 28% gain 3 Funds (up to 3 times per round; 15% additionally gain 1 normal equipment, up to 1 time per match), 28% lose 2 Funds (if Funds are insufficient, the shortfall is deducted from LP), 1.5% + 0.2% per 10 stacks JACKPOT gains 6 Funds and 2 random equipment, or 2 operators of the Alliance with the highest stacks (excluding Black Market); 1.5% + 0.2% per 10 stacks WIPE destroys all operators on the field and all unequipped equipment in storage (keeping operators in the Bench and their equipped equipment). Extreme events trigger at most once per match, shared across both branches.\n\n<When 4 Bench Black Market are distinct field in on operators or the> When selling a Black Market operator: 34% gain 4 Funds (up to 4 times per round; 25% additionally gain 1 normal equipment, up to 2 times per match), 34% lose 3 Funds (if Funds are insufficient, the shortfall is deducted from LP), 2.5% + 0.2% per 10 stacks JACKPOT gains all available equipment in the pool, or all operators of the Alliance with the highest stacks (excluding Black Market); 2.5% + 0.2% per 10 stacks WIPE destroys all operators on the field and Bench along with all equipment (keeping Funds and stacks; if Funds are below 2, compensate with 4 Funds).\n\nBlack Market Stacks: max 120 per match; only Black Market operators on the field gain stacks — +3 per skill cast, +2 per 3 enemies defeated by Black Market operators, +2 per 1,200 cumulative damage taken. Every 10 Black Market Stacks: +2.5% ATK, +3% DEF, +2 ASPD. From 40 Black Market Stacks, gain +10% damage reduction; from 80 stacks, gain an additional +10%. At 80+ stacks, the first time HP drops below 50%, restore 15% max HP (once per match).",
+  "【黑市】干员当前：攻击力+{0:0.0%}、防御力+{1:0.0%}、攻击速度+{2:0}，伤害减免{3:0.0%}，出售爆奖/清空各{8:0.0%}概率。每10层：攻击力+2.5%、防御力+3%、攻击速度+2；40层起伤害减免+10%，80层起再+10%。达到80层后，首次生命值低于50%时回复15%最大生命值（每场1次）。": "<When 2 Bench Black Market are distinct field in on operators or the> When selling a Black Market operator: 28% gain 3 Funds (up to 3 times per round; 15% additionally gain 1 normal equipment, up to 1 time per match), 28% lose 2 Funds (if Funds are insufficient, the shortfall is deducted from LP), 1.5% + 0.2% per 10 stacks JACKPOT gains 6 Funds and 2 random equipment, or 2 operators of the Alliance with the highest stacks (excluding Black Market); 1.5% + 0.2% per 10 stacks WIPE destroys all operators on the field and all unequipped equipment in storage (keeping operators in the Bench and their equipped equipment). Extreme events trigger at most once per match, shared across both branches.\n\n<When 4 Bench Black Market are distinct field in on operators or the> When selling a Black Market operator: 34% gain 4 Funds (up to 4 times per round; 25% additionally gain 1 normal equipment, up to 2 times per match), 34% lose 3 Funds (if Funds are insufficient, the shortfall is deducted from LP), 2.5% + 0.2% per 10 stacks JACKPOT gains all available equipment in the pool, or all operators of the Alliance with the highest stacks (excluding Black Market); 2.5% + 0.2% per 10 stacks WIPE destroys all operators on the field and Bench along with all equipment (keeping Funds and stacks; if Funds are below 2, compensate with 4 Funds).\n\nBlack Market Stacks: max 120 per match; only Black Market operators on the field gain stacks — +3 per skill cast, +2 per 3 enemies defeated by Black Market operators, +2 per 1,200 cumulative damage taken. Every 10 Black Market Stacks: +2.5% ATK, +3% DEF, +2 ASPD. From 40 Black Market Stacks, gain +10% damage reduction; from 80 stacks, gain an additional +10%. At 80+ stacks, the first time HP drops below 50%, restore 15% max HP (once per match)."
  },
  "files": {
   "bonds": {
@@ -20,17 +21,7 @@
     "effectName": "Higashi",
     "desc": "<When 3 Higashi operators are deployed> Higashi operators gain +12 ASPD plus 0.4 ASPD per stack, and deal 15% more damage.\n<When 6 Higashi operators are deployed> Higashi operators gain +25 ASPD plus 0.8 ASPD per stack (up to +150 ASPD), deal 30% more damage, and ignore 20% DEF and 20% RES, plus another 0.15% DEF and RES ignore per stack.",
     "effectDesc": "<When 3 Higashi operators are deployed> Higashi operators gain +12 ASPD plus 0.4 ASPD per stack, and deal 15% more damage.\n<When 6 Higashi operators are deployed> Higashi operators gain +25 ASPD plus 0.8 ASPD per stack (up to +150 ASPD), deal 30% more damage, and ignore 20% DEF and 20% RES, plus another 0.15% DEF and RES ignore per stack.",
-    "customForgeEffects": {
-     "tierEffects": [
-      {
-       "effectDesc": "ASPD +{0} at the current layer count. Deal {1:0%} more damage."
-      },
-      {
-       "effectDesc": "ASPD +{0} at the current layer count (up to 150). Deal {1:0%} more damage; ignore {2:0.0%} DEF and {3:0.0%} RES."
-      }
-     ]
-    },
-    "_h": "ywyw24245r66"
+    "_h": "ywywb0b0"
    },
    "aveMujicaShip": {
     "name": "Ave Mujica",
@@ -38,6 +29,13 @@
     "desc": "<3 Ave Mujica members deployed> Prelude: Ave Mujica members gain stats based on Stage Tension. For every 10 Stage Tension, gain +2.0% ATK and +1.5 ASPD, up to +20% ATK and +15 ASPD. Upon reaching 60 Stage Tension for the first time each wave, enter Unmasked for 10s: attacks deal an additional 10% of original damage as True Damage, and take +15% increased damage.\n\n<5 Ave Mujica members deployed> Encore: Ave Mujica members gain stats based on Stage Tension. For every 10 Stage Tension, gain +3.5% ATK and +2.5 ASPD, up to +35% ATK and +25 ASPD. Upon reaching 60 Stage Tension for the first time each wave, enter Unmasked for 15s: attacks deal an additional 15% of original damage as True Damage, and take +15% increased damage.\n\nStage Tension: Max 100 per wave, resets every wave; +8 per member in the Battle Zone at the start of a wave; +8 whenever a member activates a skill; +3 when a member defeats an enemy or takes damage greater than 15% Max HP (1s cooldown); +1 every 3s for each member on the Bench. Max 5 characters.",
     "effectDesc": "<3 Ave Mujica members deployed> Prelude: Ave Mujica members gain stats based on Stage Tension. For every 10 Stage Tension, gain +2.0% ATK and +1.5 ASPD, up to +20% ATK and +15 ASPD. Upon reaching 60 Stage Tension for the first time each wave, enter Unmasked for 10s: attacks deal an additional 10% of original damage as True Damage, and take +15% increased damage.\n\n<5 Ave Mujica members deployed> Encore: Ave Mujica members gain stats based on Stage Tension. For every 10 Stage Tension, gain +3.5% ATK and +2.5 ASPD, up to +35% ATK and +25 ASPD. Upon reaching 60 Stage Tension for the first time each wave, enter Unmasked for 15s: attacks deal an additional 15% of original damage as True Damage, and take +15% increased damage.\n\nStage Tension: Max 100 per wave, resets every wave; +8 per member in the Battle Zone at the start of a wave; +8 whenever a member activates a skill; +3 when a member defeats an enemy or takes damage greater than 15% Max HP (1s cooldown); +1 every 3s for each member on the Bench. Max 5 characters.",
     "_h": "zwzwe51o"
+   },
+   "blackMarketShip": {
+    "name": "Black Market",
+    "effectName": "Black Market",
+    "desc": "<When 2 Bench Black Market are distinct field in on operators or the> When selling a Black Market operator: 28% gain 3 Funds (up to 3 times per round; 15% additionally gain 1 normal equipment, up to 1 time per match), 28% lose 2 Funds (if Funds are insufficient, the shortfall is deducted from LP), 1.5% + 0.2% per 10 stacks JACKPOT gains 6 Funds and 2 random equipment, or 2 operators of the Alliance with the highest stacks (excluding Black Market); 1.5% + 0.2% per 10 stacks WIPE destroys all operators on the field and all unequipped equipment in storage (keeping operators in the Bench and their equipped equipment). Extreme events trigger at most once per match, shared across both branches.\n\n<When 4 Bench Black Market are distinct field in on operators or the> When selling a Black Market operator: 34% gain 4 Funds (up to 4 times per round; 25% additionally gain 1 normal equipment, up to 2 times per match), 34% lose 3 Funds (if Funds are insufficient, the shortfall is deducted from LP), 2.5% + 0.2% per 10 stacks JACKPOT gains all available equipment in the pool, or all operators of the Alliance with the highest stacks (excluding Black Market); 2.5% + 0.2% per 10 stacks WIPE destroys all operators on the field and Bench along with all equipment (keeping Funds and stacks; if Funds are below 2, compensate with 4 Funds).\n\nBlack Market Stacks: max 120 per match; only Black Market operators on the field gain stacks — +3 per skill cast, +2 per 3 enemies defeated by Black Market operators, +2 per 1,200 cumulative damage taken. Every 10 Black Market Stacks: +2.5% ATK, +3% DEF, +2 ASPD. From 40 Black Market Stacks, gain +10% damage reduction; from 80 stacks, gain an additional +10%. At 80+ stacks, the first time HP drops below 50%, restore 15% max HP (once per match).",
+    "effectDesc": "<When 2 Bench Black Market are distinct field in on operators or the> When selling a Black Market operator: 28% gain 3 Funds (up to 3 times per round; 15% additionally gain 1 normal equipment, up to 1 time per match), 28% lose 2 Funds (if Funds are insufficient, the shortfall is deducted from LP), 1.5% + 0.2% per 10 stacks JACKPOT gains 6 Funds and 2 random equipment, or 2 operators of the Alliance with the highest stacks (excluding Black Market); 1.5% + 0.2% per 10 stacks WIPE destroys all operators on the field and all unequipped equipment in storage (keeping operators in the Bench and their equipped equipment). Extreme events trigger at most once per match, shared across both branches.\n\n<When 4 Bench Black Market are distinct field in on operators or the> When selling a Black Market operator: 34% gain 4 Funds (up to 4 times per round; 25% additionally gain 1 normal equipment, up to 2 times per match), 34% lose 3 Funds (if Funds are insufficient, the shortfall is deducted from LP), 2.5% + 0.2% per 10 stacks JACKPOT gains all available equipment in the pool, or all operators of the Alliance with the highest stacks (excluding Black Market); 2.5% + 0.2% per 10 stacks WIPE destroys all operators on the field and Bench along with all equipment (keeping Funds and stacks; if Funds are below 2, compensate with 4 Funds).\n\nBlack Market Stacks: max 120 per match; only Black Market operators on the field gain stacks — +3 per skill cast, +2 per 3 enemies defeated by Black Market operators, +2 per 1,200 cumulative damage taken. Every 10 Black Market Stacks: +2.5% ATK, +3% DEF, +2 ASPD. From 40 Black Market Stacks, gain +10% damage reduction; from 80 stacks, gain an additional +10%. At 80+ stacks, the first time HP drops below 50%, restore 15% max HP (once per match).",
+    "_h": "lsls26hy"
    }
   },
   "chess": {
@@ -1187,7 +1185,7 @@
     "sourceName": "Haruka",
     "_h": "k9pwdms3u95eogni5vehvybtous123fqs3u95ej8oxx1hic0ogni5v9uvyiaoupwdmehvybtbk"
    },
-   "chess_char_4_28_a": {
+   "chess_char_5_28_a": {
     "subProfessionName": "Spreadshooter",
     "trait": {
      "descRaw": "Attacks <@ba.kw>all enemies</> within range, and deals 150% damage to enemies in the row directly in front of this unit.",
@@ -1223,7 +1221,7 @@
     "sourceName": "Kichisei",
     "_h": "zvms6gr4hbawwjq67b9zrvxtvpr4hbawep"
    },
-   "chess_char_4_28_b": {
+   "chess_char_5_28_b": {
     "subProfessionName": "Spreadshooter",
     "trait": {
      "descRaw": "Attacks <@ba.kw>all enemies</> within range, and deals <@ba.kw>160%</> damage to enemies in the row directly in front of this unit.",
@@ -1285,158 +1283,6 @@
     ],
     "sourceName": "Kichisei",
     "_h": "zvpn49hwhb3kbfq63n9z3mxtpehwhb3kms6gyeq6gq9zpn49bfq63nep"
-   },
-   "chess_char_5_24_a": {
-    "subProfessionName": "Ambusher",
-    "trait": {
-     "descRaw": "Deals Damage to <@ba.kw>all targets</> within range\n50% chance to dodge Physical and Arts attacks and is less likely to be <@ba.kw>targeted</> by enemies",
-     "desc": "Deals Damage to all targets within range\n50% chance to dodge Physical and Arts attacks and is less likely to be targeted by enemies"
-    },
-    "skill": {
-     "descRaw": "Attack Range <@ba.vup>expands</>, ATK <@ba.vup>+105%</>. Mizuki's first Talent targets <@ba.vup>2</> additional enemies and inflicts <$ba.stun>Stun</> for <@ba.vup>1</> seconds; When attacks hit less than 3 enemies, Mizuki loses <@ba.vup>15%</> Max HP",
-     "name": "Moon in the Water",
-     "desc": "Attack Range expands, ATK +105%. Mizuki's first Talent targets 2 additional enemies and inflicts Stun for 1 seconds; When attacks hit less than 3 enemies, Mizuki loses 15% Max HP"
-    },
-    "talents": [
-     {
-      "descRaw": "Attacks deal an additional 30% of ATK as Arts damage to the target with the lowest HP",
-      "name": "Traumatic Hysteria",
-      "desc": "Attacks deal an additional 30% of ATK as Arts damage to the target with the lowest HP"
-     }
-    ],
-    "module": {
-     "name": "Caerulorum Semina"
-    },
-    "skills": [
-     {
-      "descRaw": "The next attack deals <@ba.vup>230%</> of ATK as Physical damage and increases the damage multiplier of Mizuki's first Talent to <@ba.vup>2.3</> times\n<@ba.rem>Can store 2 charge(s)</>",
-      "name": "Awaken",
-      "desc": "The next attack deals 230% of ATK as Physical damage and increases the damage multiplier of Mizuki's first Talent to 2.3 times\nCan store 2 charge(s)"
-     },
-     {
-      "descRaw": "Attack Interval <@ba.vup>reduces</>, ATK <@ba.vup>+20%</>. Mizuki's first Talent targets <@ba.vup>1</> additional enemy and inflicts <$ba.root>Bind</> for <@ba.vup>1</> seconds",
-      "name": "Prisoner's Dilemma",
-      "desc": "Attack Interval reduces, ATK +20%. Mizuki's first Talent targets 1 additional enemy and inflicts Bind for 1 seconds"
-     },
-     {
-      "descRaw": "Attack Range <@ba.vup>expands</>, ATK <@ba.vup>+105%</>. Mizuki's first Talent targets <@ba.vup>2</> additional enemies and inflicts <$ba.stun>Stun</> for <@ba.vup>1</> seconds; When attacks hit less than 3 enemies, Mizuki loses <@ba.vup>15%</> Max HP",
-      "name": "Moon in the Water",
-      "desc": "Attack Range expands, ATK +105%. Mizuki's first Talent targets 2 additional enemies and inflicts Stun for 1 seconds; When attacks hit less than 3 enemies, Mizuki loses 15% Max HP"
-     }
-    ],
-    "sourceName": "Mizuki",
-    "_h": "sn7ghitpb6tqm1aim167ueb7j81dgscrtpb6tq01"
-   },
-   "chess_char_5_24_b": {
-    "subProfessionName": "Ambusher",
-    "trait": {
-     "descRaw": "Deals Damage to <@ba.kw>all targets</> within range\n65% chance to dodge Physical and Arts attacks and is less likely to be <@ba.kw>targeted</> by enemies",
-     "desc": "Deals Damage to all targets within range\n65% chance to dodge Physical and Arts attacks and is less likely to be targeted by enemies"
-    },
-    "skill": {
-     "descRaw": "Attack Range <@ba.vup>expands</>, ATK <@ba.vup>+150%</>. Mizuki's first Talent targets <@ba.vup>2</> additional enemies and inflicts <$ba.stun>Stun</> for <@ba.vup>1</> seconds; When attacks hit less than 3 enemies, Mizuki loses <@ba.vup>12%</> Max HP",
-     "name": "Moon in the Water",
-     "desc": "Attack Range expands, ATK +150%. Mizuki's first Talent targets 2 additional enemies and inflicts Stun for 1 seconds; When attacks hit less than 3 enemies, Mizuki loses 12% Max HP"
-    },
-    "talents": [
-     {
-      "descRaw": "Attacks deal an additional 50% of ATK as Arts damage to the target with the lowest HP",
-      "name": "Traumatic Hysteria",
-      "desc": "Attacks deal an additional 50% of ATK as Arts damage to the target with the lowest HP"
-     },
-     {
-      "descRaw": "When there are enemies with less than 50% HP within attack range, ATK +22%<@ba.talpu> (+2%)</>; recover 10% of max HP for each kill",
-      "name": "Countertransference",
-      "desc": "When there are enemies with less than 50% HP within attack range, ATK +22% (+2%); recover 10% of max HP for each kill"
-     }
-    ],
-    "module": {
-     "name": "Caerulorum Semina"
-    },
-    "skills": [
-     {
-      "descRaw": "The next attack deals <@ba.vup>300%</> of ATK as Physical damage and increases the damage multiplier of Mizuki's first Talent to <@ba.vup>3.0</> times\n<@ba.rem>Can store 3 charge(s)</>",
-      "name": "Awaken",
-      "desc": "The next attack deals 300% of ATK as Physical damage and increases the damage multiplier of Mizuki's first Talent to 3.0 times\nCan store 3 charge(s)"
-     },
-     {
-      "descRaw": "Attack Interval <@ba.vup>reduces greatly</>, ATK <@ba.vup>+30%</>. Mizuki's first Talent targets <@ba.vup>1</> additional enemy and inflicts <$ba.root>Bind</> for <@ba.vup>1.3</> seconds",
-      "name": "Prisoner's Dilemma",
-      "desc": "Attack Interval reduces greatly, ATK +30%. Mizuki's first Talent targets 1 additional enemy and inflicts Bind for 1.3 seconds"
-     },
-     {
-      "descRaw": "Attack Range <@ba.vup>expands</>, ATK <@ba.vup>+150%</>. Mizuki's first Talent targets <@ba.vup>2</> additional enemies and inflicts <$ba.stun>Stun</> for <@ba.vup>1</> seconds; When attacks hit less than 3 enemies, Mizuki loses <@ba.vup>12%</> Max HP",
-      "name": "Moon in the Water",
-      "desc": "Attack Range expands, ATK +150%. Mizuki's first Talent targets 2 additional enemies and inflicts Stun for 1 seconds; When attacks hit less than 3 enemies, Mizuki loses 12% Max HP"
-     }
-    ],
-    "traitBase": {
-     "descRaw": "Deals Damage to <@ba.kw>all targets</> within range\n50% chance to dodge Physical and Arts attacks and is less likely to be <@ba.kw>targeted</> by enemies",
-     "desc": "Deals Damage to all targets within range\n50% chance to dodge Physical and Arts attacks and is less likely to be targeted by enemies"
-    },
-    "talentsBase": [
-     {
-      "descRaw": "Attacks deal an additional 50% of ATK as Arts damage to the target with the lowest HP",
-      "name": "Traumatic Hysteria",
-      "desc": "Attacks deal an additional 50% of ATK as Arts damage to the target with the lowest HP"
-     },
-     {
-      "descRaw": "When there are enemies with less than 50% HP within Attack Range, ATK +12% <@ba.talpu>(+2%)</>",
-      "name": "Countertransference",
-      "desc": "When there are enemies with less than 50% HP within Attack Range, ATK +12% (+2%)"
-     }
-    ],
-    "modules": [
-     {
-      "name": "Entreaty of the Herald",
-      "traitOverride": {
-       "descRaw": "Deals Damage to <@ba.kw>all targets</> within range\n50% chance to dodge Physical and Arts attacks and is less likely to be <@ba.kw>targeted</> by enemies",
-       "moduleDescRaw": "Slows the Movement Speed of enemies within this unit's attack range by <@ba.kw>20%</>",
-       "desc": "Deals Damage to all targets within range\n50% chance to dodge Physical and Arts attacks and is less likely to be targeted by enemies",
-       "moduleDesc": "Slows the Movement Speed of enemies within this unit's attack range by 20%"
-      },
-      "talentChanges": [
-       {
-        "descRaw": "Attacks deal an additional 60% ATK as Arts damage to the two targets with the lowest HP",
-        "name": "Traumatic Hysteria",
-        "desc": "Attacks deal an additional 60% ATK as Arts damage to the two targets with the lowest HP"
-       }
-      ]
-     },
-     {
-      "name": "Caerulorum Semina",
-      "traitOverride": {
-       "descRaw": "Deals Damage to <@ba.kw>all targets</> within range\n65% chance to dodge Physical and Arts attacks and is less likely to be <@ba.kw>targeted</> by enemies",
-       "desc": "Deals Damage to all targets within range\n65% chance to dodge Physical and Arts attacks and is less likely to be targeted by enemies"
-      },
-      "talentChanges": [
-       {
-        "descRaw": "When there are enemies with less than 50% HP within attack range, ATK +22%<@ba.talpu> (+2%)</>; recover 10% of max HP for each kill",
-        "name": "Countertransference",
-        "desc": "When there are enemies with less than 50% HP within attack range, ATK +22% (+2%); recover 10% of max HP for each kill"
-       }
-      ]
-     },
-     {
-      "name": "Mizuki's Specialized Badge",
-      "traitOverride": {
-       "descRaw": "Deals Damage to <@ba.kw>all targets</> within range\n50% chance to dodge Physical and Arts attacks and is less likely to be <@ba.kw>targeted</> by enemies",
-       "moduleDescRaw": "In <@ba.kw>Integrated Strategies</>, ASPD +50 and recovers 4% HP per second",
-       "desc": "Deals Damage to all targets within range\n50% chance to dodge Physical and Arts attacks and is less likely to be targeted by enemies",
-       "moduleDesc": "In Integrated Strategies, ASPD +50 and recovers 4% HP per second"
-      },
-      "talentChanges": [
-       null,
-       {
-        "descRaw": "Attacks deal an additional 50% ATK as Arts damage to the target with the lowest HP; in <@ba.kw>Integrated Strategies</>, target count +1, and attacks drag these targets towards this unit significantly; gains an additional target count +2 while skill is active",
-        "name": "Traumatic Hysteria",
-        "desc": "Attacks deal an additional 50% ATK as Arts damage to the target with the lowest HP; in Integrated Strategies, target count +1, and attacks drag these targets towards this unit significantly; gains an additional target count +2 while skill is active"
-       }
-      ]
-     }
-    ],
-    "sourceName": "Mizuki",
-    "_h": "sn0gemvwb6bl2nai2nxvtwql670rb7s732gs9cvwb6bl7ghi2nai2nhutw1c0o7grshilgqlaiql670gemxvtwqlqp7ggphigxnjaiax01"
    },
    "chess_char_2_21_a": {
     "subProfessionName": "Soloblade",
@@ -1754,21 +1600,13 @@
     "descRaw": "<During battle>【Accurate】For every 5 stacks, this OperatorATK+8%, ASPD+5",
     "desc": "<During battle>【Accurate】For every 5 stacks, this OperatorATK+8%, ASPD+5",
     "eventTypeDesc": "combat ability",
-    "forgeText": "Cứ mỗi 5 Tầng Liên minh [accurate], Đặc vụ này nhận +8% ATK, +5 ASPD",
-    "_h": "kvkv3pul"
+    "_h": "kvkv3p"
    },
    "garrison_x_bf_char_4203_kichi_02": {
     "descRaw": "<During battle> Every time 5 units are knocked down, the number of activated [Higashi] layers +2",
     "desc": "<During battle> Every time 5 units are knocked down, the number of activated [Higashi] layers +2",
     "eventTypeDesc": "continuously stacking",
     "_h": "z4z4mz"
-   },
-   "garrison_x_bf_char_437_mizuki_01": {
-    "descRaw": "<During battle> [Accurate] Every time 10 layers are stacked, this OperatorATK+10%, HP+5%, DEF+5%",
-    "desc": "<During battle> [Accurate] Every time 10 layers are stacked, this OperatorATK+10%, HP+5%, DEF+5%",
-    "eventTypeDesc": "combat ability",
-    "forgeText": "Cứ mỗi 10 Tầng Liên minh [Accurate], Đặc vụ này nhận +10% ATK, +5% HP, +5% DEF",
-    "_h": "9w9w3pjt"
    },
    "garrison_x_bf_char_475_akafyu_01": {
     "descRaw": "<During battle>For every 200 points of life lost, this OperatorATK+5%, ASPD+10",
@@ -1784,6 +1622,12 @@
     "_h": "cfcfmzlz"
    },
    "garrison_x_bf_char_4016_kazema_01": {
+    "descRaw": "<During battle>【Higashi】Every time it stacks 5 times, this OperatorATK+8%",
+    "desc": "<During battle>【Higashi】Every time it stacks 5 times, this OperatorATK+8%",
+    "eventTypeDesc": "combat ability",
+    "_h": "fwfw3p"
+   },
+   "garrison_x_bf_char_437_mizuki_01": {
     "descRaw": "<During battle>【Higashi】Every time it stacks 5 times, this OperatorATK+8%",
     "desc": "<During battle>【Higashi】Every time it stacks 5 times, this OperatorATK+8%",
     "eventTypeDesc": "combat ability",

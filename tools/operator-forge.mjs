@@ -828,6 +828,12 @@ export async function installOperatorAssets({ built, voices = false, voiceLang =
   const { charId, char, selectedSkillIndex } = built;
   const operations = await loadResearch('07-assets.json');
   const existing = operations?.operators?.[charId] || null;
+  // Ownership guard: a complete manifest entry already on disk belongs to the shipped operator of
+  // the same charId — reuse it verbatim instead of re-downloading/re-processing its art (preview
+  // runs before any backup exists). Missing required fields fall through to the normal install.
+  const manifestNow = await readJson(join(DATA_DIR, 'assets.json'), {});
+  const reusableEntry = manifestNow?.chars?.[charId];
+  const reusable = !!(reusableEntry?.avatar && reusableEntry?.portrait && reusableEntry?.spine?.front);
   const spine = await discoverSpine(charId, existing?.battleSpine);
   const skillIndices = uniq([selectedSkillIndex, ...(char.skills || []).map((_, i) => i)]).sort((a, b) => a - b);
   const sub = char.subProfessionId;
@@ -861,8 +867,8 @@ export async function installOperatorAssets({ built, voices = false, voiceLang =
     c.portraitE2 = leaf(localAlt(`char/portrait/${charId}_2.png`, existing?.portrait?.e2?.url || joinUrl(RAW.yuanyan, `portrait/${charId}_2.png`), existing?.portrait?.e2?.bytes));
   }
   c.spine = {};
-  const front = fexliModel(`op:${charId}:front`, `spine/op/${charId}/front/`, spine.front, skillIndices);
-  const back = fexliModel(`op:${charId}:back`, `spine/op/${charId}/back/`, spine.back, skillIndices);
+  const front = reusable ? null : fexliModel(`op:${charId}:front`, `spine/op/${charId}/front/`, spine.front, skillIndices);
+  const back = reusable ? null : fexliModel(`op:${charId}:back`, `spine/op/${charId}/back/`, spine.back, skillIndices);
   if (front) c.spine.front = front;
   if (back) c.spine.back = back;
   template.chars[charId] = c;
@@ -898,6 +904,7 @@ export async function installOperatorAssets({ built, voices = false, voiceLang =
   const resolved = resolveTemplate(template, {
     root: ASSETS_DIR, spine: spineInfo.entries, sourceOf: (rel) => dl.ledger.files[rel]?.url,
   });
+  if (reusable) resolved.value.chars[charId] = cloneJson(reusableEntry);
 
   const required = [];
   if (!resolved.value.chars?.[charId]?.avatar) required.push(`${charId}.avatar`);
@@ -1365,6 +1372,13 @@ export async function applyPrepared(built, assetInfo, { log = () => {}, translat
     });
   }
   custom.entries[built.charId] = entryFromBuilt(built, assetInfo);
+  // Ownership snapshot: if this charId already owns manifest/research entries (a shipped operator
+  // Forge-added a second copy of), remember them so delete/edit can restore instead of dropping.
+  if (old.assets?.chars?.[built.charId]) {
+    custom.entries[built.charId].assetBase = cloneJson(old.assets.chars[built.charId]);
+    if (assetInfo.patch?.chars?.[built.charId]) custom.entries[built.charId].assetPatch = cloneJson(assetInfo.patch.chars[built.charId]);
+  }
+  if (old.research07?.operators?.[built.charId]) custom.entries[built.charId].researchBase = cloneJson(old.research07.operators[built.charId]);
   if (!custom.operators.includes(built.charId)) custom.operators.push(built.charId);
   bumpChessIdHighWater(custom, [...Object.values(custom.chess || {}), ...Object.values(built.records)]);
   const overlayErrors = overlayErrorsFor(custom, built.charId);
@@ -1438,10 +1452,9 @@ function localAssetPath(ref, assetsDir) {
   return p.startsWith(assetsDir + sep) ? p : null;
 }
 
-// Tokens come from operator-forge-voice.mjs lineToken: a numeric suffix or a safeName'd source stem.
-const isWikiVoiceRef = (ref) => /\/wiki-[A-Za-z0-9._-]+\.ogg$/.test(String(ref));
+const isWikiVoiceRef = (ref) => /\/wiki-\d+\.ogg$/.test(String(ref));
 
-/** Remove only the retrieved `wiki-<token>.ogg` lines; shipped voice lines survive an edit or delete. */
+/** Remove only the retrieved `wiki-<digits>.ogg` lines; shipped voice lines survive an edit or delete. */
 function stripWikiVoiceLines(node) {
   if (typeof node === 'string') return isWikiVoiceRef(node) ? undefined : node;
   if (Array.isArray(node)) {
@@ -1583,8 +1596,46 @@ function dropMemberships(data, removedChess) {
   }
 }
 
+const cloneJson = (v) => (v == null ? v : JSON.parse(JSON.stringify(v)));
+
+/** CharIds the shipped game already owns (pool chess, stand-in units, saved replacements): a Forge
+ * copy of one shares the manifest/research entries keyed by charId, so deleting it must restore or
+ * keep those, never drop them (the char_437_mizuki incident: delete removed the shipped entry and
+ * its files with it). */
+function shippedCharIdSet(next, backups, removedChess = new Set()) {
+  const s = new Set();
+  for (const r of Object.values(next?.chess || {})) if (r && !r.custom && r.charId && !removedChess.has(r.chessId)) s.add(r.charId);
+  for (const id of Object.keys(backups?.units || {})) s.add(id);
+  for (const r of Object.values(next?.custom?.shippedReplacements || {})) if (r?.charId) s.add(r.charId);
+  return s;
+}
+
+/** Restore only the fields the Forge patch touched (patch shape) from the pre-apply snapshot; fields
+ * the patch never touched keep their current (possibly newer, rebuilt) values. */
+function restorePatchedFields(current, base, patch) {
+  if (!patch || typeof patch !== 'object' || Array.isArray(patch)) return cloneJson(base);
+  const out = { ...(current || {}) };
+  for (const k of Object.keys(patch)) {
+    if (!base || !(k in base)) { delete out[k]; continue; }
+    out[k] = restorePatchedFields(out[k], base[k], patch[k]);
+  }
+  return out;
+}
+
+/** Files a delete may remove: everything the entry references minus what the shipped base entry
+ * references. Shared-without-snapshot (legacy): only retrieved wiki voice files may go. */
+function forgeOnlyAssetRefs(assets, entry, shipped) {
+  const all = operatorAssetRefs(assets, entry.charId);
+  if (entry.assetBase) {
+    const baseRefs = assetRefs(entry.assetBase);
+    return new Set([...all].filter((r) => !baseRefs.has(r)));
+  }
+  if (shipped?.has(entry.charId)) return new Set([...all].filter(isWikiVoiceRef));
+  return all;
+}
+
 /** Remove one operator's footprint from both overlays and shipped data, leaving the new pair to be merged in. */
-function removeOperatorFootprint(next, { charId, entry, removedChess, removedTokens, removedGarrisons = new Set() }) {
+function removeOperatorFootprint(next, { charId, entry, removedChess, removedTokens, removedGarrisons = new Set(), shipped = null }) {
   // Seed/raise the high-water mark before deleting records, so their ids are never reallocated.
   bumpChessIdHighWater(next.custom, Object.values(next.custom.chess || {}));
   delete next.custom.entries[charId];
@@ -1594,7 +1645,9 @@ function removeOperatorFootprint(next, { charId, entry, removedChess, removedTok
   next.custom.garrisonRecords = next.custom.garrisonRecords || {};
   for (const id of removedGarrisons) delete next.custom.garrisonRecords[id];
   rebuildCustomMemberships(next.custom);
-  if (Array.isArray(next.customI18n?.operators)) next.customI18n.operators = next.customI18n.operators.filter((id) => id !== charId);
+  // Keep the charId listed while a shipped replacement for it still relies on the authored overlay.
+  const hasShippedReplacement = Object.values(next.custom.shippedReplacements || {}).some((r) => r?.charId === charId);
+  if (!hasShippedReplacement && Array.isArray(next.customI18n?.operators)) next.customI18n.operators = next.customI18n.operators.filter((id) => id !== charId);
   if (next.customI18n?.dataOverlays) delete next.customI18n.dataOverlays[charId];
 
   // Shipped data: remove only records we generated; untouched base records keep their id and membership.
@@ -1607,14 +1660,20 @@ function removeOperatorFootprint(next, { charId, entry, removedChess, removedTok
   dropMemberships(next.bonds, removedChess);
   dropMemberships(next.garrisons, removedChess);
 
-  // The manifest entry and retrieved voice lines are rebuilt from the new asset patch; shipped lines stay.
-  delete next.assets.chars[charId];
+  // The manifest entry is keyed by charId and shared with the shipped operator when one exists:
+  // restore the pre-apply snapshot (patch-shaped) instead of deleting, or keep the entry untouched
+  // for legacy shared entries with no snapshot. Retrieved voice lines are stripped either way.
+  const shared = !!entry.assetBase || !!shipped?.has(charId);
+  if (entry.assetBase) next.assets.chars[charId] = restorePatchedFields(next.assets.chars[charId], entry.assetBase, entry.assetPatch);
+  else if (!shared) delete next.assets.chars[charId];
   stripOperatorWikiVoices(next.assets, charId);
 
   if (Array.isArray(next.research03?.chess)) {
     next.research03.chess = next.research03.chess.filter((c) => !removedChess.has(c.chessId) && c.baseChessId !== entry.baseId && c.charId !== charId);
   }
-  if (next.research07?.operators) delete next.research07.operators[charId];
+  if (entry.researchBase) {
+    if (next.research07?.operators) next.research07.operators[charId] = cloneJson(entry.researchBase);
+  } else if (!shared && next.research07?.operators) delete next.research07.operators[charId];
 }
 
 const forgeFiles = (root, { includeUiI18n = false } = {}) => {
@@ -1659,7 +1718,7 @@ async function writeForgeFiles(files, next, old, backup, scopeCharId = null) {
 }
 
 /** Merge the freshly prepared pair back into an already-cleaned tree (used by an edit, never by a fresh apply). */
-function mergeNewOperator(next, built, assetInfo, translations) {
+function mergeNewOperator(next, built, assetInfo, translations, baseSnap = null) {
   const custom = next.custom;
   custom.version = custom.version || 1;
   custom.operators = custom.operators || [];
@@ -1680,6 +1739,13 @@ function mergeNewOperator(next, built, assetInfo, translations) {
     rec.owners = uniq([...(rec.owners || []), ...chessIds]);
   }
   custom.entries[built.charId] = entryFromBuilt(built, assetInfo);
+  // Carry the ownership snapshot over the edit: the current manifest entry is already Forge-patched,
+  // so re-snapshotting it here would lose the shipped base.
+  if (baseSnap?.assetBase) {
+    custom.entries[built.charId].assetBase = cloneJson(baseSnap.assetBase);
+    if (baseSnap.assetPatch) custom.entries[built.charId].assetPatch = cloneJson(baseSnap.assetPatch);
+  }
+  if (baseSnap?.researchBase) custom.entries[built.charId].researchBase = cloneJson(baseSnap.researchBase);
   if (!custom.operators.includes(built.charId)) custom.operators.push(built.charId);
   bumpChessIdHighWater(custom, [...Object.values(custom.chess || {}), ...Object.values(built.records)]);
 
@@ -1726,8 +1792,9 @@ export async function deleteOperator(selector, { log = () => {}, root = ROOT } =
   const entry = findCustomEntry(custom, selector);
   const { charId, removedChess, removedTokens, removedGarrisons } = collectRemovedIds(custom, entry);
   const { old, next, backup } = await readAndBackupForgeFiles(files, root);
-  const removedRefs = operatorAssetRefs(old.assets, charId);
-  removeOperatorFootprint(next, { charId, entry, removedChess, removedTokens, removedGarrisons });
+  const shipped = shippedCharIdSet(next, await readJson(join(root, 'data', 'backups.json'), {}), removedChess);
+  const removedRefs = forgeOnlyAssetRefs(old.assets, entry, shipped);
+  removeOperatorFootprint(next, { charId, entry, removedChess, removedTokens, removedGarrisons, shipped });
   const deletedFiles = await deleteUnreferencedAssets(removedRefs, next.assets, join(root, 'public', 'assets'), log);
   await finalizeManifest(next.assets, join(root, 'public', 'assets'));
   for (const lang of FORGE_LANGS) next[`dataOverlay${langKey(lang)}`] = mergeForgeDataOverlays(next.customI18n, lang, old[`dataOverlay${langKey(lang)}`]);
@@ -1753,11 +1820,13 @@ export async function updateOperator(selector, prepared, { log = () => {}, root 
   if (built.charId !== entry.charId) throw Object.assign(new Error('the preview is for a different operator'), { status: 400 });
   const { charId, removedChess, removedTokens, removedGarrisons } = collectRemovedIds(custom, entry);
   const { old, next, backup } = await readAndBackupForgeFiles(files, root);
-  const removedRefs = operatorAssetRefs(old.assets, charId);
-  removeOperatorFootprint(next, { charId, entry, removedChess, removedTokens, removedGarrisons });
+  const shipped = shippedCharIdSet(next, await readJson(join(root, 'data', 'backups.json'), {}), removedChess);
+  const removedRefs = forgeOnlyAssetRefs(old.assets, entry, shipped);
+  const baseSnap = { assetBase: entry.assetBase || null, assetPatch: entry.assetPatch || null, researchBase: entry.researchBase || null };
+  removeOperatorFootprint(next, { charId, entry, removedChess, removedTokens, removedGarrisons, shipped });
   assertBuiltIdsFree(built, next.chess || {});
   assertBuiltIdsFree(built, next.custom?.chess || {});
-  mergeNewOperator(next, built, assetInfo, translations);
+  mergeNewOperator(next, built, assetInfo, translations, baseSnap);
   const overlayErrors = overlayErrorsFor(next.custom, charId);
   if (overlayErrors.length) throw Object.assign(new Error(`custom-operators overlay inconsistent, nothing written: ${overlayErrors.join('; ')}`), { status: 422 });
   const deletedFiles = await deleteUnreferencedAssets(removedRefs, next.assets, join(root, 'public', 'assets'), log);

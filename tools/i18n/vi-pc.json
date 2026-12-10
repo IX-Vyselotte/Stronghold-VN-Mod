@@ -13480,20 +13480,7 @@
   "攻击造成法术伤害\n可以使用召唤物协助作战": "Gây sát thương phép\nCó thể sử dụng vật triệu hồi để hỗ trợ chiến đấu",
   "攻击造成法术伤害，可以通过击倒敌人生成召唤物，可攻击到自身召唤物阻挡的敌人": "Gây sát thương phép, có thể tạo ra vật triệu hồi bằng cách hạ gục kẻ địch, và có thể tấn công kẻ địch bị vật triệu hồi của bản thân chặn lại",
   "生命之地/III": "Vùng Đất Sự Sống/III",
-  "未启用副层。": "Chưa bật tầng phụ.",
-  "副层名称不能为空。": "Tên tầng phụ không được để trống.",
-  "名称不能包含句号、分号、引号、括号或方括号。": "Tên không được chứa dấu chấm, dấu chấm phẩy, dấu ngoặc kép, dấu ngoặc đơn hoặc dấu ngoặc vuông.",
-  "请先填写本盟约名称或选择一个已加载的盟约。": "Vui lòng điền tên Liên Minh này hoặc chọn một Liên Minh đã tải trước.",
-  "盟约名称不能包含句号、分号、引号、括号或方括号。": "Tên Liên Minh không được chứa dấu chấm, dấu chấm phẩy, dấu ngoặc kép, dấu ngoặc đơn hoặc dấu ngoặc vuông.",
-  "每 N 点盟约层数（N）必须是正整数。": "Ngưỡng số tầng Liên Minh (N) phải là số nguyên dương.",
-  "每次增加的副层数（M）必须是正整数。": "Số tầng phụ tăng thêm mỗi lần (M) phải là số nguyên dương.",
-  "累积动作不能包含句号、分号、引号、括号或方括号。": "Hành động tích lũy không được chứa dấu chấm, dấu chấm phẩy, dấu ngoặc kép, dấu ngoặc đơn hoặc dấu ngoặc vuông.",
-  "副效果名称不能为空。": "Tên hiệu ứng phụ không được để trống.",
-  "副效果内容不能包含句号、分号、引号、括号或方括号。": "Nội dung hiệu ứng phụ không được chứa dấu chấm, dấu chấm phẩy, dấu ngoặc kép, dấu ngoặc đơn hoặc dấu ngoặc vuông.",
-  "副效果持续时间（秒）必须是正整数。": "Thời gian duy trì hiệu ứng phụ (giây) phải là số nguyên dương.",
-  "启用副层后可填写并插入句子。": "Bật tầng phụ để điền thông tin và chèn câu.",
-  "副层信息不完整。": "Thông tin tầng phụ chưa đầy đủ.",
-  "已插入副层句子到第 {n} 级战斗效果。": "Đã chèn câu tầng phụ vào hiệu ứng chiến đấu Cấp {n}.",
-  "找不到目标属性文本字段。": "Không tìm thấy ô nhập văn bản Thuộc Tính cần chèn.",
-  "已插入副层句子到属性文本。": "Đã chèn câu tầng phụ vào văn bản Thuộc Tính."
+  "黑市": "Chợ Đen",
+  "在场与备战区合计2名不同【黑市】干员\n[2]\n出售【黑市】干员时：28%获得3资金（每回合至多3次；15%额外获得1件普通装备，每场至多1次）、28%失去2资金（资金不足时先失去全部资金，再失去等额目标生命值）、1.5%+每10层0.2%「爆奖」获得6资金与2件随机装备，或2名当前层数最高的盟约（不含【黑市】）干员；1.5%+每10层0.2%「清空」销毁场上全部干员与仓库中未装备的装备（保留备战区干员及其已装备的装备）。\n极端事件（爆奖/清空）每场至多触发1次，两分支共享。\n\n在场与备战区合计4名不同【黑市】干员\n[4]\n出售【黑市】干员时：34%获得4资金（每回合至多4次；25%额外获得1件普通装备，每场至多2次）、34%失去3资金（资金不足时先失去全部资金，再失去等额目标生命值）、2.5%+每10层0.2%「爆奖」获得池中全部可用装备，或当前层数最高的盟约（不含【黑市】）的全部干员；2.5%+每10层0.2%「清空」销毁在场与备战区的全部干员及全部装备（保留资金与层数，资金不足2时补偿4资金）。\n\n层数：每场至多120层；仅【黑市】干员在场时积攒——每次释放技能+3层，每有3名敌人被【黑市】干员击倒+2层，每累计承受1200点伤害+2层。": "[2] Khi có 2 cán viên Chợ Đen khác nhau trên sân hoặc ở Bench\n[2]\nKhi bán cán viên Chợ Đen: 28% nhận 3 Quỹ (tối đa 3 lần mỗi vòng; 15% nhận thêm 1 trang bị thường, tối đa 1 lần mỗi trận), 28% mất 2 Quỹ (nếu Quỹ không đủ, mất hết Quỹ trước rồi mất Điểm Căn Cứ tương ứng), 1.5% + 0.2% mỗi 10 tầng NỔ HŨ nhận 6 Quỹ và 2 trang bị ngẫu nhiên, hoặc 2 cán viên của Liên minh có số tầng cao nhất (không tính Chợ Đen); 1.5% + 0.2% mỗi 10 tầng MẤT SẠCH xóa toàn bộ cán viên trên sân và toàn bộ trang bị chưa gắn trong kho (giữ cán viên ở Bench cùng trang bị đang gắn). Sự kiện cực đoan tối đa 1 lần mỗi trận, dùng chung cho cả hai nhánh.\n\n[4] Khi có 4 cán viên Chợ Đen khác nhau trên sân hoặc ở Bench\n[4]\nKhi bán cán viên Chợ Đen: 34% nhận 4 Quỹ (tối đa 4 lần mỗi vòng; 25% nhận thêm 1 trang bị thường, tối đa 2 lần mỗi trận), 34% mất 3 Quỹ (nếu Quỹ không đủ, mất hết Quỹ trước rồi mất Điểm Căn Cứ tương ứng), 2.5% + 0.2% mỗi 10 tầng NỔ HŨ nhận toàn bộ trang bị khả dụng trong pool, hoặc toàn bộ cán viên của Liên minh có số tầng cao nhất (không tính Chợ Đen); 2.5% + 0.2% mỗi 10 tầng MẤT SẠCH xóa toàn bộ cán viên trên sân và Bench cùng toàn bộ trang bị (giữ Quỹ và số tầng; nếu Quỹ dưới 2 thì bù 4 Quỹ).\n\nTầng: tối đa 120 mỗi trận; chỉ cán viên Chợ Đen trên sân mới tích tầng — +3 mỗi lần tung kỹ năng, +2 mỗi 3 kẻ địch bị cán viên Chợ Đen hạ gục, +2 mỗi 1.200 sát thương đã chịu cộng dồn. Ở 80+ tầng, lần đầu HP xuống dưới 50% sẽ hồi 15% HP tối đa (mỗi trận 1 lần).",
+  "【黑市】干员当前：攻击力+{0:0.0%}、防御力+{1:0.0%}、攻击速度+{2:0}，伤害减免{3:0.0%}。每10层：攻击力+2.5%、防御力+3%、攻击速度+2；40层起伤害减免+10%，80层起再+10%。达到80层后，首次生命值低于50%时回复15%最大生命值（每场1次）。": "Cán viên Chợ Đen hiện tại: ATK +{0:0.0%}, DEF +{1:0.0%}, Tốc độ đánh +{2:0}, giảm sát thương {3:0.0%}. Mỗi 10 tầng: ATK +2.5%, DEF +3%, Tốc độ đánh +2; từ 40 tầng giảm sát thương +10%, từ 80 tầng thêm +10%. Ở 80+ tầng, lần đầu HP xuống dưới 50% sẽ hồi 15% HP tối đa (mỗi trận 1 lần)."
 }

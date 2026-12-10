@@ -200,7 +200,15 @@ export function runRebuildBase(opts = {}) {
     console.log(`[rebuild-base] previous base kept at ${backup}`);
   }
   fs.mkdirSync(path.dirname(out), { recursive: true });
-  fs.renameSync(stageDir, out);
+  try {
+    fs.renameSync(stageDir, out);
+  } catch (e) {
+    // SP_APK_BASE can live on another drive than the .cache work dir (e.g. D: vs the repo on F:),
+    // where renameSync fails with EXDEV; fall back to a copy so the pointed-to base can be recreated.
+    if (e?.code !== 'EXDEV') throw e;
+    fs.cpSync(stageDir, out, { recursive: true });
+    fs.rmSync(stageDir, { recursive: true, force: true });
+  }
   fs.writeFileSync(baseStampPathFor(out), JSON.stringify(expectedBaseStamp({
     packageName: pkg, versionCode, versionName, minSdk, targetSdk,
   }), null, 2) + '\n');

@@ -53,19 +53,47 @@ function shippedEditableRecord(bonds, custom, id) {
 
 /**
  * A shipped forgeEditable bond is edited through the ordinary effect-text area: its compiled
- * per-tier payload must carry the Stage Tension step and Unmasked sentences for both tiers, or
- * the save would silently keep the old numbers while only the prose changed. Reject it here.
+ * per-tier payload must carry its core sentences for both tiers, or the save would silently keep
+ * the old numbers while only the prose changed. Reject it here. Each shipped bespoke bond names
+ * the kinds its seeded sentences compile to (Ave Mujica's Stage Tension step + Unmasked;
+ * Black Market's bmStep/bmDr/bmHeal) — a future shipped bond must add its entry here (and in
+ * the guard test) when it opts in, or its numbers would edit as no-ops.
  */
-function validateAveCompiled(spec) {
+const SHIPPED_REQUIRED_KINDS = Object.freeze({
+  aveMujicaShip: { kinds: ['aveStep', 'aveUnmasked'], tiers: [0, 1] },
+  // Black Market's core numbers are shared across tiers and seeded identically in both; only the
+  // [2] text is operative (the writer skips its later tiers), so only it must carry the sentences.
+  blackMarketShip: { kinds: ['bmStep', 'bmDr', 'bmHeal'], tiers: [0] },
+});
+function validateShippedCompiled(spec, bondId) {
+  const required = SHIPPED_REQUIRED_KINDS[bondId];
+  if (!required) return;
   const bad = (msg) => Object.assign(new Error(msg), { status: 400 });
   const tiers = spec?.effect?.customForgeEffects?.tierEffects;
   if (!Array.isArray(tiers) || tiers.length < 2) {
-    throw bad('effect text must describe the Stage Tension step and Unmasked effect for both tiers');
+    throw bad(`effect text must describe the ${bondId} core sentences (${required.kinds.join(', ')}) for both tiers`);
   }
-  for (const i of [0, 1]) {
+  for (const i of required.tiers) {
     const kinds = new Set((tiers[i]?.effects || []).map((e) => e?.kind));
-    if (!kinds.has('aveStep') || !kinds.has('aveUnmasked')) {
-      throw bad(`tier ${i + 1} effect text must describe its Stage Tension step and Unmasked effect`);
+    if (!required.kinds.every((k) => kinds.has(k))) {
+      throw bad(`tier ${i + 1} effect text must describe its core sentences (${required.kinds.join(', ')})`);
+    }
+  }
+  if (bondId === 'blackMarketShip') {
+    // The sale partition is one roll: reward and failure chances are the same number by spec, and
+    // both extremes must stay described per tier or the save would silently keep the old table.
+    for (const i of [0, 1]) {
+      const meta = tiers[i]?.meta || [];
+      const need = ['bmSaleReward', 'bmSaleFail', 'bmSaleJackpot', 'bmSaleWipe'];
+      const kinds = new Set(meta.map((e) => e?.kind));
+      if (!need.every((k) => kinds.has(k))) {
+        throw bad(`tier ${i + 1} non-combat text must describe its sale outcomes (${need.join(', ')})`);
+      }
+      const reward = meta.find((e) => e?.kind === 'bmSaleReward');
+      const fail = meta.find((e) => e?.kind === 'bmSaleFail');
+      if (reward && fail && reward.chance !== fail.chance) {
+        throw bad(`tier ${i + 1} sale reward and failure chances must match (one shared roll)`);
+      }
     }
   }
 }
@@ -99,16 +127,26 @@ export const languages = () => [...LANGS];
 /** Read back the plain-language translations this tool wrote into the aggregate data overlays. */
 async function translationsFor(id, record, root = ROOT) {
   const out = {};
+  // Raw record text is source-language (zh) data text: it may seed another language's field only when
+  // it carries no CJK (Ave Mujica's Latin proper name, its Vietnamese-baked desc). Presenting Chinese
+  // record text as the en/vi translation (Black Market, 2026-12-11) both displays the wrong language
+  // and bakes it in as an authored translation on the next forge save.
+  const hasCjk = (s) => /[\u3400-\u9FFF\uF900-\uFAFF]/.test(String(s || ''));
   for (const lang of LANGS) {
     const file = path.join(root, 'data', 'i18n', `forge.${lang}.json`);
-    if (!existsSync(file)) continue;
-    const overlay = await readJson(file, {});
+    const overlay = existsSync(file) ? await readJson(file, {}) : {};
+    // Shipped records also localize through the standard data overlays (data/i18n/<lang>.json);
+    // a forgeEditable bond that was never edited in the forge has no forge.* entry yet.
+    const shipped = await readJson(path.join(root, 'data', 'i18n', `${lang}.json`), {});
+    const pick = (s) => overlay.names?.[s] || shipped.names?.[s];
+    // Long texts live on the overlay's by-id leaves, not in the names map.
+    const fileDesc = (ov) => ov?.files?.bonds?.[id]?.desc || ov?.files?.bonds?.[id]?.effectDesc || '';
     // A shipped forgeEditable record's name is its authored display name (Ave Mujica), so English
     // starts from it instead of forcing the author to retype a proper noun before any edit can save.
-    const name = overlay.names?.[record?.name]
-      || (lang === 'vi' || (lang === 'en' && record?.forgeEditable === true) ? record?.name : '');
-    const desc = overlay.names?.[record?.desc] || overlay.names?.[record?.effectDesc]
-      || (lang === 'vi' ? (record?.desc || '') : '');
+    const name = pick(record?.name)
+      || ((lang === 'vi' || (lang === 'en' && record?.forgeEditable === true)) && !hasCjk(record?.name) ? record?.name : '');
+    const desc = pick(record?.desc) || pick(record?.effectDesc) || fileDesc(overlay) || fileDesc(shipped)
+      || (lang === 'vi' && !hasCjk(record?.desc) ? (record?.desc || '') : '');
     out[lang] = { name: String(name || ''), desc: String(desc || '') };
   }
   return out;
@@ -368,6 +406,31 @@ export function validateSpec(spec = {}) {
     if (!Array.isArray(list)) throw bad('invalid non-combat effects');
     for (const e of list) {
       if (!e || typeof e.kind !== 'string') throw bad('invalid non-combat effect kind');
+      // Black Market sale sentences: one shared roll per tier, validated field by field (the
+      // generic count/layer rules below do not describe them).
+      if (e.kind.startsWith('bmSale')) {
+        const chanceOk = Number.isFinite(num(e.chance)) && num(e.chance) >= 0 && num(e.chance) <= 1;
+        const perStepOk = e.perStep == null || (Number.isFinite(num(e.perStep)) && num(e.perStep) >= 0 && num(e.perStep) <= 1);
+        const intOk = (v, min) => Number.isInteger(num(v)) && num(v) >= min;
+        if (e.kind === 'bmSaleReward') {
+          if (!chanceOk || !intOk(e.gold, 0) || !intOk(e.roundCap, 0)) throw bad('Black Market sale reward needs chance, gold and round cap from its sentence');
+        } else if (e.kind === 'bmSaleFail') {
+          if (!chanceOk || !intOk(e.penalty, 1)) throw bad('Black Market sale failure needs chance and penalty from its sentence');
+        } else if (e.kind === 'bmSaleItem') {
+          if (!chanceOk || !intOk(e.cap, 1)) throw bad('Black Market sale item needs chance and match cap from its sentence');
+        } else if (e.kind === 'bmSaleJackpot') {
+          if (!chanceOk || !perStepOk || (e.mode === 'pair' && (!intOk(e.gold, 0) || !intOk(e.items, 1))) || (e.mode !== 'pair' && e.mode !== 'all')) {
+            throw bad('Black Market jackpot needs chance, per-step growth and its reward form from its sentence');
+          }
+        } else if (e.kind === 'bmSaleWipe') {
+          if (!chanceOk || !perStepOk || (e.compensation != null && !intOk(e.compensation, 0))) throw bad('Black Market wipe needs chance and per-step growth from its sentence');
+        } else if (e.kind === 'bmSaleExtremeCap') {
+          if (!intOk(e.cap, 1)) throw bad('Black Market extreme cap needs its count from its sentence');
+        } else {
+          throw bad('invalid non-combat effect kind');
+        }
+        continue;
+      }
       const count = num(e.count);
       if (!Number.isInteger(count) || count < 1 || count > PLUGIN_GAIN_COUNT_MAX) throw bad(`non-combat count must be 1..${PLUGIN_GAIN_COUNT_MAX}`);
       // [FORGE] Sale chances have no layer milestone: `base + perLayer × layers`, both authored. The reward
@@ -573,6 +636,10 @@ export function buildRecord(spec, validated, bonds, { identifier: keepIdentifier
       record.bb = { ...(record.bb || {}) };
       compiledTiers.forEach((tier, i) => {
         const suffix = i === 0 ? 't1' : i === 1 ? 't2' : null;
+        // Black Market's numbers are shared across tiers (only its sale table differs), and both
+        // tiers seed the same sentences: tier [2] text is the only authoritative copy, or the
+        // unedited tier [4] text would overwrite a tier [2] edit with the shipped numbers.
+        if (i > 0 && record.bondId === 'blackMarketShip') return;
         for (const e of tier.effects || []) {
           if (e.kind === 'aveStep' && suffix) {
             record.bb.stacks_step = e.step;
@@ -587,6 +654,24 @@ export function buildRecord(spec, validated, bonds, { identifier: keepIdentifier
             if (Number.isFinite(Number(e.takenMul))) record.bb.unmasked_taken_mul = e.takenMul;
           } else if (e.kind === 'aveStackGain' && e.field) {
             record.bb[e.field] = e.amount;
+          } else if (e.kind === 'bmStep') {
+            record.bb.stacks_step = e.step;
+            record.bb.atk_per_step = e.atkPerStep;
+            record.bb.def_per_step = e.defPerStep;
+            record.bb.aspd_per_step = e.aspdPerStep;
+          } else if (e.kind === 'bmDr') {
+            if (Number.isFinite(Number(e.stacks1))) { record.bb.dr_stacks_t1 = e.stacks1; record.bb.dr_t1 = e.dr1; }
+            if (Number.isFinite(Number(e.stacks2))) { record.bb.dr_stacks_t2 = e.stacks2; record.bb.dr_t2 = e.dr2; }
+          } else if (e.kind === 'bmHeal') {
+            record.bb.heal_stacks = e.stacks;
+            record.bb.heal_threshold = e.hpRatio;
+            record.bb.heal_pct = e.pct;
+          } else if (e.kind === 'bmKillGain') {
+            record.bb.kills_per = e.killsPer;
+            record.bb.stacks_per_kills = e.amount;
+          } else if (e.kind === 'bmHpLossGain') {
+            record.bb.hp_loss_per = e.per;
+            record.bb.stacks_per_hp_loss = e.amount;
           } else if (e.kind === 'aveBench') {
             record.bb.bench_interval = e.interval;
             record.bb.stacks_bench = e.amount;
@@ -597,6 +682,32 @@ export function buildRecord(spec, validated, bonds, { identifier: keepIdentifier
           }
         }
       });
+      // Non-combat sale sentences (Black Market) land on the same preserved blackboard:
+      // tier 1/2 kinds fill the sell1_/sell2_ keys, the shared extreme keys come from tier 1.
+      for (const [ti, tier] of compiledTiers.entries()) {
+        const pre = ti === 0 ? 'sell1' : 'sell2';
+        for (const e of tier.meta || []) {
+          if (e.kind === 'bmSaleReward') {
+            record.bb[`${pre}_reward_chance`] = e.chance;
+            record.bb[`${pre}_reward_gold`] = e.gold;
+            record.bb[`${pre}_reward_round_cap`] = e.roundCap;
+          } else if (e.kind === 'bmSaleFail') {
+            record.bb[`${pre}_fail_penalty`] = e.penalty;
+          } else if (e.kind === 'bmSaleItem') {
+            record.bb[`${pre}_item_chance`] = e.chance;
+            record.bb[`${pre}_item_cap`] = e.cap;
+          } else if (e.kind === 'bmSaleJackpot') {
+            record.bb[`${pre}_extreme_chance`] = e.chance;
+            if (ti === 0) { record.bb.sell_extreme_per_step = e.perStep; record.bb.sell1_jackpot_gold = e.gold; }
+          } else if (e.kind === 'bmSaleWipe') {
+            record.bb[`${pre}_extreme_chance`] = e.chance;
+            if (ti === 0) record.bb.sell_extreme_per_step = e.perStep;
+            if (e.compensation != null) record.bb.sell2_wipe_compensation = e.compensation;
+          } else if (e.kind === 'bmSaleExtremeCap') {
+            record.bb.extreme_cap = e.cap;
+          }
+        }
+      }
       record.buffs = (record.buffs || []).map((b) => {
         if (!b || typeof b !== 'object' || !b.bb) return b;
         const bb2 = { ...b.bb };
@@ -722,7 +833,7 @@ export async function buildPreviewRecord(spec, { root = ROOT } = {}) {
     readJson(path.join(root, 'data', 'custom-bonds.json'), {}),
   ]);
   const preserve = shippedEditableRecord(bonds, custom, validated.id);
-  if (preserve) validateAveCompiled(spec);
+  if (preserve) validateShippedCompiled(spec, validated.id);
   const record = buildRecord(spec, validated, bonds, preserve
     ? { identifier: preserve.identifier, preserve }
     : {});
@@ -810,7 +921,7 @@ export async function updateBond(id, spec, icon = null, { root = ROOT } = {}) {
   if (validated.id !== id) throw Object.assign(new Error('the bond id is stable; edit this bond in place'), { status: 400 });
   // Core stats live in the effect text for a shipped bond: require its compiled sentences so a
   // prose-only edit can never silently keep stale numbers.
-  if (shipped) validateAveCompiled(spec);
+  if (shipped) validateShippedCompiled(spec, id);
   const record = buildRecord(spec, validated, bonds, { identifier: previous.identifier, preserve: previous });
   // The Operator Forge appends memberships to the live bond and its own overlay, not to the authored catalogue.
   // Keep those ids in the live record, but leave the catalogue author-owned so a later operator removal can still
