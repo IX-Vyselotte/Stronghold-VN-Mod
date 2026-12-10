@@ -1438,9 +1438,10 @@ function localAssetPath(ref, assetsDir) {
   return p.startsWith(assetsDir + sep) ? p : null;
 }
 
-const isWikiVoiceRef = (ref) => /\/wiki-\d+\.ogg$/.test(String(ref));
+// Tokens come from operator-forge-voice.mjs lineToken: a numeric suffix or a safeName'd source stem.
+const isWikiVoiceRef = (ref) => /\/wiki-[A-Za-z0-9._-]+\.ogg$/.test(String(ref));
 
-/** Remove only the retrieved `wiki-<digits>.ogg` lines; shipped voice lines survive an edit or delete. */
+/** Remove only the retrieved `wiki-<token>.ogg` lines; shipped voice lines survive an edit or delete. */
 function stripWikiVoiceLines(node) {
   if (typeof node === 'string') return isWikiVoiceRef(node) ? undefined : node;
   if (Array.isArray(node)) {

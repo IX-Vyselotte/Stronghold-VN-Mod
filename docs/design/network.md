@@ -291,6 +291,29 @@ server's default.
   `version` too) and the knowledge pack's `gameVersion` (non-default only), `/healthz` `versions` (only when a non-default version is enabled). BattleSpec is unchanged (`cs`
   already names the content).
 
+### 8.7 Several servers, one game (regions, fork)
+
+A region hosts its own rooms and reconnect sessions. The page stays on its original domain, keeping browser storage,
+art caches and statistics there; only the game socket changes region. `server/regions.js` `regionConfigFrom` enables
+this when `SP_REGIONS` supplies an ordered `id=host` list and `SP_REGION` names this server in it. Missing or invalid
+configuration retains the single-server path. `/healthz` exposes `regions: { self, list, auto }` through `regionsReport`,
+never the peer secret.
+
+`shared/regions.js` partitions the room-key alphabet into contiguous ranges in region-list order. Both sides use that
+same mapping to infer a room's region from its first letter, so joining by key needs no peer directory. All servers must
+use the same ordered list. `public/js/regions.js` keeps reconnect tokens tied to their region; home-region selection
+uses the tab's `?region=<id>`, then the player's preference, then automatic ping selection when `SP_REGION_AUTO=1`,
+otherwise the page's server. A key join probes the destination before leaving an existing room.
+
+Optional `SP_REGION_SOCKETS` entries give a region its own socket and ping host. The browser can fall back to the
+region's ordinary host if that socket host cannot initially be reached; `regionConnectSources` includes configured
+socket hosts in the page's connection policy. Cross-region matchmaking and the signed peer link are documented in
+[§90.2](matchmaking.md#902-across-regions--servercrossmatchjs-lobbycross-publicjsregionsjs); the first listed region is
+the arbiter, and `SP_CROSS_MATCH=1` requires a valid shared `SP_PEER_SECRET`.
+
+Tests: `test/regions.test.js`, `test/regions-direct.test.js`, `test/ui/regions.test.js` and
+`test/ui/regions-direct.test.js`. This section documents the existing implementation without changing routing behavior.
+
 ---
 
 ## 14. Client-side combat (v2 architecture — supersedes the combat-streaming parts of §4, §8.2, §9)

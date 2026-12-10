@@ -13479,5 +13479,21 @@
   "在集成战略中，攻击时使自身和所属干员下次再部署时间减少1秒": "Trong Khai Hoang Hợp Nhất, khi tấn công sẽ giảm 1 giây thời gian tái bố trí của bản thân và cán viên thuộc quyền",
   "攻击造成法术伤害\n可以使用召唤物协助作战": "Gây sát thương phép\nCó thể sử dụng vật triệu hồi để hỗ trợ chiến đấu",
   "攻击造成法术伤害，可以通过击倒敌人生成召唤物，可攻击到自身召唤物阻挡的敌人": "Gây sát thương phép, có thể tạo ra vật triệu hồi bằng cách hạ gục kẻ địch, và có thể tấn công kẻ địch bị vật triệu hồi của bản thân chặn lại",
-  "生命之地/III": "Vùng Đất Sự Sống/III"
+  "生命之地/III": "Vùng Đất Sự Sống/III",
+  "未启用副层。": "Chưa bật tầng phụ.",
+  "副层名称不能为空。": "Tên tầng phụ không được để trống.",
+  "名称不能包含句号、分号、引号、括号或方括号。": "Tên không được chứa dấu chấm, dấu chấm phẩy, dấu ngoặc kép, dấu ngoặc đơn hoặc dấu ngoặc vuông.",
+  "请先填写本盟约名称或选择一个已加载的盟约。": "Vui lòng điền tên Liên Minh này hoặc chọn một Liên Minh đã tải trước.",
+  "盟约名称不能包含句号、分号、引号、括号或方括号。": "Tên Liên Minh không được chứa dấu chấm, dấu chấm phẩy, dấu ngoặc kép, dấu ngoặc đơn hoặc dấu ngoặc vuông.",
+  "每 N 点盟约层数（N）必须是正整数。": "Ngưỡng số tầng Liên Minh (N) phải là số nguyên dương.",
+  "每次增加的副层数（M）必须是正整数。": "Số tầng phụ tăng thêm mỗi lần (M) phải là số nguyên dương.",
+  "累积动作不能包含句号、分号、引号、括号或方括号。": "Hành động tích lũy không được chứa dấu chấm, dấu chấm phẩy, dấu ngoặc kép, dấu ngoặc đơn hoặc dấu ngoặc vuông.",
+  "副效果名称不能为空。": "Tên hiệu ứng phụ không được để trống.",
+  "副效果内容不能包含句号、分号、引号、括号或方括号。": "Nội dung hiệu ứng phụ không được chứa dấu chấm, dấu chấm phẩy, dấu ngoặc kép, dấu ngoặc đơn hoặc dấu ngoặc vuông.",
+  "副效果持续时间（秒）必须是正整数。": "Thời gian duy trì hiệu ứng phụ (giây) phải là số nguyên dương.",
+  "启用副层后可填写并插入句子。": "Bật tầng phụ để điền thông tin và chèn câu.",
+  "副层信息不完整。": "Thông tin tầng phụ chưa đầy đủ.",
+  "已插入副层句子到第 {n} 级战斗效果。": "Đã chèn câu tầng phụ vào hiệu ứng chiến đấu Cấp {n}.",
+  "找不到目标属性文本字段。": "Không tìm thấy ô nhập văn bản Thuộc Tính cần chèn.",
+  "已插入副层句子到属性文本。": "Đã chèn câu tầng phụ vào văn bản Thuộc Tính."
 }

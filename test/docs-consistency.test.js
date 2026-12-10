@@ -909,7 +909,8 @@ test('干员战斗语音 (DESIGN §21.30): the manifest data, the official prior
   // (a collab operator with only the LINKAGE dub — 丰川祥子 — keeps her Japanese lines in the 中文 tree: no voice_cn exists,
   // the official client plays them under every setting; tools/assets/audio.mjs linkageOnlyVoice)
   for (const { id, url } of lines) {
-    assert.match(url, /^\/assets\/audio\/voice\/(?:cn|jp)\/char_[^/]+\/(?:cn_\d+\.mp3|wiki-\d+\.ogg)$/);
+    // lineToken may retain a safe source stem (e.g. Mr. Nothing's Nankinese dub), not just digits.
+    assert.match(url, /^\/assets\/audio\/voice\/(?:cn|jp)\/char_[^/]+\/(?:cn_\d+\.mp3|wiki-[A-Za-z0-9._-]+\.ogg)$/);
     if (url.endsWith('.ogg')) assert.ok(forgeIds.has(id), `${id} has a wiki voice but is not forge-added`);
   }
   assert.ok(lines.filter(({ url }) => url.startsWith('/assets/audio/voice/jp/'))
@@ -930,11 +931,15 @@ test('干员战斗语音 (DESIGN §21.30): the manifest data, the official prior
   assert.match(doc('docs/ASSETS.md'), /\| 干员战斗语音 \|/);
   assert.match(doc('docs/ASSETS.md'), /voiceChars/);
   // 0.2.2: the Japanese dub beside the Chinese one (audio.voiceJp, settings 语音语言, the full zip's switch).
-  // (fork) Operator Forge's char_4185_amoris ships only wiki JP lines, so the JP tree has one more operator than
-  // the CN tree; every CN-voiced operator still has a JP tree. [src: data/custom-operators.json]
+  // (fork) Forge operators may have only a wiki JP dub; every CN-voiced operator still has a JP tree.
   const jpIds = new Set(Object.keys(manifest.audio?.voiceJp ?? {}));
   for (const id of charIds) assert.ok(jpIds.has(id), `${id}: JP tree`);
-  assert.deepEqual([...jpIds].filter((id) => !charIds.includes(id)), ['char_4185_amoris'], 'one forge JP-only voice');
+  for (const id of [...jpIds].filter((id) => !charIds.includes(id))) {
+    assert.ok(forgeIds.has(id), `${id}: a JP-only operator must be forge-added`);
+    for (const url of Object.values(manifest.audio.voiceJp[id]).flat(2)) {
+      assert.match(url, /^\/assets\/audio\/voice\/jp\/char_[^/]+\/wiki-[A-Za-z0-9._-]+\.ogg$/, `${id}: JP-only wiki line`);
+    }
+  }
   assert.equal(manifest.stats.voiceJpChars, jpIds.size);
   assert.match(doc('docs/ASSETS.md'), /voiceJp: \{ \[charId\]: \{ …the slots of `voice` \} \}/);
   assert.match(doc('docs/DEPLOY.md'), /`FULL_ZIP_JP_VOICE` 改成 `false` 时/);
@@ -958,7 +963,10 @@ test('干员战斗语音 (DESIGN §21.30): the manifest data, the official prior
   assert.deepEqual(Object.keys(types).sort(), Object.keys(native).sort(), 'a type for every own-language dub, and only for those');
   for (const t of Object.values(types)) assert.ok(['CN_TOPOLECT', 'ITA', 'GER', 'RUS', 'FRE', 'SPA'].includes(t), `official CUSTOM voiceLangType: ${t}`);
   for (const [id, slots] of Object.entries(native)) {
-    for (const u of [Object.values(slots)].flat(2)) assert.match(u, /^\/assets\/audio\/voice\/native\/[a-z0-9_]+\/cn_\d+\.mp3$/, `voiceNative.${id}`);
+    for (const u of [Object.values(slots)].flat(2)) {
+      assert.match(u, /^\/assets\/audio\/voice\/native\/[a-z0-9_]+\/(?:cn_\d+\.mp3|wiki-[A-Za-z0-9._-]+\.ogg)$/, `voiceNative.${id}`);
+      if (u.endsWith('.ogg')) assert.ok(forgeIds.has(id), `${id} has a wiki native voice but is not forge-added`);
+    }
     assert.ok(voice[id], `voiceNative.${id}: a voiced operator`);
   }
   assert.match(doc('docs/ASSETS.md'), /voiceEn\?: \{ \[charId\]: \{ …the slots of `voice` \} \}/);
