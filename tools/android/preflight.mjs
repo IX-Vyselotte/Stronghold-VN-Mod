@@ -5,6 +5,8 @@
 //   node tools/android/preflight.mjs                      export-only checks
 //   node tools/android/preflight.mjs --install --serial <adb-id>
 //   node tools/android/preflight.mjs --create-keystore    create .cache/android/debug.keystore if missing
+//   node tools/android/preflight.mjs --rebuild-base       a missing native base is only a warning:
+//                                                         build-android.mjs recreates it before packing
 //   node tools/android/preflight.mjs --json
 //
 // Environment overrides mirror build-android.mjs / paths.cjs: SP_APK_ROOT, SP_APK_BASE,
@@ -23,10 +25,11 @@ const HERE = path.dirname(fileURLToPath(import.meta.url));
 const WIN = process.platform === 'win32';
 const EXE = (name) => (WIN && !name.endsWith('.exe') ? `${name}.exe` : name);
 
-const USAGE = `Usage: node tools/android/preflight.mjs [--install --serial <adb-id>] [--create-keystore] [--json]
+const USAGE = `Usage: node tools/android/preflight.mjs [--install --serial <adb-id>] [--create-keystore] [--rebuild-base] [--json]
   --install          also require adb and validate the target device serial
   --serial <adb-id>  device serial for --install (or set SP_ADB_SERIAL)
   --create-keystore  create the default debug keystore when it is missing (never overwrites)
+  --rebuild-base     missing native base/boot.js only warns: the build recreates the base first
   --json             machine-readable result on stdout`;
 
 function firstExisting(...candidates) {
@@ -147,12 +150,20 @@ export function runPreflight(opts = {}) {
           + 'or run with --create-keystore (a NEW key cannot adb install -r over an app signed with a different one)');
   }
 
-  add('APK native base (SP_APK_BASE)', fs.existsSync(base) ? 'pass' : 'fail',
+  // With --rebuild-base the build recreates a missing base (build-android.mjs
+  // ensure-base step) before packing, so absence is a warning, not a failure;
+  // the aapt2/d8/android.jar checks above still gate whether that can succeed.
+  const willRebuild = !!opts.rebuildBase;
+  add('APK native base (SP_APK_BASE)', fs.existsSync(base) ? 'pass' : willRebuild ? 'warn' : 'fail',
     fs.existsSync(base)
       ? base
-      : `${base} missing; run node tools/android/rebuild-base.mjs to recreate it, or set SP_APK_BASE to an extracted original APK directory (its assets/ is replaced by the build; never commit it)`);
-  add('in-page server boot (assets/local/boot.js)', fs.existsSync(boot) ? 'pass' : 'fail',
-    fs.existsSync(boot) ? boot : `${boot} missing inside the native base; set SP_APK_BOOT_JS only if the file lives elsewhere`);
+      : willRebuild
+        ? `${base} missing; will be recreated from base-template before building (--rebuild-base)`
+        : `${base} missing; run node tools/android/rebuild-base.mjs to recreate it, or set SP_APK_BASE to an extracted original APK directory (its assets/ is replaced by the build; never commit it)`);
+  add('in-page server boot (assets/local/boot.js)', fs.existsSync(boot) ? 'pass' : willRebuild ? 'warn' : 'fail',
+    fs.existsSync(boot) ? boot : willRebuild
+      ? `${boot} missing; will be recreated inside the rebuilt native base (--rebuild-base)`
+      : `${boot} missing inside the native base; set SP_APK_BOOT_JS only if the file lives elsewhere`);
 
   for (const rel of ['public', 'data', 'shared', path.join('server', 'sim')]) {
     const p = path.join(root, rel);
@@ -182,6 +193,7 @@ async function main() {
         install: { type: 'boolean' },
         serial: { type: 'string' },
         'create-keystore': { type: 'boolean' },
+        'rebuild-base': { type: 'boolean' },
         json: { type: 'boolean' },
         root: { type: 'string' },
         help: { type: 'boolean', short: 'h' },
@@ -199,6 +211,7 @@ async function main() {
     install: !!values.install,
     serial: values.serial || '',
     createKeystore: !!values['create-keystore'],
+    rebuildBase: !!values['rebuild-base'],
     root: values.root || '',
   });
   if (values.json) {

@@ -108,6 +108,7 @@ if defined REBUILD_BASE set "INSTALL_ARGS=%INSTALL_ARGS% --rebuild-base"
 set "PREFLIGHT_ARGS="
 if defined INSTALL set "PREFLIGHT_ARGS=--install --serial %SERIAL%"
 if defined CREATE_KS set "PREFLIGHT_ARGS=%PREFLIGHT_ARGS% --create-keystore"
+if defined REBUILD_BASE set "PREFLIGHT_ARGS=%PREFLIGHT_ARGS% --rebuild-base"
 call node tools\android\preflight.mjs %PREFLIGHT_ARGS%
 if errorlevel 1 goto :preflight_failed
 if defined PREFLIGHT_ONLY (
@@ -181,11 +182,13 @@ exit /b 1
 
 :build_failed
 echo [apk] ERROR: build-android.mjs failed; the existing APK was left untouched.
+echo [apk] NOTE: %APK% was NOT rebuilt in this run; if that file exists it is a PREVIOUS build, not a new APK.
 pause
 exit /b 1
 
 :preflight_failed
 echo [apk] ERROR: preflight failed; nothing was built. Fix the FAIL items above and run again.
+echo [apk] NOTE: %APK% was NOT rebuilt in this run; if that file exists it is a PREVIOUS build, not a new APK.
 pause
 exit /b 1
 
