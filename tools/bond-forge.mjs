@@ -147,7 +147,13 @@ async function translationsFor(id, record, root = ROOT) {
       || ((lang === 'vi' || (lang === 'en' && record?.forgeEditable === true)) && !hasCjk(record?.name) ? record?.name : '');
     const desc = pick(record?.desc) || pick(record?.effectDesc) || fileDesc(overlay) || fileDesc(shipped)
       || (lang === 'vi' && !hasCjk(record?.desc) ? (record?.desc || '') : '');
-    out[lang] = { name: String(name || ''), desc: String(desc || '') };
+    // Per-tier current-effect sentences live on the overlay's tier leaves, not in names — read them
+    // back so an Edit round-trip (and the per-language tier fields in the form) does not lose them.
+    const tierDescOf = (ov) => (ov?.files?.bonds?.[id]?.customForgeEffects?.tierEffects || [])
+      .map((t) => (typeof t?.effectDesc === 'string' ? t.effectDesc : ''));
+    const ovTiers = tierDescOf(overlay);
+    const tierDescs = ovTiers.some(Boolean) ? ovTiers : tierDescOf(shipped);
+    out[lang] = { name: String(name || ''), desc: String(desc || ''), ...(tierDescs.some(Boolean) ? { tierDescs } : {}) };
   }
   return out;
 }
@@ -504,18 +510,38 @@ export function validateSpec(spec = {}) {
     const e = spec.i18n?.[lang];
     if (!e || typeof e.name !== 'string' || !e.name.trim()) throw bad(`${lang} name is required`);
   }
+  // [FORGE] A leveled bond's popup shows each tier's effectDesc, so English (the fallback every
+  // non-English chain reaches except zh-TW) must carry one tier text per tier that has one —
+  // otherwise the authored Vietnamese tier sentence shows in every language. Blank/no-op tiers
+  // (no effectDesc) may stay blank. ja/ko/zh-TW tierDescs stay optional, like their name/desc.
+  if (Array.isArray(forge.tierEffects) && forge.tierEffects.length) {
+    const enTiers = spec.i18n?.en?.tierDescs;
+    const badEn = () => { throw bad('en tierDescs are required (one per tier)'); };
+    if (!Array.isArray(enTiers) || enTiers.length !== thresholds.length) badEn();
+    forge.tierEffects.forEach((tier, i) => {
+      if (tier?.effectDesc && (typeof enTiers[i] !== 'string' || !enTiers[i].trim())) badEn();
+    });
+  }
   for (const lang of LANGS) {
     const e = spec.i18n?.[lang];
     if (e && typeof e === 'object' && (typeof e.name !== 'string' || typeof e.desc !== 'string')) throw bad(`${lang} translation needs name and desc`);
     if (e && e.tierDescs != null && (!Array.isArray(e.tierDescs) || e.tierDescs.some((t) => typeof t !== 'string'))) {
       throw bad(`${lang} tierDescs must be an array of strings`);
     }
+    if (e?.tierDescs && Array.isArray(forge.tierEffects) && forge.tierEffects.length
+      && e.tierDescs.length !== thresholds.length) {
+      throw bad(`${lang} tierDescs must have one entry per tier`);
+    }
     // [FORGE] A translated level text keeps the source's local `{i}` tokens; an index with no
     // parameter in that level would leak a raw `{i}` into the popup, so reject it at apply time.
     // A language without a tierDescs entry simply falls back to the authored (vi) level text.
     if (e?.tierDescs) {
+      // Shipped bespoke bonds interpolate from formatter value arrays (richText.js), not from
+      // effectDescParams: Ave Mujica values {0}..{7}, Black Market {0}..{8}.
+      const formatterValues = ownId === 'aveMujicaShip' ? 8 : ownId === 'blackMarketShip' ? 9 : 0;
       e.tierDescs.forEach((text, i) => {
         const allowed = new Set((forge.tierEffects?.[i]?.effectDescParams || []).map((p) => p.index));
+        for (let k = 0; k < formatterValues; k++) allowed.add(k);
         for (const m of String(text).matchAll(/\{(\d{1,2})(?::[^{}]{1,12})?\}/g)) {
           if (!allowed.has(Number(m[1]))) throw bad(`${lang} tierDescs[${i}] placeholder {${m[1]}} has no matching effect parameter`);
         }
@@ -744,7 +770,16 @@ function overlayFor(lang, record, i18n, root = ROOT, previous = null) {
     }
     if (entry?.desc) {
       if (record.desc) leaves.push({ path: ['desc'], zh: record.desc, en: entry.desc });
+      // The popup and sweep screens show `descRaw || desc`: without its own leaf the shipped
+      // (forgeEditable) record's Vietnamese Raw text wins in every locale even when desc has one.
+      if (record.descRaw) leaves.push({ path: ['descRaw'], zh: record.descRaw, en: entry.desc });
       if (record.effectDesc) leaves.push({ path: ['effectDesc'], zh: record.effectDesc, en: entry.desc });
+    } else if (lang === 'vi') {
+      // Identity pins: with no vi desc leaf, the en fallback of the vi chain would leak English
+      // into a Vietnamese session (the same reason tier texts are pinned below).
+      if (record.desc) leaves.push({ path: ['desc'], zh: record.desc, en: record.desc });
+      if (record.descRaw) leaves.push({ path: ['descRaw'], zh: record.descRaw, en: record.descRaw });
+      if (record.effectDesc) leaves.push({ path: ['effectDesc'], zh: record.effectDesc, en: record.effectDesc });
     }
     // Per-tier effect texts live deep in the record (customForgeEffects.tierEffects[i].effectDesc) and are
     // what the bond popup actually shows for a leveled bond, so they need their own leaves per language.
@@ -754,8 +789,27 @@ function overlayFor(lang, record, i18n, root = ROOT, previous = null) {
     // chain last-to-first per text) leaks English tier sentences into a Vietnamese session — the texts
     // exist in vi (they are the base strings) yet lost to the fallback. Other languages without
     // tierDescs keep the per-text en fallback, as shipped game texts do.
-    const tierTexts = Array.isArray(entry?.tierDescs) ? entry.tierDescs
+    let tierTexts = Array.isArray(entry?.tierDescs) ? entry.tierDescs
       : lang === 'vi' ? (record.customForgeEffects?.tierEffects || []).map((t) => t?.effectDesc || '') : null;
+    // An edit that does not resend a language's tierDescs (legacy API callers) keeps the tier
+    // translations this bond already has in this overlay instead of dropping them with the record.
+    if (!tierTexts && previous) {
+      const oldTiers = old.files?.bonds?.[record.bondId]?.customForgeEffects?.tierEffects;
+      if (Array.isArray(oldTiers) && oldTiers.some((t) => typeof t?.effectDesc === 'string' && t.effectDesc)) {
+        tierTexts = oldTiers.map((t) => t?.effectDesc || '');
+      }
+    }
+    // effectDescRaw is the shipped formatter's fallback template (tier 0 / no tier template): it
+    // takes the first tier translation, never the full desc. For vi it is its own identity pin,
+    // so the en tier text cannot leak into a Vietnamese session through the Raw field.
+    const effectRawText = Array.isArray(entry?.tierDescs)
+      ? (entry.tierDescs.find((t) => typeof t === 'string' && t) || '')
+      : Array.isArray(tierTexts)
+        ? (tierTexts.find((t) => typeof t === 'string' && t) || '')
+        : lang === 'vi' ? (record.effectDescRaw || '') : '';
+    if (record.effectDescRaw && effectRawText) {
+      leaves.push({ path: ['effectDescRaw'], zh: record.effectDescRaw, en: effectRawText });
+    }
     if (Array.isArray(tierTexts)) {
       (record.customForgeEffects?.tierEffects || []).forEach((tier, i) => {
         const text = tierTexts[i];
@@ -956,7 +1010,8 @@ export async function updateBond(id, spec, icon = null, { root = ROOT } = {}) {
   await writeJson(customFile, nextCustom, 1); written.push('data/custom-bonds.json');
   await writeJson(manifestFile, nextManifest, 0); written.push('data/assets.json');
   for (const o of overlays) {
-    if (!existsSync(o.file) && (!spec.i18n?.[o.lang] || !spec.i18n[o.lang].name && !spec.i18n[o.lang].desc)) continue;
+    if (!existsSync(o.file) && (!spec.i18n?.[o.lang] || (!spec.i18n[o.lang].name && !spec.i18n[o.lang].desc
+      && !(spec.i18n[o.lang].tierDescs || []).some((t) => typeof t === 'string' && t)))) continue;
     await writeJson(o.file, await o.value(), 1);
     written.push(path.relative(root, o.file).replaceAll('\\', '/'));
   }
