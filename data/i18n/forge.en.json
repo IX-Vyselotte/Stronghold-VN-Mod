@@ -2,7 +2,7 @@
  "version": 1,
  "lang": "en",
  "meta": {
-  "generator": "tools/bond-forge.mjs"
+  "generator": "tools/operator-forge-i18n.mjs"
  },
  "names": {
   "Ave Mujica": "Ave Mujica",
@@ -15,7 +15,8 @@
   "Higashi": "Higashi",
   "<Khi có 3 cán viên Higashi trên sân> Các cán viên Higashi tăng +12 ASPD, mỗi tầng tăng thêm 0,4 ASPD, và gây thêm 15% sát thương.\n<Khi có 6 cán viên Higashi trên sân> Các cán viên Higashi tăng +25 ASPD, mỗi tầng tăng thêm 0,8 ASPD (tối đa +150 ASPD), gây thêm 30% sát thương, đồng thời bỏ qua 20% DEF và 20% RES, mỗi tầng bỏ qua thêm 0,15% DEF và 0,15% RES.": "<When 3 Higashi operators are deployed> Higashi operators gain +12 ASPD plus 0.4 ASPD per stack, and deal 15% more damage.\n<When 6 Higashi operators are deployed> Higashi operators gain +25 ASPD plus 0.8 ASPD per stack (up to +150 ASPD), deal 30% more damage, and ignore 20% DEF and 20% RES, plus another 0.15% DEF and RES ignore per stack.",
   "ASPD +{0} theo tầng hiện tại. Gây thêm {1:0%} sát thương.": "ASPD +{0} at current layers. Deals {1:0%} additional damage.",
-  "ASPD +{0} theo tầng hiện tại (tối đa 150). Gây thêm {1:0%} sát thương, bỏ qua {2:0.0%} DEF và {3:0.0%} RES.": "ASPD +{0} at current layers (max 150). Deals {1:0%} additional damage, ignores {2:0.0%} DEF and {3:0.0%} RES."
+  "ASPD +{0} theo tầng hiện tại (tối đa 150). Gây thêm {1:0%} sát thương, bỏ qua {2:0.0%} DEF và {3:0.0%} RES.": "ASPD +{0} at current layers (max 150). Deals {1:0%} additional damage, ignores {2:0.0%} DEF and {3:0.0%} RES.",
+  "机动盾牌": "Mobile Shield"
  },
  "files": {
   "bonds": {
@@ -76,6 +77,448 @@
    }
   },
   "chess": {
+   "chess_char_6_26_a": {
+    "subProfessionName": "Sentry Protector",
+    "trait": {
+     "descRaw": "Blocks 3 enemies and attacks from long range.",
+     "desc": "Blocks 3 enemies and attacks from long range."
+    },
+    "skill": {
+     "descRaw": "Attack distance <@ba.vup>+1</>, attack interval <@ba.vdown>increases</>, ATK<@ba.vup>+270%</>, DEF<@ba.vup>+65%</>, mobile shield DEF<@ba.vup>+135%</>When the mobile shield exists, it immediately fires a cannonball forward. When it hits or reaches the end point, it will cause Physical damage equivalent to ATK<@ba.vup>250%</>to all enemies within the range, and make them <$ba.stun>Stun</><@ba.vup>5</>seconds.\nThe <@ba.rem>attack is loaded with 20 rounds of ammunition and ends after the attack (Skill can be stopped at any time)</>",
+     "name": "saturation shot",
+     "desc": "Attack distance +1, attack interval increases, ATK+270%, DEF+65%, mobile shield DEF+135%When the mobile shield exists, it immediately fires a cannonball forward. When it hits or reaches the end point, it will cause Physical damage equivalent to ATK250%to all enemies within the range, and make them Stun5seconds.\nThe attack is loaded with 20 rounds of ammunition and ends after the attack (Skill can be stopped at any time)"
+    },
+    "talents": [
+     {
+      "descRaw": "You can use one for 35 seconds The mobile shield can only be placed around Jessica. After the mobile shield is deployed, Jessica immediately turns to the shield and DEF +13%<@ba.talpu>(+3%) for herself and the units behind her.</>",
+      "name": "flexible response",
+      "desc": "You can use one for 35 seconds The mobile shield can only be placed around Jessica. After the mobile shield is deployed, Jessica immediately turns to the shield and DEF +13%(+3%) for herself and the units behind her."
+     }
+    ],
+    "module": {
+     "name": "\"Private Hero\""
+    },
+    "skills": [
+     {
+      "descRaw": "ATK<@ba.vup>+55%</>, self and mobile shield DEF<@ba.vup>+55%</>, mobile shield duration <@ba.vup>+20</>seconds\n<@ba.rem>duration is unlimited</>",
+      "name": "Hold the line",
+      "desc": "ATK+55%, self and mobile shield DEF+55%, mobile shield duration +20seconds\nduration is unlimited"
+     },
+     {
+      "descRaw": "The attack range <@ba.vup>is expanded to</>, ATK<@ba.vup>+60%</>, the attack interval <@ba.vup>is greatly reduced</>, and <@ba.vup>is obtained 75%</>'s physical and spell dodge",
+      "name": "Covering Guard",
+      "desc": "The attack range is expanded to, ATK+60%, the attack interval is greatly reduced, and is obtained 75%'s physical and spell dodge"
+     },
+     {
+      "descRaw": "Attack distance <@ba.vup>+1</>, attack interval <@ba.vdown>increases</>, ATK<@ba.vup>+270%</>, DEF<@ba.vup>+65%</>, mobile shield DEF<@ba.vup>+135%</>When the mobile shield exists, it immediately fires a cannonball forward. When it hits or reaches the end point, it will cause Physical damage equivalent to ATK<@ba.vup>250%</>to all enemies within the range, and make them <$ba.stun>Stun</><@ba.vup>5</>seconds.\nThe <@ba.rem>attack is loaded with 20 rounds of ammunition and ends after the attack (Skill can be stopped at any time)</>",
+      "name": "saturation shot",
+      "desc": "Attack distance +1, attack interval increases, ATK+270%, DEF+65%, mobile shield DEF+135%When the mobile shield exists, it immediately fires a cannonball forward. When it hits or reaches the end point, it will cause Physical damage equivalent to ATK250%to all enemies within the range, and make them Stun5seconds.\nThe attack is loaded with 20 rounds of ammunition and ends after the attack (Skill can be stopped at any time)"
+     }
+    ],
+    "sourceName": "Jessica of Cleansing",
+    "_h": "hftwtwilokd7grxxgv9ssjf7kcc83mrqilokd7oc"
+   },
+   "chess_char_6_26_b": {
+    "subProfessionName": "Sentry Protector",
+    "trait": {
+     "descRaw": "Blocks 3 enemies and attacks from long range.",
+     "moduleDescRaw": "Reveals <$ba.invisible>Invisible</> enemies within range",
+     "desc": "Blocks 3 enemies and attacks from long range.",
+     "moduleDesc": "Reveals Invisible enemies within range"
+    },
+    "skill": {
+     "descRaw": "Attack distance <@ba.vup>+1</>, attack interval <@ba.vdown>increases</>, ATK<@ba.vup>+310%</>, DEF<@ba.vup>+80%</>, mobile shield DEF<@ba.vup>+170%</>When the mobile shield exists, it immediately fires a cannonball forward. When it hits or reaches the end point, it will cause Physical damage equivalent to ATK<@ba.vup>250%</>to all enemies within the range, and make them <$ba.stun>Stun</><@ba.vup>6</>seconds.\n<@ba.rem>attack is loaded with 20 rounds of ammunition and ends after the attack is completed (Skill can be stopped at any time)</>",
+     "name": "saturation shot",
+     "desc": "Attack distance +1, attack interval increases, ATK+310%, DEF+80%, mobile shield DEF+170%When the mobile shield exists, it immediately fires a cannonball forward. When it hits or reaches the end point, it will cause Physical damage equivalent to ATK250%to all enemies within the range, and make them Stun6seconds.\nattack is loaded with 20 rounds of ammunition and ends after the attack is completed (Skill can be stopped at any time)"
+    },
+    "talents": [
+     {
+      "descRaw": "You can use a mobile shield with further enhanced attributes that lasts for 60 seconds. The mobile shield can only be placed around Jessica, the Fire Fighter. After the mobile shield is deployed, Jessica, the Fire Fighter, immediately turns to the shield and DEF +18%<@ba.talpu>(+3%)</>for herself and the units behind her.",
+      "name": "flexible response",
+      "desc": "You can use a mobile shield with further enhanced attributes that lasts for 60 seconds. The mobile shield can only be placed around Jessica, the Fire Fighter. After the mobile shield is deployed, Jessica, the Fire Fighter, immediately turns to the shield and DEF +18%(+3%)for herself and the units behind her."
+     },
+     {
+      "descRaw": "Mobile Shield When receiving damage, there is a 55% <@ba.talpu>(+5%)</>probability that Jessica, the Disciple of Fire, will gain 1 SP",
+      "name": "charged release",
+      "desc": "Mobile Shield When receiving damage, there is a 55% (+5%)probability that Jessica, the Disciple of Fire, will gain 1 SP"
+     }
+    ],
+    "module": {
+     "name": "\"Private Hero\""
+    },
+    "skills": [
+     {
+      "descRaw": "ATK<@ba.vup>+70%</>, self and mobile shield DEF<@ba.vup>+70%</>, mobile shield duration <@ba.vup>+30</>seconds\n<@ba.rem>duration is unlimited</>",
+      "name": "Hold the line",
+      "desc": "ATK+70%, self and mobile shield DEF+70%, mobile shield duration +30seconds\nduration is unlimited"
+     },
+     {
+      "descRaw": "The attack range <@ba.vup>is expanded</>, ATK<@ba.vup>+75%</>, the attack interval <@ba.vup>is greatly reduced</>, and <@ba.vup>7 is obtained 5%</>'s physical and spell dodge",
+      "name": "Covering Guard",
+      "desc": "The attack range is expanded, ATK+75%, the attack interval is greatly reduced, and 7 is obtained 5%'s physical and spell dodge"
+     },
+     {
+      "descRaw": "Attack distance <@ba.vup>+1</>, attack interval <@ba.vdown>increases</>, ATK<@ba.vup>+310%</>, DEF<@ba.vup>+80%</>, mobile shield DEF<@ba.vup>+170%</>When the mobile shield exists, it immediately fires a cannonball forward. When it hits or reaches the end point, it will cause Physical damage equivalent to ATK<@ba.vup>250%</>to all enemies within the range, and make them <$ba.stun>Stun</><@ba.vup>6</>seconds.\n<@ba.rem>attack is loaded with 20 rounds of ammunition and ends after the attack is completed (Skill can be stopped at any time)</>",
+      "name": "saturation shot",
+      "desc": "Attack distance +1, attack interval increases, ATK+310%, DEF+80%, mobile shield DEF+170%When the mobile shield exists, it immediately fires a cannonball forward. When it hits or reaches the end point, it will cause Physical damage equivalent to ATK250%to all enemies within the range, and make them Stun6seconds.\nattack is loaded with 20 rounds of ammunition and ends after the attack is completed (Skill can be stopped at any time)"
+     }
+    ],
+    "traitBase": {
+     "descRaw": "Blocks 3 enemies and attacks from long range.",
+     "desc": "Blocks 3 enemies and attacks from long range."
+    },
+    "talentsBase": [
+     {
+      "descRaw": "Use a mobile shield that lasts for 50 seconds. The mobile shield can only be placed around Jessica. After the mobile shield is deployed, Jessica immediately turns to the shield and DEF +18%<@ba.talpu>(+3%) Zz for herself and the units behind her. P1Zz",
+      "name": "flexible response",
+      "desc": "Use a mobile shield that lasts for 50 seconds. The mobile shield can only be placed around Jessica. After the mobile shield is deployed, Jessica immediately turns to the shield and DEF +18%(+3%) Zz for herself and the units behind her. P1Zz"
+     },
+     {
+      "descRaw": "Mobile Shield When receiving damage, there is a 55% <@ba.talpu>(+5%)</>probability that Jessica, the Disciple of Fire, will gain 1 SP",
+      "name": "charged release",
+      "desc": "Mobile Shield When receiving damage, there is a 55% (+5%)probability that Jessica, the Disciple of Fire, will gain 1 SP"
+     }
+    ],
+    "modules": [
+     {
+      "name": "\"Private Hero\"",
+      "traitOverride": {
+       "descRaw": "Blocks 3 enemies and attacks from long range.",
+       "moduleDescRaw": "Reveals <$ba.invisible>Invisible</> enemies within range",
+       "desc": "Blocks 3 enemies and attacks from long range.",
+       "moduleDesc": "Reveals Invisible enemies within range"
+      },
+      "talentChanges": [
+       null,
+       {
+        "descRaw": "You can use a mobile shield with further enhanced attributes that lasts for 60 seconds. The mobile shield can only be placed around Jessica, the Fire Fighter. After the mobile shield is deployed, Jessica, the Fire Fighter, immediately turns to the shield and DEF +18%<@ba.talpu>(+3%)</>for herself and the units behind her.",
+        "name": "flexible response",
+        "desc": "You can use a mobile shield with further enhanced attributes that lasts for 60 seconds. The mobile shield can only be placed around Jessica, the Fire Fighter. After the mobile shield is deployed, Jessica, the Fire Fighter, immediately turns to the shield and DEF +18%(+3%)for herself and the units behind her."
+       }
+      ]
+     },
+     {
+      "name": "Unweathered",
+      "traitOverride": {
+       "descRaw": "Blocks 3 enemies and attacks from long range.",
+       "moduleDescRaw": "Attack distance +1 (not affected by Skill attack range change)",
+       "desc": "Blocks 3 enemies and attacks from long range.",
+       "moduleDesc": "Attack distance +1 (not affected by Skill attack range change)"
+      },
+      "talentChanges": [
+       {
+        "descRaw": "When the mobile shield is damaged, there is a 65% <@ba.talpu>(+5%)</>probability that Jessica, the fire fighter, will gain 1 SP point and the mobile shield itself will Redeploy Time -1s (up to -14s)",
+        "name": "charged release",
+        "desc": "When the mobile shield is damaged, there is a 65% (+5%)probability that Jessica, the fire fighter, will gain 1 SP point and the mobile shield itself will Redeploy Time -1s (up to -14s)"
+       }
+      ]
+     }
+    ],
+    "sourceName": "Jessica of Cleansing",
+    "_h": "hftwp6twhbjnok4jhdxx5da90a6d9s9ef7mb7i3mrwjnok4jtwtw7bxx0za90a6d9stwp6twhbhdxx5djdtwaqtwaq5l0ajloc"
+   },
+   "chess_char_3_26_a": {
+    "subProfessionName": "Protector",
+    "trait": {
+     "descRaw": "Blocks 3 enemies",
+     "desc": "Blocks 3 enemies"
+    },
+    "skill": {
+     "descRaw": "Bumps nearby enemies away <@ba.vup>greatly</>, <$ba.stun>Stunning</> them for <@ba.vup>3.5</> seconds and dealing <@ba.vup>360%</> ATK as Physical damage to them",
+     "name": "Magnetic Hammer",
+     "desc": "Bumps nearby enemies away greatly, Stunning them for 3.5 seconds and dealing 360% ATK as Physical damage to them"
+    },
+    "talents": [
+     {
+      "descRaw": "Has a 13% <@ba.talpu>(+3%)</> chance to resist Physical and Arts damage. The allies in the four surrounding tiles obtain half of the effect",
+      "name": "Miracle Field",
+      "desc": "Has a 13% (+3%) chance to resist Physical and Arts damage. The allies in the four surrounding tiles obtain half of the effect"
+     }
+    ],
+    "module": {
+     "name": "Combat Boots"
+    },
+    "skills": [
+     {
+      "descRaw": "DEF <@ba.vup>+40%</>; Talent effect <@ba.vup>increases to 170%</>\n<@ba.rem>Automatically activated</>",
+      "name": "Auto Defense",
+      "desc": "DEF +40%; Talent effect increases to 170%\nAutomatically activated"
+     },
+     {
+      "descRaw": "Bumps nearby enemies away <@ba.vup>greatly</>, <$ba.stun>Stunning</> them for <@ba.vup>3.5</> seconds and dealing <@ba.vup>360%</> ATK as Physical damage to them",
+      "name": "Magnetic Hammer",
+      "desc": "Bumps nearby enemies away greatly, Stunning them for 3.5 seconds and dealing 360% ATK as Physical damage to them"
+     }
+    ],
+    "sourceName": "Croissant",
+    "_h": "11t8t8cqj2ubh9k8sl6ffcxebacqj2ubdg"
+   },
+   "chess_char_3_26_b": {
+    "subProfessionName": "Protector",
+    "trait": {
+     "descRaw": "Blocks 4 enemies",
+     "desc": "Blocks 4 enemies"
+    },
+    "skill": {
+     "descRaw": "Bumps nearby enemies away <@ba.vup>significantly</>, <$ba.stun>Stunning</> them for <@ba.vup>4</> seconds and dealing <@ba.vup>480%</> ATK as Physical damage to them",
+     "name": "Magnetic Hammer",
+     "desc": "Bumps nearby enemies away significantly, Stunning them for 4 seconds and dealing 480% ATK as Physical damage to them"
+    },
+    "talents": [
+     {
+      "descRaw": "Has a 30%<@ba.talpu>(+3%)</> chance to resist Physical and Arts Damage. The allies in the four surrounding tiles obtain half of the effect",
+      "name": "Miracle Field",
+      "desc": "Has a 30%(+3%) chance to resist Physical and Arts Damage. The allies in the four surrounding tiles obtain half of the effect"
+     }
+    ],
+    "module": {
+     "name": "Combat Boots"
+    },
+    "skills": [
+     {
+      "descRaw": "DEF <@ba.vup>+70%</>; Talent effect <@ba.vup>increases to 200%</>\n<@ba.rem>Automatically activated</>",
+      "name": "Auto Defense",
+      "desc": "DEF +70%; Talent effect increases to 200%\nAutomatically activated"
+     },
+     {
+      "descRaw": "Bumps nearby enemies away <@ba.vup>significantly</>, <$ba.stun>Stunning</> them for <@ba.vup>4</> seconds and dealing <@ba.vup>480%</> ATK as Physical damage to them",
+      "name": "Magnetic Hammer",
+      "desc": "Bumps nearby enemies away significantly, Stunning them for 4 seconds and dealing 480% ATK as Physical damage to them"
+     }
+    ],
+    "traitBase": {
+     "descRaw": "Blocks 3 enemies",
+     "desc": "Blocks 3 enemies"
+    },
+    "talentsBase": [
+     {
+      "descRaw": "Has a 23% <@ba.talpu>(+3%)</> chance to resist Physical and Arts damage. The allies in the four surrounding tiles obtain half of the effect",
+      "name": "Miracle Field",
+      "desc": "Has a 23% (+3%) chance to resist Physical and Arts damage. The allies in the four surrounding tiles obtain half of the effect"
+     }
+    ],
+    "modules": [
+     {
+      "name": "Combat Boots",
+      "traitOverride": {
+       "descRaw": "Blocks 4 enemies",
+       "desc": "Blocks 4 enemies"
+      },
+      "talentChanges": [
+       {
+        "descRaw": "Has a 30%<@ba.talpu>(+3%)</> chance to resist Physical and Arts Damage. The allies in the four surrounding tiles obtain half of the effect",
+        "name": "Miracle Field",
+        "desc": "Has a 30%(+3%) chance to resist Physical and Arts Damage. The allies in the four surrounding tiles obtain half of the effect"
+       }
+      ]
+     }
+    ],
+    "sourceName": "Croissant",
+    "_h": "11bibilgj2y31ik8xq6fq7xexvlgj2y3t8t8kyk8eq6fbibi1ik8xqdg"
+   },
+   "chess_char_4_33_a": {
+    "subProfessionName": "Marksman",
+    "trait": {
+     "descRaw": "Attacks aerial enemies first",
+     "desc": "Attacks aerial enemies first"
+    },
+    "skill": {
+     "descRaw": "ATK <@ba.vup>+50%</>; <@ba.vup>75%</> chance to dodge Physical and Arts attacks",
+     "name": "Smokescreen",
+     "desc": "ATK +50%; 75% chance to dodge Physical and Arts attacks"
+    },
+    "talents": [
+     {
+      "descRaw": "ASPD +6",
+      "name": "Fast Cartridge",
+      "desc": "ASPD +6"
+     }
+    ],
+    "module": {
+     "name": "Jessica's Order"
+    },
+    "skills": [
+     {
+      "descRaw": "Increases the ATK of next attack to <@ba.vup>200%</>",
+      "name": "Power Strike β",
+      "desc": "Increases the ATK of next attack to 200%"
+     },
+     {
+      "descRaw": "ATK <@ba.vup>+50%</>; <@ba.vup>75%</> chance to dodge Physical and Arts attacks",
+      "name": "Smokescreen",
+      "desc": "ATK +50%; 75% chance to dodge Physical and Arts attacks"
+     }
+    ],
+    "sourceName": "Jessica",
+    "_h": "kfcwcwtsagw8xfnnxfb4gt2juwtsagw8yb"
+   },
+   "chess_char_4_33_b": {
+    "subProfessionName": "Marksman",
+    "trait": {
+     "descRaw": "Attacks aerial enemies first",
+     "moduleDescRaw": "When there are ground enemies within range, ASPD <@ba.kw>+8</>",
+     "desc": "Attacks aerial enemies first",
+     "moduleDesc": "When there are ground enemies within range, ASPD +8"
+    },
+    "skill": {
+     "descRaw": "ATK <@ba.vup>+80%</>; <@ba.vup>75%</> chance to dodge Physical and Arts attacks",
+     "name": "Smokescreen",
+     "desc": "ATK +80%; 75% chance to dodge Physical and Arts attacks"
+    },
+    "talents": [
+     {
+      "descRaw": "ASPD +16, ATK +6%",
+      "name": "Fast Cartridge",
+      "desc": "ASPD +16, ATK +6%"
+     }
+    ],
+    "module": {
+     "name": "Jessica's Order"
+    },
+    "skills": [
+     {
+      "descRaw": "Increases the ATK of next attack to <@ba.vup>230%</>",
+      "name": "Power Strike β",
+      "desc": "Increases the ATK of next attack to 230%"
+     },
+     {
+      "descRaw": "ATK <@ba.vup>+80%</>; <@ba.vup>75%</> chance to dodge Physical and Arts attacks",
+      "name": "Smokescreen",
+      "desc": "ATK +80%; 75% chance to dodge Physical and Arts attacks"
+     }
+    ],
+    "traitBase": {
+     "descRaw": "Attacks aerial enemies first",
+     "desc": "Attacks aerial enemies first"
+    },
+    "talentsBase": [
+     {
+      "descRaw": "ASPD +12",
+      "name": "Fast Cartridge",
+      "desc": "ASPD +12"
+     }
+    ],
+    "modules": [
+     {
+      "name": "Jessica's Order",
+      "traitOverride": {
+       "descRaw": "Attacks aerial enemies first",
+       "moduleDescRaw": "When there are ground enemies within range, ASPD <@ba.kw>+8</>",
+       "desc": "Attacks aerial enemies first",
+       "moduleDesc": "When there are ground enemies within range, ASPD +8"
+      },
+      "talentChanges": [
+       null,
+       {
+        "descRaw": "ASPD +16, ATK +6%",
+        "name": "Fast Cartridge",
+        "desc": "ASPD +16, ATK +6%"
+       }
+      ]
+     }
+    ],
+    "sourceName": "Jessica",
+    "_h": "kfcw7bcwet11ag67r5nnr5b4lu2j7t11ag67cwcw74nn74b4cw7bcwetr5nnr5yb"
+   },
+   "chess_char_1_24_a": {
+    "subProfessionName": "Merchant",
+    "trait": {
+     "descRaw": "Has <@ba.kw>reduced</> Redeployment Time, but <@ba.kw>DP Cost</> is not refunded upon retreating; While deployed, <@ba.kw>3 DP</> are consumed every 3 seconds (automatically retreats without sufficient DP)",
+     "desc": "Has reduced Redeployment Time, but DP Cost is not refunded upon retreating; While deployed, 3 DP are consumed every 3 seconds (automatically retreats without sufficient DP)"
+    },
+    "skill": {
+     "descRaw": "ATK <@ba.vup>+40%</>, each attack heals a nearby friendly unit's HP equal to <@ba.vup>40%</> of the damage dealt\n<@ba.rem>Unlimited duration</>",
+     "name": "Sashimi Platter",
+     "desc": "ATK +40%, each attack heals a nearby friendly unit's HP equal to 40% of the damage dealt\nUnlimited duration"
+    },
+    "talents": [
+     {
+      "descRaw": "Increases ATK to 130% <@ba.talpu>(+5%)</> when attacking [Infected Creatures]",
+      "name": "Anatomy Master",
+      "desc": "Increases ATK to 130% (+5%) when attacking [Infected Creatures]"
+     }
+    ],
+    "module": {
+     "name": "Steel Tool Set"
+    },
+    "skills": [
+     {
+      "descRaw": "ATK <@ba.vup>+45%</>, attacks Silence the target for <@ba.vup>1</> second(s)\n<@ba.rem>Unlimited duration</>",
+      "name": "Shell Splitter",
+      "desc": "ATK +45%, attacks Silence the target for 1 second(s)\nUnlimited duration"
+     },
+     {
+      "descRaw": "ATK <@ba.vup>+40%</>, each attack heals a nearby friendly unit's HP equal to <@ba.vup>40%</> of the damage dealt\n<@ba.rem>Unlimited duration</>",
+      "name": "Sashimi Platter",
+      "desc": "ATK +40%, each attack heals a nearby friendly unit's HP equal to 40% of the damage dealt\nUnlimited duration"
+     }
+    ],
+    "sourceName": "Jaye",
+    "_h": "7bs1j3z8dyn0rezpwaonq4jps4z8dyn0ws"
+   },
+   "chess_char_1_24_b": {
+    "subProfessionName": "Merchant",
+    "trait": {
+     "descRaw": "Has <@ba.kw>reduced</> Redeployment Time, but <@ba.kw>DP Cost</> is not refunded upon retreating; While deployed, <@ba.kw>2 DP</> are consumed every 3 seconds (automatically retreats without sufficient DP)",
+     "desc": "Has reduced Redeployment Time, but DP Cost is not refunded upon retreating; While deployed, 2 DP are consumed every 3 seconds (automatically retreats without sufficient DP)"
+    },
+    "skill": {
+     "descRaw": "ATK <@ba.vup>+60%</>, each attack heals a nearby friendly unit's HP equal to <@ba.vup>50%</> of the damage dealt\n<@ba.rem>Unlimited duration</>",
+     "name": "Sashimi Platter",
+     "desc": "ATK +60%, each attack heals a nearby friendly unit's HP equal to 50% of the damage dealt\nUnlimited duration"
+    },
+    "talents": [
+     {
+      "descRaw": "Increases ATK to 160% <@ba.talpu>(+5%)</> when attacking [Infected Creatures]",
+      "name": "Anatomy Master",
+      "desc": "Increases ATK to 160% (+5%) when attacking [Infected Creatures]"
+     }
+    ],
+    "module": {
+     "name": "Steel Tool Set"
+    },
+    "skills": [
+     {
+      "descRaw": "ATK <@ba.vup>+70%</>, attacks Silence the target for <@ba.vup>2</> second(s)\n<@ba.rem>Unlimited duration</>",
+      "name": "Shell Splitter",
+      "desc": "ATK +70%, attacks Silence the target for 2 second(s)\nUnlimited duration"
+     },
+     {
+      "descRaw": "ATK <@ba.vup>+60%</>, each attack heals a nearby friendly unit's HP equal to <@ba.vup>50%</> of the damage dealt\n<@ba.rem>Unlimited duration</>",
+      "name": "Sashimi Platter",
+      "desc": "ATK +60%, each attack heals a nearby friendly unit's HP equal to 50% of the damage dealt\nUnlimited duration"
+     }
+    ],
+    "traitBase": {
+     "descRaw": "Has <@ba.kw>reduced</> Redeployment Time, but <@ba.kw>DP Cost</> is not refunded upon retreating; While deployed, <@ba.kw>3 DP</> are consumed every 3 seconds (automatically retreats without sufficient DP)",
+     "desc": "Has reduced Redeployment Time, but DP Cost is not refunded upon retreating; While deployed, 3 DP are consumed every 3 seconds (automatically retreats without sufficient DP)"
+    },
+    "talentsBase": [
+     {
+      "descRaw": "Increases ATK to 150% <@ba.talpu>(+5%)</> when attacking [Infected Creatures]",
+      "name": "Anatomy Master",
+      "desc": "Increases ATK to 150% (+5%) when attacking [Infected Creatures]"
+     }
+    ],
+    "modules": [
+     {
+      "name": "Steel Tool Set",
+      "traitOverride": {
+       "descRaw": "Has <@ba.kw>reduced</> Redeployment Time, but <@ba.kw>DP Cost</> is not refunded upon retreating; While deployed, <@ba.kw>2 DP</> are consumed every 3 seconds (automatically retreats without sufficient DP)",
+       "desc": "Has reduced Redeployment Time, but DP Cost is not refunded upon retreating; While deployed, 2 DP are consumed every 3 seconds (automatically retreats without sufficient DP)"
+      },
+      "talentChanges": [
+       {
+        "descRaw": "Increases ATK to 160% <@ba.talpu>(+5%)</> when attacking [Infected Creatures]",
+        "name": "Anatomy Master",
+        "desc": "Increases ATK to 160% (+5%) when attacking [Infected Creatures]"
+       }
+      ]
+     }
+    ],
+    "sourceName": "Jaye",
+    "_h": "7bbobwc5dy4v7zzpcfoncnjpodc5dy4vs1j3jkzp4sonbobw7zzpcfws"
+   },
    "chess_char_1_21_a": {
     "subProfessionName": "Dreadnought",
     "trait": {
@@ -171,6 +614,142 @@
     ],
     "sourceName": "Matoimaru",
     "_h": "dr3h023hul7n1hp4llis5lctdg9epj7n1hp43h3hn5isqpct3h023hulllis5l11"
+   },
+   "chess_char_5_29_a": {
+    "subProfessionName": "Merchant",
+    "trait": {
+     "descRaw": "Has <@ba.kw>reduced</> Redeployment Time, but <@ba.kw>DP Cost</> is not refunded upon retreating; While deployed, <@ba.kw>3 DP</> are consumed every 3 seconds (automatically retreats without sufficient DP)",
+     "desc": "Has reduced Redeployment Time, but DP Cost is not refunded upon retreating; While deployed, 3 DP are consumed every 3 seconds (automatically retreats without sufficient DP)"
+    },
+    "skill": {
+     "descRaw": "Attack range <@ba.vup>expands</>, ATK and DEF<@ba.vup>+37%</>; attack <@ba.vup>with small force and</>pushes away enemies within the range except the current target. It is easy to become an attack target, and has a <@ba.vup>60%</>probability of evading physical or Arts damage attacks from outside the range.\n<@ba.rem>duration is unlimited</>",
+     "name": "A large number of distinguished guests",
+     "desc": "Attack range expands, ATK and DEF+37%; attack with small force andpushes away enemies within the range except the current target. It is easy to become an attack target, and has a 60%probability of evading physical or Arts damage attacks from outside the range.\nduration is unlimited"
+    },
+    "talents": [
+     {
+      "descRaw": "When the old carp blocks the target, it will make it ASPD-8<@ba.talpu>(+1)</>, and it will ASPD+8<@ba.talpu>(+1)</>; when there is only one enemy within the surrounding eight blocks, the effect is doubled",
+      "name": "harmony brings wealth",
+      "desc": "When the old carp blocks the target, it will make it ASPD-8(+1), and it will ASPD+8(+1); when there is only one enemy within the surrounding eight blocks, the effect is doubled"
+     }
+    ],
+    "module": {
+     "name": "\"No question of good or bad\""
+    },
+    "skills": [
+     {
+      "descRaw": "ATK<@ba.vup>+40%</>, and gain <@ba.vup>25%</>spell dodge\n<@ba.rem>lasts unlimited</>",
+      "name": "small punishments and big commandments",
+      "desc": "ATK+40%, and gain 25%spell dodge\nlasts unlimited"
+     },
+     {
+      "descRaw": "Passive effect: ASPD<@ba.vup>z+20</>; Actively turned on: Mark the target to make it more vulnerable to our attacks. After <@ba.vup>5</>seconds, the mark explodes, causing <@ba.vup>260%</>to the surrounding Arts damage. During this period, every time we cause damage to the target, the explosion damage will be increased by <@ba.vup>15%</>of the old carp ATK (up to <@ba.vup>25</>times, and will explode in advance when the upper limit is reached or the target is knocked down)",
+      "name": "Drive away evil and ward off evil spirits",
+      "desc": "Passive effect: ASPDz+20; Actively turned on: Mark the target to make it more vulnerable to our attacks. After 5seconds, the mark explodes, causing 260%to the surrounding Arts damage. During this period, every time we cause damage to the target, the explosion damage will be increased by 15%of the old carp ATK (up to 25times, and will explode in advance when the upper limit is reached or the target is knocked down)"
+     },
+     {
+      "descRaw": "Attack range <@ba.vup>expands</>, ATK and DEF<@ba.vup>+37%</>; attack <@ba.vup>with small force and</>pushes away enemies within the range except the current target. It is easy to become an attack target, and has a <@ba.vup>60%</>probability of evading physical or Arts damage attacks from outside the range.\n<@ba.rem>duration is unlimited</>",
+      "name": "A large number of distinguished guests",
+      "desc": "Attack range expands, ATK and DEF+37%; attack with small force andpushes away enemies within the range except the current target. It is easy to become an attack target, and has a 60%probability of evading physical or Arts damage attacks from outside the range.\nduration is unlimited"
+     }
+    ],
+    "sourceName": "Old Carp",
+    "_h": "7bs1j32dk6dll88c90jtlxbbnjervvtc2dk6dlk8"
+   },
+   "chess_char_5_29_b": {
+    "subProfessionName": "Merchant",
+    "trait": {
+     "descRaw": "Has <@ba.kw>reduced</> Redeployment Time, but <@ba.kw>DP Cost</> is not refunded upon retreating; While deployed, <@ba.kw>2 DP</> are consumed every 3 seconds (automatically retreats without sufficient DP)",
+     "desc": "Has reduced Redeployment Time, but DP Cost is not refunded upon retreating; While deployed, 2 DP are consumed every 3 seconds (automatically retreats without sufficient DP)"
+    },
+    "skill": {
+     "descRaw": "Attack range <@ba.vup>expands</>, ATK and DEF<@ba.vup>+50%</>; attacks <@ba.vup>with small force and</>pushes away enemies within the range except the current target. It is easy to become an attack target, and has a <@ba.vup>70%</>probability of evading physical or Arts damage attacks from outside the range.\n<@ba.rem>duration is unlimited</>",
+     "name": "A large number of distinguished guests",
+     "desc": "Attack range expands, ATK and DEF+50%; attacks with small force andpushes away enemies within the range except the current target. It is easy to become an attack target, and has a 70%probability of evading physical or Arts damage attacks from outside the range.\nduration is unlimited"
+    },
+    "talents": [
+     {
+      "descRaw": "When Old Carp blocks the target, make it ASPD-15<@ba.talpu>(+1)</>, and ASPD itself +15<@ba.talpu>(+1)</>; when there is only one enemy within eight blocks around, the effect is doubled",
+      "name": "harmony brings wealth",
+      "desc": "When Old Carp blocks the target, make it ASPD-15(+1), and ASPD itself +15(+1); when there is only one enemy within eight blocks around, the effect is doubled"
+     },
+     {
+      "descRaw": "When Trait consumes cost, if the cost is sufficient, it will consume 4 costs instead, to offset the damage to itself The next time <$ba.stun>Stun</>/<$ba.frozen>freezes</>and makes the attack source <$ba.stun>Stun</>4 seconds",
+      "name": "Be prepared",
+      "desc": "When Trait consumes cost, if the cost is sufficient, it will consume 4 costs instead, to offset the damage to itself The next time Stun/freezesand makes the attack source Stun4 seconds"
+     }
+    ],
+    "module": {
+     "name": "\"No question of good or bad\""
+    },
+    "skills": [
+     {
+      "descRaw": "ATK<@ba.vup>+60%</>, and gains <@ba.vup>40%</>spell dodge\n<@ba.rem>duration is unlimited</>",
+      "name": "small punishments and big commandments",
+      "desc": "ATK+60%, and gains 40%spell dodge\nduration is unlimited"
+     },
+     {
+      "descRaw": "Passive effect: ASPD<@ba.vup>+30</>; Actively open: Mark the target to make it more vulnerable to our attacks. <@ba.vup>5</>marks the target and explodes after Arts damage seconds causing <@ba.vup>300%</>to the surrounding area. During this period, every time we cause damage to the target, the explosion damage increases by ATK's <@ba.vup>20%</>(up to <@ba.vup>30</>times, and explodes in advance when the upper limit is reached or the target is knocked down)",
+      "name": "Drive away evil and ward off evil spirits",
+      "desc": "Passive effect: ASPD+30; Actively open: Mark the target to make it more vulnerable to our attacks. 5marks the target and explodes after Arts damage seconds causing 300%to the surrounding area. During this period, every time we cause damage to the target, the explosion damage increases by ATK's 20%(up to 30times, and explodes in advance when the upper limit is reached or the target is knocked down)"
+     },
+     {
+      "descRaw": "Attack range <@ba.vup>expands</>, ATK and DEF<@ba.vup>+50%</>; attacks <@ba.vup>with small force and</>pushes away enemies within the range except the current target. It is easy to become an attack target, and has a <@ba.vup>70%</>probability of evading physical or Arts damage attacks from outside the range.\n<@ba.rem>duration is unlimited</>",
+      "name": "A large number of distinguished guests",
+      "desc": "Attack range expands, ATK and DEF+50%; attacks with small force andpushes away enemies within the range except the current target. It is easy to become an attack target, and has a 70%probability of evading physical or Arts damage attacks from outside the range.\nduration is unlimited"
+     }
+    ],
+    "traitBase": {
+     "descRaw": "Has <@ba.kw>reduced</> Redeployment Time, but <@ba.kw>DP Cost</> is not refunded upon retreating; While deployed, <@ba.kw>3 DP</> are consumed every 3 seconds (automatically retreats without sufficient DP)",
+     "desc": "Has reduced Redeployment Time, but DP Cost is not refunded upon retreating; While deployed, 3 DP are consumed every 3 seconds (automatically retreats without sufficient DP)"
+    },
+    "talentsBase": [
+     {
+      "descRaw": "When Old Carp blocks the target, make it ASPD-15<@ba.talpu>(+1)</>, and ASPD itself +15<@ba.talpu>(+1)</>; when there is only one enemy within eight blocks around, the effect is doubled",
+      "name": "harmony brings wealth",
+      "desc": "When Old Carp blocks the target, make it ASPD-15(+1), and ASPD itself +15(+1); when there is only one enemy within eight blocks around, the effect is doubled"
+     },
+     {
+      "descRaw": "<$ba.stun>Stun</>/<$ba.frozen>freezes</>and causes the attack source Stun for 3 seconds",
+      "name": "Be prepared",
+      "desc": "Stun/freezesand causes the attack source Stun for 3 seconds"
+     }
+    ],
+    "modules": [
+     {
+      "name": "\"No question of good or bad\"",
+      "traitOverride": {
+       "descRaw": "Has <@ba.kw>reduced</> Redeployment Time, but <@ba.kw>DP Cost</> is not refunded upon retreating; While deployed, <@ba.kw>2 DP</> are consumed every 3 seconds (automatically retreats without sufficient DP)",
+       "desc": "Has reduced Redeployment Time, but DP Cost is not refunded upon retreating; While deployed, 2 DP are consumed every 3 seconds (automatically retreats without sufficient DP)"
+      },
+      "talentChanges": [
+       {
+        "descRaw": "When Trait consumes cost, if the cost is sufficient, it will consume 4 costs instead, to offset the damage to itself The next time <$ba.stun>Stun</>/<$ba.frozen>freezes</>and makes the attack source <$ba.stun>Stun</>4 seconds",
+        "name": "Be prepared",
+        "desc": "When Trait consumes cost, if the cost is sufficient, it will consume 4 costs instead, to offset the damage to itself The next time Stun/freezesand makes the attack source Stun4 seconds"
+       }
+      ]
+     },
+     {
+      "name": "\"Think only about good and evil\"",
+      "traitOverride": {
+       "descRaw": "Has <@ba.kw>reduced</> Redeployment Time, but <@ba.kw>DP Cost</> is not refunded upon retreating; While deployed, <@ba.kw>3 DP</> are consumed every 3 seconds (automatically retreats without sufficient DP)",
+       "moduleDescRaw": "Every time Trait consumes cost, ATK+4%, which can be stacked up to 5 times",
+       "desc": "Has reduced Redeployment Time, but DP Cost is not refunded upon retreating; While deployed, 3 DP are consumed every 3 seconds (automatically retreats without sufficient DP)",
+       "moduleDesc": "Every time Trait consumes cost, ATK+4%, which can be stacked up to 5 times"
+      },
+      "talentChanges": [
+       null,
+       {
+        "descRaw": "When Lao Li blocks the target, it will ASPD-21<@ba.talpu>(+1)</>, and it will ASPD+21<@ba.talpu>(+1)</>; When there is only one enemy within eight squares around, the effect is doubled",
+        "name": "harmony brings wealth",
+        "desc": "When Lao Li blocks the target, it will ASPD-21(+1), and it will ASPD+21(+1); When there is only one enemy within eight squares around, the effect is doubled"
+       }
+      ]
+     }
+    ],
+    "sourceName": "Old Carp",
+    "_h": "7bbobwzhk655c08cpozx94nljtlmbbuaubvvxczhk655s1j3c08cpodj94ufjtbobwzx94nln3s15ij35iwy8c9uk8"
    },
    "chess_char_3_22_a": {
     "subProfessionName": "Abjurer",
@@ -1321,6 +1900,105 @@
     "sourceName": "Kichisei",
     "_h": "zvpn49hwhb3kbfq63n9z3mxtpehwhb3kms6gyeq6gq9zpn49bfq63nep"
    },
+   "chess_char_2_25_a": {
+    "subProfessionName": "Merchant",
+    "trait": {
+     "descRaw": "Has <@ba.kw>reduced</> Redeployment Time, but <@ba.kw>DP Cost</> is not refunded upon retreating; While deployed, <@ba.kw>3 DP</> are consumed every 3 seconds (automatically retreats without sufficient DP)",
+     "desc": "Has reduced Redeployment Time, but DP Cost is not refunded upon retreating; While deployed, 3 DP are consumed every 3 seconds (automatically retreats without sufficient DP)"
+    },
+    "skill": {
+     "descRaw": "When skill is activated, ATK <@ba.vup>+40%</> and gain one of the following effects at random: Every attack reduces the target's ASPD by <@ba.vup>-30</> (Lasts for <@ba.vup>5</> seconds and does not stack); ASPD <@ba.vup>+25</>; Gain <@ba.vup>+40%</> Physical Dodge and Block <@ba.vup>+1</>\n<@ba.rem>Unlimited duration, can manually deactivate skill</>;",
+     "name": "Wax and Wane",
+     "desc": "When skill is activated, ATK +40% and gain one of the following effects at random: Every attack reduces the target's ASPD by -30 (Lasts for 5 seconds and does not stack); ASPD +25; Gain +40% Physical Dodge and Block +1\nUnlimited duration, can manually deactivate skill;"
+    },
+    "talents": [
+     {
+      "descRaw": "After not attacking for 4 seconds, increase the ATK of the next attack to 130% <@ba.talpu>(+5%)</> and <$ba.stun>Stun</> the target for 3 seconds",
+      "name": "Unexpected Strike",
+      "desc": "After not attacking for 4 seconds, increase the ATK of the next attack to 130% (+5%) and Stun the target for 3 seconds"
+     }
+    ],
+    "module": {
+     "name": "'Shelter from the Rain'"
+    },
+    "skills": [
+     {
+      "descRaw": "Active Effect: When HP is lower than <@ba.vup>20%</>, stops attacking and blocking enemies; Becomes less likely to be targeted by enemies and restores <@ba.vup>12%</> Max HP every second\nPassive Effect: <@ba.rem>Block +1</>;",
+      "name": "Cautious Retreat",
+      "desc": "Active Effect: When HP is lower than 20%, stops attacking and blocking enemies; Becomes less likely to be targeted by enemies and restores 12% Max HP every second\nPassive Effect: Block +1;"
+     },
+     {
+      "descRaw": "When skill is activated, ATK <@ba.vup>+40%</> and gain one of the following effects at random: Every attack reduces the target's ASPD by <@ba.vup>-30</> (Lasts for <@ba.vup>5</> seconds and does not stack); ASPD <@ba.vup>+25</>; Gain <@ba.vup>+40%</> Physical Dodge and Block <@ba.vup>+1</>\n<@ba.rem>Unlimited duration, can manually deactivate skill</>;",
+      "name": "Wax and Wane",
+      "desc": "When skill is activated, ATK +40% and gain one of the following effects at random: Every attack reduces the target's ASPD by -30 (Lasts for 5 seconds and does not stack); ASPD +25; Gain +40% Physical Dodge and Block +1\nUnlimited duration, can manually deactivate skill;"
+     }
+    ],
+    "sourceName": "Mr. Nothing",
+    "_h": "7bs1j3a3mxkzdm8h20w5oe7anua3mxkzhi"
+   },
+   "chess_char_2_25_b": {
+    "subProfessionName": "Merchant",
+    "trait": {
+     "descRaw": "Has <@ba.kw>reduced</> Redeployment Time, but <@ba.kw>DP Cost</> is not refunded upon retreating; While deployed, <@ba.kw>2 DP</> are consumed every 3 seconds (automatically retreats without sufficient DP)",
+     "desc": "Has reduced Redeployment Time, but DP Cost is not refunded upon retreating; While deployed, 2 DP are consumed every 3 seconds (automatically retreats without sufficient DP)"
+    },
+    "skill": {
+     "descRaw": "When skill is activated, ATK <@ba.vup>+60%</> and gain one of the following effects at random: Every attack reduces the target's ASPD by <@ba.vup>-35</> (Lasts for <@ba.vup>5</> seconds and does not stack); ASPD <@ba.vup>+28</>; Gain <@ba.vup>+50%</> Physical Dodge and Block <@ba.vup>+1</>\n<@ba.rem>Unlimited duration, can manually deactivate skill</>;",
+     "name": "Wax and Wane",
+     "desc": "When skill is activated, ATK +60% and gain one of the following effects at random: Every attack reduces the target's ASPD by -35 (Lasts for 5 seconds and does not stack); ASPD +28; Gain +50% Physical Dodge and Block +1\nUnlimited duration, can manually deactivate skill;"
+    },
+    "talents": [
+     {
+      "descRaw": "After not attacking for 3 seconds, increase the ATK of the next attack to 180% <@ba.talpu>(+5%)</> and <$ba.stun>Stun</> the target for 5 seconds",
+      "name": "Unexpected Strike",
+      "desc": "After not attacking for 3 seconds, increase the ATK of the next attack to 180% (+5%) and Stun the target for 5 seconds"
+     }
+    ],
+    "module": {
+     "name": "'Shelter from the Rain'"
+    },
+    "skills": [
+     {
+      "descRaw": "Active Effect: When HP is lower than <@ba.vup>20%</>, stops attacking and blocking enemies; Becomes less likely to be targeted by enemies and restores <@ba.vup>15%</> Max HP every second\nPassive Effect: <@ba.rem>Block +1</>;",
+      "name": "Cautious Retreat",
+      "desc": "Active Effect: When HP is lower than 20%, stops attacking and blocking enemies; Becomes less likely to be targeted by enemies and restores 15% Max HP every second\nPassive Effect: Block +1;"
+     },
+     {
+      "descRaw": "When skill is activated, ATK <@ba.vup>+60%</> and gain one of the following effects at random: Every attack reduces the target's ASPD by <@ba.vup>-35</> (Lasts for <@ba.vup>5</> seconds and does not stack); ASPD <@ba.vup>+28</>; Gain <@ba.vup>+50%</> Physical Dodge and Block <@ba.vup>+1</>\n<@ba.rem>Unlimited duration, can manually deactivate skill</>;",
+      "name": "Wax and Wane",
+      "desc": "When skill is activated, ATK +60% and gain one of the following effects at random: Every attack reduces the target's ASPD by -35 (Lasts for 5 seconds and does not stack); ASPD +28; Gain +50% Physical Dodge and Block +1\nUnlimited duration, can manually deactivate skill;"
+     }
+    ],
+    "traitBase": {
+     "descRaw": "Has <@ba.kw>reduced</> Redeployment Time, but <@ba.kw>DP Cost</> is not refunded upon retreating; While deployed, <@ba.kw>3 DP</> are consumed every 3 seconds (automatically retreats without sufficient DP)",
+     "desc": "Has reduced Redeployment Time, but DP Cost is not refunded upon retreating; While deployed, 3 DP are consumed every 3 seconds (automatically retreats without sufficient DP)"
+    },
+    "talentsBase": [
+     {
+      "descRaw": "After not attacking for 4 seconds, increase the ATK of the next attack to 155% <@ba.talpu>(+5%)</> and <$ba.stun>Stun</> the target for 4 seconds",
+      "name": "Unexpected Strike",
+      "desc": "After not attacking for 4 seconds, increase the ATK of the next attack to 155% (+5%) and Stun the target for 4 seconds"
+     }
+    ],
+    "modules": [
+     {
+      "name": "'Shelter from the Rain'",
+      "traitOverride": {
+       "descRaw": "Has <@ba.kw>reduced</> Redeployment Time, but <@ba.kw>DP Cost</> is not refunded upon retreating; While deployed, <@ba.kw>2 DP</> are consumed every 3 seconds (automatically retreats without sufficient DP)",
+       "desc": "Has reduced Redeployment Time, but DP Cost is not refunded upon retreating; While deployed, 2 DP are consumed every 3 seconds (automatically retreats without sufficient DP)"
+      },
+      "talentChanges": [
+       {
+        "descRaw": "After not attacking for 3 seconds, increase the ATK of the next attack to 180% <@ba.talpu>(+5%)</> and <$ba.stun>Stun</> the target for 5 seconds",
+        "name": "Unexpected Strike",
+        "desc": "After not attacking for 3 seconds, increase the ATK of the next attack to 180% (+5%) and Stun the target for 5 seconds"
+       }
+      ]
+     }
+    ],
+    "sourceName": "Mr. Nothing",
+    "_h": "7bbobwxemxak188hguw58j7av5xemxaks1j3rs8hx4w5bobw188hguhi"
+   },
    "chess_char_2_21_a": {
     "subProfessionName": "Soloblade",
     "trait": {
@@ -1534,7 +2212,115 @@
     "_h": "sn7grshilg9ohyygpy9qmyixkosy3v9ohyyg7ghiua9qy6ix7grshilgpy9qmy0a"
    }
   },
+  "tokens": {
+   "token_10032_jesca2_jckshd": {
+    "descRaw": "More vulnerable to attacks",
+    "name": "Mobile Shield",
+    "desc": "More vulnerable to attacks",
+    "variants": {
+     "chess_char_6_26_a": {
+      "trait": {
+       "descRaw": "More vulnerable to attacks",
+       "desc": "More vulnerable to attacks"
+      },
+      "talents": [
+       {
+        "descRaw": "More vulnerable to damage",
+        "desc": "More vulnerable to damage"
+       }
+      ]
+     },
+     "chess_char_6_26_b": {
+      "trait": {
+       "descRaw": "More vulnerable to attacks",
+       "desc": "More vulnerable to attacks"
+      },
+      "talents": [
+       {
+        "descRaw": "More vulnerable to damage",
+        "desc": "More vulnerable to damage"
+       }
+      ],
+      "byModule": {
+       "uniequip_003_jesca2": {
+        "trait": {
+         "descRaw": "More vulnerable to attacks",
+         "desc": "More vulnerable to attacks"
+        },
+        "talents": [
+         {
+          "descRaw": "More vulnerable to damage",
+          "desc": "More vulnerable to damage"
+         }
+        ]
+       },
+       "none": {
+        "trait": {
+         "descRaw": "More vulnerable to attacks",
+         "desc": "More vulnerable to attacks"
+        },
+        "talents": [
+         {
+          "descRaw": "More vulnerable to damage",
+          "desc": "More vulnerable to damage"
+         }
+        ]
+       }
+      }
+     }
+    },
+    "_h": "hqt9hqhqhqhphphqhqhphphqhqhphphqhqhphp"
+   }
+  },
   "garrisons": {
+   "garrison_x_bf_char_1034_jesca2_01": {
+    "descRaw": "<During battle> For every 1800 points of life lost, the activated [Chợ Đen】【Hold】layer +5",
+    "desc": "<During battle> For every 1800 points of life lost, the activated [Chợ Đen】【Hold】layer +5",
+    "eventTypeDesc": "continuously stacking",
+    "_h": "jrjrmz"
+   },
+   "garrison_x_bf_char_1034_jesca2_02": {
+    "descRaw": "<During battle>For every 1800 points of life lost, this OperatorATK+10%, DEF+15%",
+    "desc": "<During battle>For every 1800 points of life lost, this OperatorATK+10%, DEF+15%",
+    "eventTypeDesc": "combat ability",
+    "_h": "k1k13p"
+   },
+   "garrison_x_bf_char_201_moeshd_01": {
+    "descRaw": "<During battle>For every 1500 points of life lost, this OperatorDEF+6%, RES+12",
+    "desc": "<During battle>For every 1500 points of life lost, this OperatorDEF+6%, RES+12",
+    "eventTypeDesc": "combat ability",
+    "_h": "dqdq3p"
+   },
+   "garrison_x_bf_char_201_moeshd_02": {
+    "descRaw": "<In battle> For every 1500 points of life lost, the number of activated [Chợ Đen] [Hold] layers will be +1",
+    "desc": "<In battle> For every 1500 points of life lost, the number of activated [Chợ Đen] [Hold] layers will be +1",
+    "eventTypeDesc": "continuously stacking",
+    "_h": "skskmz"
+   },
+   "garrison_x_bf_char_235_jesica_01": {
+    "descRaw": "<When obtained> will gain an additional 2 funds in the next rest period",
+    "desc": "<When obtained> will gain an additional 2 funds in the next rest period",
+    "eventTypeDesc": "Maintenance ability",
+    "_h": "efefx4"
+   },
+   "garrison_x_bf_char_235_jesica_02": {
+    "descRaw": "<When obtained> [Chợ Đen] [Investor] layer +2 (Alliance activated)",
+    "desc": "<When obtained> [Chợ Đen] [Investor] layer +2 (Alliance activated)",
+    "eventTypeDesc": "Single stacking",
+    "_h": "8d8djf"
+   },
+   "garrison_x_bf_char_272_strong_01": {
+    "descRaw": "<When sold> Get 1 fund immediately",
+    "desc": "<When sold> Get 1 fund immediately",
+    "eventTypeDesc": "Maintenance ability",
+    "_h": "y5y5x4"
+   },
+   "garrison_x_bf_char_272_strong_02": {
+    "descRaw": "<During battle> Every time 4 units are knocked down, the activated [Chợ Đen] [Fire] layer +1",
+    "desc": "<During battle> Every time 4 units are knocked down, the activated [Chợ Đen] [Fire] layer +1",
+    "eventTypeDesc": "continuously stacking",
+    "_h": "h9h9mz"
+   },
    "garrison_x_bf_char_289_gyuki_01": {
     "descRaw": "<When obtained>【Higashi】【Unyielding】layer +2 (no need to activate Alliance)",
     "desc": "<When obtained>【Higashi】【Unyielding】layer +2 (no need to activate Alliance)",
@@ -1547,6 +2333,12 @@
     "desc": "<During battle>ATK+10%, HP+15%",
     "eventTypeDesc": "combat ability",
     "_h": "t0t03p"
+   },
+   "garrison_x_bf_char_322_lmlee_01": {
+    "descRaw": "<During battle> For every 1000 points of life lost, the number of activated [Chợ Đen] [Fire] layers will increase by 2",
+    "desc": "<During battle> For every 1000 points of life lost, the number of activated [Chợ Đen] [Fire] layers will increase by 2",
+    "eventTypeDesc": "continuously stacking",
+    "_h": "amammz"
    },
    "garrison_x_bf_char_343_tknogi_01": {
     "descRaw": "<In battle> When Skill is opened for the first time, the number of activated [Higashi] [Assist] layers will be increased by +2",
@@ -1645,6 +2437,18 @@
     "eventTypeDesc": "continuously stacking",
     "_h": "z4z4mz"
    },
+   "garrison_x_bf_char_455_nothin_01": {
+    "descRaw": "<In battle> When Skill is turned on, the number of activated [Arcane] [Chợ Đen] [Fire] layers +2",
+    "desc": "<In battle> When Skill is turned on, the number of activated [Arcane] [Chợ Đen] [Fire] layers +2",
+    "eventTypeDesc": "continuously stacking",
+    "_h": "kckcmz"
+   },
+   "garrison_x_bf_char_455_nothin_02": {
+    "descRaw": "<In battle> For every 10 layers of [Fire], this OperatorATK +5%, ASPD +5, physical penetration +5%, spell penetration +5%",
+    "desc": "<In battle> For every 10 layers of [Fire], this OperatorATK +5%, ASPD +5, physical penetration +5%, spell penetration +5%",
+    "eventTypeDesc": "combat ability",
+    "_h": "0p0p3p"
+   },
    "garrison_x_bf_char_475_akafyu_01": {
     "descRaw": "<During battle>For every 200 points of life lost, this OperatorATK+5%, ASPD+10",
     "desc": "<During battle>For every 200 points of life lost, this OperatorATK+5%, ASPD+10",
@@ -1657,6 +2461,18 @@
     "eventTypeDesc": "continuously stacking",
     "forgeText": "Khi vào trận, mỗi 500 HP đã mất, +5 Tầng cho Liên minh [Higashi], [Quick] đang hoạt động",
     "_h": "cfcfmzlz"
+   },
+   "garrison_x_bf_char_4100_caper_01": {
+    "descRaw": "<In battle> When Skill is turned on, this OperatorATK +4%",
+    "desc": "<In battle> When Skill is turned on, this OperatorATK +4%",
+    "eventTypeDesc": "continuously stacking",
+    "_h": "a6a6mz"
+   },
+   "garrison_x_bf_char_4100_caper_02": {
+    "descRaw": "<In battle> Every time 3 units are knocked down, the number of activated [Chợ Đen] [Precision] stacks +2",
+    "desc": "<In battle> Every time 3 units are knocked down, the number of activated [Chợ Đen] [Precision] stacks +2",
+    "eventTypeDesc": "continuously stacking",
+    "_h": "y1y1mz"
    },
    "garrison_x_bf_char_4016_kazema_01": {
     "descRaw": "<During battle>【Higashi】Every time it stacks 5 times, this OperatorATK+8%",

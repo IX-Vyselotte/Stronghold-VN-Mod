@@ -2,12 +2,11 @@
  "version": 1,
  "lang": "vi",
  "meta": {
-  "generator": "tools/bond-forge.mjs"
+  "generator": "tools/operator-forge-i18n.mjs"
  },
  "names": {
   "ASPD +{0} theo tầng hiện tại. Gây thêm {1:0%} sát thương.": "ASPD +{0} theo tầng hiện tại. Gây thêm {1:0%} sát thương.",
   "ASPD +{0} theo tầng hiện tại (tối đa 150). Gây thêm {1:0%} sát thương, bỏ qua {2:0.0%} DEF và {3:0.0%} RES.": "ASPD +{0} theo tầng hiện tại (tối đa 150). Gây thêm {1:0%} sát thương, bỏ qua {2:0.0%} DEF và {3:0.0%} RES.",
-  "Chợ Đen hiện tại: ATK +{0:0.0%}, DEF +{1:0.0%}, ASPD +{2:0}, giảm {3:0.0%} sát thương, nổ hũ/mất sạch {8:0.0%} mỗi nhánh.": "Chợ Đen hiện tại: ATK +{0:0.0%}, DEF +{1:0.0%}, ASPD +{2:0}, giảm {3:0.0%} sát thương, nổ hũ/mất sạch {8:0.0%} mỗi nhánh.",
   "Chợ Đen hiện tại cung cấp: ATK +{0:0.0%}, DEF +{1:0.0%}, ASPD +{2:0}, giảm {3:0.0%} sát thương, nổ hũ/mất sạch {8:0.0%} mỗi nhánh.": "Chợ Đen hiện tại cung cấp: ATK +{0:0.0%}, DEF +{1:0.0%}, ASPD +{2:0}, giảm {3:0.0%} sát thương, nổ hũ/mất sạch {8:0.0%} mỗi nhánh.",
   "Ave Mujica": "Ave Mujica",
   "<Có 3 thành viên Ave Mujica trên sân> Khúc Dạo Đầu: Các thành viên Ave Mujica được tăng chỉ số theo số Stage Tension. Mỗi 10 Stage Tension +2.0% ATK, +1.5 ASPD; tối đa +20% ATK, +15 ASPD. Khi đạt 60 Stage Tension lần đầu mỗi đợt, kích hoạt Unmasked trong10s: đòn đánh gây thêm 10% sát thương chuẩn dựa trên sát thương gốc; +15% sát thương phải chịu.\n\n<Có 5 thành viên Ave Mujica trên sân> Hồi Diễn: Các thành viên Ave Mujica được tăng chỉ số theo số Stage Tension. Mỗi 10 Stage Tension +3.5% ATK, +2.5 ASPD; tối đa +35% ATK, +25 ASPD. Khi đạt 60 Stage Tension lần đầu mỗi đợt, kích hoạt Unmasked 15s, gây thêm 15% sát thương chuẩn; +15% sát thương phải chịu.\n\nStage Tension: tối đa 100/đợt, đặt lại mỗi đợt; +8 mỗi thành viên trên Battle Zone khi bắt đầu đợt; +8 mỗi khi thành viên kích hoạt kỹ năng; +3 khi thành viên hạ gục kẻ địch hoặc nhận sát thương >15% HP tối đa (hồi chiêu 1s); +1 mỗi 3s cho mỗi thành viên trên Bench. Tối đa 5 nhân vật.": "<Có 3 thành viên Ave Mujica trên sân> Khúc Dạo Đầu: Các thành viên Ave Mujica được tăng chỉ số theo số Stage Tension. Mỗi 10 Stage Tension +2.0% ATK, +1.5 ASPD; tối đa +20% ATK, +15 ASPD. Khi đạt 60 Stage Tension lần đầu mỗi đợt, kích hoạt Unmasked trong10s: đòn đánh gây thêm 10% sát thương chuẩn dựa trên sát thương gốc; +15% sát thương phải chịu.\n\n<Có 5 thành viên Ave Mujica trên sân> Hồi Diễn: Các thành viên Ave Mujica được tăng chỉ số theo số Stage Tension. Mỗi 10 Stage Tension +3.5% ATK, +2.5 ASPD; tối đa +35% ATK, +25 ASPD. Khi đạt 60 Stage Tension lần đầu mỗi đợt, kích hoạt Unmasked 15s, gây thêm 15% sát thương chuẩn; +15% sát thương phải chịu.\n\nStage Tension: tối đa 100/đợt, đặt lại mỗi đợt; +8 mỗi thành viên trên Battle Zone khi bắt đầu đợt; +8 mỗi khi thành viên kích hoạt kỹ năng; +3 khi thành viên hạ gục kẻ địch hoặc nhận sát thương >15% HP tối đa (hồi chiêu 1s); +1 mỗi 3s cho mỗi thành viên trên Bench. Tối đa 5 nhân vật.",
@@ -16,7 +15,8 @@
   "<Khi có 2 cán viên Chợ Đen khác nhau trên sân hoặc ở hàng chờ> Khi bán cán viên Chợ Đen: 28% nhận 3 Quỹ (tối đa 3 lần mỗi vòng; 15% nhận thêm 1 trang bị thường, tối đa 1 lần mỗi trận) hoặc mất 2 Quỹ (trừ Điểm Căn Cứ nếu thiếu), 1.5% + 0.2% mỗi 10 tầng: NỔ HŨ nhận 6 Quỹ và 2 trang bị ngẫu nhiên, hoặc 2 cán viên của Liên minh có số tầng cao nhất (không tính Chợ Đen) hoặc MẤT SẠCH toàn bộ cán viên trên sân và toàn bộ trang bị chưa gắn trong kho (giữ cán viên ở hàng chờ cùng trang bị đang gắn). Sự kiện cực đoan tối đa 1 lần mỗi trận, dùng chung cho cả hai nhánh.\n\n<Khi có 4 cán viên Chợ Đen khác nhau trên sân hoặc ở hàng chờ> Khi bán cán viên Chợ Đen: 34% nhận 4 Quỹ (tối đa 4 lần mỗi vòng; 25% nhận thêm 1 trang bị thường, tối đa 2 lần mỗi trận) hoặc mất 3 Quỹ (trừ Điểm Căn Cứ nếu thiếu), 2.5% + 0.2% mỗi 10 tầng NỔ HŨ nhận toàn bộ trang bị khả dụng trong pool, hoặc toàn bộ cán viên của Liên minh có số tầng cao nhất (không tính Chợ Đen) hoặc MẤT SẠCH toàn bộ cán viên trên sân và hàng chờ cùng toàn bộ trang bị (giữ Quỹ và số tầng; nếu Quỹ dưới 2 thì bù 4 Quỹ).\n\nTầng Chợ Đen: tối đa 120 mỗi trận; chỉ cán viên Chợ Đen trên sân mới tích tầng — +3 mỗi lần tung kỹ năng, +2 mỗi 3 kẻ địch bị cán viên Chợ Đen hạ gục, +2 mỗi 1.200 sát thương đã chịu cộng dồn. Mỗi 10 tầng Chợ Đen: +2.5% ATK, +3% DEF, +2 ASPD. Từ 40 tầng Chợ Đen giảm sát thương +10%; từ 80 tầng thêm +10%. Ở 80+ tầng, lần đầu HP xuống dưới 50% sẽ hồi 15% HP tối đa (mỗi trận 1 lần).": "<Khi có 2 cán viên Chợ Đen khác nhau trên sân hoặc ở hàng chờ> Khi bán cán viên Chợ Đen: 28% nhận 3 Quỹ (tối đa 3 lần mỗi vòng; 15% nhận thêm 1 trang bị thường, tối đa 1 lần mỗi trận) hoặc mất 2 Quỹ (trừ Điểm Căn Cứ nếu thiếu), 1.5% + 0.2% mỗi 10 tầng: NỔ HŨ nhận 6 Quỹ và 2 trang bị ngẫu nhiên, hoặc 2 cán viên của Liên minh có số tầng cao nhất (không tính Chợ Đen) hoặc MẤT SẠCH toàn bộ cán viên trên sân và toàn bộ trang bị chưa gắn trong kho (giữ cán viên ở hàng chờ cùng trang bị đang gắn). Sự kiện cực đoan tối đa 1 lần mỗi trận, dùng chung cho cả hai nhánh.\n\n<Khi có 4 cán viên Chợ Đen khác nhau trên sân hoặc ở hàng chờ> Khi bán cán viên Chợ Đen: 34% nhận 4 Quỹ (tối đa 4 lần mỗi vòng; 25% nhận thêm 1 trang bị thường, tối đa 2 lần mỗi trận) hoặc mất 3 Quỹ (trừ Điểm Căn Cứ nếu thiếu), 2.5% + 0.2% mỗi 10 tầng NỔ HŨ nhận toàn bộ trang bị khả dụng trong pool, hoặc toàn bộ cán viên của Liên minh có số tầng cao nhất (không tính Chợ Đen) hoặc MẤT SẠCH toàn bộ cán viên trên sân và hàng chờ cùng toàn bộ trang bị (giữ Quỹ và số tầng; nếu Quỹ dưới 2 thì bù 4 Quỹ).\n\nTầng Chợ Đen: tối đa 120 mỗi trận; chỉ cán viên Chợ Đen trên sân mới tích tầng — +3 mỗi lần tung kỹ năng, +2 mỗi 3 kẻ địch bị cán viên Chợ Đen hạ gục, +2 mỗi 1.200 sát thương đã chịu cộng dồn. Mỗi 10 tầng Chợ Đen: +2.5% ATK, +3% DEF, +2 ASPD. Từ 40 tầng Chợ Đen giảm sát thương +10%; từ 80 tầng thêm +10%. Ở 80+ tầng, lần đầu HP xuống dưới 50% sẽ hồi 15% HP tối đa (mỗi trận 1 lần).",
   "【黑市】干员当前：攻击力+{0:0.0%}、防御力+{1:0.0%}、攻击速度+{2:0}，伤害减免{3:0.0%}，出售爆奖/清空各{8:0.0%}概率。每10层：攻击力+2.5%、防御力+3%、攻击速度+2；40层起伤害减免+10%，80层起再+10%。达到80层后，首次生命值低于50%时回复15%最大生命值（每场1次）。": "<Khi có 2 cán viên Chợ Đen khác nhau trên sân hoặc ở hàng chờ> Khi bán cán viên Chợ Đen: 28% nhận 3 Quỹ (tối đa 3 lần mỗi vòng; 15% nhận thêm 1 trang bị thường, tối đa 1 lần mỗi trận) hoặc mất 2 Quỹ (trừ Điểm Căn Cứ nếu thiếu), 1.5% + 0.2% mỗi 10 tầng: NỔ HŨ nhận 6 Quỹ và 2 trang bị ngẫu nhiên, hoặc 2 cán viên của Liên minh có số tầng cao nhất (không tính Chợ Đen) hoặc MẤT SẠCH toàn bộ cán viên trên sân và toàn bộ trang bị chưa gắn trong kho (giữ cán viên ở hàng chờ cùng trang bị đang gắn). Sự kiện cực đoan tối đa 1 lần mỗi trận, dùng chung cho cả hai nhánh.\n\n<Khi có 4 cán viên Chợ Đen khác nhau trên sân hoặc ở hàng chờ> Khi bán cán viên Chợ Đen: 34% nhận 4 Quỹ (tối đa 4 lần mỗi vòng; 25% nhận thêm 1 trang bị thường, tối đa 2 lần mỗi trận) hoặc mất 3 Quỹ (trừ Điểm Căn Cứ nếu thiếu), 2.5% + 0.2% mỗi 10 tầng NỔ HŨ nhận toàn bộ trang bị khả dụng trong pool, hoặc toàn bộ cán viên của Liên minh có số tầng cao nhất (không tính Chợ Đen) hoặc MẤT SẠCH toàn bộ cán viên trên sân và hàng chờ cùng toàn bộ trang bị (giữ Quỹ và số tầng; nếu Quỹ dưới 2 thì bù 4 Quỹ).\n\nTầng Chợ Đen: tối đa 120 mỗi trận; chỉ cán viên Chợ Đen trên sân mới tích tầng — +3 mỗi lần tung kỹ năng, +2 mỗi 3 kẻ địch bị cán viên Chợ Đen hạ gục, +2 mỗi 1.200 sát thương đã chịu cộng dồn. Mỗi 10 tầng Chợ Đen: +2.5% ATK, +3% DEF, +2 ASPD. Từ 40 tầng Chợ Đen giảm sát thương +10%; từ 80 tầng thêm +10%. Ở 80+ tầng, lần đầu HP xuống dưới 50% sẽ hồi 15% HP tối đa (mỗi trận 1 lần).",
   "Higashi": "Higashi",
-  "<Khi có 3 cán viên Higashi trên sân> Các cán viên Higashi tăng +12 ASPD, mỗi tầng tăng thêm 0,4 ASPD, và gây thêm 15% sát thương.\n<Khi có 6 cán viên Higashi trên sân> Các cán viên Higashi tăng +25 ASPD, mỗi tầng tăng thêm 0,8 ASPD (tối đa +150 ASPD), gây thêm 30% sát thương, đồng thời bỏ qua 20% DEF và 20% RES, mỗi tầng bỏ qua thêm 0,15% DEF và 0,15% RES.": "<Khi có 3 cán viên Higashi trên sân> Các cán viên Higashi tăng +12 ASPD, mỗi tầng tăng thêm 0,4 ASPD, và gây thêm 15% sát thương.\n<Khi có 6 cán viên Higashi trên sân> Các cán viên Higashi tăng +25 ASPD, mỗi tầng tăng thêm 0,8 ASPD (tối đa +150 ASPD), gây thêm 30% sát thương, đồng thời bỏ qua 20% DEF và 20% RES, mỗi tầng bỏ qua thêm 0,15% DEF và 0,15% RES."
+  "<Khi có 3 cán viên Higashi trên sân> Các cán viên Higashi tăng +12 ASPD, mỗi tầng tăng thêm 0,4 ASPD, và gây thêm 15% sát thương.\n<Khi có 6 cán viên Higashi trên sân> Các cán viên Higashi tăng +25 ASPD, mỗi tầng tăng thêm 0,8 ASPD (tối đa +150 ASPD), gây thêm 30% sát thương, đồng thời bỏ qua 20% DEF và 20% RES, mỗi tầng bỏ qua thêm 0,15% DEF và 0,15% RES.": "<Khi có 3 cán viên Higashi trên sân> Các cán viên Higashi tăng +12 ASPD, mỗi tầng tăng thêm 0,4 ASPD, và gây thêm 15% sát thương.\n<Khi có 6 cán viên Higashi trên sân> Các cán viên Higashi tăng +25 ASPD, mỗi tầng tăng thêm 0,8 ASPD (tối đa +150 ASPD), gây thêm 30% sát thương, đồng thời bỏ qua 20% DEF và 20% RES, mỗi tầng bỏ qua thêm 0,15% DEF và 0,15% RES.",
+  "机动盾牌": "Mobile Shield"
  },
  "files": {
   "bonds": {
@@ -77,6 +77,448 @@
    }
   },
   "chess": {
+   "chess_char_6_26_a": {
+    "subProfessionName": "Người bảo vệ trọng điểm",
+    "trait": {
+     "descRaw": "Có thể chặn ba kẻ thù và có thể thực hiện các cuộc tấn công tầm xa",
+     "desc": "Có thể chặn ba kẻ thù và có thể thực hiện các cuộc tấn công tầm xa"
+    },
+    "skill": {
+     "descRaw": "Khoảng cách tấn công <@ba.vup>+1</>, khoảng cách tấn công <@ba.vdown>tăng</>, Công<@ba.vup>+270%</>, Giáp<@ba.vup>+65%</>, khiên di động Giáp<@ba.vup>+135%</>Khi lá chắn di động tồn tại, nó ngay lập tức bắn một quả đạn đại bác về phía trước. Khi trúng đích hoặc đến điểm cuối, nó sẽ gây ra Công<@ba.vup>250%</>cho tất cả kẻ địch trong phạm vi và biến chúng thành <$ba.stun>Choáng</><@ba.vup>5</>trong vài giây.\nCuộc tấn công <@ba.rem>được nạp 20 viên đạn và kết thúc sau cuộc tấn công (Kỹ Năng có thể bị dừng bất cứ lúc nào)</>",
+     "name": "saturation shot",
+     "desc": "Khoảng cách tấn công +1, khoảng cách tấn công tăng, Công+270%, Giáp+65%, khiên di động Giáp+135%Khi lá chắn di động tồn tại, nó ngay lập tức bắn một quả đạn đại bác về phía trước. Khi trúng đích hoặc đến điểm cuối, nó sẽ gây ra Công250%cho tất cả kẻ địch trong phạm vi và biến chúng thành Choáng5trong vài giây.\nCuộc tấn công được nạp 20 viên đạn và kết thúc sau cuộc tấn công (Kỹ Năng có thể bị dừng bất cứ lúc nào)"
+    },
+    "talents": [
+     {
+      "descRaw": "có thể sử dụng lá chắn di động tồn tại trong 35 giây. Lá chắn di động chỉ có thể được đặt xung quanh Jessica. Sau khi tấm chắn di động được triển khai, Jessica ngay lập tức quay sang tấm khiên và bản thân cô cùng các đơn vị phía sau Giáp+13%<@ba.talpu>(+3%)</>",
+      "name": "flexible response",
+      "desc": "có thể sử dụng lá chắn di động tồn tại trong 35 giây. Lá chắn di động chỉ có thể được đặt xung quanh Jessica. Sau khi tấm chắn di động được triển khai, Jessica ngay lập tức quay sang tấm khiên và bản thân cô cùng các đơn vị phía sau Giáp+13%(+3%)"
+     }
+    ],
+    "module": {
+     "name": "\"Private Hero\""
+    },
+    "skills": [
+     {
+      "descRaw": "Công<@ba.vup>+55%</>, lá chắn tự thân và di động Giáp<@ba.vup>+55%</>, thời gian lá chắn di động <@ba.vup>+20</>giây\n<@ba.rem>Thời lượng không giới hạn</>",
+      "name": "Hold the line",
+      "desc": "Công+55%, lá chắn tự thân và di động Giáp+55%, thời gian lá chắn di động +20giây\nThời lượng không giới hạn"
+     },
+     {
+      "descRaw": "Phạm vi tấn công <@ba.vup>được mở rộng thành</>, Công<@ba.vup>+60%</>, khoảng thời gian tấn công <@ba.vup>giảm đáng kể</>, và <@ba.vup>nhận được 75% khả năng né tránh vật lý và phép thuật của</>",
+      "name": "Covering Guard",
+      "desc": "Phạm vi tấn công được mở rộng thành, Công+60%, khoảng thời gian tấn công giảm đáng kể, và nhận được 75% khả năng né tránh vật lý và phép thuật của"
+     },
+     {
+      "descRaw": "Khoảng cách tấn công <@ba.vup>+1</>, khoảng cách tấn công <@ba.vdown>tăng</>, Công<@ba.vup>+270%</>, Giáp<@ba.vup>+65%</>, khiên di động Giáp<@ba.vup>+135%</>Khi lá chắn di động tồn tại, nó ngay lập tức bắn một quả đạn đại bác về phía trước. Khi trúng đích hoặc đến điểm cuối, nó sẽ gây ra Công<@ba.vup>250%</>cho tất cả kẻ địch trong phạm vi và biến chúng thành <$ba.stun>Choáng</><@ba.vup>5</>trong vài giây.\nCuộc tấn công <@ba.rem>được nạp 20 viên đạn và kết thúc sau cuộc tấn công (Kỹ Năng có thể bị dừng bất cứ lúc nào)</>",
+      "name": "saturation shot",
+      "desc": "Khoảng cách tấn công +1, khoảng cách tấn công tăng, Công+270%, Giáp+65%, khiên di động Giáp+135%Khi lá chắn di động tồn tại, nó ngay lập tức bắn một quả đạn đại bác về phía trước. Khi trúng đích hoặc đến điểm cuối, nó sẽ gây ra Công250%cho tất cả kẻ địch trong phạm vi và biến chúng thành Choáng5trong vài giây.\nCuộc tấn công được nạp 20 viên đạn và kết thúc sau cuộc tấn công (Kỹ Năng có thể bị dừng bất cứ lúc nào)"
+     }
+    ],
+    "sourceName": "Jessica of Cleansing",
+    "_h": "hftwtwilokd7grxxgv9ssjf7kcc83mrqilokd7oc"
+   },
+   "chess_char_6_26_b": {
+    "subProfessionName": "Người bảo vệ trọng điểm",
+    "trait": {
+     "descRaw": "Có thể chặn ba kẻ thù và có thể thực hiện các cuộc tấn công tầm xa",
+     "moduleDescRaw": "Kẻ địch trong phạm vi tấn công <$ba.invisible>Ẩn</>Hiệu ứng bị vô hiệu",
+     "desc": "Có thể chặn ba kẻ thù và có thể thực hiện các cuộc tấn công tầm xa",
+     "moduleDesc": "Kẻ địch trong phạm vi tấn công ẨnHiệu ứng bị vô hiệu"
+    },
+    "skill": {
+     "descRaw": "Khoảng cách tấn công là <@ba.vup>+1</>, và khoảng thời gian tấn công <@ba.vdown>tăng</>, Công<@ba.vup>+310%</>, Giáp<@ba.vup>+80%</>, lá chắn di động Giáp<@ba.vup>+170%</>Khi lá chắn di động tồn tại, nó ngay lập tức bắn một quả đạn đại bác về phía trước. Khi chạm tới hoặc đến điểm cuối, nó sẽ gây ra Công<@ba.vup>250%</>cho tất cả kẻ địch trong phạm vi và biến chúng thành <$ba.stun>Choáng</><@ba.vup>6</>trong vài giây.\nCuộc tấn công <@ba.rem>được nạp 20 viên đạn và kết thúc sau cuộc tấn công (Kỹ Năng có thể dừng lại bất cứ lúc nào)</>",
+     "name": "saturation shot",
+     "desc": "Khoảng cách tấn công là +1, và khoảng thời gian tấn công tăng, Công+310%, Giáp+80%, lá chắn di động Giáp+170%Khi lá chắn di động tồn tại, nó ngay lập tức bắn một quả đạn đại bác về phía trước. Khi chạm tới hoặc đến điểm cuối, nó sẽ gây ra Công250%cho tất cả kẻ địch trong phạm vi và biến chúng thành Choáng6trong vài giây.\nCuộc tấn công được nạp 20 viên đạn và kết thúc sau cuộc tấn công (Kỹ Năng có thể dừng lại bất cứ lúc nào)"
+    },
+    "talents": [
+     {
+      "descRaw": "Bạn có thể sử dụng lá chắn di động với các thuộc tính nâng cao hơn nữa tồn tại trong 60 giây. Lá chắn di động chỉ có thể được đặt xung quanh chiến binh Jessica Fire. Sau khi lá chắn di động được triển khai, Jessica Lửa ngay lập tức chuyển sang lá chắn, cô và các đơn vị phía sau là Giáp +18% <@ba.talpu>(+3%)</>|\nKhông giới hạn thời gian",
+      "name": "flexible response",
+      "desc": "Bạn có thể sử dụng lá chắn di động với các thuộc tính nâng cao hơn nữa tồn tại trong 60 giây. Lá chắn di động chỉ có thể được đặt xung quanh chiến binh Jessica Fire. Sau khi lá chắn di động được triển khai, Jessica Lửa ngay lập tức chuyển sang lá chắn, cô và các đơn vị phía sau là Giáp +18% (+3%)|\nKhông giới hạn thời gian"
+     },
+     {
+      "descRaw": "Khi Mobile Shield bị hỏng, có 55%<@ba.talpu>(+5%) xác suất</>khiến Jessica nhận được 1 điểm SP",
+      "name": "charged release",
+      "desc": "Khi Mobile Shield bị hỏng, có 55%(+5%) xác suấtkhiến Jessica nhận được 1 điểm SP"
+     }
+    ],
+    "module": {
+     "name": "\"Private Hero\""
+    },
+    "skills": [
+     {
+      "descRaw": "Công<@ba.vup>+70%</>, lá chắn tự thân và di động Giáp<@ba.vup>+70%</>, thời gian tồn tại của lá chắn di động <@ba.vup>+30</>giây\nThời lượng của <@ba.rem>là không giới hạn</>",
+      "name": "Hold the line",
+      "desc": "Công+70%, lá chắn tự thân và di động Giáp+70%, thời gian tồn tại của lá chắn di động +30giây\nThời lượng của là không giới hạn"
+     },
+     {
+      "descRaw": "Phạm vi tấn công của <@ba.vup>là mở rộng</>, Công<@ba.vup>+75%</>, khoảng cách tấn công <@ba.vup>giảm đáng kể</>, và <@ba.vup>7 nhận được 5% né tránh vật lý và phép thuật của</>",
+      "name": "Covering Guard",
+      "desc": "Phạm vi tấn công của là mở rộng, Công+75%, khoảng cách tấn công giảm đáng kể, và 7 nhận được 5% né tránh vật lý và phép thuật của"
+     },
+     {
+      "descRaw": "Khoảng cách tấn công là <@ba.vup>+1</>, và khoảng thời gian tấn công <@ba.vdown>tăng</>, Công<@ba.vup>+310%</>, Giáp<@ba.vup>+80%</>, lá chắn di động Giáp<@ba.vup>+170%</>Khi lá chắn di động tồn tại, nó ngay lập tức bắn một quả đạn đại bác về phía trước. Khi chạm tới hoặc đến điểm cuối, nó sẽ gây ra Công<@ba.vup>250%</>cho tất cả kẻ địch trong phạm vi và biến chúng thành <$ba.stun>Choáng</><@ba.vup>6</>trong vài giây.\nCuộc tấn công <@ba.rem>được nạp 20 viên đạn và kết thúc sau cuộc tấn công (Kỹ Năng có thể dừng lại bất cứ lúc nào)</>",
+      "name": "saturation shot",
+      "desc": "Khoảng cách tấn công là +1, và khoảng thời gian tấn công tăng, Công+310%, Giáp+80%, lá chắn di động Giáp+170%Khi lá chắn di động tồn tại, nó ngay lập tức bắn một quả đạn đại bác về phía trước. Khi chạm tới hoặc đến điểm cuối, nó sẽ gây ra Công250%cho tất cả kẻ địch trong phạm vi và biến chúng thành Choáng6trong vài giây.\nCuộc tấn công được nạp 20 viên đạn và kết thúc sau cuộc tấn công (Kỹ Năng có thể dừng lại bất cứ lúc nào)"
+     }
+    ],
+    "traitBase": {
+     "descRaw": "Có thể chặn ba kẻ thù và có thể thực hiện các cuộc tấn công tầm xa",
+     "desc": "Có thể chặn ba kẻ thù và có thể thực hiện các cuộc tấn công tầm xa"
+    },
+    "talentsBase": [
+     {
+      "descRaw": "Bạn có thể sử dụng lá chắn di động tồn tại trong 50 giây. Lá chắn di động chỉ có thể được đặt xung quanh Jessica. Sau khi tấm chắn di động được triển khai, Jessica ngay lập tức quay sang tấm khiên và cô cùng các đơn vị phía sau Giáp +18%<@ba.talpu>(+3%)</>",
+      "name": "flexible response",
+      "desc": "Bạn có thể sử dụng lá chắn di động tồn tại trong 50 giây. Lá chắn di động chỉ có thể được đặt xung quanh Jessica. Sau khi tấm chắn di động được triển khai, Jessica ngay lập tức quay sang tấm khiên và cô cùng các đơn vị phía sau Giáp +18%(+3%)"
+     },
+     {
+      "descRaw": "Khi Mobile Shield bị hỏng, có 55%<@ba.talpu>(+5%) xác suất</>khiến Jessica nhận được 1 điểm SP",
+      "name": "charged release",
+      "desc": "Khi Mobile Shield bị hỏng, có 55%(+5%) xác suấtkhiến Jessica nhận được 1 điểm SP"
+     }
+    ],
+    "modules": [
+     {
+      "name": "\"Private Hero\"",
+      "traitOverride": {
+       "descRaw": "Có thể chặn ba kẻ thù và có thể thực hiện các cuộc tấn công tầm xa",
+       "moduleDescRaw": "Kẻ địch trong phạm vi tấn công <$ba.invisible>Ẩn</>Hiệu ứng bị vô hiệu",
+       "desc": "Có thể chặn ba kẻ thù và có thể thực hiện các cuộc tấn công tầm xa",
+       "moduleDesc": "Kẻ địch trong phạm vi tấn công ẨnHiệu ứng bị vô hiệu"
+      },
+      "talentChanges": [
+       null,
+       {
+        "descRaw": "Bạn có thể sử dụng lá chắn di động với các thuộc tính nâng cao hơn nữa tồn tại trong 60 giây. Lá chắn di động chỉ có thể được đặt xung quanh chiến binh Jessica Fire. Sau khi lá chắn di động được triển khai, Jessica Lửa ngay lập tức chuyển sang lá chắn, cô và các đơn vị phía sau là Giáp +18% <@ba.talpu>(+3%)</>|\nKhông giới hạn thời gian",
+        "name": "flexible response",
+        "desc": "Bạn có thể sử dụng lá chắn di động với các thuộc tính nâng cao hơn nữa tồn tại trong 60 giây. Lá chắn di động chỉ có thể được đặt xung quanh chiến binh Jessica Fire. Sau khi lá chắn di động được triển khai, Jessica Lửa ngay lập tức chuyển sang lá chắn, cô và các đơn vị phía sau là Giáp +18% (+3%)|\nKhông giới hạn thời gian"
+       }
+      ]
+     },
+     {
+      "name": "Unweathered",
+      "traitOverride": {
+       "descRaw": "Có thể chặn ba kẻ thù và có thể thực hiện các cuộc tấn công tầm xa",
+       "moduleDescRaw": "Khoảng cách tấn công +1 (không bị ảnh hưởng bởi thay đổi phạm vi tấn công của Kỹ Năng)",
+       "desc": "Có thể chặn ba kẻ thù và có thể thực hiện các cuộc tấn công tầm xa",
+       "moduleDesc": "Khoảng cách tấn công +1 (không bị ảnh hưởng bởi thay đổi phạm vi tấn công của Kỹ Năng)"
+      },
+      "talentChanges": [
+       {
+        "descRaw": "Khi khiên di động bị hư hại sẽ có</>65% (+5%) Có khả năng Jessica Tẩy Lửa sẽ nhận được 1 điểm SP và bản thân khiên di động sẽ nhận được 1 điểm Thời gian tái triển khai-1 (tối đa -14 giây)",
+        "name": "charged release",
+        "desc": "Khi khiên di động bị hư hại sẽ có65% (+5%) Có khả năng Jessica Tẩy Lửa sẽ nhận được 1 điểm SP và bản thân khiên di động sẽ nhận được 1 điểm Thời gian tái triển khai-1 (tối đa -14 giây)"
+       }
+      ]
+     }
+    ],
+    "sourceName": "Jessica of Cleansing",
+    "_h": "hftwp6twhbjnok4jhdxx5da90a6d9s9ef7mb7i3mrwjnok4jtwtw7bxx0za90a6d9stwp6twhbhdxx5djdtwaqtwaq5l0ajloc"
+   },
+   "chess_char_3_26_a": {
+    "subProfessionName": "Iron Guard",
+    "trait": {
+     "descRaw": "Có thể chặn ba kẻ thù",
+     "desc": "Có thể chặn ba kẻ thù"
+    },
+    "skill": {
+     "descRaw": "sẽ <@ba.vup>những kẻ thù xung quanh</>sẽ bỏ chạy với một lực cực lớn và <$ba.stun>Choáng</><@ba.vup>3.5</>z giây, khiến sát thương vật lý tương đương với ATK<@ba.vup>360%</>",
+     "name": "Magnetic Hammer",
+     "desc": "sẽ những kẻ thù xung quanhsẽ bỏ chạy với một lực cực lớn và Choáng3.5z giây, khiến sát thương vật lý tương đương với ATK360%"
+    },
+    "talents": [
+     {
+      "descRaw": "Có 13% (+3%) cơ hội kháng vật lý và <@ba.talpu>. Các đơn vị đồng minh trong bốn ô xung quanh bạn nhận được một nửa hiệu ứng này",
+      "name": "Miracle Field",
+      "desc": "Có 13% (+3%) cơ hội kháng vật lý và . Các đơn vị đồng minh trong bốn ô xung quanh bạn nhận được một nửa hiệu ứng này"
+     }
+    ],
+    "module": {
+     "name": "Combat Boots"
+    },
+    "skills": [
+     {
+      "descRaw": "DEF<@ba.vup>+40%</>, hiệu ứng Thiên phú <@ba.vup>được tăng lên 170%</><@ba.rem>Kỹ năng tự động bật</>",
+      "name": "Auto Defense",
+      "desc": "DEF+40%, hiệu ứng Thiên phú được tăng lên 170%Kỹ năng tự động bật"
+     },
+     {
+      "descRaw": "sẽ <@ba.vup>những kẻ thù xung quanh</>sẽ bỏ chạy với một lực cực lớn và <$ba.stun>Choáng</><@ba.vup>3.5</>z giây, khiến sát thương vật lý tương đương với ATK<@ba.vup>360%</>",
+      "name": "Magnetic Hammer",
+      "desc": "sẽ những kẻ thù xung quanhsẽ bỏ chạy với một lực cực lớn và Choáng3.5z giây, khiến sát thương vật lý tương đương với ATK360%"
+     }
+    ],
+    "sourceName": "Croissant",
+    "_h": "11t8t8cqj2ubh9k8sl6ffcxebacqj2ubdg"
+   },
+   "chess_char_3_26_b": {
+    "subProfessionName": "Iron Guard",
+    "trait": {
+     "descRaw": "Có thể chặn bốn kẻ thù",
+     "desc": "Có thể chặn bốn kẻ thù"
+    },
+    "skill": {
+     "descRaw": "<@ba.vup></>đẩy mạnh kẻ thù xung quanh ra xa và <$ba.stun>Choáng</><@ba.vup>4</>giây, gây sát thương tương đương với ATK<@ba.vup>480%</>của sát thương vật lý",
+     "name": "Magnetic Hammer",
+     "desc": "đẩy mạnh kẻ thù xung quanh ra xa và Choáng4giây, gây sát thương tương đương với ATK480%của sát thương vật lý"
+    },
+    "talents": [
+     {
+      "descRaw": "Có 30%<@ba.talpu>(+3%) cơ hội</>kháng vật lý và sát thương phép. Các đơn vị đồng minh trong phạm vi bốn ô vuông xung quanh khu vực xung quanh sẽ nhận được một nửa hiệu ứng này.",
+      "name": "Miracle Field",
+      "desc": "Có 30%(+3%) cơ hộikháng vật lý và sát thương phép. Các đơn vị đồng minh trong phạm vi bốn ô vuông xung quanh khu vực xung quanh sẽ nhận được một nửa hiệu ứng này."
+     }
+    ],
+    "module": {
+     "name": "Combat Boots"
+    },
+    "skills": [
+     {
+      "descRaw": "DEF<@ba.vup>+70%</>, hiệu ứng Thiên phú <@ba.vup>được tăng lên 200%</><@ba.rem>Kỹ năng tự động bật</>",
+      "name": "Auto Defense",
+      "desc": "DEF+70%, hiệu ứng Thiên phú được tăng lên 200%Kỹ năng tự động bật"
+     },
+     {
+      "descRaw": "<@ba.vup></>đẩy mạnh kẻ thù xung quanh ra xa và <$ba.stun>Choáng</><@ba.vup>4</>giây, gây sát thương tương đương với ATK<@ba.vup>480%</>của sát thương vật lý",
+      "name": "Magnetic Hammer",
+      "desc": "đẩy mạnh kẻ thù xung quanh ra xa và Choáng4giây, gây sát thương tương đương với ATK480%của sát thương vật lý"
+     }
+    ],
+    "traitBase": {
+     "descRaw": "Có thể chặn ba kẻ thù",
+     "desc": "Có thể chặn ba kẻ thù"
+    },
+    "talentsBase": [
+     {
+      "descRaw": "Có 23% (+3%) cơ hội kháng vật lý và <@ba.talpu>. Các đơn vị đồng minh trong bốn ô xung quanh bạn nhận được một nửa hiệu ứng này",
+      "name": "Miracle Field",
+      "desc": "Có 23% (+3%) cơ hội kháng vật lý và . Các đơn vị đồng minh trong bốn ô xung quanh bạn nhận được một nửa hiệu ứng này"
+     }
+    ],
+    "modules": [
+     {
+      "name": "Combat Boots",
+      "traitOverride": {
+       "descRaw": "Có thể chặn bốn kẻ thù",
+       "desc": "Có thể chặn bốn kẻ thù"
+      },
+      "talentChanges": [
+       {
+        "descRaw": "Có 30%<@ba.talpu>(+3%) cơ hội</>kháng vật lý và sát thương phép. Các đơn vị đồng minh trong phạm vi bốn ô vuông xung quanh khu vực xung quanh sẽ nhận được một nửa hiệu ứng này.",
+        "name": "Miracle Field",
+        "desc": "Có 30%(+3%) cơ hộikháng vật lý và sát thương phép. Các đơn vị đồng minh trong phạm vi bốn ô vuông xung quanh khu vực xung quanh sẽ nhận được một nửa hiệu ứng này."
+       }
+      ]
+     }
+    ],
+    "sourceName": "Croissant",
+    "_h": "11bibilgj2y31ik8xq6fq7xexvlgj2y3t8t8kyk8eq6fbibi1ik8xqdg"
+   },
+   "chess_char_4_33_a": {
+    "subProfessionName": "Bắn súng nhanh",
+    "trait": {
+     "descRaw": "Ưu tiên các đơn vị không quân tấn công",
+     "desc": "Ưu tiên các đơn vị không quân tấn công"
+    },
+    "skill": {
+     "descRaw": "ATK<@ba.vup>+80%</>, nhận được né tránh vật lý và phép thuật của <@ba.vup>75%</>",
+     "name": "Smokescreen",
+     "desc": "ATK+80%, nhận được né tránh vật lý và phép thuật của 75%"
+    },
+    "talents": [
+     {
+      "descRaw": "ASPD+6",
+      "name": "Fast Cartridge",
+      "desc": "ASPD+6"
+     }
+    ],
+    "module": {
+     "name": "Jessica's Order"
+    },
+    "skills": [
+     {
+      "descRaw": "ATK của đòn tấn công tiếp theo được tăng lên <@ba.vup>200%</>|| |ATK cho đòn tấn công tiếp theo tăng lên <@ba.vup>230%</>",
+      "name": "Power Strike β",
+      "desc": "ATK của đòn tấn công tiếp theo được tăng lên 200%|| |ATK cho đòn tấn công tiếp theo tăng lên 230%"
+     },
+     {
+      "descRaw": "ATK<@ba.vup>+80%</>, nhận được né tránh vật lý và phép thuật của <@ba.vup>75%</>",
+      "name": "Smokescreen",
+      "desc": "ATK+80%, nhận được né tránh vật lý và phép thuật của 75%"
+     }
+    ],
+    "sourceName": "Jessica",
+    "_h": "kfcwcwtsagw8xfnnxfb4gt2juwtsagw8yb"
+   },
+   "chess_char_4_33_b": {
+    "subProfessionName": "Bắn súng nhanh",
+    "trait": {
+     "descRaw": "Ưu tiên các đơn vị không quân tấn công",
+     "moduleDescRaw": "Khi có kẻ thù mặt đất trong phạm vi ASPD<@ba.kw>+8</>",
+     "desc": "Ưu tiên các đơn vị không quân tấn công",
+     "moduleDesc": "Khi có kẻ thù mặt đất trong phạm vi ASPD+8"
+    },
+    "skill": {
+     "descRaw": "ATK<@ba.vup>+80%</>, nhận được <@ba.vup>75%</>né tránh vật lý và phép thuật",
+     "name": "Smokescreen",
+     "desc": "ATK+80%, nhận được 75%né tránh vật lý và phép thuật"
+    },
+    "talents": [
+     {
+      "descRaw": "ASPD+16, ATK+6%",
+      "name": "Fast Cartridge",
+      "desc": "ASPD+16, ATK+6%"
+     }
+    ],
+    "module": {
+     "name": "Jessica's Order"
+    },
+    "skills": [
+     {
+      "descRaw": "Sức mạnh ·β loại",
+      "name": "Power Strike β",
+      "desc": "Sức mạnh ·β loại"
+     },
+     {
+      "descRaw": "ATK<@ba.vup>+80%</>, nhận được <@ba.vup>75%</>né tránh vật lý và phép thuật",
+      "name": "Smokescreen",
+      "desc": "ATK+80%, nhận được 75%né tránh vật lý và phép thuật"
+     }
+    ],
+    "traitBase": {
+     "descRaw": "Ưu tiên các đơn vị không quân tấn công",
+     "desc": "Ưu tiên các đơn vị không quân tấn công"
+    },
+    "talentsBase": [
+     {
+      "descRaw": "ASPD+12",
+      "name": "Fast Cartridge",
+      "desc": "ASPD+12"
+     }
+    ],
+    "modules": [
+     {
+      "name": "Jessica's Order",
+      "traitOverride": {
+       "descRaw": "Ưu tiên các đơn vị không quân tấn công",
+       "moduleDescRaw": "Khi có kẻ thù mặt đất trong phạm vi ASPD<@ba.kw>+8</>",
+       "desc": "Ưu tiên các đơn vị không quân tấn công",
+       "moduleDesc": "Khi có kẻ thù mặt đất trong phạm vi ASPD+8"
+      },
+      "talentChanges": [
+       null,
+       {
+        "descRaw": "ASPD+16, ATK+6%",
+        "name": "Fast Cartridge",
+        "desc": "ASPD+16, ATK+6%"
+       }
+      ]
+     }
+    ],
+    "sourceName": "Jessica",
+    "_h": "kfcw7bcwet11ag67r5nnr5b4lu2j7t11ag67cwcw74nn74b4cw7bcwetr5nnr5yb"
+   },
+   "chess_char_1_24_a": {
+    "subProfessionName": "Hongshang",
+    "trait": {
+     "descRaw": "Thời gian triển khai lại<@ba.kw>làm giảm</>và không trả lại <@ba.kw>Chi phí DP</>khi rút lui. <@ba.kw>tiêu tốn 3 điểm</>3 của Chi phí DP cứ sau 3 giây khi ở trên sân (tự động rút lui khi không đủ)",
+     "desc": "Thời gian triển khai lạilàm giảmvà không trả lại Chi phí DPkhi rút lui. tiêu tốn 3 điểm3 của Chi phí DP cứ sau 3 giây khi ở trên sân (tự động rút lui khi không đủ)"
+    },
+    "skill": {
+     "descRaw": "ATK<@ba.vup>+40%</>, mỗi đòn tấn công sẽ hồi máu cho một đơn vị đồng minh gần đó tương đương với HP gây sát thương <@ba.vup>40%</>Thời gian tồn tại của <@ba.rem>là không giới hạn</>",
+     "name": "Sashimi Platter",
+     "desc": "ATK+40%, mỗi đòn tấn công sẽ hồi máu cho một đơn vị đồng minh gần đó tương đương với HP gây sát thương 40%Thời gian tồn tại của là không giới hạn"
+    },
+    "talents": [
+     {
+      "descRaw": "Khi tấn công [Sinh vật bị nhiễm bệnh], ATK được tăng lên 130%<@ba.talpu>(+5%)</>",
+      "name": "Anatomy Master",
+      "desc": "Khi tấn công [Sinh vật bị nhiễm bệnh], ATK được tăng lên 130%(+5%)"
+     }
+    ],
+    "module": {
+     "name": "Steel Tool Set"
+    },
+    "skills": [
+     {
+      "descRaw": "ATK<@ba.vup>+45%</>, mục tiêu sẽ mất khả năng đặc biệt trong <@ba.vup>1</>trong vài giây\n<@ba.rem>tồn tại vô tận</>",
+      "name": "Shell Splitter",
+      "desc": "ATK+45%, mục tiêu sẽ mất khả năng đặc biệt trong 1trong vài giây\ntồn tại vô tận"
+     },
+     {
+      "descRaw": "ATK<@ba.vup>+40%</>, mỗi đòn tấn công sẽ hồi máu cho một đơn vị đồng minh gần đó tương đương với HP gây sát thương <@ba.vup>40%</>Thời gian tồn tại của <@ba.rem>là không giới hạn</>",
+      "name": "Sashimi Platter",
+      "desc": "ATK+40%, mỗi đòn tấn công sẽ hồi máu cho một đơn vị đồng minh gần đó tương đương với HP gây sát thương 40%Thời gian tồn tại của là không giới hạn"
+     }
+    ],
+    "sourceName": "Jaye",
+    "_h": "7bs1j3z8dyn0rezpwaonq4jps4z8dyn0ws"
+   },
+   "chess_char_1_24_b": {
+    "subProfessionName": "Hongshang",
+    "trait": {
+     "descRaw": "Thời gian triển khai lại<@ba.kw>làm giảm</>và không trả lại <@ba.kw>Chi phí DP khi rút lui.</>, tiêu tốn điểm <@ba.kw>2</>mỗi 3 giây khi có mặt (tự động rút lui khi không đủ)",
+     "desc": "Thời gian triển khai lạilàm giảmvà không trả lại Chi phí DP khi rút lui., tiêu tốn điểm 2mỗi 3 giây khi có mặt (tự động rút lui khi không đủ)"
+    },
+    "skill": {
+     "descRaw": "ATK<@ba.vup>+60%</>. Mỗi đòn tấn công sẽ hồi máu cho một đơn vị đồng minh gần đó tương đương với HP và gây sát thương <@ba.vup>50%</>.\nThời lượng của <@ba.rem>là không giới hạn</>",
+     "name": "Sashimi Platter",
+     "desc": "ATK+60%. Mỗi đòn tấn công sẽ hồi máu cho một đơn vị đồng minh gần đó tương đương với HP và gây sát thương 50%.\nThời lượng của là không giới hạn"
+    },
+    "talents": [
+     {
+      "descRaw": "Khi tấn công [Sinh vật bị nhiễm bệnh], ATK được tăng lên 160%<@ba.talpu>(+5%)</>",
+      "name": "Anatomy Master",
+      "desc": "Khi tấn công [Sinh vật bị nhiễm bệnh], ATK được tăng lên 160%(+5%)"
+     }
+    ],
+    "module": {
+     "name": "Steel Tool Set"
+    },
+    "skills": [
+     {
+      "descRaw": "ATK<@ba.vup>+70%</>, mục tiêu mất khả năng đặc biệt trong <@ba.vup>2</>giây\n<@ba.rem>Thời lượng không giới hạn</>",
+      "name": "Shell Splitter",
+      "desc": "ATK+70%, mục tiêu mất khả năng đặc biệt trong 2giây\nThời lượng không giới hạn"
+     },
+     {
+      "descRaw": "ATK<@ba.vup>+60%</>. Mỗi đòn tấn công sẽ hồi máu cho một đơn vị đồng minh gần đó tương đương với HP và gây sát thương <@ba.vup>50%</>.\nThời lượng của <@ba.rem>là không giới hạn</>",
+      "name": "Sashimi Platter",
+      "desc": "ATK+60%. Mỗi đòn tấn công sẽ hồi máu cho một đơn vị đồng minh gần đó tương đương với HP và gây sát thương 50%.\nThời lượng của là không giới hạn"
+     }
+    ],
+    "traitBase": {
+     "descRaw": "Thời gian triển khai lại<@ba.kw>làm giảm</>và không trả lại <@ba.kw>Chi phí DP</>khi rút lui. <@ba.kw>tiêu tốn 3 điểm</>3 của Chi phí DP cứ sau 3 giây khi ở trên sân (tự động rút lui khi không đủ)",
+     "desc": "Thời gian triển khai lạilàm giảmvà không trả lại Chi phí DPkhi rút lui. tiêu tốn 3 điểm3 của Chi phí DP cứ sau 3 giây khi ở trên sân (tự động rút lui khi không đủ)"
+    },
+    "talentsBase": [
+     {
+      "descRaw": "Khi tấn công [Sinh vật bị nhiễm bệnh], ATK được tăng lên 130% (+5%) 150%<@ba.talpu>(+5%)</>",
+      "name": "Anatomy Master",
+      "desc": "Khi tấn công [Sinh vật bị nhiễm bệnh], ATK được tăng lên 130% (+5%) 150%(+5%)"
+     }
+    ],
+    "modules": [
+     {
+      "name": "Steel Tool Set",
+      "traitOverride": {
+       "descRaw": "Thời gian triển khai lại<@ba.kw>làm giảm</>và không trả lại <@ba.kw>Chi phí DP khi rút lui.</>, tiêu tốn điểm <@ba.kw>2</>mỗi 3 giây khi có mặt (tự động rút lui khi không đủ)",
+       "desc": "Thời gian triển khai lạilàm giảmvà không trả lại Chi phí DP khi rút lui., tiêu tốn điểm 2mỗi 3 giây khi có mặt (tự động rút lui khi không đủ)"
+      },
+      "talentChanges": [
+       {
+        "descRaw": "Khi tấn công [Sinh vật bị nhiễm bệnh], ATK được tăng lên 160%<@ba.talpu>(+5%)</>",
+        "name": "Anatomy Master",
+        "desc": "Khi tấn công [Sinh vật bị nhiễm bệnh], ATK được tăng lên 160%(+5%)"
+       }
+      ]
+     }
+    ],
+    "sourceName": "Jaye",
+    "_h": "7bbobwc5dy4v7zzpcfoncnjpodc5dy4vs1j3jkzp4sonbobw7zzpcfws"
+   },
    "chess_char_1_21_a": {
     "subProfessionName": "Kẻ sợ hãi",
     "trait": {
@@ -172,6 +614,142 @@
     ],
     "sourceName": "Matoimaru",
     "_h": "dr3h023hul7n1hp4llis5lctdg9epj7n1hp43h3hn5isqpct3h023hulllis5l11"
+   },
+   "chess_char_5_29_a": {
+    "subProfessionName": "Hongshang",
+    "trait": {
+     "descRaw": "Thời gian triển khai lại<@ba.kw>làm giảm</>và không trả lại <@ba.kw>Chi phí DP</>khi rút lui. <@ba.kw>tiêu tốn 3 điểm</>3 của Chi phí DP cứ sau 3 giây khi ở trên sân (tự động rút lui khi không đủ)",
+     "desc": "Thời gian triển khai lạilàm giảmvà không trả lại Chi phí DPkhi rút lui. tiêu tốn 3 điểm3 của Chi phí DP cứ sau 3 giây khi ở trên sân (tự động rút lui khi không đủ)"
+    },
+    "skill": {
+     "descRaw": "Phạm vi tấn công <@ba.vup>mở rộng</>, Công và Giáp<@ba.vup>+37%</>; tấn công <@ba.vup>với một lực nhỏ và</>đẩy lùi kẻ thù trong phạm vi ngoại trừ mục tiêu hiện tại. Rất dễ trở thành mục tiêu tấn công và có xác suất <@ba.vup>60%</>trốn tránh các đòn tấn công vật lý hoặc sát thương phép từ bên ngoài phạm vi.\nThời lượng của <@ba.rem>là không giới hạn</>",
+     "name": "A large number of distinguished guests",
+     "desc": "Phạm vi tấn công mở rộng, Công và Giáp+37%; tấn công với một lực nhỏ vàđẩy lùi kẻ thù trong phạm vi ngoại trừ mục tiêu hiện tại. Rất dễ trở thành mục tiêu tấn công và có xác suất 60%trốn tránh các đòn tấn công vật lý hoặc sát thương phép từ bên ngoài phạm vi.\nThời lượng của là không giới hạn"
+    },
+    "talents": [
+     {
+      "descRaw": "Khi Lão Li chặn mục tiêu sẽ biến thành Tốc Đánh-8<@ba.talpu>(+1)</>, và nó sẽ Tốc Đánh+8<@ba.talpu>(+1)</>; khi chỉ có một kẻ thù trong phạm vi tám khối xung quanh nó, hiệu ứng sẽ tăng gấp đôi.",
+      "name": "harmony brings wealth",
+      "desc": "Khi Lão Li chặn mục tiêu sẽ biến thành Tốc Đánh-8(+1), và nó sẽ Tốc Đánh+8(+1); khi chỉ có một kẻ thù trong phạm vi tám khối xung quanh nó, hiệu ứng sẽ tăng gấp đôi."
+     }
+    ],
+    "module": {
+     "name": "\"No question of good or bad\""
+    },
+    "skills": [
+     {
+      "descRaw": "Công<@ba.vup>+40%</>và nhận được <@ba.vup>25%</>né phép thuật\n<@ba.rem>tồn tại không giới hạn</>",
+      "name": "small punishments and big commandments",
+      "desc": "Công+40%và nhận được 25%né phép thuật\ntồn tại không giới hạn"
+     },
+     {
+      "descRaw": "Hiệu ứng bị động: Tốc Đánh<@ba.vup>z+20</>; Bật chủ động: Đánh dấu mục tiêu để dễ bị chúng ta tấn công hơn. Sau <@ba.vup>5</>giây, dấu vết phát nổ, gây ra <@ba.vup>260%</>cho sát thương phép xung quanh. Trong khoảng thời gian này, mỗi khi chúng ta gây sát thương cho mục tiêu, sát thương nổ sẽ tăng thêm <@ba.vup>15%</>của cá chép già Công (tối đa <@ba.vup>25</>lần và sẽ phát nổ trước khi đạt đến giới hạn trên hoặc mục tiêu bị hạ gục)",
+      "name": "Drive away evil and ward off evil spirits",
+      "desc": "Hiệu ứng bị động: Tốc Đánhz+20; Bật chủ động: Đánh dấu mục tiêu để dễ bị chúng ta tấn công hơn. Sau 5giây, dấu vết phát nổ, gây ra 260%cho sát thương phép xung quanh. Trong khoảng thời gian này, mỗi khi chúng ta gây sát thương cho mục tiêu, sát thương nổ sẽ tăng thêm 15%của cá chép già Công (tối đa 25lần và sẽ phát nổ trước khi đạt đến giới hạn trên hoặc mục tiêu bị hạ gục)"
+     },
+     {
+      "descRaw": "Phạm vi tấn công <@ba.vup>mở rộng</>, Công và Giáp<@ba.vup>+37%</>; tấn công <@ba.vup>với một lực nhỏ và</>đẩy lùi kẻ thù trong phạm vi ngoại trừ mục tiêu hiện tại. Rất dễ trở thành mục tiêu tấn công và có xác suất <@ba.vup>60%</>trốn tránh các đòn tấn công vật lý hoặc sát thương phép từ bên ngoài phạm vi.\nThời lượng của <@ba.rem>là không giới hạn</>",
+      "name": "A large number of distinguished guests",
+      "desc": "Phạm vi tấn công mở rộng, Công và Giáp+37%; tấn công với một lực nhỏ vàđẩy lùi kẻ thù trong phạm vi ngoại trừ mục tiêu hiện tại. Rất dễ trở thành mục tiêu tấn công và có xác suất 60%trốn tránh các đòn tấn công vật lý hoặc sát thương phép từ bên ngoài phạm vi.\nThời lượng của là không giới hạn"
+     }
+    ],
+    "sourceName": "Old Carp",
+    "_h": "7bs1j32dk6dll88c90jtlxbbnjervvtc2dk6dlk8"
+   },
+   "chess_char_5_29_b": {
+    "subProfessionName": "Hongshang",
+    "trait": {
+     "descRaw": "Thời gian triển khai lại<@ba.kw>làm giảm</>và không trả lại <@ba.kw>Chi phí DP khi rút lui.</>, tiêu tốn điểm <@ba.kw>2</>mỗi 3 giây khi có mặt (tự động rút lui khi không đủ)",
+     "desc": "Thời gian triển khai lạilàm giảmvà không trả lại Chi phí DP khi rút lui., tiêu tốn điểm 2mỗi 3 giây khi có mặt (tự động rút lui khi không đủ)"
+    },
+    "skill": {
+     "descRaw": "Phạm vi tấn công <@ba.vup>mở rộng</>, Công và Giáp<@ba.vup>+50%</>; tấn công <@ba.vup>với một lực nhỏ và</>đẩy lùi kẻ thù trong phạm vi ngoại trừ mục tiêu hiện tại. Rất dễ trở thành mục tiêu tấn công và có xác suất <@ba.vup>70%</>trốn tránh các đòn tấn công vật lý hoặc sát thương phép từ bên ngoài phạm vi.\nThời lượng của <@ba.rem>là không giới hạn</>",
+     "name": "A large number of distinguished guests",
+     "desc": "Phạm vi tấn công mở rộng, Công và Giáp+50%; tấn công với một lực nhỏ vàđẩy lùi kẻ thù trong phạm vi ngoại trừ mục tiêu hiện tại. Rất dễ trở thành mục tiêu tấn công và có xác suất 70%trốn tránh các đòn tấn công vật lý hoặc sát thương phép từ bên ngoài phạm vi.\nThời lượng của là không giới hạn"
+    },
+    "talents": [
+     {
+      "descRaw": "Khi Old Carp chặn mục tiêu, hãy sử dụng Tốc Đánh-15<@ba.talpu>(+1)</>và của nó sở hữu Tốc Đánh+15<@ba.talpu>(+1)</>; khi chỉ có một kẻ địch trong tám ô xung quanh, hiệu ứng sẽ tăng gấp đôi",
+      "name": "harmony brings wealth",
+      "desc": "Khi Old Carp chặn mục tiêu, hãy sử dụng Tốc Đánh-15(+1)và của nó sở hữu Tốc Đánh+15(+1); khi chỉ có một kẻ địch trong tám ô xung quanh, hiệu ứng sẽ tăng gấp đôi"
+     },
+     {
+      "descRaw": "Khi Đặc Tính tiêu tốn chi phí, nếu chi phí đủ, nó sẽ tiêu tốn 4 chi phí thay thế, bù đắp cho <$ba.stun>ChoángZz tiếp theo, nó nhận được P1Zz/<$ba.frozen>, đóng băng</>và gây ra nguồn tấn công <$ba.stun>Choáng</>trong 4 giây",
+      "name": "Be prepared",
+      "desc": "Khi Đặc Tính tiêu tốn chi phí, nếu chi phí đủ, nó sẽ tiêu tốn 4 chi phí thay thế, bù đắp cho ChoángZz tiếp theo, nó nhận được P1Zz/, đóng băngvà gây ra nguồn tấn công Choángtrong 4 giây"
+     }
+    ],
+    "module": {
+     "name": "\"No question of good or bad\""
+    },
+    "skills": [
+     {
+      "descRaw": "Công<@ba.vup>+60%</>và nhận được <@ba.vup>40%</>né phép thuật\nThời lượng của <@ba.rem>là không giới hạn</>",
+      "name": "small punishments and big commandments",
+      "desc": "Công+60%và nhận được 40%né phép thuật\nThời lượng của là không giới hạn"
+     },
+     {
+      "descRaw": "Hiệu ứng bị động: Tốc Đánh<@ba.vup>+30</>; Chủ động mở: Đánh dấu mục tiêu để dễ bị chúng ta tấn công hơn. <@ba.vup>5</>đánh dấu mục tiêu và phát nổ sau sát thương phép giây, khiến <@ba.vup>300%</>lan ra khu vực xung quanh. Trong thời gian này, mỗi khi chúng ta gây sát thương cho mục tiêu, sát thương nổ sẽ tăng thêm <@ba.vup>20%</>của Công (lên tới <@ba.vup>30</>lần và phát nổ trước khi đạt đến giới hạn trên hoặc mục tiêu bị hạ gục)",
+      "name": "Drive away evil and ward off evil spirits",
+      "desc": "Hiệu ứng bị động: Tốc Đánh+30; Chủ động mở: Đánh dấu mục tiêu để dễ bị chúng ta tấn công hơn. 5đánh dấu mục tiêu và phát nổ sau sát thương phép giây, khiến 300%lan ra khu vực xung quanh. Trong thời gian này, mỗi khi chúng ta gây sát thương cho mục tiêu, sát thương nổ sẽ tăng thêm 20%của Công (lên tới 30lần và phát nổ trước khi đạt đến giới hạn trên hoặc mục tiêu bị hạ gục)"
+     },
+     {
+      "descRaw": "Phạm vi tấn công <@ba.vup>mở rộng</>, Công và Giáp<@ba.vup>+50%</>; tấn công <@ba.vup>với một lực nhỏ và</>đẩy lùi kẻ thù trong phạm vi ngoại trừ mục tiêu hiện tại. Rất dễ trở thành mục tiêu tấn công và có xác suất <@ba.vup>70%</>trốn tránh các đòn tấn công vật lý hoặc sát thương phép từ bên ngoài phạm vi.\nThời lượng của <@ba.rem>là không giới hạn</>",
+      "name": "A large number of distinguished guests",
+      "desc": "Phạm vi tấn công mở rộng, Công và Giáp+50%; tấn công với một lực nhỏ vàđẩy lùi kẻ thù trong phạm vi ngoại trừ mục tiêu hiện tại. Rất dễ trở thành mục tiêu tấn công và có xác suất 70%trốn tránh các đòn tấn công vật lý hoặc sát thương phép từ bên ngoài phạm vi.\nThời lượng của là không giới hạn"
+     }
+    ],
+    "traitBase": {
+     "descRaw": "Thời gian triển khai lại<@ba.kw>làm giảm</>và không trả lại <@ba.kw>Chi phí DP</>khi rút lui. <@ba.kw>tiêu tốn 3 điểm</>3 của Chi phí DP cứ sau 3 giây khi ở trên sân (tự động rút lui khi không đủ)",
+     "desc": "Thời gian triển khai lạilàm giảmvà không trả lại Chi phí DPkhi rút lui. tiêu tốn 3 điểm3 của Chi phí DP cứ sau 3 giây khi ở trên sân (tự động rút lui khi không đủ)"
+    },
+    "talentsBase": [
+     {
+      "descRaw": "Khi Old Carp chặn mục tiêu, hãy sử dụng Tốc Đánh-15<@ba.talpu>(+1)</>và của nó sở hữu Tốc Đánh+15<@ba.talpu>(+1)</>; khi chỉ có một kẻ địch trong tám ô xung quanh, hiệu ứng sẽ tăng gấp đôi",
+      "name": "harmony brings wealth",
+      "desc": "Khi Old Carp chặn mục tiêu, hãy sử dụng Tốc Đánh-15(+1)và của nó sở hữu Tốc Đánh+15(+1); khi chỉ có một kẻ địch trong tám ô xung quanh, hiệu ứng sẽ tăng gấp đôi"
+     },
+     {
+      "descRaw": "Khi Đặc Tính tiêu tốn chi phí, nếu chi phí đủ, nó sẽ tiêu tốn 5 chi phí thay thế, điều này sẽ bù đắp cho <$ba.stun>Choáng</>/<$ba.frozen>tiếp theo mà nó nhận được, đóng băng</>và tạo nguồn tấn công Choáng trong 3 giây.",
+      "name": "Be prepared",
+      "desc": "Khi Đặc Tính tiêu tốn chi phí, nếu chi phí đủ, nó sẽ tiêu tốn 5 chi phí thay thế, điều này sẽ bù đắp cho Choáng/tiếp theo mà nó nhận được, đóng băngvà tạo nguồn tấn công Choáng trong 3 giây."
+     }
+    ],
+    "modules": [
+     {
+      "name": "\"No question of good or bad\"",
+      "traitOverride": {
+       "descRaw": "Thời gian triển khai lại<@ba.kw>làm giảm</>và không trả lại <@ba.kw>Chi phí DP khi rút lui.</>, tiêu tốn điểm <@ba.kw>2</>mỗi 3 giây khi có mặt (tự động rút lui khi không đủ)",
+       "desc": "Thời gian triển khai lạilàm giảmvà không trả lại Chi phí DP khi rút lui., tiêu tốn điểm 2mỗi 3 giây khi có mặt (tự động rút lui khi không đủ)"
+      },
+      "talentChanges": [
+       {
+        "descRaw": "Khi Đặc Tính tiêu tốn chi phí, nếu chi phí đủ, nó sẽ tiêu tốn 4 chi phí thay thế, bù đắp cho <$ba.stun>ChoángZz tiếp theo, nó nhận được P1Zz/<$ba.frozen>, đóng băng</>và gây ra nguồn tấn công <$ba.stun>Choáng</>trong 4 giây",
+        "name": "Be prepared",
+        "desc": "Khi Đặc Tính tiêu tốn chi phí, nếu chi phí đủ, nó sẽ tiêu tốn 4 chi phí thay thế, bù đắp cho ChoángZz tiếp theo, nó nhận được P1Zz/, đóng băngvà gây ra nguồn tấn công Choángtrong 4 giây"
+       }
+      ]
+     },
+     {
+      "name": "\"Think only about good and evil\"",
+      "traitOverride": {
+       "descRaw": "Thời gian triển khai lại<@ba.kw>làm giảm</>và không trả lại <@ba.kw>Chi phí DP</>khi rút lui. <@ba.kw>tiêu tốn 3 điểm</>3 của Chi phí DP cứ sau 3 giây khi ở trên sân (tự động rút lui khi không đủ)",
+       "moduleDescRaw": "Mỗi khi Đặc Tính tiêu tốn chi phí, Công+4%, có thể cộng dồn tối đa 5 lần",
+       "desc": "Thời gian triển khai lạilàm giảmvà không trả lại Chi phí DPkhi rút lui. tiêu tốn 3 điểm3 của Chi phí DP cứ sau 3 giây khi ở trên sân (tự động rút lui khi không đủ)",
+       "moduleDesc": "Mỗi khi Đặc Tính tiêu tốn chi phí, Công+4%, có thể cộng dồn tối đa 5 lần"
+      },
+      "talentChanges": [
+       null,
+       {
+        "descRaw": "Khi Lão Lôi chặn mục tiêu, nó sẽ biến nó thành Tốc Đánh-21<@ba.talpu>(+1)</>, và Tốc Đánh +21<@ba.talpu>(+1)</>của chính nó; khi chỉ có một kẻ địch trong tám ô xung quanh, hiệu ứng sẽ tăng gấp đôi",
+        "name": "harmony brings wealth",
+        "desc": "Khi Lão Lôi chặn mục tiêu, nó sẽ biến nó thành Tốc Đánh-21(+1), và Tốc Đánh +21(+1)của chính nó; khi chỉ có một kẻ địch trong tám ô xung quanh, hiệu ứng sẽ tăng gấp đôi"
+       }
+      ]
+     }
+    ],
+    "sourceName": "Old Carp",
+    "_h": "7bbobwzhk655c08cpozx94nljtlmbbuaubvvxczhk655s1j3c08cpodj94ufjtbobwzx94nln3s15ij35iwy8c9uk8"
    },
    "chess_char_3_22_a": {
     "subProfessionName": "Hộ Hựu",
@@ -1322,6 +1900,105 @@
     "sourceName": "Kichisei",
     "_h": "zvpn49hwhb3kbfq63n9z3mxtpehwhb3kms6gyeq6gq9zpn49bfq63nep"
    },
+   "chess_char_2_25_a": {
+    "subProfessionName": "Hongshang",
+    "trait": {
+     "descRaw": "Thời gian triển khai lại<@ba.kw>làm giảm</>và không trả lại <@ba.kw>Chi phí DP</>khi rút lui. <@ba.kw>tiêu tốn 3 điểm</>3 của Chi phí DP cứ sau 3 giây khi ở trên sân (tự động rút lui khi không đủ)",
+     "desc": "Thời gian triển khai lạilàm giảmvà không trả lại Chi phí DPkhi rút lui. tiêu tốn 3 điểm3 của Chi phí DP cứ sau 3 giây khi ở trên sân (tự động rút lui khi không đủ)"
+    },
+    "skill": {
+     "descRaw": "Khi bật Kỹ năng, ATK<@ba.vup>+40%</>và ngẫu nhiên nhận được một trong ba hiệu ứng sau: Mỗi đòn tấn công khiến mục tiêu ASPD<@ba.vup>-3 0</>(tồn tại <@ba.vup>5</>vài giây và không cộng dồn); ASPD<@ba.vup>+25</>; nhận được <@ba.vup>+40% né tránh vật lý</>, Chặn<@ba.vup>+1</><@ba.rem>Kỹ năng có thời lượng không giới hạn và có thể chủ động tắt Kỹ năng</>;",
+     "name": "Wax and Wane",
+     "desc": "Khi bật Kỹ năng, ATK+40%và ngẫu nhiên nhận được một trong ba hiệu ứng sau: Mỗi đòn tấn công khiến mục tiêu ASPD-3 0(tồn tại 5vài giây và không cộng dồn); ASPD+25; nhận được +40% né tránh vật lý, Chặn+1Kỹ năng có thời lượng không giới hạn và có thể chủ động tắt Kỹ năng;"
+    },
+    "talents": [
+     {
+      "descRaw": "Nếu không có đòn tấn công nào được kích hoạt trong vòng 4 giây Sau khi bị tấn công, ATK của đòn tấn công tiếp theo tăng lên 130% <@ba.talpu>(+5%)</>và <$ba.stun>Choáng</>mục tiêu trong 3 giây",
+      "name": "Unexpected Strike",
+      "desc": "Nếu không có đòn tấn công nào được kích hoạt trong vòng 4 giây Sau khi bị tấn công, ATK của đòn tấn công tiếp theo tăng lên 130% (+5%)và Choángmục tiêu trong 3 giây"
+     }
+    ],
+    "module": {
+     "name": "'Shelter from the Rain'"
+    },
+    "skills": [
+     {
+      "descRaw": "Kích hoạt chủ động: khi mạng sống thấp hơn <@ba.vup>20%</>, nó sẽ ngừng tấn công và không chặn kẻ địch, khiến kẻ địch ít bị tổn thương hơn trước các đòn tấn công của kẻ thù. Nó phục hồi <@ba.vup>12%</>của HP mỗi giây.\nHiệu ứng bị động: <@ba.rem>Chặn+1</>khi mang Kỹ năng này;",
+      "name": "Cautious Retreat",
+      "desc": "Kích hoạt chủ động: khi mạng sống thấp hơn 20%, nó sẽ ngừng tấn công và không chặn kẻ địch, khiến kẻ địch ít bị tổn thương hơn trước các đòn tấn công của kẻ thù. Nó phục hồi 12%của HP mỗi giây.\nHiệu ứng bị động: Chặn+1khi mang Kỹ năng này;"
+     },
+     {
+      "descRaw": "Khi bật Kỹ năng, ATK<@ba.vup>+40%</>và ngẫu nhiên nhận được một trong ba hiệu ứng sau: Mỗi đòn tấn công khiến mục tiêu ASPD<@ba.vup>-3 0</>(tồn tại <@ba.vup>5</>vài giây và không cộng dồn); ASPD<@ba.vup>+25</>; nhận được <@ba.vup>+40% né tránh vật lý</>, Chặn<@ba.vup>+1</><@ba.rem>Kỹ năng có thời lượng không giới hạn và có thể chủ động tắt Kỹ năng</>;",
+      "name": "Wax and Wane",
+      "desc": "Khi bật Kỹ năng, ATK+40%và ngẫu nhiên nhận được một trong ba hiệu ứng sau: Mỗi đòn tấn công khiến mục tiêu ASPD-3 0(tồn tại 5vài giây và không cộng dồn); ASPD+25; nhận được +40% né tránh vật lý, Chặn+1Kỹ năng có thời lượng không giới hạn và có thể chủ động tắt Kỹ năng;"
+     }
+    ],
+    "sourceName": "Mr. Nothing",
+    "_h": "7bs1j3a3mxkzdm8h20w5oe7anua3mxkzhi"
+   },
+   "chess_char_2_25_b": {
+    "subProfessionName": "Hongshang",
+    "trait": {
+     "descRaw": "Thời gian triển khai lại<@ba.kw>làm giảm</>và không trả lại <@ba.kw>Chi phí DP khi rút lui.</>, tiêu tốn điểm <@ba.kw>2</>mỗi 3 giây khi có mặt (tự động rút lui khi không đủ)",
+     "desc": "Thời gian triển khai lạilàm giảmvà không trả lại Chi phí DP khi rút lui., tiêu tốn điểm 2mỗi 3 giây khi có mặt (tự động rút lui khi không đủ)"
+    },
+    "skill": {
+     "descRaw": "Khi bật Kỹ năng, ATK<@ba.vup>+60%</>và một trong ba hiệu ứng sau sẽ ngẫu nhiên nhận được: Mỗi đòn tấn công khiến mục tiêu ASPD <@ba.vup>-35</>(tồn tại <@ba.vup>5</>vài giây và không cộng dồn); ASPD<@ba.vup>+28</>; nhận được né tránh vật lý <@ba.vup>+50%</>, Chặn<@ba.vup>+1</>Thời lượng của <@ba.rem>Kỹ năng là không giới hạn và Kỹ năng</>có thể tự động tắt;",
+     "name": "Wax and Wane",
+     "desc": "Khi bật Kỹ năng, ATK+60%và một trong ba hiệu ứng sau sẽ ngẫu nhiên nhận được: Mỗi đòn tấn công khiến mục tiêu ASPD -35(tồn tại 5vài giây và không cộng dồn); ASPD+28; nhận được né tránh vật lý +50%, Chặn+1Thời lượng của Kỹ năng là không giới hạn và Kỹ năngcó thể tự động tắt;"
+    },
+    "talents": [
+     {
+      "descRaw": "Nếu không có đòn tấn công nào được thực hiện trong vòng 3 giây, ATK của đòn tấn công tiếp theo sẽ tăng lên 180% <@ba.talpu>(+5%)</>và <$ba.stun>Choáng</>mục tiêu trong 5 giây",
+      "name": "Unexpected Strike",
+      "desc": "Nếu không có đòn tấn công nào được thực hiện trong vòng 3 giây, ATK của đòn tấn công tiếp theo sẽ tăng lên 180% (+5%)và Choángmục tiêu trong 5 giây"
+     }
+    ],
+    "module": {
+     "name": "'Shelter from the Rain'"
+    },
+    "skills": [
+     {
+      "descRaw": "Kích hoạt chủ động: Khi sinh mệnh thấp hơn <@ba.vup>20%</>, nó sẽ ngừng tấn công và không chặn kẻ địch, khiến kẻ địch ít bị tấn công hơn. Nó phục hồi <@ba.vup>15%</>của HP mỗi giây.\nHiệu ứng bị động: <@ba.rem>Chặn+1</>khi mang Kỹ năng này;",
+      "name": "Cautious Retreat",
+      "desc": "Kích hoạt chủ động: Khi sinh mệnh thấp hơn 20%, nó sẽ ngừng tấn công và không chặn kẻ địch, khiến kẻ địch ít bị tấn công hơn. Nó phục hồi 15%của HP mỗi giây.\nHiệu ứng bị động: Chặn+1khi mang Kỹ năng này;"
+     },
+     {
+      "descRaw": "Khi bật Kỹ năng, ATK<@ba.vup>+60%</>và một trong ba hiệu ứng sau sẽ ngẫu nhiên nhận được: Mỗi đòn tấn công khiến mục tiêu ASPD <@ba.vup>-35</>(tồn tại <@ba.vup>5</>vài giây và không cộng dồn); ASPD<@ba.vup>+28</>; nhận được né tránh vật lý <@ba.vup>+50%</>, Chặn<@ba.vup>+1</>Thời lượng của <@ba.rem>Kỹ năng là không giới hạn và Kỹ năng</>có thể tự động tắt;",
+      "name": "Wax and Wane",
+      "desc": "Khi bật Kỹ năng, ATK+60%và một trong ba hiệu ứng sau sẽ ngẫu nhiên nhận được: Mỗi đòn tấn công khiến mục tiêu ASPD -35(tồn tại 5vài giây và không cộng dồn); ASPD+28; nhận được né tránh vật lý +50%, Chặn+1Thời lượng của Kỹ năng là không giới hạn và Kỹ năngcó thể tự động tắt;"
+     }
+    ],
+    "traitBase": {
+     "descRaw": "Thời gian triển khai lại<@ba.kw>làm giảm</>và không trả lại <@ba.kw>Chi phí DP</>khi rút lui. <@ba.kw>tiêu tốn 3 điểm</>3 của Chi phí DP cứ sau 3 giây khi ở trên sân (tự động rút lui khi không đủ)",
+     "desc": "Thời gian triển khai lạilàm giảmvà không trả lại Chi phí DPkhi rút lui. tiêu tốn 3 điểm3 của Chi phí DP cứ sau 3 giây khi ở trên sân (tự động rút lui khi không đủ)"
+    },
+    "talentsBase": [
+     {
+      "descRaw": "Nếu không có đòn tấn công nào được kích hoạt trong vòng 4 giây, ATK của đòn tấn công tiếp theo sẽ tăng lên 155%<@ba.talpu>(+5%)</>và <$ba.stun>Choáng</>mục tiêu cho 4 giây",
+      "name": "Unexpected Strike",
+      "desc": "Nếu không có đòn tấn công nào được kích hoạt trong vòng 4 giây, ATK của đòn tấn công tiếp theo sẽ tăng lên 155%(+5%)và Choángmục tiêu cho 4 giây"
+     }
+    ],
+    "modules": [
+     {
+      "name": "'Shelter from the Rain'",
+      "traitOverride": {
+       "descRaw": "Thời gian triển khai lại<@ba.kw>làm giảm</>và không trả lại <@ba.kw>Chi phí DP khi rút lui.</>, tiêu tốn điểm <@ba.kw>2</>mỗi 3 giây khi có mặt (tự động rút lui khi không đủ)",
+       "desc": "Thời gian triển khai lạilàm giảmvà không trả lại Chi phí DP khi rút lui., tiêu tốn điểm 2mỗi 3 giây khi có mặt (tự động rút lui khi không đủ)"
+      },
+      "talentChanges": [
+       {
+        "descRaw": "Nếu không có đòn tấn công nào được thực hiện trong vòng 3 giây, ATK của đòn tấn công tiếp theo sẽ tăng lên 180% <@ba.talpu>(+5%)</>và <$ba.stun>Choáng</>mục tiêu trong 5 giây",
+        "name": "Unexpected Strike",
+        "desc": "Nếu không có đòn tấn công nào được thực hiện trong vòng 3 giây, ATK của đòn tấn công tiếp theo sẽ tăng lên 180% (+5%)và Choángmục tiêu trong 5 giây"
+       }
+      ]
+     }
+    ],
+    "sourceName": "Mr. Nothing",
+    "_h": "7bbobwxemxak188hguw58j7av5xemxaks1j3rs8hx4w5bobw188hguhi"
+   },
    "chess_char_2_21_a": {
     "subProfessionName": "Võ Giả",
     "trait": {
@@ -1535,7 +2212,115 @@
     "_h": "sn7grshilg9ohyygpy9qmyixkosy3v9ohyyg7ghiua9qy6ix7grshilgpy9qmy0a"
    }
   },
+  "tokens": {
+   "token_10032_jesca2_jckshd": {
+    "descRaw": "Dễ bị tấn công hơn",
+    "name": "Mobile Shield",
+    "desc": "Dễ bị tấn công hơn",
+    "variants": {
+     "chess_char_6_26_a": {
+      "trait": {
+       "descRaw": "Dễ bị tấn công hơn",
+       "desc": "Dễ bị tấn công hơn"
+      },
+      "talents": [
+       {
+        "descRaw": "Dễ bị tổn thương hơn",
+        "desc": "Dễ bị tổn thương hơn"
+       }
+      ]
+     },
+     "chess_char_6_26_b": {
+      "trait": {
+       "descRaw": "Dễ bị tấn công hơn",
+       "desc": "Dễ bị tấn công hơn"
+      },
+      "talents": [
+       {
+        "descRaw": "Dễ bị tổn thương hơn",
+        "desc": "Dễ bị tổn thương hơn"
+       }
+      ],
+      "byModule": {
+       "uniequip_003_jesca2": {
+        "trait": {
+         "descRaw": "Dễ bị tấn công hơn",
+         "desc": "Dễ bị tấn công hơn"
+        },
+        "talents": [
+         {
+          "descRaw": "Dễ bị tổn thương hơn",
+          "desc": "Dễ bị tổn thương hơn"
+         }
+        ]
+       },
+       "none": {
+        "trait": {
+         "descRaw": "Dễ bị tấn công hơn",
+         "desc": "Dễ bị tấn công hơn"
+        },
+        "talents": [
+         {
+          "descRaw": "Dễ bị tổn thương hơn",
+          "desc": "Dễ bị tổn thương hơn"
+         }
+        ]
+       }
+      }
+     }
+    },
+    "_h": "hqt9hqhqhqhphphqhqhphphqhqhphphqhqhphp"
+   }
+  },
   "garrisons": {
+   "garrison_x_bf_char_1034_jesca2_01": {
+    "descRaw": "Khi vào trận, mỗi 1800 HP đã mất, +5 Tầng cho Liên minh [Chợ Đen], [Kiên Thủ] đang hoạt động",
+    "desc": "Khi vào trận, mỗi 1800 HP đã mất, +5 Tầng cho Liên minh [Chợ Đen], [Kiên Thủ] đang hoạt động",
+    "eventTypeDesc": "Cộng dồn liên tục",
+    "_h": "jrjrmz"
+   },
+   "garrison_x_bf_char_1034_jesca2_02": {
+    "descRaw": "Khi vào trận, mỗi 1800 HP đã mất, Đặc vụ này nhận +10% ATK, +15% DEF",
+    "desc": "Khi vào trận, mỗi 1800 HP đã mất, Đặc vụ này nhận +10% ATK, +15% DEF",
+    "eventTypeDesc": "Năng lực tác chiến",
+    "_h": "k1k13p"
+   },
+   "garrison_x_bf_char_201_moeshd_01": {
+    "descRaw": "Khi vào trận, mỗi 1500 HP đã mất, Đặc vụ này nhận +6% DEF, +12 RES",
+    "desc": "Khi vào trận, mỗi 1500 HP đã mất, Đặc vụ này nhận +6% DEF, +12 RES",
+    "eventTypeDesc": "Năng lực tác chiến",
+    "_h": "dqdq3p"
+   },
+   "garrison_x_bf_char_201_moeshd_02": {
+    "descRaw": "Khi vào trận, mỗi 1500 HP đã mất, +1 Tầng cho Liên minh [Chợ Đen], [Kiên Thủ] đang hoạt động",
+    "desc": "Khi vào trận, mỗi 1500 HP đã mất, +1 Tầng cho Liên minh [Chợ Đen], [Kiên Thủ] đang hoạt động",
+    "eventTypeDesc": "Cộng dồn liên tục",
+    "_h": "skskmz"
+   },
+   "garrison_x_bf_char_235_jesica_01": {
+    "descRaw": "<When obtained> Nhận thêm 2 tiền vào Giai đoạn nghỉ ngơi tiếp theo",
+    "desc": "<When obtained> Nhận thêm 2 tiền vào Giai đoạn nghỉ ngơi tiếp theo",
+    "eventTypeDesc": "Khả năng bảo trì",
+    "_h": "efefx4"
+   },
+   "garrison_x_bf_char_235_jesica_02": {
+    "descRaw": "<When obtained> +2 Tầng cho Liên minh [Chợ Đen], [Nhà Đầu Tư] (các Liên minh đang hoạt động)",
+    "desc": "<When obtained> +2 Tầng cho Liên minh [Chợ Đen], [Nhà Đầu Tư] (các Liên minh đang hoạt động)",
+    "eventTypeDesc": "Cộng dồn một lần",
+    "_h": "8d8djf"
+   },
+   "garrison_x_bf_char_272_strong_01": {
+    "descRaw": "<When sold> Nhận ngay 1 tiền",
+    "desc": "<When sold> Nhận ngay 1 tiền",
+    "eventTypeDesc": "Khả năng bảo trì",
+    "_h": "y5y5x4"
+   },
+   "garrison_x_bf_char_272_strong_02": {
+    "descRaw": "Cứ mỗi 4 kẻ địch bị tiêu diệt, +1 Tầng cho Liên minh [Chợ Đen], [Yan] đang hoạt động",
+    "desc": "Cứ mỗi 4 kẻ địch bị tiêu diệt, +1 Tầng cho Liên minh [Chợ Đen], [Yan] đang hoạt động",
+    "eventTypeDesc": "Cộng dồn liên tục",
+    "_h": "h9h9mz"
+   },
    "garrison_x_bf_char_289_gyuki_01": {
     "descRaw": "<When obtained> +2 Tầng cho Liên minh [Higashi], [Bất Khuất] (không cần các Liên minh đang hoạt động)",
     "desc": "<When obtained> +2 Tầng cho Liên minh [Higashi], [Bất Khuất] (không cần các Liên minh đang hoạt động)",
@@ -1548,6 +2333,12 @@
     "desc": "+10% ATK, +15% HP",
     "eventTypeDesc": "Năng lực tác chiến",
     "_h": "t0t03p"
+   },
+   "garrison_x_bf_char_322_lmlee_01": {
+    "descRaw": "Khi vào trận, mỗi 1000 HP đã mất, +2 Tầng cho Liên minh [Chợ Đen], [Yan] đang hoạt động",
+    "desc": "Khi vào trận, mỗi 1000 HP đã mất, +2 Tầng cho Liên minh [Chợ Đen], [Yan] đang hoạt động",
+    "eventTypeDesc": "Cộng dồn liên tục",
+    "_h": "amammz"
    },
    "garrison_x_bf_char_343_tknogi_01": {
     "descRaw": "Khi kích hoạt kỹ năng lần đầu, +2 Tầng cho Liên minh [Higashi], [Trợ Lực] đang hoạt động",
@@ -1646,6 +2437,18 @@
     "eventTypeDesc": "Cộng dồn liên tục",
     "_h": "z4z4mz"
    },
+   "garrison_x_bf_char_455_nothin_01": {
+    "descRaw": "Khi kích hoạt kỹ năng, +2 Tầng cho Liên minh [Bí Thuật], [Chợ Đen], [Yan] đang hoạt động",
+    "desc": "Khi kích hoạt kỹ năng, +2 Tầng cho Liên minh [Bí Thuật], [Chợ Đen], [Yan] đang hoạt động",
+    "eventTypeDesc": "Cộng dồn liên tục",
+    "_h": "kckcmz"
+   },
+   "garrison_x_bf_char_455_nothin_02": {
+    "descRaw": "Cứ mỗi 10 Tầng Liên minh [Yan], Đặc vụ này nhận +5% ATK, +5 ASPD, +5% xuyên phòng thủ, +5% xuyên kháng thuật",
+    "desc": "Cứ mỗi 10 Tầng Liên minh [Yan], Đặc vụ này nhận +5% ATK, +5 ASPD, +5% xuyên phòng thủ, +5% xuyên kháng thuật",
+    "eventTypeDesc": "Năng lực tác chiến",
+    "_h": "0p0p3p"
+   },
    "garrison_x_bf_char_475_akafyu_01": {
     "descRaw": "Khi vào trận, mỗi 200 HP đã mất, Đặc vụ này nhận +5% ATK, +10 ASPD",
     "desc": "Khi vào trận, mỗi 200 HP đã mất, Đặc vụ này nhận +5% ATK, +10 ASPD",
@@ -1658,6 +2461,18 @@
     "eventTypeDesc": "Cộng dồn liên tục",
     "forgeText": "Khi vào trận, mỗi 500 HP đã mất, +5 Tầng cho Liên minh [Higashi], [Swift] đang hoạt động",
     "_h": "cfcfmzlz"
+   },
+   "garrison_x_bf_char_4100_caper_01": {
+    "descRaw": "Khi kích hoạt kỹ năng, Đặc vụ này nhận +4% ATK",
+    "desc": "Khi kích hoạt kỹ năng, Đặc vụ này nhận +4% ATK",
+    "eventTypeDesc": "Cộng dồn liên tục",
+    "_h": "a6a6mz"
+   },
+   "garrison_x_bf_char_4100_caper_02": {
+    "descRaw": "Cứ mỗi 3 kẻ địch bị tiêu diệt, +2 Tầng cho Liên minh [Chợ Đen], [Chuẩn Xác] đang hoạt động",
+    "desc": "Cứ mỗi 3 kẻ địch bị tiêu diệt, +2 Tầng cho Liên minh [Chợ Đen], [Chuẩn Xác] đang hoạt động",
+    "eventTypeDesc": "Cộng dồn liên tục",
+    "_h": "y1y1mz"
    },
    "garrison_x_bf_char_4016_kazema_01": {
     "descRaw": "Cứ mỗi 5 Tầng Liên minh [Higashi], Đặc vụ này nhận +8% ATK",

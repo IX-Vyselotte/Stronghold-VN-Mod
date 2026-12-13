@@ -290,6 +290,20 @@ export function allocateChessIds(tier, chess = {}, opts = {}) {
     identifier = Math.max(identifier, num(rec.identifier, 0));
     sortId = Math.max(sortId, num(rec.shopSortId, 0));
   }
+  // Same-tier edit of one's own pair: keep its ids (and identifier/shopSortId) instead of renumbering.
+  // The caller has already verified the pair belongs to this operator at this tier; the footprint
+  // removal frees the ids before the merge, so assertBuiltIdsFree still passes downstream.
+  const reuse = opts.reuse;
+  if (reuse?.baseId && reuse?.goldenId
+    && new RegExp(`^chess_char_${Number(tier)}_\\d+_a$`).test(reuse.baseId)
+    && new RegExp(`^chess_char_${Number(tier)}_\\d+_b$`).test(reuse.goldenId)) {
+    const id0 = num(reuse.identifier, 0) || identifier + 1;
+    return {
+      baseId: reuse.baseId, goldenId: reuse.goldenId,
+      identifier: id0, goldenIdentifier: num(reuse.goldenIdentifier, 0) || id0 + 1,
+      shopSortId: num(reuse.shopSortId, 0) || sortId + 1,
+    };
+  }
   let baseId, goldenId;
   do {
     nn += 1;
@@ -344,7 +358,7 @@ export function inferBonds(char, wiki, bonds = {}) {
 /** Build the two chess records using build-data's own helpers, with the required E1/S7 and E2/M3 statuses. */
 export async function buildOperatorRecords({
   query: _query, charId, tier, bonds = [], garrisons = [], defaultSkillIndex = null, moduleId = null,
-  wiki = null, charTableOverride = null, tablesOverride = null, garrisonRecords = {},
+  wiki = null, charTableOverride = null, tablesOverride = null, garrisonRecords = {}, reuseExistingPair = false,
 }) {
   const [tables, chessNow, bondsNow, garrisonsNow, assets07, customNow, customBondsNow] = await Promise.all([
     loadTables(), readJson(join(DATA_DIR, 'chess.json'), {}),
@@ -366,8 +380,20 @@ export async function buildOperatorRecords({
   const char = charTableOverride || charTable[charId];
   if (!char) throw new Error(`char ${charId} not found in character_table`);
   char.__charId = charId; // private hint for chooseSkillIndex
+  // An edit at the same tier reuses the operator's existing pair ids: renumbering would orphan every
+  // chessId-keyed reference (stored loadouts, overlays, lookups) even though nothing about the
+  // operator's identity changed. A tier change still allocates fresh ids (the tier is in the id).
+  const prevEntry = customNow?.entries?.[charId];
+  const prevBase = prevEntry?.baseId ? customNow.chess?.[prevEntry.baseId] : null;
+  const prevGolden = prevEntry?.goldenId ? customNow.chess?.[prevEntry.goldenId] : null;
+  const reuse = reuseExistingPair && prevEntry && Number(prevEntry.tier) === Number(tier)
+    && prevBase?.charId === charId && prevGolden?.charId === charId
+    ? {
+      baseId: prevEntry.baseId, goldenId: prevEntry.goldenId,
+      identifier: prevBase.identifier, goldenIdentifier: prevGolden.identifier, shopSortId: prevBase.shopSortId,
+    } : null;
   const ids = allocateChessIds(tier, chessNow, {
-    reservedIds: reservedCustomChessIds(customNow), highWater: customNow?.chessIdHighWater,
+    reservedIds: reservedCustomChessIds(customNow), highWater: customNow?.chessIdHighWater, reuse,
   });
   const e1 = char.phases?.[1] || char.phases?.[char.phases.length - 1] || {};
   const e2 = char.phases?.[2] || e1;
@@ -1718,7 +1744,7 @@ async function writeForgeFiles(files, next, old, backup, scopeCharId = null) {
 }
 
 /** Merge the freshly prepared pair back into an already-cleaned tree (used by an edit, never by a fresh apply). */
-function mergeNewOperator(next, built, assetInfo, translations, baseSnap = null) {
+function mergeNewOperator(next, built, assetInfo, translations, baseSnap = null, root = ROOT) {
   const custom = next.custom;
   custom.version = custom.version || 1;
   custom.operators = custom.operators || [];
@@ -1763,7 +1789,11 @@ function mergeNewOperator(next, built, assetInfo, translations, baseSnap = null)
   }
 
   // Stamp the Spine timings from the manifest the edited pair will actually ship with, as applyPrepared does.
-  next.assets = mergeJson(next.assets, assetInfo.patch);
+  // Recompute the manifest hash/stats exactly like apply: a plain merge would leave the edited
+  // operator's art under the previous operator's manifest hash.
+  next.assets = mergeAssetManifest(next.assets, assetInfo.patch, {
+    newFiles: assetInfo.newFiles, assetsRoot: join(root, 'public', 'assets'), charId: built.charId,
+  });
   operatorAttackAnims(next.assets, built.records, null, built.tokens);
   operatorBeginAnims(next.assets, built.records, null);
   next.customI18n = mergeCustomI18n(next.customI18n, {
@@ -1826,7 +1856,7 @@ export async function updateOperator(selector, prepared, { log = () => {}, root 
   removeOperatorFootprint(next, { charId, entry, removedChess, removedTokens, removedGarrisons, shipped });
   assertBuiltIdsFree(built, next.chess || {});
   assertBuiltIdsFree(built, next.custom?.chess || {});
-  mergeNewOperator(next, built, assetInfo, translations, baseSnap);
+  mergeNewOperator(next, built, assetInfo, translations, baseSnap, root);
   const overlayErrors = overlayErrorsFor(next.custom, charId);
   if (overlayErrors.length) throw Object.assign(new Error(`custom-operators overlay inconsistent, nothing written: ${overlayErrors.join('; ')}`), { status: 422 });
   const deletedFiles = await deleteUnreferencedAssets(removedRefs, next.assets, join(root, 'public', 'assets'), log);
@@ -2252,6 +2282,7 @@ export async function prepareOperator(options = {}, { log = () => {} } = {}) {
     query: options.query, charId: wiki.charId, tier, bonds, garrisons,
     defaultSkillIndex: options.defaultSkillIndex ?? null, moduleId: options.moduleId ?? null,
     wiki, charTableOverride: tables.charTable[wiki.charId], garrisonRecords: authored.records,
+    reuseExistingPair: !!options.reuseExistingPair,
   });
   built.authoredGarrisonOptions = authored.options;
   built.garrisonSpec = { ...spec, ids: garrisons, authoredIds: authored.garrisonIds, dsl: authored.options.dsl };
