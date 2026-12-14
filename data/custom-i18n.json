@@ -797,7 +797,7 @@
   "在场时每秒使Fever+3；Ave Mujica成员的攻击力+9%（+1%）": "When deployed, Fever +3 per second; Ave Mujica members gain +9% (+1%) ATK",
   "如焰般热烈": "As Fierce As Flame",
   "如麦般生长": "As Strong As Wheat",
-  "年轻的麦子": "A Young Wheat",
+  "年轻的麦子": "Cây Lúa Non",
   "撼地者": "Kẻ Rung Chuyển Đất",
   "攻击使目标周围的其他敌人受到相当于攻击力50%的群体物理伤害": "Đòn tấn công gây sát thương Vật lý diện rộng bằng 50% ATK cho các kẻ địch xung quanh mục tiêu.",
   "攻击使目标周围的其他敌人受到相当于攻击力<@ba.kw>50%</>的<@ba.kw>群体</>物理伤害": "Đòn tấn công gây sát thương Vật lý <@ba.kw>diện rộng</> bằng <@ba.kw>50%</> ATK cho các kẻ địch xung quanh mục tiêu.",
@@ -963,7 +963,7 @@
   "在战场停留30秒后，仅一次使场上与待部署区的所有重装和辅助干员攻击力+7%（+2%）": "Sau khi ở lại chiến trường trong 30 giây, tất cả các trang bị nạp lại và phụ trợ trên sân và trong khu vực chờ sẽ chỉ được +7% (+2%) một lần.",
   "慢手有筹": "Slowpoke's Gambit",
   "松桐": "Matsukiri",
-  "神明的惦念": "God’s Thought",
+  "神明的惦念": "Tâm Tư Của Đấng Trên Cao",
   "立即获得10点部署费用，并使当前待部署区最右边的1名干员部署费用-4": "Nhận ngay 10 điểm Chi phí DP và cử người ngoài cùng bên phải khu vực hiện tại triển khai Đặc vụChi phí DP-4",
   "立即获得<@ba.vup>10</>点部署费用，并使当前待部署区最右边的<@ba.vup>1</>名干员部署费用<@ba.vup>-4</>": "Ngay lập tức lấy điểm <@ba.vup>10</>Chi phí DP và đặt tên <@ba.vup>1</>Đặc vụChi phí DP<@ba.vup>-4</>ở phía ngoài cùng bên phải của khu vực hiện tại sẽ được triển khai",
   "策士": "chiến lược gia",
@@ -995,7 +995,7 @@
   "攻击力<@ba.vup>+60%</>，每次攻击治疗周围一名友方单位相当于造成伤害<@ba.vup>50%</>的生命值\n<@ba.rem>持续时间无限</>": "ATK<@ba.vup>+60%</>. Mỗi đòn tấn công sẽ hồi máu cho một đơn vị đồng minh gần đó tương đương với HP và gây sát thương <@ba.vup>50%</>.\nThời lượng của <@ba.rem>là không giới hạn</>",
   "攻击力<@ba.vup>+70%</>，攻击目标失去特殊能力<@ba.vup>2</>秒\n<@ba.rem>持续时间无限</>": "ATK<@ba.vup>+70%</>, mục tiêu mất khả năng đặc biệt trong <@ba.vup>2</>giây\n<@ba.rem>Thời lượng không giới hạn</>",
   "断螯": "Shell Splitter",
-  "精钢刀具套组": "Steel Tool Set",
+  "精钢刀具套组": "Dụng Cụ Bằng Sắt",
   "行商": "Hongshang",
   "解剖高手": "Anatomy Master",
   "“头面人物”": "'The Big Shot'",
@@ -1049,11 +1049,11 @@
   "立即获得<@ba.vup>10</>点部署费用，持续时间内逐渐获得<@ba.vup>15</>点部署费用，自身的援军防御力<@ba.vup>+60%</>，阻挡数<@ba.vup>+1</>，自身攻击力<@ba.vup>+80%</>，同时攻击<@ba.vup>2</>个目标且能攻击到自身援军阻挡的敌人；在战术点效果范围内部署干员时，立即返还部署费用的<@ba.vup>40%</>": "Nhận ngay <@ba.vup>10</>điểm Chi phí DP, tăng dần <@ba.vup>15</>điểm Chi phí DP trong thời gian hiệu lực, sở hữu quân tiếp viện DEF<@ba.vup>+60%</>, Chặn<@ba.vup>+1</>, sở hữu ATK<@ba.vup>+80%</>, tấn công các mục tiêu <@ba.vup>2</>cùng lúc và có thể tấn công kẻ thù bị chặn bởi quân tiếp viện của chính nó; khi Đặc vụ được triển khai trong phạm vi hiệu ứng của điểm chiến thuật, nó sẽ quay trở lại ngay lập tức Trả về <@ba.vup>40%</>",
   "立即获得<@ba.vup>7</>点部署费用，持续时间内逐渐获得<@ba.vup>15</>点部署费用，自身的援军防御力<@ba.vup>+45%</>，阻挡数<@ba.vup>+1</>，自身攻击力<@ba.vup>+55%</>，同时攻击<@ba.vup>2</>个目标且能攻击到自身援军阻挡的敌人；在战术点效果范围内部署干员时，立即返还部署费用的<@ba.vup>40%</>": "của Chi phí DP Nhận điểm <@ba.vup>7</>ngay lập tức, nhận điểm <@ba.vup>15</>dần dần trong thời gian và nhận được sự hỗ trợ của riêng bạn Quân đội DEF<@ba.vup>+45%</>, Chặn<@ba.vup>+1</>, tự mình ATK<@ba.vup>+55%</>, tấn công <@ba.vup>2</>cùng lúc z mục tiêu và có thể tấn công kẻ thù bị chặn bởi quân tiếp viện của chính nó; khi triển khai Đặc vụ trong phạm vi tác dụng của điểm chiến thuật, <@ba.vup>40%</>của Chi phí DP sẽ được trả lại ngay lập tức",
   "精准投放": "Precision Deployment",
-  "给自己的小奖杯": "Little Trophy for Herself",
+  "给自己的小奖杯": "Chiếc Cúp Nhỏ Cho Cô",
   "递归策略": "Recursive Tactics",
   "<战斗中>每击倒3名单位时，使已激活的【Trader】【炎】层数+1": "Cứ mỗi 3 kẻ địch bị tiêu diệt, +1 Tầng cho Liên minh [Trader] và [Yan] đang hoạt động",
   "持续叠加": "Xếp chồng liên tục",
-  "作战靴": "Combat Boots",
+  "作战靴": "Giày Tác Chiến",
   "可颂": "Croissant",
   "奇迹力场": "Miracle Field",
   "将周围敌人<@ba.vup>大力地</>弹开并<$ba.stun>晕眩</><@ba.vup>4</>秒，造成相当于攻击力<@ba.vup>480%</>的物理伤害": "<@ba.vup></>đẩy mạnh kẻ thù xung quanh ra xa và <$ba.stun>Choáng</><@ba.vup>4</>giây, gây sát thương tương đương với ATK<@ba.vup>480%</>của sát thương vật lý",
@@ -1091,10 +1091,10 @@
   "攻击速度+16，攻击力+6%": "ASPD+16, ATK+6%",
   "攻击速度+6": "ASPD+6",
   "杰西卡": "Jessica",
-  "杰西卡的订单": "Jessica's Order",
+  "杰西卡的订单": "Lệnh Của Jessica",
   "范围内存在地面敌人时攻击速度+8": "Khi có kẻ địch mặt đất trong phạm vi ASPD+8",
   "范围内存在地面敌人时攻击速度<@ba.kw>+8</>": "Khi có kẻ thù mặt đất trong phạm vi ASPD<@ba.kw>+8</>",
-  "“檐下听雨”": "'Shelter from the Rain'",
+  "“檐下听雨”": "Mái Che Mưa",
   "主动开启：当生命低于20%时自身停止攻击且不阻挡敌人，更不容易受到敌人的攻击，每秒回复12%的生命值\n被动效果：携带此技能时阻挡数+1；": "Kích hoạt chủ động: Khi máu thấp hơn 20%, nó sẽ ngừng tấn công và không chặn kẻ địch, khiến kẻ địch ít bị tổn thương hơn trước các đòn tấn công của kẻ thù. Nó phục hồi 12% HP mỗi giây.\nHiệu ứng bị động: Chặn+1 khi mang Kỹ năng này;",
   "主动开启：当生命低于20%时自身停止攻击且不阻挡敌人，更不容易受到敌人的攻击，每秒回复15%的生命值\n被动效果：携带此技能时阻挡数+1；": "Kích hoạt chủ động: khi máu thấp hơn 20% sẽ ngừng tấn công và không chặn đòn của kẻ địch khiến kẻ địch ít bị tấn công hơn. Nó phục hồi 15% HP mỗi giây.\nHiệu ứng bị động: Chặn+1 khi mang Kỹ năng này;",
   "主动开启：当生命低于<@ba.vup>20%</>时自身停止攻击且不阻挡敌人，更不容易受到敌人的攻击，每秒回复<@ba.vup>12%</>的生命值\n被动效果：<@ba.rem>携带此技能时阻挡数+1</>；": "Kích hoạt chủ động: khi mạng sống thấp hơn <@ba.vup>20%</>, nó sẽ ngừng tấn công và không chặn kẻ địch, khiến kẻ địch ít bị tổn thương hơn trước các đòn tấn công của kẻ thù. Nó phục hồi <@ba.vup>12%</>của HP mỗi giây.\nHiệu ứng bị động: <@ba.rem>Chặn+1</>khi mang Kỹ năng này;",
@@ -1154,8 +1154,8 @@
   "下次攻击变为在攻击范围内的一个可放置地块埋下地雷（持续120秒）；地雷在敌人经过时会爆炸，爆炸后对周围所有敌人造成相当于攻击力280%的物理伤害并令其晕眩2.2秒": "Cuộc tấn công tiếp theo sẽ là chôn một quả mìn trên một khu vực có thể định vị được trong phạm vi tấn công (kéo dài trong 120 giây); quả mìn sẽ phát nổ khi kẻ địch đi ngang qua và sau khi nổ sẽ gây sát thương cho những kẻ địch xung quanh. Bao vây tất cả kẻ thù, gây ra sát thương vật lý tương đương 80% ATK2 và khiến chúng trở thành Choáng trong 2,2 giây",
   "下次攻击变为在攻击范围内的一个可放置地块埋下地雷（持续120秒）；地雷在敌人经过时会爆炸，爆炸后对周围所有敌人造成相当于攻击力<@ba.vup>250%</>的物理伤害并令其<$ba.stun>晕眩</><@ba.vup>1.8</>秒": "Đòn tấn công tiếp theo sẽ là đặt mìn vào một vị trí có thể đặt được trong phạm vi tấn công (kéo dài 1 20 giây); quả mìn sẽ nổ khi kẻ địch đi ngang qua. Sau vụ nổ sẽ gây ra sát thương vật lý tương đương với ATK<@ba.vup>250%</>và khiến chúng thành <$ba.stun>Zz. P8Zz</><@ba.vup>1.8</>giây",
   "下次攻击变为在攻击范围内的一个可放置地块埋下地雷（持续120秒）；地雷在敌人经过时会爆炸，爆炸后对周围所有敌人造成相当于攻击力<@ba.vup>280%</>的物理伤害并令其<$ba.stun>晕眩</><@ba.vup>2.2</>秒": "Đòn tấn công tiếp theo chuyển sang đặt mìn trên một ô có thể đặt được trong phạm vi tấn công (kéo dài 120 giây); quả mìn sẽ nổ khi kẻ địch đi ngang qua. Sau vụ nổ, nó sẽ tạo ra ATK<@ba.vup>280%</>và biến chúng thành <$ba.stun>Choáng</><@ba.vup>2.2</>giây",
-  "佣兵的行囊": "Mercenary's Bag",
-  "刺棱钝刃": "Lost Dull Knife",
+  "佣兵的行囊": "Túi Của Thương Nhân",
+  "刺棱钝刃": "Con Dao Mòn Thất Lạc",
   "在战场停留10秒后获得40%的物理和法术闪避，且不容易成为敌人的攻击目标": "Nhận 40% né tránh vật lý và phép thuật sau khi ở trên chiến trường trong 10 giây và trở thành ít có khả năng trở thành mục tiêu tấn công của kẻ thù",
   "在战场停留10秒后获得60%的物理和法术闪避，且不容易成为敌人的攻击目标": "Nhận 60% né tránh vật lý và phép thuật sau khi ở lại chiến trường trong 10 giây và ít có khả năng trở thành mục tiêu tấn công của kẻ thù",
   "在战场停留8秒后获得60%的物理和法术闪避，且不容易成为敌人的攻击目标。未受到伤害时16秒内攻击力逐渐提升至最高+20％，受到伤害时重置攻击力": "Nhận 60% né tránh vật lý và phép thuật sau khi ở lại chiến trường trong 8 giây và ít có khả năng trở thành mục tiêu tấn công của kẻ thù hơn. ATK tăng dần lên tối đa +20% trong vòng 16 giây khi không nhận sát thương và đặt lại ATK khi nhận sát thương",
@@ -1208,13 +1208,13 @@
   "攻击敌人时攻击力提升至110%，若目标处于晕眩、束缚则改为提升至140%": "Khi tấn công kẻ thù, ATK sẽ được tăng lên 110%. Nếu mục tiêu ở trong Choáng và khả năng kiềm chế sẽ được tăng lên 140%",
   "攻击敌人时攻击力提升至130%，若目标处于<$ba.stun>晕眩</>、<$ba.root>束缚</>则改为提升至160%，且对阻挡的敌人首次造成伤害时对其造成2.5秒<$ba.stun>晕眩</>效果": "Khi tấn công kẻ địch, ATK sẽ được tăng lên 130%. Nếu mục tiêu là <$ba.stun>Choáng</>, <$ba.root></>sẽ được tăng lên 160% và sát thương đầu tiên lên kẻ địch bị chặn sẽ gây hiệu ứng <$ba.stun>Choáng</>trong 2,5 giây.",
   "攻击敌人时攻击力提升至130%，若目标处于晕眩、束缚则改为提升至160%，且对阻挡的敌人首次造成伤害时对其造成2.5秒晕眩效果": "Khi tấn công kẻ địch, ATK được tăng lên 130%. Nếu mục tiêu là Choáng hoặc bị hạn chế, nó sẽ tăng lên 160%. Lần đầu gây sát thương lên kẻ địch bị chặn sẽ gây hiệu ứng Choáng trong 2,5 giây.",
-  "新的生活": "A New Life",
+  "新的生活": "Cuộc Đời Mới",
   "死境硝烟": "Fog of War Upon Death's Door",
   "每秒流失100点生命，并使自身攻击过和攻击过自身的敌人每秒受到200点真实伤害；攻击距离+1，生命上限+45%，攻击力+90%，每次攻击回复自身5%的生命且有25%概率使目标晕眩4秒": "Mất 100 điểm sinh lực mỗi giây và gây ra 200 điểm sát thương thật mỗi giây cho kẻ thù đã tấn công chính họ và tấn công chính họ; khoảng cách tấn công +1, giới hạn sinh mệnh trên +45%, ATK +90%, mỗi lần Đòn tấn công hồi phục 5% sinh mệnh của bản thân và có 25% khả năng Choáng trở thành mục tiêu trong 4 giây",
   "每秒流失100点生命，并使自身攻击过和攻击过自身的敌人每秒受到200点真实伤害；攻击距离+1，生命上限+60%，攻击力+120%，每次攻击回复自身5%的生命且有25%概率使目标晕眩5秒": "Mất 100 điểm sinh mệnh mỗi giây và khiến kẻ thù đã tấn công chính họ và những kẻ đã tấn công chính họ nhận được 200 điểm sát thương thật mỗi giây; khoảng cách tấn công +1, máu tối đa + 60%, ATK+120%, mỗi đòn tấn công hồi 5% sinh mệnh và có 25% khả năng khiến mục tiêu bị Choáng trong 5 giây",
   "每秒流失<@ba.vdown>100</>点生命，并使自身攻击过和攻击过自身的敌人每秒受到<@ba.vup>200</>点真实伤害；攻击距离<@ba.vup>+1</>，生命上限<@ba.vup>+45%</>，攻击力<@ba.vup>+90%</>，每次攻击回复自身<@ba.vup>5%</>的生命且有<@ba.vup>25%</>概率使目标<$ba.stun>晕眩</><@ba.vup>4</>秒": "Mất điểm sinh mệnh <@ba.vdown>100</>mỗi giây và khiến điểm <@ba.vup>200</>của điểm sát thương thật cho kẻ thù đã tấn công bạn và tấn công bạn mỗi giây; khoảng cách tấn công <@ba.vup>+1</>, giới hạn máu tối đa <@ba.vup>+45%</>, ATK<@ba.vup>+90%</>, mỗi đòn tấn công sẽ hồi lại mạng sống của <@ba.vup>5%</>và có xác suất <@ba.vup>25%</>tấn công mục tiêu <$ba.stun>Choáng</><@ba.vup>4</>giây",
   "每秒流失<@ba.vdown>100</>点生命，并使自身攻击过和攻击过自身的敌人每秒受到<@ba.vup>200</>点真实伤害；攻击距离<@ba.vup>+1</>，生命上限<@ba.vup>+60%</>，攻击力<@ba.vup>+120%</>，每次攻击回复自身<@ba.vup>5%</>的生命且有<@ba.vup>25%</>概率使目标<$ba.stun>晕眩</><@ba.vup>5</>秒": "Mất điểm sinh mệnh <@ba.vdown>100</>mỗi giây và khiến kẻ thù đã tấn công chính họ và những kẻ đã tấn công chính họ phải chịu <@ba.vup>200</>điểm sát thương thật mỗi giây; khoảng cách tấn công <@ba.vup>+1</>, giới hạn tuổi thọ tối đa <@ba.vup>+60%</>, ATK<@ba.vup>+120%</>, mỗi đòn tấn công sẽ khôi phục <@ba.vup>5%</>của chính nó và xác suất <@ba.vup>25%</>thành <$ba.stun>Choáng</><@ba.vup>5</>giây",
-  "笔迹": "The Handwriting",
+  "笔迹": "Chữ Viết Tay",
   "被动效果：攻击力+28%\n主动触发可以在下列状态和初始状态间切换：\n攻击间隔略微增大，阻挡数+1，攻击使目标晕眩1秒": "Hiệu ứng thụ động: ATK+28%\nKích hoạt hoạt động có thể chuyển đổi giữa các trạng thái sau và trạng thái ban đầu:\nKhoảng thời gian tấn công tăng lên một chút, Chặn+1 và đòn tấn công khiến mục tiêu Choáng trong 1 giây",
   "被动效果：攻击力+40%\n主动触发可以在下列状态和初始状态间切换：\n攻击间隔略微增大，阻挡数+1，攻击使目标晕眩1秒": "Hiệu ứng bị động: ATK+40%\nKích hoạt hoạt động có thể chuyển đổi giữa các trạng thái sau và trạng thái ban đầu:\nKhoảng thời gian tấn công tăng lên một chút, Chặn+1 và đòn tấn công khiến mục tiêu Choáng trong 1 giây",
   "被动效果：攻击力<@ba.vup>+28%</>\n<@ba.rem>主动触发可以在下列状态和初始状态间切换：</>\n攻击间隔<@ba.vdown>略微增大</>，阻挡数<@ba.vup>+1</>，攻击使目标<$ba.stun>晕眩</><@ba.vup>1</>秒": "Hiệu ứng bị động: ATK<@ba.vup>+28%</>Trình kích hoạt hoạt động <@ba.rem>có thể chuyển đổi giữa các trạng thái sau và trạng thái ban đầu:</>Khoảng thời gian tấn công <@ba.vdown>tăng nhẹ</>, Chặn<@ba.vup>+1</>và đòn tấn công khiến mục tiêu <$ba.stun>Choáng</><@ba.vup>1</>giây",
@@ -1253,7 +1253,7 @@
   "<战斗中>【Reunion】战斗内新增10层，本干员攻击力+10%": "Khi vào trận, mỗi 10 tầng Liên minh [Reunion] được cộng thêm trong trận, ATK +10%",
   "<战斗中>【Reunion】本回合新增3层，本干员攻击力+5%": "Sau mỗi vòng, mỗi 3 tầng Liên minh [Reunion] được cộng thêm trong vòng này, ATK +5%",
   "<战斗中>开启技能时，使已激活的【Ursus】【迅捷】层数+2": "<In battle> Khi kích hoạt kỹ năng, +2 Tầng cho Liên minh [Ursus] và [Swift] đang hoạt động",
-  "咬紧牙关": "Strong Jaw",
+  "咬紧牙关": "Hàm Răng Khoẻ",
   "急速拳": "Soaring Fists",
   "攻击相同目标时每次攻击可提高自身攻击力4%<@ba.talpu>（+1%）</>，最多可叠加5层。更换目标会失去之前叠加的效果": "Khi tấn công cùng một mục tiêu, mỗi đòn tấn công có thể tăng ATK4%<@ba.talpu>(+1%)</>của chính bạn, có thể cộng dồn tối đa 5 lần. Thay đổi mục tiêu sẽ mất hiệu ứng chồng trước đó",
   "攻击相同目标时每次攻击可提高自身攻击力4%（+1%），最多可叠加5层。更换目标会失去之前叠加的效果": "Khi tấn công cùng một mục tiêu, mỗi đòn tấn công có thể tăng ATK4% (+1%) của bản thân và có thể chồng lên tới 5 lần. Thay đổi mục tiêu sẽ mất hiệu ứng chồng trước đó",
@@ -1297,11 +1297,11 @@
   "攻击范围扩大，同时攻击<@ba.vup>2</>个目标，每次攻击额外附带相当于攻击力<@ba.vup>150%</>的物理伤害和攻击力<@ba.vup>65%</>的<$ba.dt.erosion2>侵蚀损伤</>，范围内敌人<$ba.dt.erosion2>侵蚀损伤</>冷却恢复速度<@ba.vup>+25%</>": "Phạm vi tấn công được mở rộng và các đòn tấn công được thực hiện cùng lúc Đánh các mục tiêu <@ba.vup>2</>và mỗi đòn tấn công sẽ gây thêm một sát thương vật lý tương đương với ATK<@ba.vup>150%</>và ATK<@ba.vup>65%</><$ba.dt.erosion2>của z sát thương xói mòn</>, kẻ địch trong phạm vi <$ba.dt.erosion2>xói mòn sát thương</>tốc độ phục hồi làm mát <@ba.vup>+25%</>",
   "攻击造成<@ba.kw>法术伤害</>，可以造成<@ba.kw>元素损伤</>": "tấn công gây ra <@ba.kw>sát thương phép z</>, có thể gây sát thương nguyên tố <@ba.kw></>",
   "攻击造成法术伤害，可以造成元素损伤": "Tấn công gây ra sát thương phép, có thể gây sát thương nguyên tố",
-  "昨日、今日、明日": "Yesterday, Today and Tomorrow",
+  "昨日、今日、明日": "Hôm Qua, Hôm Nay và Hôm Mai",
   "背弃沉默": "Silent No Longer",
   "谐波破坏": "Disharmonization",
   "静域回声": "Echoes Through Quietude",
-  "“漂洗”": "'The Rinsing'",
+  "“漂洗”": "Rửa Sạch",
   "劣质溶剂耐受": "Shoddy Solvent Tolerance",
   "本源铁卫": "Bộ bảo vệ sắt nguyên bản",
   "涤净": "Decontamination",
@@ -1349,7 +1349,7 @@
   "攻击力<@ba.vup>+50%</>，攻击距离延长，天赋效果提升至<@ba.vup>1.7</>倍，每次攻击使目标更容易受到友方攻击且使其受到<$ba.sluggish>停顿</>效果，持续<@ba.vup>2</>秒": "ATK<@ba.vup>+80%</>, khoảng cách tấn công được kéo dài, hiệu ứng Thiên phú tăng lên <@ba.vup>2</>lần, mỗi đòn tấn công khiến mục tiêu dễ bị tấn công đồng minh hơn và khiến mục tiêu phải chịu hiệu ứng <$ba.sluggish>tạm dừng</>, kéo dài <@ba.vup>2</>giây",
   "攻击力<@ba.vup>+80%</>，攻击距离延长，天赋效果提升至<@ba.vup>2</>倍，每次攻击使目标更容易受到友方攻击且使其受到<$ba.sluggish>停顿</>效果，持续<@ba.vup>2</>秒": "ATK<@ba.vup>+80%</>, khoảng cách tấn công được kéo dài, hiệu ứng Thiên phú tăng lên <@ba.vup>2</>lần, mỗi đòn tấn công khiến mục tiêu dễ bị tấn công đồng minh hơn và khiến mục tiêu phải chịu hiệu ứng <$ba.sluggish>tạm dừng</>, kéo dài <@ba.vup>2</>trong vài giây",
   "教官": "từ hôm qua",
-  "来自昨天": "from yesterday",
+  "来自昨天": "từ hôm qua",
   "<休整期结束时>使已激活的【Ursus】【坚守】层数+1": "<When Rest Phase ends> +1 Tầng cho Liên minh [Ursus] và [Durable] đang hoạt động",
   "<战斗中>【Ursus】【突袭】每叠加10层，本干员攻击速度+3": "Cứ mỗi 10 tầng Liên minh [Ursus] và [Raid], Đặc vụ này nhận +3 ASPD",
   "下次攻击造成相当于攻击力210%的物理伤害，并获得3点部署费用": "Đòn tấn công tiếp theo sẽ gây ra sát thương vật lý tương đương 10% ATK2 và tăng 3 điểm Chi phí DP",
@@ -1374,7 +1374,7 @@
   "攻击速度<@ba.vup>+40</>，每次攻击获得<@ba.vup>1</>点部署费用，并使目标<$ba.sluggish>停顿</><@ba.vup>1</>秒": "ASPD<@ba.vup>+40</>, mỗi đòn tấn công tăng <@ba.vup>1</>trỏ vào Chi phí DP và khiến <$ba.sluggish>mục tiêu tạm dừng trong</><@ba.vup>1</>giây",
   "数据分析": "Data Analysis",
   "疾笔撰录": "Swift Stenography",
-  "缺角的权限": "An Invalid Access Card",
+  "缺角的权限": "Thẻ Truy Cập Hết Hạn",
   "<休整期结束时>使已激活的【Ursus】【灵巧】层数+10": "<When Rest Phase ends> +10 Tầng cho Liên minh [Ursus] và [Agile] đang hoạt động",
   "一无所有之人": "The man with nothing",
   "冻河": "The frozen river",
@@ -1405,7 +1405,7 @@
   "雪的印痕": "The Mark of Snow",
   "<获得时>【Ursus】层数+10（无需激活盟约）": "<When obtained> +10 tầng cho Liên minh [Ursus] (không cần Liên minh đang hoạt động)",
   "“捉迷藏！”": "'Peekaboo!'",
-  "“睡前故事”": "'Nighttime Stories'",
+  "“睡前故事”": "Chuyện Kể Lúc Đêm",
   "久病良医": "Illness, the Best Teacher",
   "乌啾": "Ukusik",
   "受到自身的跳跃治疗时，治疗量提升至115%<@ba.talpu>（+5%）</>，并额外进行一次不衰减的治疗跳跃": "Khi được chữa lành bằng cú nhảy của chính mình, lượng hồi máu tăng lên 115%<@ba.talpu>(+5%)</>và thực hiện thêm một bước nhảy hồi máu không suy giảm",
@@ -1453,7 +1453,7 @@
   "攻击范围扩大，攻击同时使用钢琴和风琴音色演奏，各自演奏2个造成相当于攻击力180%物理和法术伤害的音符，且分别追踪法术抗性和防御力最高的敌人。\nFever期间Ave Mujica成员受到致命伤害时不撤退，Fever结束后退场": "Phạm vi tấn công được mở rộng và đòn tấn công sử dụng cả âm thanh piano và organ, mỗi nốt chơi 2 nốt gây ra tương đương ATK180% vật lý và sát thương phép, đồng thời truy tìm kẻ thù với RES và DEF cao nhất tương ứng.\nTrong thời gian Fever, các thành viên Ave Mujica sẽ không rút lui khi nhận sát thương chí mạng. Họ sẽ thoát ra sau khi cơn sốt kết thúc",
   "攻击范围扩大，攻击同时使用钢琴和风琴音色演奏，各自演奏2个造成相当于攻击力220%物理和法术伤害的音符，且分别追踪法术抗性和防御力最高的敌人。\nFever期间Ave Mujica成员受到致命伤害时不撤退，Fever结束后退场": "Phạm vi tấn công được mở rộng. Cuộc tấn công sử dụng âm thanh piano và organ cùng một lúc. Mỗi người chơi 2 nốt gây ATK220% vật lý và sát thương phép, đồng thời lần lượt theo dõi kẻ địch có RES và DEF cao nhất.\nTrong suốt Fever, các thành viên Ave Mujica đã không rút lui khi bị trọng thương và rời đi sau khi Cơn sốt kết thúc",
   "新月的苏醒": "New Moon Awakening",
-  "无言的约定": "A Silent Pact",
+  "无言的约定": "Kế Ước Không Lời",
   "残月的余响": "Crescent Moon Echoes",
   "毋畏遗忘": "Do Not Fear Forgetting",
   "满月的舞会": "Full Moon Masquerade",
@@ -1473,7 +1473,7 @@
   "攻击范围扩大，攻击间隔略微缩短，每次攻击变为攻击力<@ba.vup>120%</>法术伤害的三连发，随机攻击范围内的目标，每次攻击到敌人时自身受到<@ba.vdown>20</>点法术伤害": "Phạm vi tấn công sẽ được mở rộng và khoảng thời gian tấn công sẽ được rút ngắn lại một chút. Mỗi đòn tấn công sẽ trở thành ATK<@ba.vup>90%</>zsát thương phép, ba đợt tấn công sẽ tấn công ngẫu nhiên các mục tiêu trong phạm vi. Mỗi lần tấn công kẻ thù, nó sẽ nhận được điểm <@ba.vdown>20</>. sát thương phép",
   "攻击范围扩大，攻击间隔略微缩短，每次攻击变为攻击力<@ba.vup>90%</>法术伤害的三连发，随机攻击范围内的目标，每次攻击到敌人时自身受到<@ba.vdown>20</>点法术伤害": "Phạm vi tấn công được mở rộng và khoảng thời gian tấn công được rút ngắn lại một chút. Mỗi đòn tấn công sẽ trở thành một loạt ba phát ATK<@ba.vup>90%</>sát thương phép. Nó tấn công ngẫu nhiên các mục tiêu trong phạm vi. Mỗi lần tấn công kẻ thù, <@ba.vdown>20</>sẽ nhận được điểm sát thương phép.",
   "毋畏死亡": "Do Not Fear Death",
-  "睦的新朋友": "New Friends",
+  "睦的新朋友": "Bạn Mới",
   "破坏与滋养": "Destruction and Renewal",
   "自身受到一次伤害或损伤时使<$ba.fever>Fever</>+2，在场时<$ba.mujica>Ave Mujica</>成员生命上限+5%": "Khi bản thân bị tổn hại hoặc bị tổn hại một lần, <$ba.fever>Fever</>+2 sẽ được thêm vào. Khi có mặt, giới hạn sinh mệnh trên của các thành viên <$ba.mujica>Ave Mujica</>sẽ là +5%.",
   "自身受到一次伤害或损伤时使<$ba.fever>Fever</>+3，在场时<$ba.mujica>Ave Mujica</>成员生命上限+10%": "Khi bản thân bị tổn hại hoặc bị tổn hại một lần, <$ba.fever>Fever</>+3 sẽ được thêm vào. Khi hiện diện, máu tối đa của các thành viên <$ba.mujica>Ave Mujica</>+10%",
@@ -1519,14 +1519,14 @@
   "造成<$ba.sluggish>停顿</>、<$ba.fear>恐惧</>时使<$ba.fever>Fever</>+2；\n在场时，<$ba.mujica>Ave Mujica</>成员对处于<$ba.sluggish>停顿</>、<$ba.fear>恐惧</>的敌人造成的伤害增加8%<@ba.talpu>（+5%）</>": "Khiến <$ba.sluggish>tạm dừng</>và <$ba.fear>sợ</>, gây ra <$ba.fever>Fever</>+2;\nKhi hiện diện, sát thương do các thành viên của <$ba.mujica>Ave Mujica</>gây ra cho kẻ thù trong <$ba.sluggish>static</>, <$ba.fear>fear</>tăng thêm 8%<@ba.talpu>(+5%)</>",
   "造成停顿、恐惧时使Fever+2；\n在场时，Ave Mujica成员对处于停顿、恐惧的敌人造成的伤害增加15%（+5%）": "Fever+2 khi gây tạm dừng hoặc sợ hãi;\nKhi có mặt, sát thương mà các thành viên Ave Mujica gây ra cho kẻ địch đang tạm dừng hoặc sợ hãi tăng thêm 15% (+5%)",
   "造成停顿、恐惧时使Fever+2；\n在场时，Ave Mujica成员对处于停顿、恐惧的敌人造成的伤害增加8%（+5%）": "Khi gây ra tạm dừng hoặc sợ hãi, Sốt+2 sẽ được đưa ra;\nKhi có mặt, các thành viên Ave Mujica gây thêm 8% sát thương lên những kẻ địch bị tạm dừng, sợ hãi (+5%)",
-  "额外训练": "Extra Training",
+  "额外训练": "Tập Luyện Thêm",
   "颤栗之弦": "Shuddering Strings",
   "<战斗中>开启技能时，使已激活的【Ave Mujica】【灵巧】层数+2": "<In battle> Khi kích hoạt kỹ năng, +2 Tầng cho Liên minh [Ave Mujica], [Agile] đang hoạt động",
   "三角初华": "Uika Misumi",
   "不攻击，持续恢复范围内所有友军<@ba.kw>生命</>（每秒恢复相当于自身攻击力10%的生命），自身不受<$ba.inspire>鼓舞</>影响": "Không tấn công, liên tục khôi phục sinh mệnh</>của tất cả lực lượng đồng minh <@ba.kw>trong phạm vi (hồi phục 10% sinh lực của bản thân ATK mỗi giây) và không bị ảnh hưởng bởi <$ba.inspire>Khuyến khích</>",
   "不攻击，持续恢复范围内所有友军<@ba.kw>生命</>（每秒相当于自身攻击力<@ba.kw>10%</>的生命），自身不受<$ba.inspire>鼓舞</>影响": "Không tấn công, liên tục khôi phục ZzP của tất cả lực lượng đồng minh trong phạm vi <@ba.kw>sinh mệnh</>(tương đương sở hữu ATK<@ba.kw>10%</>sinh mệnh mỗi giây), bản thân không bị ảnh hưởng bởi <$ba.inspire>khuyến khích</>",
   "不攻击，持续恢复范围内所有友军生命（每秒相当于自身攻击力10%的生命），自身不受鼓舞影响": "Không tấn công, liên tục hồi phục sinh mệnh cho toàn bộ lực lượng đồng minh trong phạm vi (tương đương với ATK10 mỗi giây) % sinh mệnh), không bị ảnh hưởng bởi cảm hứng",
-  "占卜的意义": "The Meaning of Divination",
+  "占卜的意义": "Nghĩa Từ \"Bói Toán\"",
   "吟游者": "Bard",
   "我思念的": "Cogito Ergo",
   "我悲悯的": "Paeniteo Ergo",
@@ -3552,7 +3552,7 @@
         }
        ],
        "module": {
-        "name": "God’s Thought"
+        "name": "Tâm Tư Của Đấng Trên Cao"
        },
        "skills": [
         {
@@ -3590,7 +3590,7 @@
         }
        ],
        "module": {
-        "name": "God’s Thought"
+        "name": "Tâm Tư Của Đấng Trên Cao"
        },
        "skills": [
         {
@@ -3617,7 +3617,7 @@
        ],
        "modules": [
         {
-         "name": "God’s Thought",
+         "name": "Tâm Tư Của Đấng Trên Cao",
          "traitOverride": {
           "descRaw": "có thể chặn được hai kẻ thù và hỗ trợ các đơn vị chờ đợi. Các đơn vị của chúng tôi trong khu vực triển khai",
           "moduleDescRaw": "Khi triển khai cho lần rút lui tiếp theo lần đầu tiên, Đặc vụChi phí DP<@ba.kw>-4</>ở phía bên trái của <@ba.kw>sẽ được triển khai",
@@ -4161,7 +4161,7 @@
         }
        ],
        "module": {
-        "name": "Combat Boots"
+        "name": "Giày Tác Chiến"
        },
        "skills": [
         {
@@ -4197,7 +4197,7 @@
         }
        ],
        "module": {
-        "name": "Combat Boots"
+        "name": "Giày Tác Chiến"
        },
        "skills": [
         {
@@ -4224,7 +4224,7 @@
        ],
        "modules": [
         {
-         "name": "Combat Boots",
+         "name": "Giày Tác Chiến",
          "traitOverride": {
           "descRaw": "Có thể chặn bốn kẻ thù",
           "desc": "Có thể chặn bốn kẻ thù"
@@ -4718,7 +4718,7 @@
         }
        ],
        "module": {
-        "name": "'Shelter from the Rain'"
+        "name": "Mái Che Mưa"
        },
        "skills": [
         {
@@ -4754,7 +4754,7 @@
         }
        ],
        "module": {
-        "name": "'Shelter from the Rain'"
+        "name": "Mái Che Mưa"
        },
        "skills": [
         {
@@ -4781,7 +4781,7 @@
        ],
        "modules": [
         {
-         "name": "'Shelter from the Rain'",
+         "name": "Mái Che Mưa",
          "traitOverride": {
           "descRaw": "Thời gian triển khai lại<@ba.kw>làm giảm</>và không trả lại <@ba.kw>Chi phí DP khi rút lui.</>, tiêu tốn điểm <@ba.kw>2</>mỗi 3 giây khi có mặt (tự động rút lui khi không đủ)",
           "desc": "Thời gian triển khai lạilàm giảmvà không trả lại Chi phí DP khi rút lui., tiêu tốn điểm 2mỗi 3 giây khi có mặt (tự động rút lui khi không đủ)"
@@ -5288,7 +5288,7 @@
         }
        ],
        "module": {
-        "name": "Jessica's Order"
+        "name": "Lệnh Của Jessica"
        },
        "skills": [
         {
@@ -5326,7 +5326,7 @@
         }
        ],
        "module": {
-        "name": "Jessica's Order"
+        "name": "Lệnh Của Jessica"
        },
        "skills": [
         {
@@ -5353,7 +5353,7 @@
        ],
        "modules": [
         {
-         "name": "Jessica's Order",
+         "name": "Lệnh Của Jessica",
          "traitOverride": {
           "descRaw": "Ưu tiên các đơn vị không quân tấn công",
           "moduleDescRaw": "Khi có kẻ thù mặt đất trong phạm vi ASPD<@ba.kw>+8</>",
@@ -5905,7 +5905,7 @@
         }
        ],
        "module": {
-        "name": "Steel Tool Set"
+        "name": "Dụng Cụ Bằng Sắt"
        },
        "skills": [
         {
@@ -5941,7 +5941,7 @@
         }
        ],
        "module": {
-        "name": "Steel Tool Set"
+        "name": "Dụng Cụ Bằng Sắt"
        },
        "skills": [
         {
@@ -5968,7 +5968,7 @@
        ],
        "modules": [
         {
-         "name": "Steel Tool Set",
+         "name": "Dụng Cụ Bằng Sắt",
          "traitOverride": {
           "descRaw": "Thời gian triển khai lại<@ba.kw>làm giảm</>và không trả lại <@ba.kw>Chi phí DP khi rút lui.</>, tiêu tốn điểm <@ba.kw>2</>mỗi 3 giây khi có mặt (tự động rút lui khi không đủ)",
           "desc": "Thời gian triển khai lạilàm giảmvà không trả lại Chi phí DP khi rút lui., tiêu tốn điểm 2mỗi 3 giây khi có mặt (tự động rút lui khi không đủ)"
@@ -6603,7 +6603,7 @@
         }
        ],
        "module": {
-        "name": "Little Trophy for Herself"
+        "name": "Chiếc Cúp Nhỏ Cho Cô"
        },
        "skills": [
         {
@@ -6647,7 +6647,7 @@
         }
        ],
        "module": {
-        "name": "Little Trophy for Herself"
+        "name": "Chiếc Cúp Nhỏ Cho Cô"
        },
        "skills": [
         {
@@ -6683,7 +6683,7 @@
        ],
        "modules": [
         {
-         "name": "Little Trophy for Herself",
+         "name": "Chiếc Cúp Nhỏ Cho Cô",
          "traitOverride": {
           "descRaw": "Có thể nằm trong phạm vi tấn công Chọn một điểm chiến thuật <@ba.kw></>để triệu tập quân tiếp viện. Sát thương mà quân tiếp viện nhận từ các đơn vị bị chính nó chặn sẽ giảm <@ba.kw>15%</>. Khi tấn công kẻ địch bị chặn bởi quân tiếp viện, ATK được tăng lên 150%",
           "desc": "Có thể nằm trong phạm vi tấn công Chọn một điểm chiến thuật để triệu tập quân tiếp viện. Sát thương mà quân tiếp viện nhận từ các đơn vị bị chính nó chặn sẽ giảm 15%. Khi tấn công kẻ địch bị chặn bởi quân tiếp viện, ATK được tăng lên 150%"
@@ -7645,7 +7645,7 @@
         }
        ],
        "module": {
-        "name": "The Handwriting"
+        "name": "Chữ Viết Tay"
        },
        "skills": [
         {
@@ -7693,7 +7693,7 @@
         }
        ],
        "module": {
-        "name": "The Handwriting"
+        "name": "Chữ Viết Tay"
        },
        "skills": [
         {
@@ -7730,7 +7730,7 @@
        ],
        "modules": [
         {
-         "name": "A New Life",
+         "name": "Cuộc Đời Mới",
          "traitOverride": {
           "descRaw": "Tấn công tất cả kẻ địch bị chặn <@ba.kw>cùng lúc</>",
           "moduleDescRaw": "Hiệu ứng hồi máu nhận được tăng thêm <@ba.kw>20%</>",
@@ -7746,7 +7746,7 @@
          ]
         },
         {
-         "name": "The Handwriting",
+         "name": "Chữ Viết Tay",
          "traitOverride": {
           "descRaw": "Tấn công tất cả kẻ địch bị chặn <@ba.kw>cùng lúc</>",
           "moduleDescRaw": "Sát thương lên kẻ thù bị chặn tăng lên <@ba.kw>110%</>",
@@ -8459,7 +8459,7 @@
         }
        ],
        "module": {
-        "name": "Lost Dull Knife"
+        "name": "Con Dao Mòn Thất Lạc"
        },
        "skills": [
         {
@@ -8504,7 +8504,7 @@
         }
        ],
        "module": {
-        "name": "Lost Dull Knife"
+        "name": "Con Dao Mòn Thất Lạc"
        },
        "skills": [
         {
@@ -8540,7 +8540,7 @@
        ],
        "modules": [
         {
-         "name": "Mercenary's Bag",
+         "name": "Túi Của Thương Nhân",
          "traitOverride": {
           "descRaw": "Tấn công khiến nhóm <@ba.kw>sát thương vật lý</>",
           "moduleDescRaw": "Khi tấn công kẻ địch bị chặn, ATK được tăng lên <@ba.kw>110%</>",
@@ -8556,7 +8556,7 @@
          ]
         },
         {
-         "name": "Lost Dull Knife",
+         "name": "Con Dao Mòn Thất Lạc",
          "traitOverride": {
           "descRaw": "Tấn công khiến nhóm <@ba.kw>sát thương vật lý</>",
           "moduleDescRaw": "DEF bỏ qua điểm <@ba.vup>100</>của đối phương khi tấn công",
@@ -10527,7 +10527,7 @@
         }
        ],
        "module": {
-        "name": "Strong Jaw"
+        "name": "Hàm Răng Khoẻ"
        },
        "skills": [
         {
@@ -10563,7 +10563,7 @@
         }
        ],
        "module": {
-        "name": "Strong Jaw"
+        "name": "Hàm Răng Khoẻ"
        },
        "skills": [
         {
@@ -10590,7 +10590,7 @@
        ],
        "modules": [
         {
-         "name": "Strong Jaw",
+         "name": "Hàm Răng Khoẻ",
          "traitOverride": {
           "descRaw": "Có thể chặn kẻ địch khi HP cao hơn 50% ASPD<@ba.vup>+10</>",
           "desc": "Có thể chặn kẻ địch khi HP cao hơn 50% ASPD+10"
@@ -11128,7 +11128,7 @@
         }
        ],
        "module": {
-        "name": "Yesterday, Today and Tomorrow"
+        "name": "Hôm Qua, Hôm Nay và Hôm Mai"
        },
        "skills": [
         {
@@ -11166,7 +11166,7 @@
         }
        ],
        "module": {
-        "name": "Yesterday, Today and Tomorrow"
+        "name": "Hôm Qua, Hôm Nay và Hôm Mai"
        },
        "skills": [
         {
@@ -11193,7 +11193,7 @@
        ],
        "modules": [
         {
-         "name": "Yesterday, Today and Tomorrow",
+         "name": "Hôm Qua, Hôm Nay và Hôm Mai",
          "traitOverride": {
           "descRaw": "tấn công gây ra <@ba.kw>sát thương phép z</>, có thể gây sát thương nguyên tố <@ba.kw></>",
           "moduleDescRaw": "Sát thương nguyên tố gây ra cho Tinh anh và kẻ thù dẫn đầu tăng thêm <@ba.kw>18%</>",
@@ -11745,7 +11745,7 @@
         }
        ],
        "module": {
-        "name": "'The Rinsing'"
+        "name": "Rửa Sạch"
        },
        "skills": [
         {
@@ -11783,7 +11783,7 @@
         }
        ],
        "module": {
-        "name": "'The Rinsing'"
+        "name": "Rửa Sạch"
        },
        "skills": [
         {
@@ -11810,7 +11810,7 @@
        ],
        "modules": [
         {
-         "name": "'The Rinsing'",
+         "name": "Rửa Sạch",
          "traitOverride": {
           "descRaw": "Có thể chặn ba kẻ thù và có thể gây sát thương nguyên tố",
           "moduleDescRaw": "Khi chặn kẻ địch, sát thương nguyên tố do bản thân gây ra tăng thêm <@ba.kw>15%</>",
@@ -12358,7 +12358,7 @@
         }
        ],
        "module": {
-        "name": "from yesterday"
+        "name": "từ hôm qua"
        },
        "skills": [
         {
@@ -12394,7 +12394,7 @@
         }
        ],
        "module": {
-        "name": "from yesterday"
+        "name": "từ hôm qua"
        },
        "skills": [
         {
@@ -12421,7 +12421,7 @@
        ],
        "modules": [
         {
-         "name": "from yesterday",
+         "name": "từ hôm qua",
          "traitOverride": {
           "descRaw": "Có thể tấn công <@ba.kw>kẻ ​​thù ở xa</>. Khi tấn công kẻ địch không bị chặn bởi chính nó, ATK được tăng lên <@ba.kw>130%</>.",
           "desc": "Có thể tấn công kẻ ​​thù ở xa. Khi tấn công kẻ địch không bị chặn bởi chính nó, ATK được tăng lên 130%."
@@ -13051,7 +13051,7 @@
         }
        ],
        "module": {
-        "name": "An Invalid Access Card"
+        "name": "Thẻ Truy Cập Hết Hạn"
        },
        "skills": [
         {
@@ -13089,7 +13089,7 @@
         }
        ],
        "module": {
-        "name": "An Invalid Access Card"
+        "name": "Thẻ Truy Cập Hết Hạn"
        },
        "skills": [
         {
@@ -13116,7 +13116,7 @@
        ],
        "modules": [
         {
-         "name": "An Invalid Access Card",
+         "name": "Thẻ Truy Cập Hết Hạn",
          "traitOverride": {
           "descRaw": "Thời gian triển khai lại<@ba.kw>giảm</>, có thể tấn công tầm xa",
           "moduleDescRaw": "Không dễ bị tấn công đòn tấn công của kẻ thù",
@@ -14171,7 +14171,7 @@
         }
        ],
        "module": {
-        "name": "'Nighttime Stories'"
+        "name": "Chuyện Kể Lúc Đêm"
        },
        "skills": [
         {
@@ -14207,7 +14207,7 @@
         }
        ],
        "module": {
-        "name": "'Nighttime Stories'"
+        "name": "Chuyện Kể Lúc Đêm"
        },
        "skills": [
         {
@@ -14234,7 +14234,7 @@
        ],
        "modules": [
         {
-         "name": "'Nighttime Stories'",
+         "name": "Chuyện Kể Lúc Đêm",
          "traitOverride": {
           "descRaw": "Phục hồi sức khỏe của các đơn vị đồng minh và sẽ nhảy giữa các đơn vị đồng minh <@ba.kw>3</>. Số lượng hồi máu mỗi lần nhảy giảm đi 15%",
           "desc": "Phục hồi sức khỏe của các đơn vị đồng minh và sẽ nhảy giữa các đơn vị đồng minh 3. Số lượng hồi máu mỗi lần nhảy giảm đi 15%"
@@ -14802,7 +14802,7 @@
         }
        ],
        "module": {
-        "name": "A Silent Pact"
+        "name": "Kế Ước Không Lời"
        },
        "skills": [
         {
@@ -14850,7 +14850,7 @@
         }
        ],
        "module": {
-        "name": "A Silent Pact"
+        "name": "Kế Ước Không Lời"
        },
        "skills": [
         {
@@ -14887,7 +14887,7 @@
        ],
        "modules": [
         {
-         "name": "A Silent Pact",
+         "name": "Kế Ước Không Lời",
          "traitOverride": {
           "descRaw": "có thể thực hiện đòn tấn công tầm xa <@ba.kw></>, nhưng lúc này ATK giảm xuống 80%",
           "moduleDescRaw": "Khi có 2 kẻ thù trở lên trong phạm vi tấn công ASPD<@ba.vup>+12</>",
@@ -15530,7 +15530,7 @@
         }
        ],
        "module": {
-        "name": "New Friends"
+        "name": "Bạn Mới"
        },
        "skills": [
         {
@@ -15571,7 +15571,7 @@
         }
        ],
        "module": {
-        "name": "New Friends"
+        "name": "Bạn Mới"
        },
        "skills": [
         {
@@ -15603,7 +15603,7 @@
        ],
        "modules": [
         {
-         "name": "New Friends",
+         "name": "Bạn Mới",
          "traitOverride": {
           "descRaw": "Không rút lui khi bị chí mạng, chuyển sang <Stand> để chiến đấu (Stand Chặn là 0 nhưng HP<@ba.kw>tăng</>), và sau 20 giây, nó lại thay thế bằng <Stand>",
           "desc": "Không rút lui khi bị chí mạng, chuyển sang <Stand> để chiến đấu (Stand Chặn là 0 nhưng HPtăng), và sau 20 giây, nó lại thay thế bằng <Stand>"
@@ -16202,7 +16202,7 @@
         }
        ],
        "module": {
-        "name": "Extra Training"
+        "name": "Tập Luyện Thêm"
        },
        "skills": [
         {
@@ -16243,7 +16243,7 @@
         }
        ],
        "module": {
-        "name": "Extra Training"
+        "name": "Tập Luyện Thêm"
        },
        "skills": [
         {
@@ -16275,7 +16275,7 @@
        ],
        "modules": [
         {
-         "name": "Extra Training",
+         "name": "Tập Luyện Thêm",
          "traitOverride": {
           "descRaw": "Gây sát thương cho tất cả kẻ địch <@ba.kw>trong phạm vi tấn công</><@ba.kw>có 65% né tránh vật lý và phép thuật và không dễ dàng trở thành mục tiêu tấn công của kẻ thù</>",
           "desc": "Gây sát thương cho tất cả kẻ địch trong phạm vi tấn côngcó 65% né tránh vật lý và phép thuật và không dễ dàng trở thành mục tiêu tấn công của kẻ thù"
@@ -16879,7 +16879,7 @@
         }
        ],
        "module": {
-        "name": "The Meaning of Divination"
+        "name": "Nghĩa Từ \"Bói Toán\""
        },
        "skills": [
         {
@@ -16922,7 +16922,7 @@
         }
        ],
        "module": {
-        "name": "The Meaning of Divination"
+        "name": "Nghĩa Từ \"Bói Toán\""
        },
        "skills": [
         {
@@ -16954,7 +16954,7 @@
        ],
        "modules": [
         {
-         "name": "The Meaning of Divination",
+         "name": "Nghĩa Từ \"Bói Toán\"",
          "traitOverride": {
           "descRaw": "Không tấn công, liên tục khôi phục ZzP của tất cả lực lượng đồng minh trong phạm vi <@ba.kw>sinh mệnh</>(tương đương sở hữu ATK<@ba.kw>10%</>sinh mệnh mỗi giây), bản thân không bị ảnh hưởng bởi <$ba.inspire>khuyến khích</>",
           "moduleDescRaw": "Khi có 2 Đặc vụ khác trở lên trong phạm vi tấn công, ATK+8% (không bị ảnh hưởng bởi Kỹ năng)",
@@ -17575,7 +17575,7 @@
         }
        ],
        "module": {
-        "name": "A Young Wheat"
+        "name": "Cây Lúa Non"
        },
        "skills": [
         {
@@ -17618,7 +17618,7 @@
         }
        ],
        "module": {
-        "name": "A Young Wheat"
+        "name": "Cây Lúa Non"
        },
        "skills": [
         {
@@ -17650,7 +17650,7 @@
        ],
        "modules": [
         {
-         "name": "A Young Wheat",
+         "name": "Cây Lúa Non",
          "traitOverride": {
           "descRaw": "Đòn tấn công gây sát thương Vật lý <@ba.kw>diện rộng</> bằng <@ba.kw>50%</> ATK cho các kẻ địch xung quanh mục tiêu.",
           "moduleDescRaw": "Khi có từ 3 kẻ địch trở lên trong vùng lan, ATK của đòn tấn công hiện tại tăng lên <@ba.kw>115%</>",
