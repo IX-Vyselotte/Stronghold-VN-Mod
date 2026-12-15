@@ -6,6 +6,7 @@ rem Day thay doi du lieu/cau hinh len GitHub bang HTTPS. Chay: dup chuot file na
 rem hoac: push-github.bat --url https://github.com/<owner>/<repo>.git --yes
 rem URL do nguoi dung tu dan vao o nhap roi kiem tra lai truoc khi bam OK. Script KHONG tu doc clipboard.
 rem Chi tiet/logic nam trong tools\push-github.mjs (CONFIG o dau file de sua danh sach loai tru/giu ban remote).
+rem Ban staged bi che mo dia chi API/host cua du an (CONFIG.apiHosts/apiHostEnvVars) truoc khi day; file tren dia giu nguyen. Them domain: --api-host <domain>.
 cd /d "%~dp0"
 
 where node >nul 2>nul

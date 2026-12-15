@@ -2,7 +2,7 @@
  "version": 1,
  "lang": "zh-TW",
  "meta": {
-  "generator": "tools/operator-forge-i18n.mjs"
+  "generator": "tools/bond-forge.mjs"
  },
  "names": {
   "<Khi có 2 cán viên Chợ Đen khác nhau trên sân hoặc ở hàng chờ> Khi bán cán viên Chợ Đen: 28% nhận 3 Quỹ (tối đa 3 lần mỗi vòng; 15% nhận thêm 1 trang bị thường, tối đa 1 lần mỗi trận) hoặc mất 2 Quỹ (trừ Điểm Căn Cứ nếu thiếu), 1.5% + 0.2% mỗi 10 tầng: NỔ HŨ nhận 6 Quỹ và 2 trang bị ngẫu nhiên, hoặc 2 cán viên của Liên minh có số tầng cao nhất (không tính Chợ Đen) hoặc MẤT SẠCH toàn bộ cán viên trên sân và toàn bộ trang bị chưa gắn trong kho (giữ cán viên ở hàng chờ cùng trang bị đang gắn). Sự kiện cực đoan tối đa 1 lần mỗi trận, dùng chung cho cả hai nhánh.\n\n<Khi có 4 cán viên Chợ Đen khác nhau trên sân hoặc ở hàng chờ> Khi bán cán viên Chợ Đen: 34% nhận 4 Quỹ (tối đa 4 lần mỗi vòng; 25% nhận thêm 1 trang bị thường, tối đa 2 lần mỗi trận) hoặc mất 3 Quỹ (trừ Điểm Căn Cứ nếu thiếu), 2.5% + 0.2% mỗi 10 tầng NỔ HŨ nhận toàn bộ trang bị khả dụng trong pool, hoặc toàn bộ cán viên của Liên minh có số tầng cao nhất (không tính Chợ Đen) hoặc MẤT SẠCH toàn bộ cán viên trên sân và hàng chờ cùng toàn bộ trang bị (giữ Quỹ và số tầng; nếu Quỹ dưới 2 thì bù 4 Quỹ).\n\nTầng Chợ Đen: tối đa 120 mỗi trận; chỉ cán viên Chợ Đen trên sân mới tích tầng — +3 mỗi lần tung kỹ năng, +2 mỗi 3 kẻ địch bị cán viên Chợ Đen hạ gục, +2 mỗi 1.200 sát thương đã chịu cộng dồn. Mỗi 10 tầng Chợ Đen: +2.5% ATK, +3% DEF, +2 ASPD. Từ 40 tầng Chợ Đen giảm sát thương +10%; từ 80 tầng thêm +10%. Ở 80+ tầng, lần đầu HP xuống dưới 50% sẽ hồi 15% HP tối đa (mỗi trận 1 lần).": "<戰場或備戰區有2名不同黑市幹員時> 出售黑市幹員時：28%獲得3資金（每回合至多3次；15%額外獲得1件普通裝備，每場至多1次），28%失去2資金（若資金不足，將不足部分扣除至目標生命值），1.5% + 每10層0.2%「爆獎」獲得6資金與2件隨機裝備，或目前層數最高的盟約（不含黑市）的2名幹員；1.5% + 每10層0.2%「清空」銷毀戰場上全部幹員與倉庫中未裝備的裝備（保留備戰區幹員及其已裝備的裝備）。極端事件每場至多觸發1次，兩分支共享。\n\n<戰場或備戰區有4名不同黑市幹員時> 出售黑市幹員時：34%獲得4資金（每回合至多4次；25%額外獲得1件普通裝備，每場至多2次），34%失去3資金（若資金不足，將不足部分扣除至目標生命值），2.5% + 每10層0.2%「爆獎」獲得池中全部可用裝備，或目前層數最高的盟約（不含黑市）的全部幹員；2.5% + 每10層0.2%「清空」銷毀戰場與備戰區的全部幹員及全部裝備（保留資金與層數；若資金低於2則補償4資金）。\n\n黑市層數：每場至多120層；僅戰場上的黑市幹員可累積層數——每次施放技能+3，黑市幹員每擊倒3名敵人+2，每累計承受1200點傷害+2。每10層黑市層數：ATK +2.5%、DEF +3%、ASPD +2。自40層黑市層數起減傷 +10%；自80層起額外再 +10%。達到80層以上時，首次生命值低於50%將回復15%最大生命值（每場1次）",
@@ -16,20 +16,6 @@
  },
  "files": {
   "bonds": {
-   "aveMujicaShip": {
-    "effectDescRaw": "Ave Mujica 成員：每 10 層 Stage Tension，ATK +{4:0.0%}、ASPD +{5:0.0}；上限 ATK +{2:0.0%}、ASPD +{3:0.0}。目前 ATK +{0:0.0%}、ASPD +{1:0.0}。\n每波首次達到 60 層 Stage Tension 時，Unmasked {7:0} 秒：攻擊造成基於原始傷害的額外固定傷害 {6:0%}；承受傷害 +15%。",
-    "customForgeEffects": {
-     "tierEffects": [
-      {
-       "effectDesc": "Ave Mujica 成員：每 10 層 Stage Tension，ATK +{4:0.0%}、ASPD +{5:0.0}；上限 ATK +{2:0.0%}、ASPD +{3:0.0}。目前 ATK +{0:0.0%}、ASPD +{1:0.0}。\n每波首次達到 60 層 Stage Tension 時，Unmasked {7:0} 秒：攻擊造成基於原始傷害的額外固定傷害 {6:0%}；承受傷害 +15%。"
-      },
-      {
-       "effectDesc": "Ave Mujica 成員：每 10 層 Stage Tension，ATK +{4:0.0%}、ASPD +{5:0.0}；上限 ATK +{2:0.0%}、ASPD +{3:0.0}。目前 ATK +{0:0.0%}、ASPD +{1:0.0}。\n每波首次達到 60 層 Stage Tension 時，Unmasked {7:0} 秒：攻擊造成基於原始傷害的額外固定傷害 {6:0%}；承受傷害 +15%。"
-      }
-     ]
-    },
-    "_h": "1o1o1o"
-   },
    "blackMarketShip": {
     "desc": "<戰場或備戰區有2名不同黑市幹員時> 出售黑市幹員時：28%獲得3資金（每回合至多3次；15%額外獲得1件普通裝備，每場至多1次），28%失去2資金（若資金不足，將不足部分扣除至目標生命值），1.5% + 每10層0.2%「爆獎」獲得6資金與2件隨機裝備，或目前層數最高的盟約（不含黑市）的2名幹員；1.5% + 每10層0.2%「清空」銷毀戰場上全部幹員與倉庫中未裝備的裝備（保留備戰區幹員及其已裝備的裝備）。極端事件每場至多觸發1次，兩分支共享。\n\n<戰場或備戰區有4名不同黑市幹員時> 出售黑市幹員時：34%獲得4資金（每回合至多4次；25%額外獲得1件普通裝備，每場至多2次），34%失去3資金（若資金不足，將不足部分扣除至目標生命值），2.5% + 每10層0.2%「爆獎」獲得池中全部可用裝備，或目前層數最高的盟約（不含黑市）的全部幹員；2.5% + 每10層0.2%「清空」銷毀戰場與備戰區的全部幹員及全部裝備（保留資金與層數；若資金低於2則補償4資金）。\n\n黑市層數：每場至多120層；僅戰場上的黑市幹員可累積層數——每次施放技能+3，黑市幹員每擊倒3名敵人+2，每累計承受1200點傷害+2。每10層黑市層數：ATK +2.5%、DEF +3%、ASPD +2。自40層黑市層數起減傷 +10%；自80層起額外再 +10%。達到80層以上時，首次生命值低於50%將回復15%最大生命值（每場1次）",
     "descRaw": "<戰場或備戰區有2名不同黑市幹員時> 出售黑市幹員時：28%獲得3資金（每回合至多3次；15%額外獲得1件普通裝備，每場至多1次），28%失去2資金（若資金不足，將不足部分扣除至目標生命值），1.5% + 每10層0.2%「爆獎」獲得6資金與2件隨機裝備，或目前層數最高的盟約（不含黑市）的2名幹員；1.5% + 每10層0.2%「清空」銷毀戰場上全部幹員與倉庫中未裝備的裝備（保留備戰區幹員及其已裝備的裝備）。極端事件每場至多觸發1次，兩分支共享。\n\n<戰場或備戰區有4名不同黑市幹員時> 出售黑市幹員時：34%獲得4資金（每回合至多4次；25%額外獲得1件普通裝備，每場至多2次），34%失去3資金（若資金不足，將不足部分扣除至目標生命值），2.5% + 每10層0.2%「爆獎」獲得池中全部可用裝備，或目前層數最高的盟約（不含黑市）的全部幹員；2.5% + 每10層0.2%「清空」銷毀戰場與備戰區的全部幹員及全部裝備（保留資金與層數；若資金低於2則補償4資金）。\n\n黑市層數：每場至多120層；僅戰場上的黑市幹員可累積層數——每次施放技能+3，黑市幹員每擊倒3名敵人+2，每累計承受1200點傷害+2。每10層黑市層數：ATK +2.5%、DEF +3%、ASPD +2。自40層黑市層數起減傷 +10%；自80層起額外再 +10%。達到80層以上時，首次生命值低於50%將回復15%最大生命值（每場1次）",
@@ -63,6 +49,20 @@
      ]
     },
     "_h": "ywywb0b05r66"
+   },
+   "aveMujicaShip": {
+    "effectDescRaw": "Ave Mujica 成員：每 10 層 Stage Tension，ATK +{4:0.0%}、ASPD +{5:0.0}；上限 ATK +{2:0.0%}、ASPD +{3:0.0}。目前 ATK +{0:0.0%}、ASPD +{1:0.0}。\n每波首次達到 60 層 Stage Tension 時，Unmasked {7:0} 秒：攻擊造成基於原始傷害的額外固定傷害 {6:0%}；承受傷害 +15%。",
+    "customForgeEffects": {
+     "tierEffects": [
+      {
+       "effectDesc": "Ave Mujica 成員：每 10 層 Stage Tension，ATK +{4:0.0%}、ASPD +{5:0.0}；上限 ATK +{2:0.0%}、ASPD +{3:0.0}。目前 ATK +{0:0.0%}、ASPD +{1:0.0}。\n每波首次達到 60 層 Stage Tension 時，Unmasked {7:0} 秒：攻擊造成基於原始傷害的額外固定傷害 {6:0%}；承受傷害 +15%。"
+      },
+      {
+       "effectDesc": "Ave Mujica 成員：每 10 層 Stage Tension，ATK +{4:0.0%}、ASPD +{5:0.0}；上限 ATK +{2:0.0%}、ASPD +{3:0.0}。目前 ATK +{0:0.0%}、ASPD +{1:0.0}。\n每波首次達到 60 層 Stage Tension 時，Unmasked {7:0} 秒：攻擊造成基於原始傷害的額外固定傷害 {6:0%}；承受傷害 +15%。"
+      }
+     ]
+    },
+    "_h": "1o1o1o"
    }
   },
   "chess": {

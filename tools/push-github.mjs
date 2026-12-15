@@ -20,12 +20,18 @@
 //     Các file khác xung đột thì mặc định lấy bản local ("ours") như yêu cầu, nhưng luôn liệt kê trước.
 //   * Không lưu token/mật khẩu trong mã: URL nhúng userinfo bị từ chối; xác thực HTTPS do Git
 //     Credential Manager / `gh` của máy đảm nhiệm (GIT_TERMINAL_PROMPT=0 để không treo chờ nhập).
+//   * Địa chỉ API/host của CHÍNH dự án bị che mờ trong bản staged trước khi đẩy (xem
+//     CONFIG.apiHosts / apiHostEnvVars): host thuộc các domain đó ở mọi dạng (URL http/wss,
+//     host:port, chữ trần, dạng escape `\.`), host nằm trong giá trị gán cho SP_REGIONS /
+//     SP_REGION_SOCKETS và host của URL gắn endpoint nội bộ /_peer/ đều thành placeholder;
+//     URL/API của bên thứ ba (github.com, CDN...) không đụng tới. File trên đĩa giữ nguyên,
+//     địa chỉ thật không bao giờ được in ra màn hình/log.
 
 import { spawnSync } from 'node:child_process';
-import { appendFileSync, existsSync, mkdirSync, readFileSync, rmSync } from 'node:fs';
+import { appendFileSync, existsSync, mkdirSync, readFileSync, realpathSync, rmSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { createInterface } from 'node:readline/promises';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
 // ===================================================================================================
 // ⚙ CẤU HÌNH — sửa ở đây. Mọi danh sách đều là đường dẫn tương đối tính từ thư mục gốc repo,
@@ -90,6 +96,22 @@ const CONFIG = {
   // 'public/i18n/vi.json' (chỉ file này), hoặc 'data/custom-i18n.json' nếu không loại toàn bộ nó.
   preserveTheirsPaths: ['public/i18n/*.json'],
 
+  // CHE MỜ địa chỉ API/host của CHÍNH DỰ ÁN trong bản staged (bản trên đĩa không đổi):
+  // host thuộc các domain ở apiHosts (kể cả subdomain) ở mọi dạng đều bị thay bằng
+  // apiPlaceholder; mọi host nằm trong giá trị gán cho apiHostEnvVars (SP_REGIONS /
+  // SP_REGION_SOCKETS — giá trị chính là host các vùng server của dự án) cũng bị che dù
+  // dùng domain nào, và host của URL gắn endpoint nội bộ /_peer/ luôn bị che. URL/API
+  // của bên thứ ba (github.com, CDN asset, wiki...) KHÔNG bị đụng tới. Domain thật ở
+  // dòng dưới chỉ tồn tại trong bản local trên đĩa của maintainer: bản được đẩy lên sẽ bị
+  // chính lớp lọc này che mờ ngay dòng đó. Muốn thêm domain (kể cả domain mới khi đổi tên
+  // miền) thì sửa ở đây, hoặc truyền --api-host <domain> / đặt PUSH_GITHUB_API_HOSTS=a,b
+  // trong môi trường chạy script (không nằm trong repo). Mặc định bật; --no-api-redact
+  // tắt hẳn lớp này (không khuyến khích — địa chỉ có thể lọt lên remote).
+  apiRedact: true,
+  apiHosts: ['redacted-api-host'],
+  apiHostEnvVars: ['SP_REGIONS', 'SP_REGION_SOCKETS'],
+  apiPlaceholder: 'redacted-api-host',
+
   remoteName: 'origin',
   defaultBranch: 'main', // chỉ dùng khi không suy ra được từ máy/remote
   defaultMessage: 'Sync data/config: forge tooling, APK resources, i18n',
@@ -108,16 +130,19 @@ const USAGE = `Sử dụng: node tools/push-github.mjs [tùy chọn]
   --exclude <pattern>    loại thêm path/pattern này (lặp lại được)
   --exclude-id <id>      loại ID nhân vật/liên minh này khỏi data/*.json (lặp lại được)
   --preserve <pattern>   thêm file giữ bản remote khi xung đột (lặp lại được)
+  --api-host <domain>    che mờ thêm host thuộc domain này (địa chỉ API của dự án; lặp lại được)
+  --no-api-redact        tắt lớp che mờ địa chỉ API/host của dự án trong bản đẩy (không khuyến khích)
   --init                 tự git init nếu thư mục chưa là repo
   --remote <tên>         tên remote (mặc định origin)
   --no-log               không ghi logs/push-github.log
   --help, -h             hiện hướng dẫn này
-Biến môi trường: PUSH_GITHUB_URL, PUSH_GITHUB_BRANCH, PUSH_GITHUB_MESSAGE, PUSH_GITHUB_YES=1.
+Biến môi trường: PUSH_GITHUB_URL, PUSH_GITHUB_BRANCH, PUSH_GITHUB_MESSAGE, PUSH_GITHUB_YES=1,
+  PUSH_GITHUB_API_HOSTS=<domain>[,<domain>...] thêm domain API của dự án cần che mờ.
 Mã thoát: 0 = thành công/không có gì để đẩy, 1 = lỗi git/auth/push, 2 = cấu hình/thiếu điều kiện.`;
 
 // ---------------- tham số dòng lệnh ----------------
 function parseArgs(argv) {
-  const opts = { exclude: [], excludeIds: [], preserve: [], dryRun: false, yes: false, init: false, noLog: false, help: false };
+  const opts = { exclude: [], excludeIds: [], preserve: [], apiHosts: [], noApiRedact: false, dryRun: false, yes: false, init: false, noLog: false, help: false };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     const take = (name) => {
@@ -137,6 +162,8 @@ function parseArgs(argv) {
     else if (a === '--exclude') opts.exclude.push(take(a));
     else if (a === '--exclude-id') opts.excludeIds.push(take(a));
     else if (a === '--preserve') opts.preserve.push(take(a));
+    else if (a === '--api-host') opts.apiHosts.push(take(a));
+    else if (a === '--no-api-redact') opts.noApiRedact = true;
     else if (a.startsWith('--url=')) opts.url = a.slice(6);
     else if (a.startsWith('--branch=')) opts.branch = a.slice(9);
     else if (a.startsWith('--message=')) opts.message = a.slice(10);
@@ -144,6 +171,7 @@ function parseArgs(argv) {
     else if (a.startsWith('--exclude-id=')) opts.excludeIds.push(a.slice(13));
     else if (a.startsWith('--exclude=')) opts.exclude.push(a.slice(10));
     else if (a.startsWith('--preserve=')) opts.preserve.push(a.slice(11));
+    else if (a.startsWith('--api-host=')) opts.apiHosts.push(a.slice(11));
     else if (a.startsWith('https://') && !opts.url) opts.url = a;
     else throw new Error(`không hiểu tham số: ${a}`);
   }
@@ -287,6 +315,74 @@ const readBaseJson = (base, rel) => {
   try { return JSON.parse(r.out); } catch { return null; }
 };
 
+// ---------------- che mờ địa chỉ API/host CỦA DỰ ÁN trong văn bản ----------------
+// Chỉ ba dạng sau bị đụng tới; URL/host của bên thứ ba (github.com, CDN, wiki, localhost...)
+// được giữ nguyên:
+//   1. Giá trị gán cho các biến môi trường chứa host server của dự án (apiHostEnvVars,
+//      mặc định SP_REGIONS/SP_REGION_SOCKETS): mọi hostname/IP trong giá trị đó bị che,
+//      <id>= và dấu phân cách được giữ.
+//   2. URL http/https/wss/ws gắn endpoint nội bộ /_peer/ của dự án: che host (bất kể domain).
+//   3. Host thuộc các domain dự án đã khai (apiHosts, gồm cả subdomain) ở mọi dạng:
+//      URL, host:port trần, chữ trần, hay dạng escape `\.` trong regex literal.
+// Trả { text, counts: { env, peer, host, total } }; địa chỉ thật không bao giờ xuất hiện
+// trong kết quả trả về ngoài placeholder.
+const escapeRe = (s) => String(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const HOST_TOKEN_SRC = String.raw`(?:[A-Za-z0-9-]+\.)+[A-Za-z]{2,}(?::\d+)?|\b(?:\d{1,3}\.){3}\d{1,3}(?::\d+)?`;
+function normalizeApiHost(raw) {
+  let text = String(raw || '').trim().toLowerCase();
+  if (!text) return null;
+  if (text.includes('://')) {
+    try { text = new URL(text).hostname; } catch { return null; }
+  } else {
+    text = text.split(/[\s/'"`,;}\]]/)[0].replace(/:\d+$/, '').replace(/^\.+|\.+$/g, '');
+  }
+  return /^[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(text) ? text : null;
+}
+function hostsFromRegionEnv(env = {}) {
+  const out = new Set();
+  for (const name of ['SP_REGIONS', 'SP_REGION_SOCKETS']) {
+    const value = String(env[name] || '');
+    for (const m of value.matchAll(new RegExp(HOST_TOKEN_SRC, 'gi'))) {
+      const host = normalizeApiHost(m[0]);
+      if (host) out.add(host);
+    }
+  }
+  return [...out];
+}
+function projectHostRe(host) {
+  const sep = String.raw`(?:\\?\.)`; // dấu chấm trần hoặc dạng escape \. trong regex literal
+  const labels = host.split('.').map(escapeRe).join(sep);
+  return new RegExp(String.raw`(?<![A-Za-z0-9.-])((?:[A-Za-z0-9-]+${sep})*${labels})(?::\d+)?(?![A-Za-z0-9-])`, 'gi');
+}
+function redactApiHosts(text, { hosts = [], envVars = [], placeholder = 'redacted-api-host' } = {}) {
+  const counts = { env: 0, peer: 0, host: 0, total: 0 };
+  let out = String(text);
+  // 1) Giá trị gán cho biến môi trường chứa host server của dự án (SP_REGIONS=sg=host,... không cần biết domain).
+  const hostTokenRe = new RegExp(HOST_TOKEN_SRC, 'gi');
+  for (const name of envVars) {
+    const re = new RegExp(String.raw`(\b${escapeRe(name)}\b["']?\s*[:=]\s*)(["']?)([^\s"'` + '`' + String.raw`;}\]\r\n]+)`, 'g');
+    out = out.replace(re, (m, pre, quote, value) => {
+      const cleaned = value.replace(hostTokenRe, () => { counts.env++; return placeholder; });
+      return cleaned === value ? m : pre + quote + cleaned;
+    });
+  }
+  // 2) URL gắn endpoint nội bộ /_peer/ của dự án: che host dù dùng domain nào.
+  out = out.replace(new RegExp(String.raw`\b((?:https?|wss?):\/\/)(?:${HOST_TOKEN_SRC})(?=\/_peer\/)`, 'gi'),
+    (m, scheme) => { counts.peer++; return scheme + placeholder; });
+  // 3) Host thuộc domain của dự án ở mọi dạng (kể cả subdomain, host:port, dạng escape \.).
+  for (const host of new Set(hosts.map(normalizeApiHost).filter(Boolean))) {
+    out = out.replace(projectHostRe(host), () => { counts.host++; return placeholder; });
+  }
+  counts.total = counts.env + counts.peer + counts.host;
+  return { text: out, counts };
+}
+const BINARY_EXTS = new Set([
+  'png', 'jpg', 'jpeg', 'gif', 'webp', 'ico', 'bmp', 'pdf', 'zip', 'gz', 'tar', '7z', 'rar',
+  'apk', 'woff', 'woff2', 'ttf', 'otf', 'eot', 'mp3', 'ogg', 'wav', 'flac', 'mp4', 'webm',
+  'exe', 'dll', 'so', 'dylib', 'bin', 'dat', 'wasm',
+]);
+const isBinaryPath = (rel) => BINARY_EXTS.has(rel.slice(rel.lastIndexOf('.') + 1).toLowerCase());
+
 // ---------------- cây của một commit thành Map<path, sha> ----------------
 function treeMap(treeSha) {
   const map = new Map();
@@ -422,6 +518,15 @@ async function main() {
     ]);
     const excludePatterns = [...CONFIG.excludePaths, ...CONFIG.excludePatterns, ...opts.exclude];
     const preservePatterns = [...CONFIG.preserveTheirsPaths, ...opts.preserve];
+    // Địa chỉ API/host của dự án cần che trong bản đẩy: khai trong CONFIG + --api-host/cờ
+    // môi trường + suy từ SP_REGIONS/SP_REGION_SOCKETS của môi trường chạy script (chỉ nằm
+    // ở máy này, không bao giờ in ra). placeholder tự nó không bao giờ lọt danh sách này.
+    const apiHosts = new Set([
+      ...CONFIG.apiHosts, ...opts.apiHosts,
+      ...(process.env.PUSH_GITHUB_API_HOSTS || '').split(','),
+      ...hostsFromRegionEnv(process.env),
+    ].map(normalizeApiHost).filter((h) => h && h !== CONFIG.apiPlaceholder.toLowerCase()));
+    const apiRedactEnabled = CONFIG.apiRedact !== false && !opts.noApiRedact;
 
     // 5) File ngôn ngữ của cộng tác viên: bản local khác bản remote thì luôn giữ bản remote.
     // (Điều kiện này không dựa vào ancestor nên kết quả giống hệt ở mọi lần chạy lại.)
@@ -512,6 +617,34 @@ async function main() {
       }
     }
 
+    // 7b) Che mờ địa chỉ API/host của dự án trong mọi blob đã staged (bản đĩa giữ nguyên).
+    // Đọc nội dung từ index tạm (đã gồm cả phần scrub ID ở trên) nên không bao giờ sót
+    // những gì phần trước vừa chạm vào; che không sạch thì loại file khỏi đợt đẩy.
+    const apiRedacted = [];
+    const apiSkippedUnsafe = [];
+    if (apiRedactEnabled) {
+      const redactOpts = { hosts: [...apiHosts], envVars: CONFIG.apiHostEnvVars, placeholder: CONFIG.apiPlaceholder };
+      for (const { status, path: rel } of nameStatus(tmpIndex)) {
+        if (status === 'D' || isBinaryPath(rel)) continue;
+        const ls = gitOut(['ls-files', '-s', '--', rel], { index: tmpIndex });
+        const m = ls && ls.match(/^(\d+) ([0-9a-f]+)\s/); // ls-files -s: "<mode> <sha> <stage>\t<path>"
+        if (!m) continue;
+        const cat = git(['cat-file', 'blob', m[2]]);
+        if (!cat.ok || cat.out.includes('\0')) continue; // submodule / nhị phân: bỏ qua
+        const res = redactApiHosts(cat.out, redactOpts);
+        if (!res.counts.total) continue;
+        const verify = redactApiHosts(res.text, redactOpts);
+        if (verify.counts.total) {
+          say(`[bỏ qua] ${rel}: vẫn còn địa chỉ API/host của dự án sau khi che mờ — loại khỏi lần đẩy này để không rò địa chỉ.`);
+          revertStaged(rel); apiSkippedUnsafe.push(rel); continue;
+        }
+        const blob = gitOut(['hash-object', '-w', '--stdin'], { input: res.text });
+        if (!blob) { revertStaged(rel); apiSkippedUnsafe.push(rel); continue; }
+        mustGit(['update-index', '--cacheinfo', `${m[1]},${blob},${rel}`], 'git update-index (che mờ API)', { index: tmpIndex });
+        apiRedacted.push(`${rel} (che mờ ${res.counts.total} địa chỉ API/host của dự án)`);
+      }
+    }
+
     // 8) Kế hoạch + báo cáo.
     const staged = nameStatus(tmpIndex);
     const overwriteWarn = staged
@@ -531,6 +664,9 @@ async function main() {
     if (preserved.length) printList('Giữ bản của cộng tác viên trên remote — thay đổi local của các file này không được đẩy lần này', preserved);
     if (scrubbed.length) printList('Đã bóc ID mới khỏi file hỗn hợp trong bản đẩy (file trên đĩa không đổi)', scrubbed);
     if (skippedUnsafe.length) printList('Bỏ qua vì không scrub sạch/không đọc được', skippedUnsafe);
+    if (!apiRedactEnabled) say('⚠ BẢO MẬT: lớp che mờ địa chỉ API/host của dự án đang TẮT (--no-api-redact) — địa chỉ có thể lọt lên remote.');
+    if (apiRedacted.length) printList('Đã che mờ địa chỉ API/host của dự án trong bản sẽ đẩy (file trên đĩa không đổi)', apiRedacted);
+    if (apiSkippedUnsafe.length) printList('Bỏ qua vì che mờ địa chỉ API/host không sạch', apiSkippedUnsafe);
     if (overwriteWarn.length) {
       printList('⚠ Ghi đè bằng bản của bạn (ours): remote cũng đã đổi các file này từ ancestor chung', overwriteWarn);
     }
@@ -550,7 +686,14 @@ async function main() {
 
     // 9) Commit bằng plumbing trên tip remote rồi push có neo lease.
     const tree = mustGit(['write-tree'], 'git write-tree', { index: tmpIndex }).trim();
-    const message = opts.message || process.env.PUSH_GITHUB_MESSAGE || CONFIG.defaultMessage;
+    let message = opts.message || process.env.PUSH_GITHUB_MESSAGE || CONFIG.defaultMessage;
+    if (apiRedactEnabled) {
+      const r = redactApiHosts(message, { hosts: [...apiHosts], envVars: CONFIG.apiHostEnvVars, placeholder: CONFIG.apiPlaceholder });
+      if (r.counts.total) {
+        say(`[lọc API] Nội dung commit chứa ${r.counts.total} địa chỉ API/host của dự án — đã che mờ trước khi commit.`);
+        message = r.text;
+      }
+    }
     const commitArgs = ['commit-tree', tree, ...(base ? ['-p', base] : []), '-m', message];
     const commit = mustGit(commitArgs, 'git commit-tree').trim();
     const pushArgs = base
@@ -586,7 +729,12 @@ async function main() {
   }
 }
 
-process.exitCode = await main().catch((e) => {
-  process.stdout.write(`LỖI: ${redact(e?.message || e)}\n`);
-  return 1;
-});
+export { redactApiHosts, normalizeApiHost, hostsFromRegionEnv, CONFIG as PUSH_GITHUB_CONFIG };
+
+const invoked = (() => { try { return pathToFileURL(realpathSync(process.argv[1] || '')).href; } catch { return null; } })();
+if (invoked === import.meta.url) {
+  process.exitCode = await main().catch((e) => {
+    process.stdout.write(`LỖI: ${redact(e?.message || e)}\n`);
+    return 1;
+  });
+}

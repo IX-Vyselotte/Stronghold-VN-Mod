@@ -2,7 +2,7 @@
  "version": 1,
  "lang": "ja",
  "meta": {
-  "generator": "tools/operator-forge-i18n.mjs"
+  "generator": "tools/bond-forge.mjs"
  },
  "names": {
   "Chợ Đen": "ブラックマーケット",
@@ -17,20 +17,6 @@
  },
  "files": {
   "bonds": {
-   "aveMujicaShip": {
-    "effectDescRaw": "Ave Mujicaメンバー：Stage Tension 10ごとにATK +{4:0.0%}、ASPD +{5:0.0}、最大でATK +{2:0.0%}、ASPD +{3:0.0}。現在はATK +{0:0.0%}、ASPD +{1:0.0}。\nStage Tension 60に初回到達時（ウェーブごと）、Unmasked {7:0}秒：攻撃で元のダメージに基づく追加の真ダメージ {6:0%}、被ダメージ+15%。",
-    "customForgeEffects": {
-     "tierEffects": [
-      {
-       "effectDesc": "Ave Mujicaメンバー：Stage Tension 10ごとにATK +{4:0.0%}、ASPD +{5:0.0}、最大でATK +{2:0.0%}、ASPD +{3:0.0}。現在はATK +{0:0.0%}、ASPD +{1:0.0}。\nStage Tension 60に初回到達時（ウェーブごと）、Unmasked {7:0}秒：攻撃で元のダメージに基づく追加の真ダメージ {6:0%}、被ダメージ+15%。"
-      },
-      {
-       "effectDesc": "Ave Mujicaメンバー：Stage Tension 10ごとにATK +{4:0.0%}、ASPD +{5:0.0}、最大でATK +{2:0.0%}、ASPD +{3:0.0}。現在はATK +{0:0.0%}、ASPD +{1:0.0}。\nStage Tension 60に初回到達時（ウェーブごと）、Unmasked {7:0}秒：攻撃で元のダメージに基づく追加の真ダメージ {6:0%}、被ダメージ+15%。"
-      }
-     ]
-    },
-    "_h": "1o1o1o"
-   },
    "blackMarketShip": {
     "name": "ブラックマーケット",
     "effectName": "ブラックマーケット",
@@ -66,6 +52,20 @@
      ]
     },
     "_h": "ywywb0b05r66"
+   },
+   "aveMujicaShip": {
+    "effectDescRaw": "Ave Mujicaメンバー：Stage Tension 10ごとにATK +{4:0.0%}、ASPD +{5:0.0}、最大でATK +{2:0.0%}、ASPD +{3:0.0}。現在はATK +{0:0.0%}、ASPD +{1:0.0}。\nStage Tension 60に初回到達時（ウェーブごと）、Unmasked {7:0}秒：攻撃で元のダメージに基づく追加の真ダメージ {6:0%}、被ダメージ+15%。",
+    "customForgeEffects": {
+     "tierEffects": [
+      {
+       "effectDesc": "Ave Mujicaメンバー：Stage Tension 10ごとにATK +{4:0.0%}、ASPD +{5:0.0}、最大でATK +{2:0.0%}、ASPD +{3:0.0}。現在はATK +{0:0.0%}、ASPD +{1:0.0}。\nStage Tension 60に初回到達時（ウェーブごと）、Unmasked {7:0}秒：攻撃で元のダメージに基づく追加の真ダメージ {6:0%}、被ダメージ+15%。"
+      },
+      {
+       "effectDesc": "Ave Mujicaメンバー：Stage Tension 10ごとにATK +{4:0.0%}、ASPD +{5:0.0}、最大でATK +{2:0.0%}、ASPD +{3:0.0}。現在はATK +{0:0.0%}、ASPD +{1:0.0}。\nStage Tension 60に初回到達時（ウェーブごと）、Unmasked {7:0}秒：攻撃で元のダメージに基づく追加の真ダメージ {6:0%}、被ダメージ+15%。"
+      }
+     ]
+    },
+    "_h": "1o1o1o"
    }
   },
   "chess": {

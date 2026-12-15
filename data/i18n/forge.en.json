@@ -2,12 +2,9 @@
  "version": 1,
  "lang": "en",
  "meta": {
-  "generator": "tools/operator-forge-i18n.mjs"
+  "generator": "tools/bond-forge.mjs"
  },
  "names": {
-  "Ave Mujica": "Ave Mujica",
-  "<Có 3 thành viên Ave Mujica trên sân> Khúc Dạo Đầu: Các thành viên Ave Mujica được tăng chỉ số theo số Stage Tension. Mỗi 10 Stage Tension +2.0% ATK, +1.5 ASPD; tối đa +20% ATK, +15 ASPD. Khi đạt 60 Stage Tension lần đầu mỗi đợt, kích hoạt Unmasked trong10s: đòn đánh gây thêm 10% sát thương chuẩn dựa trên sát thương gốc; +15% sát thương phải chịu.\n\n<Có 5 thành viên Ave Mujica trên sân> Hồi Diễn: Các thành viên Ave Mujica được tăng chỉ số theo số Stage Tension. Mỗi 10 Stage Tension +3.5% ATK, +2.5 ASPD; tối đa +35% ATK, +25 ASPD. Khi đạt 60 Stage Tension lần đầu mỗi đợt, kích hoạt Unmasked 15s, gây thêm 15% sát thương chuẩn; +15% sát thương phải chịu.\n\nStage Tension: tối đa 100/đợt, đặt lại mỗi đợt; +8 mỗi thành viên trên Battle Zone khi bắt đầu đợt; +8 mỗi khi thành viên kích hoạt kỹ năng; +3 khi thành viên hạ gục kẻ địch hoặc nhận sát thương >15% HP tối đa (hồi chiêu 1s); +1 mỗi 3s cho mỗi thành viên trên Bench. Tối đa 5 nhân vật.": "<3 Ave Mujica members deployed> Prelude: Ave Mujica members gain stats based on Stage Tension. For every 10 Stage Tension, gain +2.0% ATK and +1.5 ASPD, up to +20% ATK and +15 ASPD. Upon reaching 60 Stage Tension for the first time each wave, enter Unmasked for 10s: attacks deal an additional 10% of original damage as True Damage, and take +15% increased damage.\n\n<5 Ave Mujica members deployed> Encore: Ave Mujica members gain stats based on Stage Tension. For every 10 Stage Tension, gain +3.5% ATK and +2.5 ASPD, up to +35% ATK and +25 ASPD. Upon reaching 60 Stage Tension for the first time each wave, enter Unmasked for 15s: attacks deal an additional 15% of original damage as True Damage, and take +15% increased damage.\n\nStage Tension: Max 100 per wave, resets every wave; +8 per member in the Battle Zone at the start of a wave; +8 whenever a member activates a skill; +3 when a member defeats an enemy or takes damage greater than 15% Max HP (1s cooldown); +1 every 3s for each member on the Bench. Max 5 characters.",
-  "Các thành viên Ave Mujica: mỗi 10 Stage Tension +{4:0.0%} ATK, +{5:0.0} ASPD; tối đa +{2:0.0%} ATK, +{3:0.0} ASPD. Hiện tại +{0:0.0%} ATK, +{1:0.0} ASPD.\nKhi đạt 60 Stage Tension lần đầu mỗi đợt, Unmasked {7:0}s: đòn đánh gây thêm {6:0%} sát thương chuẩn dựa trên sát thương gốc; nhận thêm +15% sát thương.": "<3 Ave Mujica members deployed> Prelude: Ave Mujica members gain stats based on Stage Tension. For every 10 Stage Tension, gain +2.0% ATK and +1.5 ASPD, up to +20% ATK and +15 ASPD. Upon reaching 60 Stage Tension for the first time each wave, enter Unmasked for 10s: attacks deal an additional 10% of original damage as True Damage, and take +15% increased damage.\n\n<5 Ave Mujica members deployed> Encore: Ave Mujica members gain stats based on Stage Tension. For every 10 Stage Tension, gain +3.5% ATK and +2.5 ASPD, up to +35% ATK and +25 ASPD. Upon reaching 60 Stage Tension for the first time each wave, enter Unmasked for 15s: attacks deal an additional 15% of original damage as True Damage, and take +15% increased damage.\n\nStage Tension: Max 100 per wave, resets every wave; +8 per member in the Battle Zone at the start of a wave; +8 whenever a member activates a skill; +3 when a member defeats an enemy or takes damage greater than 15% Max HP (1s cooldown); +1 every 3s for each member on the Bench. Max 5 characters.",
   "Chợ Đen": "Black Market",
   "<Khi có 2 cán viên Chợ Đen khác nhau trên sân hoặc ở hàng chờ> Khi bán cán viên Chợ Đen: 28% nhận 3 Quỹ (tối đa 3 lần mỗi vòng; 15% nhận thêm 1 trang bị thường, tối đa 1 lần mỗi trận) hoặc mất 2 Quỹ (trừ Điểm Căn Cứ nếu thiếu), 1.5% + 0.2% mỗi 10 tầng: NỔ HŨ nhận 6 Quỹ và 2 trang bị ngẫu nhiên, hoặc 2 cán viên của Liên minh có số tầng cao nhất (không tính Chợ Đen) hoặc MẤT SẠCH toàn bộ cán viên trên sân và toàn bộ trang bị chưa gắn trong kho (giữ cán viên ở hàng chờ cùng trang bị đang gắn). Sự kiện cực đoan tối đa 1 lần mỗi trận, dùng chung cho cả hai nhánh.\n\n<Khi có 4 cán viên Chợ Đen khác nhau trên sân hoặc ở hàng chờ> Khi bán cán viên Chợ Đen: 34% nhận 4 Quỹ (tối đa 4 lần mỗi vòng; 25% nhận thêm 1 trang bị thường, tối đa 2 lần mỗi trận) hoặc mất 3 Quỹ (trừ Điểm Căn Cứ nếu thiếu), 2.5% + 0.2% mỗi 10 tầng NỔ HŨ nhận toàn bộ trang bị khả dụng trong pool, hoặc toàn bộ cán viên của Liên minh có số tầng cao nhất (không tính Chợ Đen) hoặc MẤT SẠCH toàn bộ cán viên trên sân và hàng chờ cùng toàn bộ trang bị (giữ Quỹ và số tầng; nếu Quỹ dưới 2 thì bù 4 Quỹ).\n\nTầng Chợ Đen: tối đa 120 mỗi trận; chỉ cán viên Chợ Đen trên sân mới tích tầng — +3 mỗi lần tung kỹ năng, +2 mỗi 3 kẻ địch bị cán viên Chợ Đen hạ gục, +2 mỗi 1.200 sát thương đã chịu cộng dồn. Mỗi 10 tầng Chợ Đen: +2.5% ATK, +3% DEF, +2 ASPD. Từ 40 tầng Chợ Đen giảm sát thương +10%; từ 80 tầng thêm +10%. Ở 80+ tầng, lần đầu HP xuống dưới 50% sẽ hồi 15% HP tối đa (mỗi trận 1 lần).": "<When 2 Bench Black Market are distinct field in on operators or the> When selling a Black Market operator: 28% gain 3 Funds (up to 3 times per round; 15% additionally gain 1 normal equipment, up to 1 time per match), 28% lose 2 Funds (if Funds are insufficient, the shortfall is deducted from LP), 1.5% + 0.2% per 10 stacks JACKPOT gains 6 Funds and 2 random equipment, or 2 operators of the Alliance with the highest stacks (excluding Black Market); 1.5% + 0.2% per 10 stacks WIPE destroys all operators on the field and all unequipped equipment in storage (keeping operators in the Bench and their equipped equipment). Extreme events trigger at most once per match, shared across both branches.\n\n<When 4 Bench Black Market are distinct field in on operators or the> When selling a Black Market operator: 34% gain 4 Funds (up to 4 times per round; 25% additionally gain 1 normal equipment, up to 2 times per match), 34% lose 3 Funds (if Funds are insufficient, the shortfall is deducted from LP), 2.5% + 0.2% per 10 stacks JACKPOT gains all available equipment in the pool, or all operators of the Alliance with the highest stacks (excluding Black Market); 2.5% + 0.2% per 10 stacks WIPE destroys all operators on the field and Bench along with all equipment (keeping Funds and stacks; if Funds are below 2, compensate with 4 Funds).\n\nBlack Market Stacks: max 120 per match; only Black Market operators on the field gain stacks — +3 per skill cast, +2 per 3 enemies defeated by Black Market operators, +2 per 1,200 cumulative damage taken. Every 10 Black Market Stacks: +2.5% ATK, +3% DEF, +2 ASPD. From 40 Black Market Stacks, gain +10% damage reduction; from 80 stacks, gain an additional +10%. At 80+ stacks, the first time HP drops below 50%, restore 15% max HP (once per match).",
   "【黑市】干员当前：攻击力+{0:0.0%}、防御力+{1:0.0%}、攻击速度+{2:0}，伤害减免{3:0.0%}，出售爆奖/清空各{8:0.0%}概率。每10层：攻击力+2.5%、防御力+3%、攻击速度+2；40层起伤害减免+10%，80层起再+10%。达到80层后，首次生命值低于50%时回复15%最大生命值（每场1次）。": "<When 2 Bench Black Market are distinct field in on operators or the> When selling a Black Market operator: 28% gain 3 Funds (up to 3 times per round; 15% additionally gain 1 normal equipment, up to 1 time per match), 28% lose 2 Funds (if Funds are insufficient, the shortfall is deducted from LP), 1.5% + 0.2% per 10 stacks JACKPOT gains 6 Funds and 2 random equipment, or 2 operators of the Alliance with the highest stacks (excluding Black Market); 1.5% + 0.2% per 10 stacks WIPE destroys all operators on the field and all unequipped equipment in storage (keeping operators in the Bench and their equipped equipment). Extreme events trigger at most once per match, shared across both branches.\n\n<When 4 Bench Black Market are distinct field in on operators or the> When selling a Black Market operator: 34% gain 4 Funds (up to 4 times per round; 25% additionally gain 1 normal equipment, up to 2 times per match), 34% lose 3 Funds (if Funds are insufficient, the shortfall is deducted from LP), 2.5% + 0.2% per 10 stacks JACKPOT gains all available equipment in the pool, or all operators of the Alliance with the highest stacks (excluding Black Market); 2.5% + 0.2% per 10 stacks WIPE destroys all operators on the field and Bench along with all equipment (keeping Funds and stacks; if Funds are below 2, compensate with 4 Funds).\n\nBlack Market Stacks: max 120 per match; only Black Market operators on the field gain stacks — +3 per skill cast, +2 per 3 enemies defeated by Black Market operators, +2 per 1,200 cumulative damage taken. Every 10 Black Market Stacks: +2.5% ATK, +3% DEF, +2 ASPD. From 40 Black Market Stacks, gain +10% damage reduction; from 80 stacks, gain an additional +10%. At 80+ stacks, the first time HP drops below 50%, restore 15% max HP (once per match).",
@@ -17,58 +14,12 @@
   "ASPD +{0} theo tầng hiện tại. Gây thêm {1:0%} sát thương.": "ASPD +{0} at current layers. Deals {1:0%} additional damage.",
   "ASPD +{0} theo tầng hiện tại (tối đa 150). Gây thêm {1:0%} sát thương, bỏ qua {2:0.0%} DEF và {3:0.0%} RES.": "ASPD +{0} at current layers (max 150). Deals {1:0%} additional damage, ignores {2:0.0%} DEF and {3:0.0%} RES.",
   "机动盾牌": "Mobile Shield",
-  "涤火杰西卡": "Jessica the Liberated",
-  "可颂": "Croissant",
-  "杰西卡": "Jessica",
-  "孑": "Jaye",
-  "缠丸": "Matoimaru",
-  "老鲤": "Lee",
-  "月禾": "Tsukinogi",
-  "嵯峨": "Saga",
-  "丰川祥子": "Sakiko Togawa",
-  "若叶睦": "Mutsumi Wakaba",
-  "三角初华": "Uika Misumi",
-  "祐天寺若麦": "Nyamu Yūtenji",
-  "八幡海铃": "Umiri Yahata",
-  "松桐": "Matsukiri",
-  "遥": "Haruka",
-  "吉星": "Kichisei",
-  "乌有": "Mr. Nothing",
-  "赤冬": "Akafuyu",
-  "绮良": "Kirara",
-  "可露希尔": "Closure",
-  "赫德雷": "Hoederer",
-  "弑君者": "Crownslayer",
-  "塔露拉": "Talulah",
-  "猎蜂": "Beehunter",
-  "伯塔尼": "Botani",
-  "裂响": "Crackborne",
-  "奥尔佳": "Olga",
-  "冬时": "Snegurochka",
-  "冻河": "Toska",
-  "乌啾": "Ukusik"
+  "Ave Mujica": "Ave Mujica",
+  "<Có 3 thành viên Ave Mujica trên sân> Khúc Dạo Đầu: Các thành viên Ave Mujica được tăng chỉ số theo số Stage Tension. Mỗi 10 Stage Tension +2.0% ATK, +1.5 ASPD; tối đa +20% ATK, +15 ASPD. Khi đạt 60 Stage Tension lần đầu mỗi đợt, kích hoạt Unmasked trong 10s: đòn đánh gây thêm 10% sát thương chuẩn dựa trên sát thương gốc; +15% sát thương phải chịu.\n\n<Có 5 thành viên Ave Mujica trên sân> Hồi Diễn: Các thành viên Ave Mujica được tăng chỉ số theo số Stage Tension. Mỗi 10 Stage Tension +3.5% ATK, +2.5 ASPD; tối đa +35% ATK, +25 ASPD. Khi đạt 60 Stage Tension lần đầu mỗi đợt, kích hoạt Unmasked 15s, gây thêm 15% sát thương chuẩn; +15% sát thương phải chịu.\n\nStage Tension: tối đa 100/đợt, đặt lại mỗi đợt; +8 mỗi thành viên trên Battle Zone khi bắt đầu đợt; +8 mỗi khi thành viên kích hoạt kỹ năng; +3 khi thành viên hạ gục kẻ địch hoặc nhận sát thương >15% HP tối đa (hồi chiêu 1s); +1 mỗi 3s cho mỗi thành viên trên hàng chờ.": "<3 Ave Mujica members deployed> Prelude: Ave Mujica members gain stats based on Stage Tension. For every 10 Stage Tension, gain +2.0% ATK and +1.5 ASPD, up to +20% ATK and +15 ASPD. Upon reaching 60 Stage Tension for the first time each wave, enter Unmasked for 10s: attacks deal an additional 10% of original damage as True Damage, and take +15% increased damage.\n\n<5 Ave Mujica members deployed> Encore: Ave Mujica members gain stats based on Stage Tension. For every 10 Stage Tension, gain +3.5% ATK and +2.5 ASPD, up to +35% ATK and +25 ASPD. Upon reaching 60 Stage Tension for the first time each wave, enter Unmasked for 15s: attacks deal an additional 15% of original damage as True Damage, and take +15% increased damage.\n\nStage Tension: Max 100 per wave, resets every wave; +8 per member in the Battle Zone at the start of a wave; +8 whenever a member activates a skill; +3 when a member defeats an enemy or takes damage greater than 15% Max HP (1s cooldown); +1 every 3s for each member on the Bench.",
+  "Các thành viên Ave Mujica: mỗi 10 Stage Tension +{4:0.0%} ATK, +{5:0.0} ASPD; tối đa +{2:0.0%} ATK, +{3:0.0} ASPD. Hiện tại +{0:0.0%} ATK, +{1:0.0} ASPD.\nKhi đạt 60 Stage Tension lần đầu mỗi đợt, Unmasked {7:0}s: đòn đánh gây thêm {6:0%} sát thương chuẩn dựa trên sát thương gốc; nhận thêm +15% sát thương.": "<3 Ave Mujica members deployed> Prelude: Ave Mujica members gain stats based on Stage Tension. For every 10 Stage Tension, gain +2.0% ATK and +1.5 ASPD, up to +20% ATK and +15 ASPD. Upon reaching 60 Stage Tension for the first time each wave, enter Unmasked for 10s: attacks deal an additional 10% of original damage as True Damage, and take +15% increased damage.\n\n<5 Ave Mujica members deployed> Encore: Ave Mujica members gain stats based on Stage Tension. For every 10 Stage Tension, gain +3.5% ATK and +2.5 ASPD, up to +35% ATK and +25 ASPD. Upon reaching 60 Stage Tension for the first time each wave, enter Unmasked for 15s: attacks deal an additional 15% of original damage as True Damage, and take +15% increased damage.\n\nStage Tension: Max 100 per wave, resets every wave; +8 per member in the Battle Zone at the start of a wave; +8 whenever a member activates a skill; +3 when a member defeats an enemy or takes damage greater than 15% Max HP (1s cooldown); +1 every 3s for each member on the Bench."
  },
  "files": {
   "bonds": {
-   "aveMujicaShip": {
-    "name": "Ave Mujica",
-    "effectName": "Ave Mujica",
-    "desc": "<3 Ave Mujica members deployed> Prelude: Ave Mujica members gain stats based on Stage Tension. For every 10 Stage Tension, gain +2.0% ATK and +1.5 ASPD, up to +20% ATK and +15 ASPD. Upon reaching 60 Stage Tension for the first time each wave, enter Unmasked for 10s: attacks deal an additional 10% of original damage as True Damage, and take +15% increased damage.\n\n<5 Ave Mujica members deployed> Encore: Ave Mujica members gain stats based on Stage Tension. For every 10 Stage Tension, gain +3.5% ATK and +2.5 ASPD, up to +35% ATK and +25 ASPD. Upon reaching 60 Stage Tension for the first time each wave, enter Unmasked for 15s: attacks deal an additional 15% of original damage as True Damage, and take +15% increased damage.\n\nStage Tension: Max 100 per wave, resets every wave; +8 per member in the Battle Zone at the start of a wave; +8 whenever a member activates a skill; +3 when a member defeats an enemy or takes damage greater than 15% Max HP (1s cooldown); +1 every 3s for each member on the Bench. Max 5 characters.",
-    "descRaw": "<3 Ave Mujica members deployed> Prelude: Ave Mujica members gain stats based on Stage Tension. For every 10 Stage Tension, gain +2.0% ATK and +1.5 ASPD, up to +20% ATK and +15 ASPD. Upon reaching 60 Stage Tension for the first time each wave, enter Unmasked for 10s: attacks deal an additional 10% of original damage as True Damage, and take +15% increased damage.\n\n<5 Ave Mujica members deployed> Encore: Ave Mujica members gain stats based on Stage Tension. For every 10 Stage Tension, gain +3.5% ATK and +2.5 ASPD, up to +35% ATK and +25 ASPD. Upon reaching 60 Stage Tension for the first time each wave, enter Unmasked for 15s: attacks deal an additional 15% of original damage as True Damage, and take +15% increased damage.\n\nStage Tension: Max 100 per wave, resets every wave; +8 per member in the Battle Zone at the start of a wave; +8 whenever a member activates a skill; +3 when a member defeats an enemy or takes damage greater than 15% Max HP (1s cooldown); +1 every 3s for each member on the Bench. Max 5 characters.",
-    "effectDesc": "<3 Ave Mujica members deployed> Prelude: Ave Mujica members gain stats based on Stage Tension. For every 10 Stage Tension, gain +2.0% ATK and +1.5 ASPD, up to +20% ATK and +15 ASPD. Upon reaching 60 Stage Tension for the first time each wave, enter Unmasked for 10s: attacks deal an additional 10% of original damage as True Damage, and take +15% increased damage.\n\n<5 Ave Mujica members deployed> Encore: Ave Mujica members gain stats based on Stage Tension. For every 10 Stage Tension, gain +3.5% ATK and +2.5 ASPD, up to +35% ATK and +25 ASPD. Upon reaching 60 Stage Tension for the first time each wave, enter Unmasked for 15s: attacks deal an additional 15% of original damage as True Damage, and take +15% increased damage.\n\nStage Tension: Max 100 per wave, resets every wave; +8 per member in the Battle Zone at the start of a wave; +8 whenever a member activates a skill; +3 when a member defeats an enemy or takes damage greater than 15% Max HP (1s cooldown); +1 every 3s for each member on the Bench. Max 5 characters.",
-    "effectDescRaw": "Ave Mujica members: per 10 Stage Tension +{4:0.0%} ATK, +{5:0.0} ASPD; up to +{2:0.0%} ATK, +{3:0.0} ASPD. Currently +{0:0.0%} ATK, +{1:0.0} ASPD.\nAt 60 Stage Tension, first time each wave, Unmasked {7:0}s: attacks deal {6:0%} additional True Damage based on original damage; +15% damage taken.",
-    "customForgeEffects": {
-     "tierEffects": [
-      {
-       "effectDesc": "Ave Mujica members: per 10 Stage Tension +{4:0.0%} ATK, +{5:0.0} ASPD; up to +{2:0.0%} ATK, +{3:0.0} ASPD. Currently +{0:0.0%} ATK, +{1:0.0} ASPD.\nAt 60 Stage Tension, first time each wave, Unmasked {7:0}s: attacks deal {6:0%} additional True Damage based on original damage; +15% damage taken."
-      },
-      {
-       "effectDesc": "Ave Mujica members: per 10 Stage Tension +{4:0.0%} ATK, +{5:0.0} ASPD; up to +{2:0.0%} ATK, +{3:0.0} ASPD. Currently +{0:0.0%} ATK, +{1:0.0} ASPD.\nAt 60 Stage Tension, first time each wave, Unmasked {7:0}s: attacks deal {6:0%} additional True Damage based on original damage; +15% damage taken."
-      }
-     ]
-    },
-    "_h": "zwzwe5e51o1o1o1o"
-   },
    "blackMarketShip": {
     "name": "Black Market",
     "effectName": "Black Market",
@@ -104,6 +55,25 @@
      ]
     },
     "_h": "ywywb0b05r66"
+   },
+   "aveMujicaShip": {
+    "name": "Ave Mujica",
+    "effectName": "Ave Mujica",
+    "desc": "<3 Ave Mujica members deployed> Prelude: Ave Mujica members gain stats based on Stage Tension. For every 10 Stage Tension, gain +2.0% ATK and +1.5 ASPD, up to +20% ATK and +15 ASPD. Upon reaching 60 Stage Tension for the first time each wave, enter Unmasked for 10s: attacks deal an additional 10% of original damage as True Damage, and take +15% increased damage.\n\n<5 Ave Mujica members deployed> Encore: Ave Mujica members gain stats based on Stage Tension. For every 10 Stage Tension, gain +3.5% ATK and +2.5 ASPD, up to +35% ATK and +25 ASPD. Upon reaching 60 Stage Tension for the first time each wave, enter Unmasked for 15s: attacks deal an additional 15% of original damage as True Damage, and take +15% increased damage.\n\nStage Tension: Max 100 per wave, resets every wave; +8 per member in the Battle Zone at the start of a wave; +8 whenever a member activates a skill; +3 when a member defeats an enemy or takes damage greater than 15% Max HP (1s cooldown); +1 every 3s for each member on the Bench.",
+    "descRaw": "<3 Ave Mujica members deployed> Prelude: Ave Mujica members gain stats based on Stage Tension. For every 10 Stage Tension, gain +2.0% ATK and +1.5 ASPD, up to +20% ATK and +15 ASPD. Upon reaching 60 Stage Tension for the first time each wave, enter Unmasked for 10s: attacks deal an additional 10% of original damage as True Damage, and take +15% increased damage.\n\n<5 Ave Mujica members deployed> Encore: Ave Mujica members gain stats based on Stage Tension. For every 10 Stage Tension, gain +3.5% ATK and +2.5 ASPD, up to +35% ATK and +25 ASPD. Upon reaching 60 Stage Tension for the first time each wave, enter Unmasked for 15s: attacks deal an additional 15% of original damage as True Damage, and take +15% increased damage.\n\nStage Tension: Max 100 per wave, resets every wave; +8 per member in the Battle Zone at the start of a wave; +8 whenever a member activates a skill; +3 when a member defeats an enemy or takes damage greater than 15% Max HP (1s cooldown); +1 every 3s for each member on the Bench.",
+    "effectDesc": "<3 Ave Mujica members deployed> Prelude: Ave Mujica members gain stats based on Stage Tension. For every 10 Stage Tension, gain +2.0% ATK and +1.5 ASPD, up to +20% ATK and +15 ASPD. Upon reaching 60 Stage Tension for the first time each wave, enter Unmasked for 10s: attacks deal an additional 10% of original damage as True Damage, and take +15% increased damage.\n\n<5 Ave Mujica members deployed> Encore: Ave Mujica members gain stats based on Stage Tension. For every 10 Stage Tension, gain +3.5% ATK and +2.5 ASPD, up to +35% ATK and +25 ASPD. Upon reaching 60 Stage Tension for the first time each wave, enter Unmasked for 15s: attacks deal an additional 15% of original damage as True Damage, and take +15% increased damage.\n\nStage Tension: Max 100 per wave, resets every wave; +8 per member in the Battle Zone at the start of a wave; +8 whenever a member activates a skill; +3 when a member defeats an enemy or takes damage greater than 15% Max HP (1s cooldown); +1 every 3s for each member on the Bench.",
+    "effectDescRaw": "Ave Mujica members: per 10 Stage Tension +{4:0.0%} ATK, +{5:0.0} ASPD; up to +{2:0.0%} ATK, +{3:0.0} ASPD. Currently +{0:0.0%} ATK, +{1:0.0} ASPD.\nAt 60 Stage Tension, first time each wave, Unmasked {7:0}s: attacks deal {6:0%} additional True Damage based on original damage; +15% damage taken.",
+    "customForgeEffects": {
+     "tierEffects": [
+      {
+       "effectDesc": "Ave Mujica members: per 10 Stage Tension +{4:0.0%} ATK, +{5:0.0} ASPD; up to +{2:0.0%} ATK, +{3:0.0} ASPD. Currently +{0:0.0%} ATK, +{1:0.0} ASPD.\nAt 60 Stage Tension, first time each wave, Unmasked {7:0}s: attacks deal {6:0%} additional True Damage based on original damage; +15% damage taken."
+      },
+      {
+       "effectDesc": "Ave Mujica members: per 10 Stage Tension +{4:0.0%} ATK, +{5:0.0} ASPD; up to +{2:0.0%} ATK, +{3:0.0} ASPD. Currently +{0:0.0%} ATK, +{1:0.0} ASPD.\nAt 60 Stage Tension, first time each wave, Unmasked {7:0}s: attacks deal {6:0%} additional True Damage based on original damage; +15% damage taken."
+      }
+     ]
+    },
+    "_h": "zwzwdudu1o1o1o1o"
    }
   },
   "chess": {
@@ -120,9 +90,9 @@
     },
     "talents": [
      {
-      "descRaw": "You can use one for 35 seconds The mobile shield can only be placed around Jessica the Liberated. After the mobile shield is deployed, Jessica the Liberated immediately turns to the shield and DEF +13%<@ba.talpu>(+3%) for herself and the units behind her.</>",
+      "descRaw": "You can use one for 35 seconds The mobile shield can only be placed around Jessica. After the mobile shield is deployed, Jessica immediately turns to the shield and DEF +13%<@ba.talpu>(+3%) for herself and the units behind her.</>",
       "name": "flexible response",
-      "desc": "You can use one for 35 seconds The mobile shield can only be placed around Jessica the Liberated. After the mobile shield is deployed, Jessica the Liberated immediately turns to the shield and DEF +13%(+3%) for herself and the units behind her."
+      "desc": "You can use one for 35 seconds The mobile shield can only be placed around Jessica. After the mobile shield is deployed, Jessica immediately turns to the shield and DEF +13%(+3%) for herself and the units behind her."
      }
     ],
     "module": {
@@ -145,7 +115,7 @@
       "desc": "Attack distance +1, attack interval increases, ATK+270%, DEF+65%, mobile shield DEF+135%When the mobile shield exists, it immediately fires a cannonball forward. When it hits or reaches the end point, it will cause Physical damage equivalent to ATK250%to all enemies within the range, and make them Stun5seconds.\nThe attack is loaded with 20 rounds of ammunition and ends after the attack (Skill can be stopped at any time)"
      }
     ],
-    "sourceName": "Jessica the Liberated",
+    "sourceName": "Jessica of Cleansing",
     "_h": "hftwtwilokd7grxxgv9ssjf7kcc83mrqilokd7oc"
    },
    "chess_char_6_26_b": {
@@ -163,14 +133,14 @@
     },
     "talents": [
      {
-      "descRaw": "You can use a mobile shield with further enhanced attributes that lasts for 60 seconds. The mobile shield can only be placed around Jessica the Liberated. After the mobile shield is deployed, Jessica the Liberated immediately turns to the shield and DEF +18%<@ba.talpu>(+3%)</>for herself and the units behind her.",
+      "descRaw": "You can use a mobile shield with further enhanced attributes that lasts for 60 seconds. The mobile shield can only be placed around Jessica, the Fire Fighter. After the mobile shield is deployed, Jessica, the Fire Fighter, immediately turns to the shield and DEF +18%<@ba.talpu>(+3%)</>for herself and the units behind her.",
       "name": "flexible response",
-      "desc": "You can use a mobile shield with further enhanced attributes that lasts for 60 seconds. The mobile shield can only be placed around Jessica the Liberated. After the mobile shield is deployed, Jessica the Liberated immediately turns to the shield and DEF +18%(+3%)for herself and the units behind her."
+      "desc": "You can use a mobile shield with further enhanced attributes that lasts for 60 seconds. The mobile shield can only be placed around Jessica, the Fire Fighter. After the mobile shield is deployed, Jessica, the Fire Fighter, immediately turns to the shield and DEF +18%(+3%)for herself and the units behind her."
      },
      {
-      "descRaw": "Mobile Shield When receiving damage, there is a 55% <@ba.talpu>(+5%)</>probability that Jessica the Liberated will gain 1 SP",
+      "descRaw": "Mobile Shield When receiving damage, there is a 55% <@ba.talpu>(+5%)</>probability that Jessica, the Disciple of Fire, will gain 1 SP",
       "name": "charged release",
-      "desc": "Mobile Shield When receiving damage, there is a 55% (+5%)probability that Jessica the Liberated will gain 1 SP"
+      "desc": "Mobile Shield When receiving damage, there is a 55% (+5%)probability that Jessica, the Disciple of Fire, will gain 1 SP"
      }
     ],
     "module": {
@@ -199,14 +169,14 @@
     },
     "talentsBase": [
      {
-      "descRaw": "Use a mobile shield that lasts for 50 seconds. The mobile shield can only be placed around Jessica the Liberated. After the mobile shield is deployed, Jessica the Liberated immediately turns to the shield and DEF +18%<@ba.talpu>(+3%) Zz for herself and the units behind her. P1Zz",
+      "descRaw": "Use a mobile shield that lasts for 50 seconds. The mobile shield can only be placed around Jessica. After the mobile shield is deployed, Jessica immediately turns to the shield and DEF +18%<@ba.talpu>(+3%) Zz for herself and the units behind her. P1Zz",
       "name": "flexible response",
-      "desc": "Use a mobile shield that lasts for 50 seconds. The mobile shield can only be placed around Jessica the Liberated. After the mobile shield is deployed, Jessica the Liberated immediately turns to the shield and DEF +18%(+3%) Zz for herself and the units behind her. P1Zz"
+      "desc": "Use a mobile shield that lasts for 50 seconds. The mobile shield can only be placed around Jessica. After the mobile shield is deployed, Jessica immediately turns to the shield and DEF +18%(+3%) Zz for herself and the units behind her. P1Zz"
      },
      {
-      "descRaw": "Mobile Shield When receiving damage, there is a 55% <@ba.talpu>(+5%)</>probability that Jessica the Liberated will gain 1 SP",
+      "descRaw": "Mobile Shield When receiving damage, there is a 55% <@ba.talpu>(+5%)</>probability that Jessica, the Disciple of Fire, will gain 1 SP",
       "name": "charged release",
-      "desc": "Mobile Shield When receiving damage, there is a 55% (+5%)probability that Jessica the Liberated will gain 1 SP"
+      "desc": "Mobile Shield When receiving damage, there is a 55% (+5%)probability that Jessica, the Disciple of Fire, will gain 1 SP"
      }
     ],
     "modules": [
@@ -221,9 +191,9 @@
       "talentChanges": [
        null,
        {
-        "descRaw": "You can use a mobile shield with further enhanced attributes that lasts for 60 seconds. The mobile shield can only be placed around Jessica the Liberated. After the mobile shield is deployed, Jessica the Liberated immediately turns to the shield and DEF +18%<@ba.talpu>(+3%)</>for herself and the units behind her.",
+        "descRaw": "You can use a mobile shield with further enhanced attributes that lasts for 60 seconds. The mobile shield can only be placed around Jessica, the Fire Fighter. After the mobile shield is deployed, Jessica, the Fire Fighter, immediately turns to the shield and DEF +18%<@ba.talpu>(+3%)</>for herself and the units behind her.",
         "name": "flexible response",
-        "desc": "You can use a mobile shield with further enhanced attributes that lasts for 60 seconds. The mobile shield can only be placed around Jessica the Liberated. After the mobile shield is deployed, Jessica the Liberated immediately turns to the shield and DEF +18%(+3%)for herself and the units behind her."
+        "desc": "You can use a mobile shield with further enhanced attributes that lasts for 60 seconds. The mobile shield can only be placed around Jessica, the Fire Fighter. After the mobile shield is deployed, Jessica, the Fire Fighter, immediately turns to the shield and DEF +18%(+3%)for herself and the units behind her."
        }
       ]
      },
@@ -237,14 +207,14 @@
       },
       "talentChanges": [
        {
-        "descRaw": "When the mobile shield is damaged, there is a 65% <@ba.talpu>(+5%)</>probability that Jessica the Liberated will gain 1 SP point and the mobile shield itself will Redeploy Time -1s (up to -14s)",
+        "descRaw": "When the mobile shield is damaged, there is a 65% <@ba.talpu>(+5%)</>probability that Jessica, the fire fighter, will gain 1 SP point and the mobile shield itself will Redeploy Time -1s (up to -14s)",
         "name": "charged release",
-        "desc": "When the mobile shield is damaged, there is a 65% (+5%)probability that Jessica the Liberated will gain 1 SP point and the mobile shield itself will Redeploy Time -1s (up to -14s)"
+        "desc": "When the mobile shield is damaged, there is a 65% (+5%)probability that Jessica, the fire fighter, will gain 1 SP point and the mobile shield itself will Redeploy Time -1s (up to -14s)"
        }
       ]
      }
     ],
-    "sourceName": "Jessica the Liberated",
+    "sourceName": "Jessica of Cleansing",
     "_h": "hftwp6twhbjnok4jhdxx5da90a6d9s9ef7mb7i3mrwjnok4jtwtw7bxx0za90a6d9stwp6twhbhdxx5djdtwaqtwaq5l0ajloc"
    },
    "chess_char_3_26_a": {
@@ -658,9 +628,9 @@
     },
     "talents": [
      {
-      "descRaw": "When Lee blocks the target, it will make it ASPD-8<@ba.talpu>(+1)</>, and it will ASPD+8<@ba.talpu>(+1)</>; when there is only one enemy within the surrounding eight blocks, the effect is doubled",
+      "descRaw": "When the old carp blocks the target, it will make it ASPD-8<@ba.talpu>(+1)</>, and it will ASPD+8<@ba.talpu>(+1)</>; when there is only one enemy within the surrounding eight blocks, the effect is doubled",
       "name": "harmony brings wealth",
-      "desc": "When Lee blocks the target, it will make it ASPD-8(+1), and it will ASPD+8(+1); when there is only one enemy within the surrounding eight blocks, the effect is doubled"
+      "desc": "When the old carp blocks the target, it will make it ASPD-8(+1), and it will ASPD+8(+1); when there is only one enemy within the surrounding eight blocks, the effect is doubled"
      }
     ],
     "module": {
@@ -673,9 +643,9 @@
       "desc": "ATK+40%, and gain 25%spell dodge\nlasts unlimited"
      },
      {
-      "descRaw": "Passive effect: ASPD<@ba.vup>z+20</>; Actively turned on: Mark the target to make it more vulnerable to our attacks. After <@ba.vup>5</>seconds, the mark explodes, causing <@ba.vup>260%</>to the surrounding Arts damage. During this period, every time we cause damage to the target, the explosion damage will be increased by <@ba.vup>15%</>of Lee's ATK (up to <@ba.vup>25</>times, and will explode in advance when the upper limit is reached or the target is knocked down)",
+      "descRaw": "Passive effect: ASPD<@ba.vup>z+20</>; Actively turned on: Mark the target to make it more vulnerable to our attacks. After <@ba.vup>5</>seconds, the mark explodes, causing <@ba.vup>260%</>to the surrounding Arts damage. During this period, every time we cause damage to the target, the explosion damage will be increased by <@ba.vup>15%</>of the old carp ATK (up to <@ba.vup>25</>times, and will explode in advance when the upper limit is reached or the target is knocked down)",
       "name": "Drive away evil and ward off evil spirits",
-      "desc": "Passive effect: ASPDz+20; Actively turned on: Mark the target to make it more vulnerable to our attacks. After 5seconds, the mark explodes, causing 260%to the surrounding Arts damage. During this period, every time we cause damage to the target, the explosion damage will be increased by 15%of Lee's ATK (up to 25times, and will explode in advance when the upper limit is reached or the target is knocked down)"
+      "desc": "Passive effect: ASPDz+20; Actively turned on: Mark the target to make it more vulnerable to our attacks. After 5seconds, the mark explodes, causing 260%to the surrounding Arts damage. During this period, every time we cause damage to the target, the explosion damage will be increased by 15%of the old carp ATK (up to 25times, and will explode in advance when the upper limit is reached or the target is knocked down)"
      },
      {
       "descRaw": "Attack range <@ba.vup>expands</>, ATK and DEF<@ba.vup>+37%</>; attack <@ba.vup>with small force and</>pushes away enemies within the range except the current target. It is easy to become an attack target, and has a <@ba.vup>60%</>probability of evading physical or Arts damage attacks from outside the range.\n<@ba.rem>duration is unlimited</>",
@@ -683,7 +653,7 @@
       "desc": "Attack range expands, ATK and DEF+37%; attack with small force andpushes away enemies within the range except the current target. It is easy to become an attack target, and has a 60%probability of evading physical or Arts damage attacks from outside the range.\nduration is unlimited"
      }
     ],
-    "sourceName": "Lee",
+    "sourceName": "Old Carp",
     "_h": "7bs1j32dk6dll88c90jtlxbbnjervvtc2dk6dlk8"
    },
    "chess_char_5_29_b": {
@@ -699,9 +669,9 @@
     },
     "talents": [
      {
-      "descRaw": "When Lee blocks the target, make it ASPD-15<@ba.talpu>(+1)</>, and ASPD itself +15<@ba.talpu>(+1)</>; when there is only one enemy within eight blocks around, the effect is doubled",
+      "descRaw": "When Old Carp blocks the target, make it ASPD-15<@ba.talpu>(+1)</>, and ASPD itself +15<@ba.talpu>(+1)</>; when there is only one enemy within eight blocks around, the effect is doubled",
       "name": "harmony brings wealth",
-      "desc": "When Lee blocks the target, make it ASPD-15(+1), and ASPD itself +15(+1); when there is only one enemy within eight blocks around, the effect is doubled"
+      "desc": "When Old Carp blocks the target, make it ASPD-15(+1), and ASPD itself +15(+1); when there is only one enemy within eight blocks around, the effect is doubled"
      },
      {
       "descRaw": "When Trait consumes cost, if the cost is sufficient, it will consume 4 costs instead, to offset the damage to itself The next time <$ba.stun>Stun</>/<$ba.frozen>freezes</>and makes the attack source <$ba.stun>Stun</>4 seconds",
@@ -735,9 +705,9 @@
     },
     "talentsBase": [
      {
-      "descRaw": "When Lee blocks the target, make it ASPD-15<@ba.talpu>(+1)</>, and ASPD itself +15<@ba.talpu>(+1)</>; when there is only one enemy within eight blocks around, the effect is doubled",
+      "descRaw": "When Old Carp blocks the target, make it ASPD-15<@ba.talpu>(+1)</>, and ASPD itself +15<@ba.talpu>(+1)</>; when there is only one enemy within eight blocks around, the effect is doubled",
       "name": "harmony brings wealth",
-      "desc": "When Lee blocks the target, make it ASPD-15(+1), and ASPD itself +15(+1); when there is only one enemy within eight blocks around, the effect is doubled"
+      "desc": "When Old Carp blocks the target, make it ASPD-15(+1), and ASPD itself +15(+1); when there is only one enemy within eight blocks around, the effect is doubled"
      },
      {
       "descRaw": "<$ba.stun>Stun</>/<$ba.frozen>freezes</>and causes the attack source Stun for 3 seconds",
@@ -771,14 +741,14 @@
       "talentChanges": [
        null,
        {
-        "descRaw": "When Lee blocks the target, it will ASPD-21<@ba.talpu>(+1)</>, and it will ASPD+21<@ba.talpu>(+1)</>; When there is only one enemy within eight squares around, the effect is doubled",
+        "descRaw": "When Lao Li blocks the target, it will ASPD-21<@ba.talpu>(+1)</>, and it will ASPD+21<@ba.talpu>(+1)</>; When there is only one enemy within eight squares around, the effect is doubled",
         "name": "harmony brings wealth",
-        "desc": "When Lee blocks the target, it will ASPD-21(+1), and it will ASPD+21(+1); When there is only one enemy within eight squares around, the effect is doubled"
+        "desc": "When Lao Li blocks the target, it will ASPD-21(+1), and it will ASPD+21(+1); When there is only one enemy within eight squares around, the effect is doubled"
        }
       ]
      }
     ],
-    "sourceName": "Lee",
+    "sourceName": "Old Carp",
     "_h": "7bbobwzhk655c08cpozx94nljtlmbbuaubvvxczhk655s1j3c08cpodj94ufjtbobwzx94nln3s15ij35iwy8c9uk8"
    },
    "chess_char_3_22_a": {

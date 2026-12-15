@@ -2,7 +2,7 @@
  "version": 1,
  "lang": "ko",
  "meta": {
-  "generator": "tools/operator-forge-i18n.mjs"
+  "generator": "tools/bond-forge.mjs"
  },
  "names": {
   "Chợ Đen": "블랙마켓",
@@ -17,20 +17,6 @@
  },
  "files": {
   "bonds": {
-   "aveMujicaShip": {
-    "effectDescRaw": "Ave Mujica 멤버: Stage Tension 10마다 ATK +{4:0.0%}, ASPD +{5:0.0}; 최대 ATK +{2:0.0%}, ASPD +{3:0.0}. 현재 ATK +{0:0.0%}, ASPD +{1:0.0}.\nStage Tension 60 첫 도달 시(웨이브당 1회), Unmasked {7:0}초: 공격이 원래 피해 기반 추가 고정 피해 {6:0%}; 받는 피해 +15%.",
-    "customForgeEffects": {
-     "tierEffects": [
-      {
-       "effectDesc": "Ave Mujica 멤버: Stage Tension 10마다 ATK +{4:0.0%}, ASPD +{5:0.0}; 최대 ATK +{2:0.0%}, ASPD +{3:0.0}. 현재 ATK +{0:0.0%}, ASPD +{1:0.0}.\nStage Tension 60 첫 도달 시(웨이브당 1회), Unmasked {7:0}초: 공격이 원래 피해 기반 추가 고정 피해 {6:0%}; 받는 피해 +15%."
-      },
-      {
-       "effectDesc": "Ave Mujica 멤버: Stage Tension 10마다 ATK +{4:0.0%}, ASPD +{5:0.0}; 최대 ATK +{2:0.0%}, ASPD +{3:0.0}. 현재 ATK +{0:0.0%}, ASPD +{1:0.0}.\nStage Tension 60 첫 도달 시(웨이브당 1회), Unmasked {7:0}초: 공격이 원래 피해 기반 추가 고정 피해 {6:0%}; 받는 피해 +15%."
-      }
-     ]
-    },
-    "_h": "1o1o1o"
-   },
    "blackMarketShip": {
     "name": "블랙마켓",
     "effectName": "블랙마켓",
@@ -66,6 +52,20 @@
      ]
     },
     "_h": "ywywb0b05r66"
+   },
+   "aveMujicaShip": {
+    "effectDescRaw": "Ave Mujica 멤버: Stage Tension 10마다 ATK +{4:0.0%}, ASPD +{5:0.0}; 최대 ATK +{2:0.0%}, ASPD +{3:0.0}. 현재 ATK +{0:0.0%}, ASPD +{1:0.0}.\nStage Tension 60 첫 도달 시(웨이브당 1회), Unmasked {7:0}초: 공격이 원래 피해 기반 추가 고정 피해 {6:0%}; 받는 피해 +15%.",
+    "customForgeEffects": {
+     "tierEffects": [
+      {
+       "effectDesc": "Ave Mujica 멤버: Stage Tension 10마다 ATK +{4:0.0%}, ASPD +{5:0.0}; 최대 ATK +{2:0.0%}, ASPD +{3:0.0}. 현재 ATK +{0:0.0%}, ASPD +{1:0.0}.\nStage Tension 60 첫 도달 시(웨이브당 1회), Unmasked {7:0}초: 공격이 원래 피해 기반 추가 고정 피해 {6:0%}; 받는 피해 +15%."
+      },
+      {
+       "effectDesc": "Ave Mujica 멤버: Stage Tension 10마다 ATK +{4:0.0%}, ASPD +{5:0.0}; 최대 ATK +{2:0.0%}, ASPD +{3:0.0}. 현재 ATK +{0:0.0%}, ASPD +{1:0.0}.\nStage Tension 60 첫 도달 시(웨이브당 1회), Unmasked {7:0}초: 공격이 원래 피해 기반 추가 고정 피해 {6:0%}; 받는 피해 +15%."
+      }
+     ]
+    },
+    "_h": "1o1o1o"
    }
   },
   "chess": {
