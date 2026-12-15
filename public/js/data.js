@@ -555,6 +555,8 @@ export const loadData = (...names) => data.loadAll(...names);
 export const getChess = (id) => data.lookup('chess', id);
 /** @param {string} id bond id, e.g. 'yanShip' */
 export const getBond = (id) => data.lookup('bonds', id);
+/** A Forge card may retain a bond tag even when this ruleset has no playable record. */
+export const bondName = (id) => getBond(id)?.name || data.localeName(id);
 /** @param {string} id item (trap) id */
 export const getItem = (id) => data.lookup('items', id);
 /** @param {string} id band (strategy) id */

@@ -591,7 +591,7 @@ const isNotePath = (path) => path.some((k) => typeof k === 'string' && NOTE_KEYS
  * effectDescRaw/effectDesc): the raw text is translated, the plain one is its stripped translation when it is the
  * stripped Chinese raw text (as build-data writes it).
  */
-function translateRecord(file, id, record, tr, stats, samples) {
+function translateRecord(file, id, record, tr, stats, samples, lang) {
   const leaves = [];
   const recordIds = idsOf(record, 3);
   recordIds.add(id);
@@ -622,6 +622,7 @@ function translateRecord(file, id, record, tr, stats, samples) {
         res = tr.translate(v, { near, record: recordIds, bb, bbStr: arr ? null : node.bbStr || null });
       }
       if (res) {
+        if (lang === 'vi' && /屏障|护盾/.test(v)) res = { ...res, en: viBarrierText(v, res.en) };
         done.set(k, res);
         leaves.push({ path: p, zh: v, en: res.en, kind, key: arr ? path[path.length - 1] : k });
         stats.hit(kind, res.how);
@@ -669,12 +670,30 @@ class Stats {
 
 const dictMap = (d, untranslated = (zh, t) => hasCjk(t)) => new Map(Object.entries(d || {}).filter(([k, v]) => !k.startsWith('_') && typeof v === 'string' && v && !untranslated(k, v)));
 
+// Distinct glossary effects (data/terms.json). A shield item or an enemy's named
+// special shield need not be a one-hit shield. Only infer the latter from layers or a link.
+export const VI_SHIELDS = { 屏障: 'Khiên', 护盾: 'Miễn Sát Thương', 损伤屏障: 'Khiên Tổn Thương' };
+export function viBarrierText(zh, text) {
+  if (Object.hasOwn(VI_SHIELDS, zh)) return VI_SHIELDS[zh];
+  if (!/屏障|护盾/.test(zh)) return text;
+  const linked = text.replace(/<\$ba\.(barrier|shield|epbarrier)>[^<]+<\/>/gu, (_, id) => {
+    const key = id === 'barrier' ? '屏障' : id === 'shield' ? '护盾' : '损伤屏障';
+    return `<$ba.${id}>${VI_SHIELDS[key]}</>`;
+  });
+  // Gravel S2 repeats the name outside the link. Never rewrite unrelated map obstacles.
+  const hp = zh.replaceAll('损伤屏障', '').includes('屏障');
+  const hit = zh.includes('层护盾') || zh.includes('<$ba.shield>');
+  if (hp === hit || (hp && zh.includes('护盾'))) return linked;
+  return linked.replace(/(?<![\p{L}])(?:(?:màn|rào|lớp|khiên|lá) chắn|rào cản|khiên(?: máu| chặn đòn)?|屏障|护盾)(?![\p{L}]| (?:Tổn Thương|Vật Lý))/giu,
+    hp ? VI_SHIELDS.屏障 : VI_SHIELDS.护盾);
+}
+
 /**
  * Deterministic cleanup of dictionary-mode Vietnamese output (no machine translation involved):
  * the community dictionary sometimes keeps a Chinese term name inside a rich-text tag
  * (`<$ba.stun>晕眩</>`), in the tag-stripped twin (`desc`, where the same word stands bare), or as a
  * garbled fragment. Term names come from this run's own translated `terms` overlay
- * (晕眩 → Choáng, 屏障 → Màn Chắn…); the fragments are the observed garbles and their correct forms
+ * (晕眩 → Choáng, 屏障 → Khiên…); the fragments are the observed garbles and their correct forms
  * from the same dictionary. Anything still Han afterwards is counted in the report, never hidden.
  * @param {string} text
  * @param {{ termNameById?: Record<string,string>, termNameByZh?: Record<string,string> }} terms
@@ -722,7 +741,7 @@ export function buildOverlay({ zh, en, data, fallback = {}, corrections = {}, so
     const out = {};
     for (const [id, record] of Object.entries(json)) {
       if (!record || (typeof record !== 'object' && typeof record !== 'string')) continue;
-      const leaves = typeof record === 'string' ? translateScalar(file, id, record, tr, stats, samples) : translateRecord(file, id, record, tr, stats, samples);
+      const leaves = typeof record === 'string' ? translateScalar(file, id, record, tr, stats, samples) : translateRecord(file, id, record, tr, stats, samples, lang);
       const ov = buildRecordOverlay(leaves.map(({ path, zh: z, en: e }) => ({ path, zh: z, en: e })));
       if (ov) out[id] = ov;
       if (NO_NAMES.has(file)) continue;
@@ -855,6 +874,16 @@ async function main() {
     ...(slug ? await readDict(join(ROOT, 'tools', 'i18n', `corrections-${opts.lang}.${slug}.json`)) : {}),
   };
   const { overlay, report } = buildOverlay({ zh, en, data, fallback, corrections, lang: opts.lang, source: client ? { id: opts.source, label: src.label, home: src.home, season: seasonEn } : { id: 'dict', label: src.label } });
+
+  // Some Forge cards reference a bond absent from the active ruleset. Give its tag a
+  // display name without inserting the missing bond into the match or its pool.
+  if (opts.lang === 'vi' && !slug) {
+    const custom = await readDict(join(opts.data, 'custom-bonds.json'));
+    for (const [id, bond] of Object.entries(custom.bonds || {})) {
+      if (!id.startsWith('bond_x_') || data.bonds?.[id] || custom.deleted?.includes(id) || custom.entries?.[id]?.deleted) continue;
+      if (bond?.name) overlay.names[id] = fallback.dict?.[bond.name] || bond.name;
+    }
+  }
 
   // self-check: applying the overlay keeps every record's shape (strings replace strings only)
   let applied = 0;

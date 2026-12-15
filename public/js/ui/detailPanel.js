@@ -255,6 +255,7 @@ export function BondChips({ bondIds, bonds = [], onBond = null, off = null, gran
   return html`<div class="dbonds dbonds--top" role="list" aria-label=${t('所属盟约')}>
     ${ids.map((id) => {
       const rec = data.lookup('bonds', id);
+      const name = rec?.name || data.localeName(id);
       // a bond this mode never activates (gameLogic modeOffBonds): 本局禁用, no count or tier pips
       const isOff = !!(off && typeof off.has === 'function' && off.has(id));
       const e = mine.get(id) || null;
@@ -267,17 +268,17 @@ export function BondChips({ bondIds, bonds = [], onBond = null, off = null, gran
       const isoTag = iso.has(id) ? t('（变形同构体）') : '';
       // the count holds 调和's +1 (the server's bond entry says so, DESIGN §21.26)
       const harmonyTag = !isOff && Number.isInteger(e?.harmony) && e.harmony > 0 ? t('（含调和 +{harmony}）', { harmony: e.harmony }) : '';
-      const label = isOff ? briefingBondTip(rec?.name || id, 'off')
-        : `${rec?.name || id}${isoTag}${cap != null ? t('：在场 {count}/{cap}', { count, cap }) : t('：在场 {count}', { count })}${harmonyTag}${active ? t('，已激活 {tier} 阶', { tier }) : t('，未激活')}`;
+      const label = isOff ? briefingBondTip(name, 'off')
+        : `${name}${isoTag}${cap != null ? t('：在场 {count}/{cap}', { count, cap }) : t('：在场 {count}', { count })}${harmonyTag}${active ? t('，已激活 {tier} 阶', { tier }) : t('，未激活')}`;
       const body = isOff
         ? html`
         <${BondGlyph} bondId=${id} class="dbond__icon" />
-        <span class="dbond__name">${rec?.name || id}</span>
+        <span class="dbond__name">${name}</span>
         ${iso.has(id) ? html`<span class="dbond__iso">${t('同构')}</span>` : null}
         <span class="dbond__off">${t('本局禁用')}</span>`
         : html`
         <${BondGlyph} bondId=${id} class="dbond__icon" />
-        <span class="dbond__name">${rec?.name || id}</span>
+        <span class="dbond__name">${name}</span>
         ${iso.has(id) ? html`<span class="dbond__iso">${t('同构')}</span>` : null}
         <span class=${cx('dbond__count', 'num', next == null && count > 0 && 'is-max')}>${count}${cap != null ? html`<small>/${cap}</small>` : null}</span>
         ${th.length ? html`<span class="dbond__tiers" aria-hidden="true">${th.map((_, i) => html`<i key=${i} class=${i < tier ? 'on' : ''}></i>`)}</span>` : null}`;
@@ -942,4 +943,3 @@ export function DetailPanel({ detail, editable, snapHp, onClose, onSell, onDestr
     </div>
   </aside>`;
 }
-

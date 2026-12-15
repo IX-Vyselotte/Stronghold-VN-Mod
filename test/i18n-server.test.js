@@ -128,6 +128,28 @@ test('a real match: 歌蕾蒂娅 grants a chess → 「歌蕾蒂娅：获得X」
   }
 });
 
+test('Vietnamese shop tags and consumed doll effects resolve Forge ids and shared icons', async () => {
+  const { effectDesc } = await import('../public/js/ui/effectsList.js');
+  const { bondName } = await import('../public/js/data.js');
+  await data.loadAll('items', 'terms');
+  await data.setLocale('vi');
+  try {
+    assert.equal(bondName('bond_x_bf_ave_one'), 'Ave Mujica');
+    assert.equal(bondName('indomShip'), 'Bất Khuất');
+    assert.equal(bondName('arcaneShip'), 'Bí Thuật');
+    assert.equal(data.lookup('terms', 'ba.shield').name, 'Miễn Sát Thương');
+    for (const suffix of ['a', 'b']) {
+      const raw = data.lookupRaw('items', `chess_item_2_05_e_${suffix}`);
+      const entry = { id: 'doll:test', iconKind: 'item', iconId: raw.iconId, desc: raw.desc };
+      assert.equal(data.localeName(raw.name), 'Búp Bê Tiết Kiệm');
+      assert.ok(effectDesc(entry).includes(`nhận thêm ${raw.params.count} Quỹ`));
+      assert.equal(effectDesc({ ...entry, desc: 'modified' }), 'modified');
+    }
+  } finally {
+    await data.setLocale('zh');
+  }
+});
+
 test('server-sent game texts in English: 机变 cards, the draft name, effect entries and offer labels come from the localized data; a reworded text stays as sent; Chinese unchanged', async () => {
   await data.loadAll('choices', 'effects', 'items', 'bands', 'garrisons');
   const { resolveSpCard } = await import('../public/js/ui/choiceOverlay.js');

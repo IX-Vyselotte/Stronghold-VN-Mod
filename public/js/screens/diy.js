@@ -25,7 +25,7 @@ import { useLayoutEffect, useRef, useState } from '../../vendor/hooks.module.js'
 import { html, Icon, Button, TierChip } from '../ui/components.js';
 import { OperatorImage, Img } from '../ui/gameComponents.js';
 import { profGlyphUrl, skillRecordIconUrl, moduleTypeIconUrl } from '../ui/assetUrls.js';
-import { data } from '../data.js';
+import { bondName, data } from '../data.js';
 import { MODULE_NONE, PROF_ORDER, PROF_NAME, skillLabel, moduleBadge, opsOf, chessOptions } from '../ui/loadoutModel.js';
 import { diySlotList, pickChoices, pickOptions, slotRecord, defaultPick } from '../ui/diyModel.js';
 // 皮肤 (docs/SKINS.md): the same self-contained section the 干员调配 detail draws, keyed by the operator being picked
@@ -50,7 +50,6 @@ export const diyData = () => ({ chess: data.get('chess'), backups: data.get('bac
 /** A unit summary's avatar / portrait URL (a backups.json unit or a composed record). */
 const avatarRecord = (unit, elite = false) => unit && { charId: unit.charId, assets: { avatar: elite ? unit.assets?.avatarGolden : unit.assets?.avatar } };
 const classLine = (u) => `${t(PROF_NAME[u?.profession] || '') || ''}${u?.subProfessionName ? ` · ${u.subProfessionName}` : ''}`;
-const bondName = (id) => data.lookup('bonds', id)?.name || id;
 
 /** The 原型 / 已持有 tag of a pick. */
 function KindTag({ proto }) {

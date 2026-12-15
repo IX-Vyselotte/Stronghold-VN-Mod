@@ -24,7 +24,8 @@ import {
 import { canonicalLang, computeChain, scriptOf, langFields, packMeta } from '../shared/i18nPacks.js';
 import { normalizeManifest, appVersionMatches, isVersionRange, readPackIndex, langMetaOf, PACK_TYPES, isPackPath, packIndexEntry } from '../shared/packs.js';
 import { buildRecordOverlay, applyFileOverlay, applyRecordOverlay } from '../shared/i18nData.js';
-import { buildOverlay, LANG_SOURCES } from '../tools/build-i18n.mjs';
+import { buildOverlay, LANG_SOURCES, stripRich } from '../tools/build-i18n.mjs';
+import { buildForgeDataOverlay, buildTermMap, protectText, restoreText } from '../tools/operator-forge-i18n.mjs';
 import { scanPacks, createPackRegistry, packIndexOf } from '../server/packs.js';
 import { createDataStore } from '../public/js/data.js';
 import { checkPack, packTemplate } from '../tools/i18n.mjs';
@@ -43,6 +44,55 @@ afterEach(() => {
 });
 
 const tmpdir = (tag) => fs.mkdtempSync(path.join(os.tmpdir(), `sp-packs-${tag}-`));
+
+test('Vietnamese builds and Forge resolve linked and repeated barrier names without renaming map obstacles', () => {
+  const descRaw = '获得<$ba.barrier>屏障</>，该屏障衰减';
+  const records = { unit: { descRaw, desc: stripRich(descRaw), note: '移除阻挡物' } };
+  const dict = { [descRaw]: 'Nhận <$ba.barrier>Màn Chắn</>. Rào Chắn giảm dần', 移除阻挡物: 'Dỡ rào chắn' };
+  const { overlay } = buildOverlay({ zh: [], en: [], data: { chess: records }, fallback: { dict }, lang: 'vi' });
+  for (const pack of [overlay, buildForgeDataOverlay({ records }, dict, 'vi')]) {
+    const { unit } = applyFileOverlay(records, pack.files.chess).value;
+    assert.equal(unit.descRaw, 'Nhận <$ba.barrier>Khiên</>. Khiên giảm dần');
+    assert.equal(unit.desc, stripRich(unit.descRaw));
+    assert.equal(unit.note, 'Dỡ rào chắn');
+  }
+  const { text, slots } = protectText('屏障 / 损伤屏障', buildTermMap({}, { lang: 'vi' }));
+  assert.equal(restoreText(text, slots), 'Khiên / Khiên Tổn Thương');
+});
+
+test('Gravel S2 uses Khiên for both mentions in every shipped version and skill slot', () => {
+  const root = path.join(ROOT, 'data');
+  const load = (dir, file) => JSON.parse(fs.readFileSync(path.join(dir, file), 'utf8'));
+  const versions = fs.readdirSync(path.join(root, 'versions'), { withFileTypes: true }).filter((d) => d.isDirectory());
+  for (const dir of [root, ...versions.map((d) => path.join(root, 'versions', d.name))]) {
+    const base = load(dir, 'chess.json');
+    const vi = load(dir, 'i18n/vi.json');
+    let chess = applyFileOverlay(base, vi.files.chess).value;
+    if (dir === root) chess = applyFileOverlay(base, load(dir, 'i18n/forge.vi.json').files.chess, chess).value;
+    const units = Object.values(chess).filter((x) => x.skill?.skillId === 'skchr_gravel_2');
+    assert.ok(units.length, dir);
+    for (const unit of units) {
+      const skill = unit.skills.find((s) => s.skillId === unit.skill.skillId);
+      assert.equal(skill.descRaw, unit.skill.descRaw, dir);
+      assert.equal(skill.desc, unit.skill.desc, dir);
+      assert.equal(skill.desc, stripRich(skill.descRaw), dir);
+      assert.ok(skill.descRaw.includes('<$ba.barrier>Khiên</>'), dir);
+      assert.equal(skill.desc.match(/Khiên/g)?.length, 2, dir);
+    }
+  }
+});
+
+test('Vietnamese outfit series match the English pack, including edition numbers', () => {
+  const outfits = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/outfits.json'), 'utf8'));
+  const localized = (lang) => {
+    const pack = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/i18n', `${lang}.json`), 'utf8'));
+    return applyFileOverlay(outfits, pack.files.outfits).value;
+  };
+  const en = localized('en');
+  const vi = localized('vi');
+  for (const id of Object.keys(outfits)) assert.equal(vi[id].series, en[id].series, id);
+});
+
 const put = (dir, rel, body) => {
   fs.mkdirSync(path.join(dir, path.dirname(rel)), { recursive: true });
   fs.writeFileSync(path.join(dir, rel), typeof body === 'string' ? body : JSON.stringify(body, null, 2));
@@ -347,6 +397,22 @@ test('game texts fall back per text: the pack\'s overlay, then its fallback\'s, 
   try {
     assert.equal(await d.setLocale('qac', ['qac']), 'qab', 'every overlay of the chain missing: no switch (as before packs)');
   } finally { console.warn = w; }
+});
+
+test('Forge keeps the original and alternate operator names distinct in records and name lookups', () => {
+  const records = {
+    original: { name: 'Jessica', sourceName: '杰西卡' },
+    alternate: { name: 'Jessica the Liberated', sourceName: '涤火杰西卡' },
+  };
+  for (const lang of ['en', 'vi']) {
+    const dict = JSON.parse(fs.readFileSync(path.join(ROOT, 'public/i18n', `${lang}.json`), 'utf8'));
+    const overlay = buildForgeDataOverlay({ records }, dict, lang);
+    const localized = applyFileOverlay(records, overlay.files.chess).value;
+    for (const [key, { name, sourceName }] of Object.entries(records)) {
+      assert.equal(localized[key].sourceName, name);
+      assert.equal(overlay.names[sourceName], name);
+    }
+  }
 });
 
 test('client: the index registers the language packs; the menu lists them (buttons up to four, a list beyond); packs load by their URLs', async () => {

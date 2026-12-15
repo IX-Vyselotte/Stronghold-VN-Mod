@@ -25,11 +25,17 @@ const SOURCES = ['effects', 'bands', 'items', 'garrisons'];
 /**
  * An effect entry's description in the current language (the server copies a record's Chinese text: an effect's, a
  * strategy's, an item's, a 特质's — sentText; a reworded one, such as a multi-round 悬赏's, stays as sent).
- * @param {{ id?: string, iconId?: string, desc?: string }} e
+ * @param {{ id?: string, iconId?: string, iconKind?: string, desc?: string }} e
  */
 export function effectDesc(e) {
   const desc = e.desc || '';
   if (!desc) return desc;
+  // A consumed doll has an instance id and a trap icon shared by both grades.
+  // Match the original text too, so the upgraded amount can't come from the basic item.
+  if (e.iconKind === 'item' && e.iconId) {
+    const item = data.list('items').find((it) => it.iconId === e.iconId && data.lookupRaw('items', it.id)?.desc === desc);
+    if (item?.desc) return item.desc;
+  }
   for (const file of SOURCES) {
     for (const id of [e.id, e.iconId]) {
       const raw = typeof id === 'string' && id ? data.lookupRaw(file, id) : null;

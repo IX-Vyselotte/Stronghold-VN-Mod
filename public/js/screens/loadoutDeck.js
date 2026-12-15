@@ -14,7 +14,7 @@ import { Component } from '../../vendor/preact.module.js';
 import { html, Icon, TierChip } from '../ui/components.js';
 import { OperatorImage, Img, PromotionIcon, noImageMenu } from '../ui/gameComponents.js';
 import { profGlyphUrl, subProfIconUrl, bondIconUrl } from '../ui/assetUrls.js';
-import { data } from '../data.js';
+import { bondName, data } from '../data.js';
 import { useStore, createStore } from '../store.js';
 import { detailsStore, outfitViewStore } from '../ui/loadoutDetails.js';
 import { setOutfit, outfitStore, outfitsOf } from '../ui/outfits.js';
@@ -27,7 +27,6 @@ import { OutfitSwitch, OutfitPanel, outfitArtUrl } from './outfits.js';
 import { t } from '../../../shared/i18n.js';
 
 const cx = (...p) => p.flat().filter(Boolean).join(' ');
-const bondName = (id) => data.lookup('bonds', id)?.name || id;
 
 /** Bond records of these ids in the roster's order: core first, then the bond order, then the name. */
 export function bondsInOrder(ids) {

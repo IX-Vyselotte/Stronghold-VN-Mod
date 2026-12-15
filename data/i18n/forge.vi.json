@@ -16,7 +16,37 @@
     "【黑市】干员当前：攻击力+{0:0.0%}、防御力+{1:0.0%}、攻击速度+{2:0}，伤害减免{3:0.0%}，出售爆奖/清空各{8:0.0%}概率。每10层：攻击力+2.5%、防御力+3%、攻击速度+2；40层起伤害减免+10%，80层起再+10%。达到80层后，首次生命值低于50%时回复15%最大生命值（每场1次）。": "<Khi có 2 cán viên Chợ Đen khác nhau trên sân hoặc ở hàng chờ> Khi bán cán viên Chợ Đen: 28% nhận 3 Quỹ (tối đa 3 lần mỗi vòng; 15% nhận thêm 1 trang bị thường, tối đa 1 lần mỗi trận) hoặc mất 2 Quỹ (trừ Điểm Căn Cứ nếu thiếu), 1.5% + 0.2% mỗi 10 tầng: NỔ HŨ nhận 6 Quỹ và 2 trang bị ngẫu nhiên, hoặc 2 cán viên của Liên minh có số tầng cao nhất (không tính Chợ Đen) hoặc MẤT SẠCH toàn bộ cán viên trên sân và toàn bộ trang bị chưa gắn trong kho (giữ cán viên ở hàng chờ cùng trang bị đang gắn). Sự kiện cực đoan tối đa 1 lần mỗi trận, dùng chung cho cả hai nhánh.\n\n<Khi có 4 cán viên Chợ Đen khác nhau trên sân hoặc ở hàng chờ> Khi bán cán viên Chợ Đen: 34% nhận 4 Quỹ (tối đa 4 lần mỗi vòng; 25% nhận thêm 1 trang bị thường, tối đa 2 lần mỗi trận) hoặc mất 3 Quỹ (trừ Điểm Căn Cứ nếu thiếu), 2.5% + 0.2% mỗi 10 tầng NỔ HŨ nhận toàn bộ trang bị khả dụng trong pool, hoặc toàn bộ cán viên của Liên minh có số tầng cao nhất (không tính Chợ Đen) hoặc MẤT SẠCH toàn bộ cán viên trên sân và hàng chờ cùng toàn bộ trang bị (giữ Quỹ và số tầng; nếu Quỹ dưới 2 thì bù 4 Quỹ).\n\nTầng Chợ Đen: tối đa 120 mỗi trận; chỉ cán viên Chợ Đen trên sân mới tích tầng — +3 mỗi lần tung kỹ năng, +2 mỗi 3 kẻ địch bị cán viên Chợ Đen hạ gục, +2 mỗi 1.200 sát thương đã chịu cộng dồn. Mỗi 10 tầng Chợ Đen: +2.5% ATK, +3% DEF, +2 ASPD. Từ 40 tầng Chợ Đen giảm sát thương +10%; từ 80 tầng thêm +10%. Ở 80+ tầng, lần đầu HP xuống dưới 50% sẽ hồi 15% HP tối đa (mỗi trận 1 lần).",
     "Higashi": "Higashi",
     "<Khi có 3 cán viên Higashi trên sân> Các cán viên Higashi tăng +12 ASPD, mỗi tầng tăng thêm 0,4 ASPD, và gây thêm 15% sát thương.\n<Khi có 6 cán viên Higashi trên sân> Các cán viên Higashi tăng +25 ASPD, mỗi tầng tăng thêm 0,8 ASPD (tối đa +150 ASPD), gây thêm 30% sát thương, đồng thời bỏ qua 20% DEF và 20% RES, mỗi tầng bỏ qua thêm 0,15% DEF và 0,15% RES.": "<Khi có 3 cán viên Higashi trên sân> Các cán viên Higashi tăng +12 ASPD, mỗi tầng tăng thêm 0,4 ASPD, và gây thêm 15% sát thương.\n<Khi có 6 cán viên Higashi trên sân> Các cán viên Higashi tăng +25 ASPD, mỗi tầng tăng thêm 0,8 ASPD (tối đa +150 ASPD), gây thêm 30% sát thương, đồng thời bỏ qua 20% DEF và 20% RES, mỗi tầng bỏ qua thêm 0,15% DEF và 0,15% RES.",
-    "机动盾牌": "Mobile Shield"
+    "机动盾牌": "Mobile Shield",
+    "涤火杰西卡": "Jessica the Liberated",
+    "可颂": "Croissant",
+    "杰西卡": "Jessica",
+    "孑": "Jaye",
+    "缠丸": "Matoimaru",
+    "老鲤": "Lee",
+    "月禾": "Tsukinogi",
+    "嵯峨": "Saga",
+    "丰川祥子": "Sakiko Togawa",
+    "若叶睦": "Mutsumi Wakaba",
+    "三角初华": "Uika Misumi",
+    "祐天寺若麦": "Nyamu Yūtenji",
+    "八幡海铃": "Umiri Yahata",
+    "松桐": "Matsukiri",
+    "遥": "Haruka",
+    "吉星": "Kichisei",
+    "乌有": "Mr. Nothing",
+    "赤冬": "Akafuyu",
+    "绮良": "Kirara",
+    "可露希尔": "Closure",
+    "赫德雷": "Hoederer",
+    "弑君者": "Crownslayer",
+    "塔露拉": "Talulah",
+    "猎蜂": "Beehunter",
+    "伯塔尼": "Botani",
+    "裂响": "Crackborne",
+    "奥尔佳": "Olga",
+    "冬时": "Snegurochka",
+    "冻河": "Toska",
+    "乌啾": "Ukusik"
   },
   "files": {
     "bonds": {
@@ -78,7 +108,7 @@
     },
     "chess": {
       "chess_char_6_26_a": {
-        "subProfessionName": "Người bảo vệ trọng điểm",
+        "subProfessionName": "Thiết Gác",
         "trait": {
           "descRaw": "Có thể chặn ba kẻ thù và có thể thực hiện các cuộc tấn công tầm xa",
           "desc": "Có thể chặn ba kẻ thù và có thể thực hiện các cuộc tấn công tầm xa"
@@ -90,9 +120,9 @@
         },
         "talents": [
           {
-            "descRaw": "có thể sử dụng lá chắn di động tồn tại trong 35 giây. Lá chắn di động chỉ có thể được đặt xung quanh Jessica. Sau khi tấm chắn di động được triển khai, Jessica ngay lập tức quay sang tấm khiên và bản thân cô cùng các đơn vị phía sau Giáp+13%<@ba.talpu>(+3%)</>",
+            "descRaw": "có thể sử dụng lá chắn di động tồn tại trong 35 giây. Lá chắn di động chỉ có thể được đặt xung quanh Jessica the Liberated. Sau khi tấm chắn di động được triển khai, Jessica the Liberated ngay lập tức quay sang tấm khiên và bản thân cô cùng các đơn vị phía sau Giáp+13%<@ba.talpu>(+3%)</>",
             "name": "flexible response",
-            "desc": "có thể sử dụng lá chắn di động tồn tại trong 35 giây. Lá chắn di động chỉ có thể được đặt xung quanh Jessica. Sau khi tấm chắn di động được triển khai, Jessica ngay lập tức quay sang tấm khiên và bản thân cô cùng các đơn vị phía sau Giáp+13%(+3%)"
+            "desc": "có thể sử dụng lá chắn di động tồn tại trong 35 giây. Lá chắn di động chỉ có thể được đặt xung quanh Jessica the Liberated. Sau khi tấm chắn di động được triển khai, Jessica the Liberated ngay lập tức quay sang tấm khiên và bản thân cô cùng các đơn vị phía sau Giáp+13%(+3%)"
           }
         ],
         "module": {
@@ -115,11 +145,11 @@
             "desc": "Khoảng cách tấn công +1, khoảng cách tấn công tăng, Công+270%, Giáp+65%, khiên di động Giáp+135%Khi lá chắn di động tồn tại, nó ngay lập tức bắn một quả đạn đại bác về phía trước. Khi trúng đích hoặc đến điểm cuối, nó sẽ gây ra Công250%cho tất cả kẻ địch trong phạm vi và biến chúng thành Choáng5trong vài giây.\nCuộc tấn công được nạp 20 viên đạn và kết thúc sau cuộc tấn công (Kỹ Năng có thể bị dừng bất cứ lúc nào)"
           }
         ],
-        "sourceName": "Jessica of Cleansing",
+        "sourceName": "Jessica the Liberated",
         "_h": "hftwtwilokd7grxxgv9ssjf7kcc83mrqilokd7oc"
       },
       "chess_char_6_26_b": {
-        "subProfessionName": "Người bảo vệ trọng điểm",
+        "subProfessionName": "Thiết Gác",
         "trait": {
           "descRaw": "Có thể chặn ba kẻ thù và có thể thực hiện các cuộc tấn công tầm xa",
           "moduleDescRaw": "Kẻ địch trong phạm vi tấn công <$ba.invisible>Ẩn</>Hiệu ứng bị vô hiệu",
@@ -133,14 +163,14 @@
         },
         "talents": [
           {
-            "descRaw": "Bạn có thể sử dụng lá chắn di động với các thuộc tính nâng cao hơn nữa tồn tại trong 60 giây. Lá chắn di động chỉ có thể được đặt xung quanh chiến binh Jessica Fire. Sau khi lá chắn di động được triển khai, Jessica Lửa ngay lập tức chuyển sang lá chắn, cô và các đơn vị phía sau là Giáp +18% <@ba.talpu>(+3%)</>|\nKhông giới hạn thời gian",
+            "descRaw": "Bạn có thể sử dụng lá chắn di động với các thuộc tính nâng cao hơn nữa tồn tại trong 60 giây. Lá chắn di động chỉ có thể được đặt xung quanh Jessica the Liberated. Sau khi lá chắn di động được triển khai, Jessica the Liberated ngay lập tức chuyển sang lá chắn, cô và các đơn vị phía sau là Giáp +18% <@ba.talpu>(+3%)</>|\nKhông giới hạn thời gian",
             "name": "flexible response",
-            "desc": "Bạn có thể sử dụng lá chắn di động với các thuộc tính nâng cao hơn nữa tồn tại trong 60 giây. Lá chắn di động chỉ có thể được đặt xung quanh chiến binh Jessica Fire. Sau khi lá chắn di động được triển khai, Jessica Lửa ngay lập tức chuyển sang lá chắn, cô và các đơn vị phía sau là Giáp +18% (+3%)|\nKhông giới hạn thời gian"
+            "desc": "Bạn có thể sử dụng lá chắn di động với các thuộc tính nâng cao hơn nữa tồn tại trong 60 giây. Lá chắn di động chỉ có thể được đặt xung quanh Jessica the Liberated. Sau khi lá chắn di động được triển khai, Jessica the Liberated ngay lập tức chuyển sang lá chắn, cô và các đơn vị phía sau là Giáp +18% (+3%)|\nKhông giới hạn thời gian"
           },
           {
-            "descRaw": "Khi Mobile Shield bị hỏng, có 55%<@ba.talpu>(+5%) xác suất</>khiến Jessica nhận được 1 điểm SP",
+            "descRaw": "Khi Mobile Shield bị hỏng, có 55%<@ba.talpu>(+5%) xác suất</>khiến Jessica the Liberated nhận được 1 điểm SP",
             "name": "charged release",
-            "desc": "Khi Mobile Shield bị hỏng, có 55%(+5%) xác suấtkhiến Jessica nhận được 1 điểm SP"
+            "desc": "Khi Mobile Shield bị hỏng, có 55%(+5%) xác suấtkhiến Jessica the Liberated nhận được 1 điểm SP"
           }
         ],
         "module": {
@@ -169,14 +199,14 @@
         },
         "talentsBase": [
           {
-            "descRaw": "Bạn có thể sử dụng lá chắn di động tồn tại trong 50 giây. Lá chắn di động chỉ có thể được đặt xung quanh Jessica. Sau khi tấm chắn di động được triển khai, Jessica ngay lập tức quay sang tấm khiên và cô cùng các đơn vị phía sau Giáp +18%<@ba.talpu>(+3%)</>",
+            "descRaw": "Bạn có thể sử dụng lá chắn di động tồn tại trong 50 giây. Lá chắn di động chỉ có thể được đặt xung quanh Jessica the Liberated. Sau khi tấm chắn di động được triển khai, Jessica the Liberated ngay lập tức quay sang tấm khiên và cô cùng các đơn vị phía sau Giáp +18%<@ba.talpu>(+3%)</>",
             "name": "flexible response",
-            "desc": "Bạn có thể sử dụng lá chắn di động tồn tại trong 50 giây. Lá chắn di động chỉ có thể được đặt xung quanh Jessica. Sau khi tấm chắn di động được triển khai, Jessica ngay lập tức quay sang tấm khiên và cô cùng các đơn vị phía sau Giáp +18%(+3%)"
+            "desc": "Bạn có thể sử dụng lá chắn di động tồn tại trong 50 giây. Lá chắn di động chỉ có thể được đặt xung quanh Jessica the Liberated. Sau khi tấm chắn di động được triển khai, Jessica the Liberated ngay lập tức quay sang tấm khiên và cô cùng các đơn vị phía sau Giáp +18%(+3%)"
           },
           {
-            "descRaw": "Khi Mobile Shield bị hỏng, có 55%<@ba.talpu>(+5%) xác suất</>khiến Jessica nhận được 1 điểm SP",
+            "descRaw": "Khi Mobile Shield bị hỏng, có 55%<@ba.talpu>(+5%) xác suất</>khiến Jessica the Liberated nhận được 1 điểm SP",
             "name": "charged release",
-            "desc": "Khi Mobile Shield bị hỏng, có 55%(+5%) xác suấtkhiến Jessica nhận được 1 điểm SP"
+            "desc": "Khi Mobile Shield bị hỏng, có 55%(+5%) xác suấtkhiến Jessica the Liberated nhận được 1 điểm SP"
           }
         ],
         "modules": [
@@ -191,9 +221,9 @@
             "talentChanges": [
               null,
               {
-                "descRaw": "Bạn có thể sử dụng lá chắn di động với các thuộc tính nâng cao hơn nữa tồn tại trong 60 giây. Lá chắn di động chỉ có thể được đặt xung quanh chiến binh Jessica Fire. Sau khi lá chắn di động được triển khai, Jessica Lửa ngay lập tức chuyển sang lá chắn, cô và các đơn vị phía sau là Giáp +18% <@ba.talpu>(+3%)</>|\nKhông giới hạn thời gian",
+                "descRaw": "Bạn có thể sử dụng lá chắn di động với các thuộc tính nâng cao hơn nữa tồn tại trong 60 giây. Lá chắn di động chỉ có thể được đặt xung quanh Jessica the Liberated. Sau khi lá chắn di động được triển khai, Jessica the Liberated ngay lập tức chuyển sang lá chắn, cô và các đơn vị phía sau là Giáp +18% <@ba.talpu>(+3%)</>|\nKhông giới hạn thời gian",
                 "name": "flexible response",
-                "desc": "Bạn có thể sử dụng lá chắn di động với các thuộc tính nâng cao hơn nữa tồn tại trong 60 giây. Lá chắn di động chỉ có thể được đặt xung quanh chiến binh Jessica Fire. Sau khi lá chắn di động được triển khai, Jessica Lửa ngay lập tức chuyển sang lá chắn, cô và các đơn vị phía sau là Giáp +18% (+3%)|\nKhông giới hạn thời gian"
+                "desc": "Bạn có thể sử dụng lá chắn di động với các thuộc tính nâng cao hơn nữa tồn tại trong 60 giây. Lá chắn di động chỉ có thể được đặt xung quanh Jessica the Liberated. Sau khi lá chắn di động được triển khai, Jessica the Liberated ngay lập tức chuyển sang lá chắn, cô và các đơn vị phía sau là Giáp +18% (+3%)|\nKhông giới hạn thời gian"
               }
             ]
           },
@@ -207,18 +237,18 @@
             },
             "talentChanges": [
               {
-                "descRaw": "Khi khiên di động bị hư hại sẽ có</>65% (+5%) Có khả năng Jessica Tẩy Lửa sẽ nhận được 1 điểm SP và bản thân khiên di động sẽ nhận được 1 điểm Thời gian tái triển khai-1 (tối đa -14 giây)",
+                "descRaw": "Khi khiên di động bị hư hại sẽ có</>65% (+5%) Có khả năng Jessica the Liberated sẽ nhận được 1 điểm SP và bản thân khiên di động sẽ nhận được 1 điểm Thời gian tái triển khai-1 (tối đa -14 giây)",
                 "name": "charged release",
-                "desc": "Khi khiên di động bị hư hại sẽ có65% (+5%) Có khả năng Jessica Tẩy Lửa sẽ nhận được 1 điểm SP và bản thân khiên di động sẽ nhận được 1 điểm Thời gian tái triển khai-1 (tối đa -14 giây)"
+                "desc": "Khi khiên di động bị hư hại sẽ có65% (+5%) Có khả năng Jessica the Liberated sẽ nhận được 1 điểm SP và bản thân khiên di động sẽ nhận được 1 điểm Thời gian tái triển khai-1 (tối đa -14 giây)"
               }
             ]
           }
         ],
-        "sourceName": "Jessica of Cleansing",
+        "sourceName": "Jessica the Liberated",
         "_h": "hftwp6twhbjnok4jhdxx5da90a6d9s9ef7mb7i3mrwjnok4jtwtw7bxx0za90a6d9stwp6twhbhdxx5djdtwaqtwaq5l0ajloc"
       },
       "chess_char_3_26_a": {
-        "subProfessionName": "Iron Guard",
+        "subProfessionName": "Thiết Vệ",
         "trait": {
           "descRaw": "Có thể chặn ba kẻ thù",
           "desc": "Có thể chặn ba kẻ thù"
@@ -254,7 +284,7 @@
         "_h": "11t8t8cqj2ubh9k8sl6ffcxebacqj2ubdg"
       },
       "chess_char_3_26_b": {
-        "subProfessionName": "Iron Guard",
+        "subProfessionName": "Thiết Vệ",
         "trait": {
           "descRaw": "Có thể chặn bốn kẻ thù",
           "desc": "Có thể chặn bốn kẻ thù"
@@ -317,7 +347,7 @@
         "_h": "11bibilgj2y31ik8xq6fq7xexvlgj2y3t8t8kyk8eq6fbibi1ik8xqdg"
       },
       "chess_char_4_33_a": {
-        "subProfessionName": "Bắn súng nhanh",
+        "subProfessionName": "Tốc Xạ",
         "trait": {
           "descRaw": "Ưu tiên các đơn vị không quân tấn công",
           "desc": "Ưu tiên các đơn vị không quân tấn công"
@@ -353,7 +383,7 @@
         "_h": "kfcwcwtsagw8xfnnxfb4gt2juwtsagw8yb"
       },
       "chess_char_4_33_b": {
-        "subProfessionName": "Bắn súng nhanh",
+        "subProfessionName": "Tốc Xạ",
         "trait": {
           "descRaw": "Ưu tiên các đơn vị không quân tấn công",
           "moduleDescRaw": "Khi có kẻ thù mặt đất trong phạm vi ASPD<@ba.kw>+8</>",
@@ -421,7 +451,7 @@
         "_h": "kfcw7bcwet11ag67r5nnr5b4lu2j7t11ag67cwcw74nn74b4cw7bcwetr5nnr5yb"
       },
       "chess_char_1_24_a": {
-        "subProfessionName": "Hongshang",
+        "subProfessionName": "Thương Nhân",
         "trait": {
           "descRaw": "Thời gian triển khai lại<@ba.kw>làm giảm</>và không trả lại <@ba.kw>Chi phí DP</>khi rút lui. <@ba.kw>tiêu tốn 3 điểm</>3 của Chi phí DP cứ sau 3 giây khi ở trên sân (tự động rút lui khi không đủ)",
           "desc": "Thời gian triển khai lạilàm giảmvà không trả lại Chi phí DPkhi rút lui. tiêu tốn 3 điểm3 của Chi phí DP cứ sau 3 giây khi ở trên sân (tự động rút lui khi không đủ)"
@@ -457,7 +487,7 @@
         "_h": "7bs1j3z8dyn0rezpwaonq4jps4z8dyn0ws"
       },
       "chess_char_1_24_b": {
-        "subProfessionName": "Hongshang",
+        "subProfessionName": "Thương Nhân",
         "trait": {
           "descRaw": "Thời gian triển khai lại<@ba.kw>làm giảm</>và không trả lại <@ba.kw>Chi phí DP khi rút lui.</>, tiêu tốn điểm <@ba.kw>2</>mỗi 3 giây khi có mặt (tự động rút lui khi không đủ)",
           "desc": "Thời gian triển khai lạilàm giảmvà không trả lại Chi phí DP khi rút lui., tiêu tốn điểm 2mỗi 3 giây khi có mặt (tự động rút lui khi không đủ)"
@@ -520,7 +550,7 @@
         "_h": "7bbobwc5dy4v7zzpcfoncnjpodc5dy4vs1j3jkzp4sonbobw7zzpcfws"
       },
       "chess_char_1_21_a": {
-        "subProfessionName": "Kẻ sợ hãi",
+        "subProfessionName": "Vô Úy",
         "trait": {
           "descRaw": "Có thể Chặn 1 kẻ địch",
           "desc": "Có thể Chặn 1 kẻ địch"
@@ -549,7 +579,7 @@
         "_h": "dr3h3hdx1hsect759ei4dx1hse11"
       },
       "chess_char_1_21_b": {
-        "subProfessionName": "Kẻ sợ hãi",
+        "subProfessionName": "Vô Úy",
         "trait": {
           "descRaw": "Có thể Chặn 1 kẻ địch",
           "moduleDescRaw": "Không rút lui khi bị hạ gục và hồi phục toàn bộ máu, nhưng giới hạn máu tối đa là <@ba.vdown>-60%</>, Tốc Đánh<@ba.vup>+30</>(triển khai một lần chỉ kích hoạt một lần)",
@@ -616,7 +646,7 @@
         "_h": "dr3h023hul7n1hp4llis5lctdg9epj7n1hp43h3hn5isqpct3h023hulllis5l11"
       },
       "chess_char_5_29_a": {
-        "subProfessionName": "Hongshang",
+        "subProfessionName": "Thương Nhân",
         "trait": {
           "descRaw": "Thời gian triển khai lại<@ba.kw>làm giảm</>và không trả lại <@ba.kw>Chi phí DP</>khi rút lui. <@ba.kw>tiêu tốn 3 điểm</>3 của Chi phí DP cứ sau 3 giây khi ở trên sân (tự động rút lui khi không đủ)",
           "desc": "Thời gian triển khai lạilàm giảmvà không trả lại Chi phí DPkhi rút lui. tiêu tốn 3 điểm3 của Chi phí DP cứ sau 3 giây khi ở trên sân (tự động rút lui khi không đủ)"
@@ -628,9 +658,9 @@
         },
         "talents": [
           {
-            "descRaw": "Khi Lão Li chặn mục tiêu sẽ biến thành Tốc Đánh-8<@ba.talpu>(+1)</>, và nó sẽ Tốc Đánh+8<@ba.talpu>(+1)</>; khi chỉ có một kẻ thù trong phạm vi tám khối xung quanh nó, hiệu ứng sẽ tăng gấp đôi.",
+            "descRaw": "Khi Lee chặn mục tiêu sẽ biến thành Tốc Đánh-8<@ba.talpu>(+1)</>, và nó sẽ Tốc Đánh+8<@ba.talpu>(+1)</>; khi chỉ có một kẻ thù trong phạm vi tám khối xung quanh nó, hiệu ứng sẽ tăng gấp đôi.",
             "name": "harmony brings wealth",
-            "desc": "Khi Lão Li chặn mục tiêu sẽ biến thành Tốc Đánh-8(+1), và nó sẽ Tốc Đánh+8(+1); khi chỉ có một kẻ thù trong phạm vi tám khối xung quanh nó, hiệu ứng sẽ tăng gấp đôi."
+            "desc": "Khi Lee chặn mục tiêu sẽ biến thành Tốc Đánh-8(+1), và nó sẽ Tốc Đánh+8(+1); khi chỉ có một kẻ thù trong phạm vi tám khối xung quanh nó, hiệu ứng sẽ tăng gấp đôi."
           }
         ],
         "module": {
@@ -643,9 +673,9 @@
             "desc": "Công+40%và nhận được 25%né phép thuật\ntồn tại không giới hạn"
           },
           {
-            "descRaw": "Hiệu ứng bị động: Tốc Đánh<@ba.vup>z+20</>; Bật chủ động: Đánh dấu mục tiêu để dễ bị chúng ta tấn công hơn. Sau <@ba.vup>5</>giây, dấu vết phát nổ, gây ra <@ba.vup>260%</>cho sát thương phép xung quanh. Trong khoảng thời gian này, mỗi khi chúng ta gây sát thương cho mục tiêu, sát thương nổ sẽ tăng thêm <@ba.vup>15%</>của cá chép già Công (tối đa <@ba.vup>25</>lần và sẽ phát nổ trước khi đạt đến giới hạn trên hoặc mục tiêu bị hạ gục)",
+            "descRaw": "Hiệu ứng bị động: Tốc Đánh<@ba.vup>z+20</>; Bật chủ động: Đánh dấu mục tiêu để dễ bị chúng ta tấn công hơn. Sau <@ba.vup>5</>giây, dấu vết phát nổ, gây ra <@ba.vup>260%</>cho sát thương phép xung quanh. Trong khoảng thời gian này, mỗi khi chúng ta gây sát thương cho mục tiêu, sát thương nổ sẽ tăng thêm <@ba.vup>15%</> Công của Lee (tối đa <@ba.vup>25</>lần và sẽ phát nổ trước khi đạt đến giới hạn trên hoặc mục tiêu bị hạ gục)",
             "name": "Drive away evil and ward off evil spirits",
-            "desc": "Hiệu ứng bị động: Tốc Đánhz+20; Bật chủ động: Đánh dấu mục tiêu để dễ bị chúng ta tấn công hơn. Sau 5giây, dấu vết phát nổ, gây ra 260%cho sát thương phép xung quanh. Trong khoảng thời gian này, mỗi khi chúng ta gây sát thương cho mục tiêu, sát thương nổ sẽ tăng thêm 15%của cá chép già Công (tối đa 25lần và sẽ phát nổ trước khi đạt đến giới hạn trên hoặc mục tiêu bị hạ gục)"
+            "desc": "Hiệu ứng bị động: Tốc Đánhz+20; Bật chủ động: Đánh dấu mục tiêu để dễ bị chúng ta tấn công hơn. Sau 5giây, dấu vết phát nổ, gây ra 260%cho sát thương phép xung quanh. Trong khoảng thời gian này, mỗi khi chúng ta gây sát thương cho mục tiêu, sát thương nổ sẽ tăng thêm 15% Công của Lee (tối đa 25lần và sẽ phát nổ trước khi đạt đến giới hạn trên hoặc mục tiêu bị hạ gục)"
           },
           {
             "descRaw": "Phạm vi tấn công <@ba.vup>mở rộng</>, Công và Giáp<@ba.vup>+37%</>; tấn công <@ba.vup>với một lực nhỏ và</>đẩy lùi kẻ thù trong phạm vi ngoại trừ mục tiêu hiện tại. Rất dễ trở thành mục tiêu tấn công và có xác suất <@ba.vup>60%</>trốn tránh các đòn tấn công vật lý hoặc sát thương phép từ bên ngoài phạm vi.\nThời lượng của <@ba.rem>là không giới hạn</>",
@@ -653,11 +683,11 @@
             "desc": "Phạm vi tấn công mở rộng, Công và Giáp+37%; tấn công với một lực nhỏ vàđẩy lùi kẻ thù trong phạm vi ngoại trừ mục tiêu hiện tại. Rất dễ trở thành mục tiêu tấn công và có xác suất 60%trốn tránh các đòn tấn công vật lý hoặc sát thương phép từ bên ngoài phạm vi.\nThời lượng của là không giới hạn"
           }
         ],
-        "sourceName": "Old Carp",
+        "sourceName": "Lee",
         "_h": "7bs1j32dk6dll88c90jtlxbbnjervvtc2dk6dlk8"
       },
       "chess_char_5_29_b": {
-        "subProfessionName": "Hongshang",
+        "subProfessionName": "Thương Nhân",
         "trait": {
           "descRaw": "Thời gian triển khai lại<@ba.kw>làm giảm</>và không trả lại <@ba.kw>Chi phí DP khi rút lui.</>, tiêu tốn điểm <@ba.kw>2</>mỗi 3 giây khi có mặt (tự động rút lui khi không đủ)",
           "desc": "Thời gian triển khai lạilàm giảmvà không trả lại Chi phí DP khi rút lui., tiêu tốn điểm 2mỗi 3 giây khi có mặt (tự động rút lui khi không đủ)"
@@ -669,9 +699,9 @@
         },
         "talents": [
           {
-            "descRaw": "Khi Old Carp chặn mục tiêu, hãy sử dụng Tốc Đánh-15<@ba.talpu>(+1)</>và của nó sở hữu Tốc Đánh+15<@ba.talpu>(+1)</>; khi chỉ có một kẻ địch trong tám ô xung quanh, hiệu ứng sẽ tăng gấp đôi",
+            "descRaw": "Khi Lee chặn mục tiêu, hãy sử dụng Tốc Đánh-15<@ba.talpu>(+1)</>và của nó sở hữu Tốc Đánh+15<@ba.talpu>(+1)</>; khi chỉ có một kẻ địch trong tám ô xung quanh, hiệu ứng sẽ tăng gấp đôi",
             "name": "harmony brings wealth",
-            "desc": "Khi Old Carp chặn mục tiêu, hãy sử dụng Tốc Đánh-15(+1)và của nó sở hữu Tốc Đánh+15(+1); khi chỉ có một kẻ địch trong tám ô xung quanh, hiệu ứng sẽ tăng gấp đôi"
+            "desc": "Khi Lee chặn mục tiêu, hãy sử dụng Tốc Đánh-15(+1)và của nó sở hữu Tốc Đánh+15(+1); khi chỉ có một kẻ địch trong tám ô xung quanh, hiệu ứng sẽ tăng gấp đôi"
           },
           {
             "descRaw": "Khi Đặc Tính tiêu tốn chi phí, nếu chi phí đủ, nó sẽ tiêu tốn 4 chi phí thay thế, bù đắp cho <$ba.stun>ChoángZz tiếp theo, nó nhận được P1Zz/<$ba.frozen>, đóng băng</>và gây ra nguồn tấn công <$ba.stun>Choáng</>trong 4 giây",
@@ -705,9 +735,9 @@
         },
         "talentsBase": [
           {
-            "descRaw": "Khi Old Carp chặn mục tiêu, hãy sử dụng Tốc Đánh-15<@ba.talpu>(+1)</>và của nó sở hữu Tốc Đánh+15<@ba.talpu>(+1)</>; khi chỉ có một kẻ địch trong tám ô xung quanh, hiệu ứng sẽ tăng gấp đôi",
+            "descRaw": "Khi Lee chặn mục tiêu, hãy sử dụng Tốc Đánh-15<@ba.talpu>(+1)</>và của nó sở hữu Tốc Đánh+15<@ba.talpu>(+1)</>; khi chỉ có một kẻ địch trong tám ô xung quanh, hiệu ứng sẽ tăng gấp đôi",
             "name": "harmony brings wealth",
-            "desc": "Khi Old Carp chặn mục tiêu, hãy sử dụng Tốc Đánh-15(+1)và của nó sở hữu Tốc Đánh+15(+1); khi chỉ có một kẻ địch trong tám ô xung quanh, hiệu ứng sẽ tăng gấp đôi"
+            "desc": "Khi Lee chặn mục tiêu, hãy sử dụng Tốc Đánh-15(+1)và của nó sở hữu Tốc Đánh+15(+1); khi chỉ có một kẻ địch trong tám ô xung quanh, hiệu ứng sẽ tăng gấp đôi"
           },
           {
             "descRaw": "Khi Đặc Tính tiêu tốn chi phí, nếu chi phí đủ, nó sẽ tiêu tốn 5 chi phí thay thế, điều này sẽ bù đắp cho <$ba.stun>Choáng</>/<$ba.frozen>tiếp theo mà nó nhận được, đóng băng</>và tạo nguồn tấn công Choáng trong 3 giây.",
@@ -741,14 +771,14 @@
             "talentChanges": [
               null,
               {
-                "descRaw": "Khi Lão Lôi chặn mục tiêu, nó sẽ biến nó thành Tốc Đánh-21<@ba.talpu>(+1)</>, và Tốc Đánh +21<@ba.talpu>(+1)</>của chính nó; khi chỉ có một kẻ địch trong tám ô xung quanh, hiệu ứng sẽ tăng gấp đôi",
+                "descRaw": "Khi Lee chặn mục tiêu, nó sẽ biến nó thành Tốc Đánh-21<@ba.talpu>(+1)</>, và Tốc Đánh +21<@ba.talpu>(+1)</>của chính nó; khi chỉ có một kẻ địch trong tám ô xung quanh, hiệu ứng sẽ tăng gấp đôi",
                 "name": "harmony brings wealth",
-                "desc": "Khi Lão Lôi chặn mục tiêu, nó sẽ biến nó thành Tốc Đánh-21(+1), và Tốc Đánh +21(+1)của chính nó; khi chỉ có một kẻ địch trong tám ô xung quanh, hiệu ứng sẽ tăng gấp đôi"
+                "desc": "Khi Lee chặn mục tiêu, nó sẽ biến nó thành Tốc Đánh-21(+1), và Tốc Đánh +21(+1)của chính nó; khi chỉ có một kẻ địch trong tám ô xung quanh, hiệu ứng sẽ tăng gấp đôi"
               }
             ]
           }
         ],
-        "sourceName": "Old Carp",
+        "sourceName": "Lee",
         "_h": "7bbobwzhk655c08cpozx94nljtlmbbuaubvvxczhk655s1j3c08cpodj94ufjtbobwzx94nln3s15ij35iwy8c9uk8"
       },
       "chess_char_3_22_a": {
@@ -852,7 +882,7 @@
         "_h": "k9clpjhnf2sj4yu00ztmka7wu2hnf2sjhic0dqu0v5tmclpj4yu00zl7"
       },
       "chess_char_3_23_a": {
-        "subProfessionName": "Jianbing",
+        "subProfessionName": "Tiên Binh",
         "trait": {
           "descRaw": "Có thể chặn hai kẻ thù",
           "desc": "Có thể chặn hai kẻ thù"
@@ -893,7 +923,7 @@
         "_h": "twtltlo19tdynnwkydmn053k0eihdbzto19tdyo2"
       },
       "chess_char_3_23_b": {
-        "subProfessionName": "Jianbing",
+        "subProfessionName": "Tiên Binh",
         "trait": {
           "descRaw": "Có thể chặn hai kẻ thù",
           "moduleDescRaw": "Chi phí DP-4 khi triển khai lần đầu",
@@ -1802,7 +1832,7 @@
         "_h": "k9pwdms3u95eogni5vehvybtous123fqs3u95ej8oxx1hic0ogni5v9uvyiaoupwdmehvybtbk"
       },
       "chess_char_5_28_a": {
-        "subProfessionName": "Scatterer",
+        "subProfessionName": "Khuếch Xạ Thủ",
         "trait": {
           "descRaw": "<@ba.kw>tất cả kẻ thù trong phạm vi tấn công</>và Công của kẻ thù ở một hàng trước mặt bạn tăng lên 150%",
           "desc": "tất cả kẻ thù trong phạm vi tấn côngvà Công của kẻ thù ở một hàng trước mặt bạn tăng lên 150%"
@@ -1838,7 +1868,7 @@
         "_h": "zvms6gr4hbawwjq67b9zrvxtvpr4hbawep"
       },
       "chess_char_5_28_b": {
-        "subProfessionName": "Scatterer",
+        "subProfessionName": "Khuếch Xạ Thủ",
         "trait": {
           "descRaw": "Tấn công <@ba.kw>tất cả kẻ địch trong phạm vi</>, và Công những kẻ địch ở hàng trước bạn tăng lên <@ba.kw>160%</>",
           "desc": "Tấn công tất cả kẻ địch trong phạm vi, và Công những kẻ địch ở hàng trước bạn tăng lên 160%"
@@ -1901,7 +1931,7 @@
         "_h": "zvpn49hwhb3kbfq63n9z3mxtpehwhb3kms6gyeq6gq9zpn49bfq63nep"
       },
       "chess_char_2_25_a": {
-        "subProfessionName": "Hongshang",
+        "subProfessionName": "Thương Nhân",
         "trait": {
           "descRaw": "Thời gian triển khai lại<@ba.kw>làm giảm</>và không trả lại <@ba.kw>Chi phí DP</>khi rút lui. <@ba.kw>tiêu tốn 3 điểm</>3 của Chi phí DP cứ sau 3 giây khi ở trên sân (tự động rút lui khi không đủ)",
           "desc": "Thời gian triển khai lạilàm giảmvà không trả lại Chi phí DPkhi rút lui. tiêu tốn 3 điểm3 của Chi phí DP cứ sau 3 giây khi ở trên sân (tự động rút lui khi không đủ)"
@@ -1937,7 +1967,7 @@
         "_h": "7bs1j3a3mxkzdm8h20w5oe7anua3mxkzhi"
       },
       "chess_char_2_25_b": {
-        "subProfessionName": "Hongshang",
+        "subProfessionName": "Thương Nhân",
         "trait": {
           "descRaw": "Thời gian triển khai lại<@ba.kw>làm giảm</>và không trả lại <@ba.kw>Chi phí DP khi rút lui.</>, tiêu tốn điểm <@ba.kw>2</>mỗi 3 giây khi có mặt (tự động rút lui khi không đủ)",
           "desc": "Thời gian triển khai lạilàm giảmvà không trả lại Chi phí DP khi rút lui., tiêu tốn điểm 2mỗi 3 giây khi có mặt (tự động rút lui khi không đủ)"
@@ -2006,9 +2036,9 @@
           "desc": "Không thể trở thành mục tiêu trị liệu của nhân vật khác, mỗi lần tấn công trúng kẻ địch sẽ hồi cho bản thân 50 Máu (nâng cấp sau khi Tinh Nhuệ 2)"
         },
         "skill": {
-          "descRaw": "Mất ngay <@ba.vdown>50%</> Máu hiện tại, nhận 1 lớp <$ba.shield>Khiên</> (biến mất khi Kỹ Năng kết thúc), Công <@ba.vup>+70%</>, Giáp <@ba.vup>+90%</>",
+          "descRaw": "Mất ngay <@ba.vdown>50%</> Máu hiện tại, nhận 1 lớp <$ba.shield>Miễn Sát Thương</> (biến mất khi Kỹ Năng kết thúc), Công <@ba.vup>+70%</>, Giáp <@ba.vup>+90%</>",
           "name": "Nobukage-ryu - Juumonji Masaru",
-          "desc": "Mất ngay 50% Máu hiện tại, nhận 1 lớp Khiên (biến mất khi Kỹ Năng kết thúc), Công +70%, Giáp +90%"
+          "desc": "Mất ngay 50% Máu hiện tại, nhận 1 lớp Miễn Sát Thương (biến mất khi Kỹ Năng kết thúc), Công +70%, Giáp +90%"
         },
         "talents": [
           {
@@ -2027,9 +2057,9 @@
             "desc": "Số Chặn trở thành 0, Công +50%, đòn đánh trở thành đánh liên hoàn 2 lần"
           },
           {
-            "descRaw": "Mất ngay <@ba.vdown>50%</> Máu hiện tại, nhận 1 lớp <$ba.shield>Khiên</> (biến mất khi Kỹ Năng kết thúc), Công <@ba.vup>+70%</>, Giáp <@ba.vup>+90%</>",
+            "descRaw": "Mất ngay <@ba.vdown>50%</> Máu hiện tại, nhận 1 lớp <$ba.shield>Miễn Sát Thương</> (biến mất khi Kỹ Năng kết thúc), Công <@ba.vup>+70%</>, Giáp <@ba.vup>+90%</>",
             "name": "Nobukage-ryu - Juumonji Masaru",
-            "desc": "Mất ngay 50% Máu hiện tại, nhận 1 lớp Khiên (biến mất khi Kỹ Năng kết thúc), Công +70%, Giáp +90%"
+            "desc": "Mất ngay 50% Máu hiện tại, nhận 1 lớp Miễn Sát Thương (biến mất khi Kỹ Năng kết thúc), Công +70%, Giáp +90%"
           }
         ],
         "sourceName": "Akafuyu",
@@ -2044,9 +2074,9 @@
           "moduleDesc": "Khi Máu dưới 50%, nhận 25% Che Chở"
         },
         "skill": {
-          "descRaw": "Mất ngay <@ba.vdown>50%</> Máu hiện tại, nhận 1 lớp <$ba.shield>Khiên</> (biến mất khi Kỹ Năng kết thúc), Công <@ba.vup>+100%</>, Giáp <@ba.vup>+120%</>",
+          "descRaw": "Mất ngay <@ba.vdown>50%</> Máu hiện tại, nhận 1 lớp <$ba.shield>Miễn Sát Thương</> (biến mất khi Kỹ Năng kết thúc), Công <@ba.vup>+100%</>, Giáp <@ba.vup>+120%</>",
           "name": "Nobukage-ryu - Juumonji Masaru",
-          "desc": "Mất ngay 50% Máu hiện tại, nhận 1 lớp Khiên (biến mất khi Kỹ Năng kết thúc), Công +100%, Giáp +120%"
+          "desc": "Mất ngay 50% Máu hiện tại, nhận 1 lớp Miễn Sát Thương (biến mất khi Kỹ Năng kết thúc), Công +100%, Giáp +120%"
         },
         "talents": [
           {
@@ -2070,9 +2100,9 @@
             "desc": "Số Chặn trở thành 0, Công +80%, đòn đánh trở thành đánh liên hoàn 2 lần"
           },
           {
-            "descRaw": "Mất ngay <@ba.vdown>50%</> Máu hiện tại, nhận 1 lớp <$ba.shield>Khiên</> (biến mất khi Kỹ Năng kết thúc), Công <@ba.vup>+100%</>, Giáp <@ba.vup>+120%</>",
+            "descRaw": "Mất ngay <@ba.vdown>50%</> Máu hiện tại, nhận 1 lớp <$ba.shield>Miễn Sát Thương</> (biến mất khi Kỹ Năng kết thúc), Công <@ba.vup>+100%</>, Giáp <@ba.vup>+120%</>",
             "name": "Nobukage-ryu - Juumonji Masaru",
-            "desc": "Mất ngay 50% Máu hiện tại, nhận 1 lớp Khiên (biến mất khi Kỹ Năng kết thúc), Công +100%, Giáp +120%"
+            "desc": "Mất ngay 50% Máu hiện tại, nhận 1 lớp Miễn Sát Thương (biến mất khi Kỹ Năng kết thúc), Công +100%, Giáp +120%"
           }
         ],
         "traitBase": {
@@ -2363,7 +2393,7 @@
         "descRaw": "Khi kích hoạt kỹ năng, +6 Tầng cho Liên minh [Bí Thuật], [Ave Mujica] đang hoạt động",
         "desc": "Khi kích hoạt kỹ năng, +6 Tầng cho Liên minh [Bí Thuật], [Ave Mujica] đang hoạt động",
         "eventTypeDesc": "Cộng dồn liên tục",
-        "forgeText": "Khi kích hoạt kỹ năng, +6 Tầng cho Liên minh [Arcane], [Ave Mujica] đang hoạt động",
+        "forgeText": "Khi kích hoạt kỹ năng, +6 Tầng cho Liên minh [Bí Thuật], [Ave Mujica] đang hoạt động",
         "_h": "hvhvmzuh"
       },
       "garrison_x_bf_char_4183_mortis_01": {

@@ -19,7 +19,7 @@ import { existsSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { OVERLAY_VERSION, buildRecordOverlay } from '../shared/i18nData.js';
-import { stripRich } from './build-i18n.mjs';
+import { stripRich, viBarrierText, VI_SHIELDS } from './build-i18n.mjs';
 
 export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 /** Han ideographs (including compatibility ideographs); Hangul is a different script and must not be treated as Han. */
@@ -159,7 +159,7 @@ const translated = (s, zh) => typeof s === 'string' && s && s !== zh;
  * data/tokens.json). Raw/plain twins follow tools/build-i18n.mjs: the plain text is the stripped raw translation when
  * it is the stripped Chinese raw text, so rich text never disappears between descRaw and desc.
  */
-export function collectOverlayLeaves(record, dict) {
+export function collectOverlayLeaves(record, dict, lang = '') {
   const leaves = [];
   const visit = (node, path) => {
     if (!node || typeof node !== 'object') return;
@@ -180,6 +180,7 @@ export function collectOverlayLeaves(record, dict) {
       if (!arr && !k.endsWith('Raw') && typeof node[rawKey] === 'string' && done.has(rawKey)
         && stripRich(node[rawKey]) === value) text = stripRich(done.get(rawKey));
       if (!translated(text, value)) continue;
+      if (lang === 'vi') text = viBarrierText(value, text);
       done.set(k, text);
       leaves.push({ path: at, zh: value, en: text });
     }
@@ -198,11 +199,14 @@ export function buildForgeDataOverlay(built, dict, lang) {
     ['garrisons', built?.authoredGarrisons || {}],
   ]) {
     for (const [id, record] of Object.entries(records)) {
-      const leaves = collectOverlayLeaves(record, dict);
+      const leaves = collectOverlayLeaves(record, dict, lang);
       const overlay = buildRecordOverlay(leaves);
       if (!overlay) continue;
       (files[file] ||= {})[id] = overlay;
-      for (const key of NAME_KEYS) {
+      // Forge keeps the wiki display name in `name` and the original Chinese name in `sourceName`.
+      // Ticker and toast lookups can arrive with that original name even when `name` is already English.
+      const nameKeys = file === 'chess' ? [...NAME_KEYS, 'sourceName'] : NAME_KEYS;
+      for (const key of nameKeys) {
         const zh = record?.[key];
         if (typeof zh !== 'string') continue;
         const en = dict?.[zh] ?? leaves.find((l) => l.path.length === 1 && l.path[0] === key)?.en;
@@ -301,11 +305,13 @@ const CORE_FALLBACK = {
 
 export function buildTermMap(dict, { lang = 'vi' } = {}) {
   const fallback = CORE_FALLBACK[lang] || {};
-  return CORE_TERMS.map((zh) => {
+  const terms = CORE_TERMS.map((zh) => {
     const fromDict = dict?.[zh];
     const target = typeof fromDict === 'string' && fromDict && (allowsHan(lang) || !HAN.test(fromDict)) ? fromDict : fallback[zh];
     return target ? [zh, target] : null;
-  }).filter(Boolean).sort((a, b) => b[0].length - a[0].length);
+  }).filter(Boolean);
+  if (lang === 'vi') terms.push(['损伤屏障', VI_SHIELDS.损伤屏障], ['屏障', VI_SHIELDS.屏障], ['层护盾', `lớp ${VI_SHIELDS.护盾}`]);
+  return terms.sort((a, b) => b[0].length - a[0].length);
 }
 
 /** Protect game markup and glossary terms with ASCII tokens that Google Translate passes through verbatim. */

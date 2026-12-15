@@ -3,7 +3,7 @@
 
 import { useState, useMemo } from '../../vendor/hooks.module.js';
 import { html, Icon, TierChip, Tooltip } from './components.js';
-import { data, useData, localAsset } from '../data.js';
+import { bondName, data, useData, localAsset } from '../data.js';
 import { parseRichText, rtClassName } from './richText.js';
 import { t as tr } from '../../../shared/i18n.js';
 import { outfitOptsOf } from './outfits.js';
@@ -298,10 +298,10 @@ export function CoinGlyph({ class: cls }) {
 
 /** Bond glyph image (white mask tinted by CSS) or first-letter fallback. */
 export function BondGlyph({ bondId, class: cls }) {
-  const b = data.lookup('bonds', bondId);
+  const name = bondName(bondId);
   const src = bondIconUrl(data.get('assets'), bondId);
-  return html`<span class=${cx('bglyph', cls)} title=${b?.name || bondId}>
-    <${Img} src=${src} fallback=${html`<span class="bglyph__txt">${[...(b?.name || '?')][0]}</span>`} />
+  return html`<span class=${cx('bglyph', cls)} title=${name}>
+    <${Img} src=${src} fallback=${html`<span class="bglyph__txt">${[...(name && name !== bondId ? name : '?')][0]}</span>`} />
   </span>`;
 }
 
