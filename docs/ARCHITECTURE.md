@@ -1,20 +1,10 @@
-# ARCHITECTURE.md — a map of the code
+# ARCHITECTURE.md — Bản đồ mã nguồn
 
-For a newcomer who wants to find their way before changing something. This file only maps the code. The contracts are
-in the design document — [DESIGN.md](DESIGN.md) is its index, the current rules are in `docs/design/` (§5 the battle
-engine: [design/engine.md](design/engine.md); §6 the match: [design/match.md](design/match.md); §8 the protocol and §14
-client-side combat: [design/network.md](design/network.md); §9 rendering: [design/client.md](design/client.md)), the
-per-release revisions and their evidence in `docs/history/`;
-the details in [SIM.md](SIM.md) (battle engine, hooks, SkillSpec), [META.md](META.md) (match engine, prep-phase
-effects), [DATA.md](DATA.md) (generated data), [ASSETS.md](ASSETS.md) (art and audio), [SKINS.md](SKINS.md) (operator
-skins: a cosmetic plugin's `chars[charId].skins`), [I18N.md](I18N.md)
-(languages) and [PLUGINS.md](PLUGINS.md) (plugins and the content hash; [PLUGIN-GUIDE.md](PLUGIN-GUIDE.md) the beginner's guide to
-making one, in Chinese). The [settlement usage guide](../server/sim/AGENTS.md) gives short examples of the public API. How to set up, test and send a change: [CONTRIBUTING.md](../CONTRIBUTING.md).
+Dành cho người mới muốn nắm rõ cấu trúc mã nguồn trước khi chỉnh sửa. Tệp này chỉ lập bản đồ cho phần mã. Các quy ước thiết kế nằm trong tài liệu thiết kế — [DESIGN.md](DESIGN.md) là mục lục tổng hợp, các quy tắc hiện hành nằm trong `docs/design/` (§5 bộ máy chiến đấu: [design/engine.md](design/engine.md); §6 ván đấu: [design/match.md](design/match.md); §8 giao thức mạng và §14 mô phỏng phía client: [design/network.md](design/network.md); §9 kết xuất đồ họa: [design/client.md](design/client.md)), các bản sửa đổi qua từng phiên bản cùng bằng chứng nằm trong `docs/history/`; chi tiết cụ thể nằm ở [SIM.md](SIM.md) (bộ máy chiến đấu, hook, SkillSpec), [META.md](META.md) (bộ máy ván đấu, hiệu ứng Giai đoạn chuẩn bị), [DATA.md](DATA.md) (dữ liệu được sinh ra), [ASSETS.md](ASSETS.md) (hình ảnh và âm thanh), [SKINS.md](SKINS.md) (trang phục cán viên: mục `chars[charId].skins` của plugin ngoại trang), [I18N.md](I18N.md) (ngôn ngữ) và [PLUGINS.md](PLUGINS.md) (plugin và mã băm nội dung; [PLUGIN-GUIDE.md](PLUGIN-GUIDE.md) hướng dẫn cho người mới tự tạo plugin, bằng tiếng Trung). Tài liệu [hướng dẫn sử dụng settlement API](../server/sim/AGENTS.md) cung cấp các ví dụ ngắn về API công khai. Cách thiết lập môi trường, kiểm thử và gửi thay đổi: [CONTRIBUTING.md](../CONTRIBUTING.md).
 
-## 1. What runs where
+## 1. Thành phần nào chạy ở đâu
 
-AI strategy selection is documented in [BOT_STRATEGIES](BOT_STRATEGIES.md): `botStrategyContract.js` defines
-the five hooks, `botStrategies.js` registers legacy/external/ioleta/adaptive/ioleta-adaptive, and `botIoletaPolicy.js` holds opt-in procurement heuristics.
+Việc lựa chọn chiến lược AI được ghi nhận tại [BOT_STRATEGIES](BOT_STRATEGIES.md): `botStrategyContract.js` định nghĩa 5 hook, `botStrategies.js` đăng ký các chiến lược legacy/external/ioleta/adaptive/ioleta-adaptive, còn `botIoletaPolicy.js` chứa các heuristic mua sắm tùy chọn.
 
 ```
  browser (public/)                               one Node process (server/index.js, Node ≥ 22)
@@ -28,136 +18,109 @@ the five hooks, `botStrategies.js` registers legacy/external/ioleta/adaptive/iol
  └──────────────────────────────────────┘        └─────────────────────────────────────────────────────┘
 ```
 
-- **The server** is one Node process: plain `node:http` plus `ws`, no framework (`server/index.js` wires
-  `server/http/`). It serves the static client, the generated data and the sim's source files, and runs every room and
-  match in memory — rounds, shop, economy, bots, validation. Plugin authoring writes folders and locks to disk; the studio key persists too. Gameplay content sets use separate match children (§3).
-- **The browser** loads native ES modules with no bundler and no build step; the libraries are vendored into
-  `public/vendor/` by `tools/vendor.mjs` on `npm install`.
-- **The battle simulation** (`server/sim/`) is pure ESM without any Node API, served read-only at `/sim/`. Both sides
-  run it from the same JSON battle description (`server/sim/spec.js`, the BattleSpec): each player's browser simulates
-  its own battle (`public/js/battle/runner.js`) and reports progress and the result; the server checks the result
-  against the spec (`server/match/fields.js` `validateClientResult`), runs the battles no connected human owns (bots, a
-  dropped player, an authority that missed its deadline) and can re-simulate results (`SP_VERIFY`). `SP_COMBAT=server`
-  is the older mode in which the server runs every battle and streams snapshots. `SP_BOT_REHEARSAL=host` also lets
-  the host's browser test AI teammates' layouts before battle (META §1.5). If the host cannot finish, the server does
-  the work. A gameplay-plugin room stays on the server. Actual battles and human seats under AI 托管 are unchanged.
-  DESIGN §14.
-- **Determinism** is what makes this work: fixed 1/30 s ticks, a seeded PRNG (`server/sim/rng.js`), no wall clock,
-  no `Math.random` and only correctly rounded arithmetic in the sim, so the same spec and data give the same battle on
-  every machine, bit for bit. ECMA-262 leaves `Math.hypot`, `sin`, `cos`, `atan2`, `pow` (and `**`) implementation-
-  approximated and the engines differ in their last bits (V8, SpiderMonkey and JavaScriptCore each compute `hypot`
-  differently; Chrome's and Node's `sin` differ), so the sim takes them from `server/sim/detmath.js`, built only from
-  + − × ÷ and `Math.sqrt`; ESLint and `test/sim/detmath.test.js` refuse the Math ones in `server/sim/`. The golden
-  results (§5) rely on it.
+- **Server** là một tiến trình Node duy nhất: dùng thuần `node:http` cùng `ws`, không dùng framework (`server/index.js` kết nối `server/http/`). Server phục vụ tệp tĩnh cho client, dữ liệu đã sinh và mã nguồn của bộ mô phỏng, đồng thời vận hành toàn bộ phòng chơi và ván đấu trong bộ nhớ — vòng đấu, cửa hàng, kinh tế, bot, xác thực. Việc biên soạn plugin ghi thư mục và tệp khóa xuống ổ đĩa; khóa của Studio cũng được lưu bền vững. Các bộ nội dung thay đổi lối chơi dùng tiến trình con riêng cho ván đấu (§3).
+- **Trình duyệt** tải các ES module gốc mà không qua bước đóng gói (bundler) hay biên dịch; các thư viện phụ thuộc được đưa vào `public/vendor/` bởi `tools/vendor.mjs` khi chạy `npm install`.
+- **Bộ mô phỏng chiến đấu** (`server/sim/`) là ESM thuần không dùng bất kỳ API nào của Node, được phục vụ ở chế độ chỉ đọc tại `/sim/`. Cả hai phía đều chạy nó từ cùng một mô tả trận đấu JSON (`server/sim/spec.js`, tức BattleSpec): trình duyệt của mỗi người chơi tự mô phỏng trận đấu của mình (`public/js/battle/runner.js`) và báo cáo tiến độ cũng như kết quả; server kiểm tra kết quả dựa trên spec (`server/match/fields.js` `validateClientResult`), tự chạy các trận đấu không thuộc về người chơi đang kết nối (bot, người chơi rớt mạng, hoặc máy chủ ủy quyền quá hạn) và có thể mô phỏng lại kết quả (`SP_VERIFY`). `SP_COMBAT=server` là chế độ cũ hơn, trong đó server chạy toàn bộ trận đấu và truyền snapshot về client. `SP_BOT_REHEARSAL=host` cũng cho phép trình duyệt của chủ phòng thử nghiệm trước bố cục đội hình của đồng đội AI trước khi vào trận (META §1.5). Nếu chủ phòng không hoàn tất kịp, server sẽ đảm nhận phần việc đó. Phòng có plugin lối chơi luôn chạy trên server. Các trận thực tế và ghế người chơi đang bật AI ủy thác (AI 托管) vẫn giữ nguyên. Xem DESIGN §14.
+- **Tính tất định (Determinism)** là nền tảng giúp cơ chế này hoạt động: nhịp tick cố định 1/30 giây, bộ sinh số ngẫu nhiên có seed (`server/sim/rng.js`), không dùng đồng hồ thực, không dùng `Math.random` và chỉ sử dụng phép toán làm tròn chuẩn trong sim, nhờ đó cùng một spec và dữ liệu luôn cho ra cùng một trận đấu trên mọi máy, khớp từng bit. Chuẩn ECMA-262 cho phép `Math.hypot`, `sin`, `cos`, `atan2`, `pow` (và `**`) dùng thuật toán xấp xỉ tùy engine nên kết quả khác nhau ở các bit cuối (V8, SpiderMonkey và JavaScriptCore tính `hypot` khác nhau; `sin` của Chrome và Node cũng khác nhau). Vì vậy sim lấy các hàm này từ `server/sim/detmath.js`, được xây dựng chỉ từ + − × ÷ và `Math.sqrt`; ESLint và `test/sim/detmath.test.js` chặn việc dùng các hàm `Math` nói trên trong `server/sim/`. Bộ kết quả chuẩn (§5) dựa vào cơ chế này.
 
-## 2. The WebSocket protocol
+## 2. Giao thức WebSocket
 
-`shared/protocol.js` is normative: `C2S` holds one validator per client message and `S2C` lists the server messages.
-Every frame is JSON text, `{ t, rid?, …fields }`.
+`shared/protocol.js` là chuẩn quy phạm: `C2S` giữ một hàm kiểm tra hợp lệ cho mỗi thông điệp từ client và `S2C` liệt kê các thông điệp từ server. Mỗi frame là chuỗi JSON `{ t, rid?, …fields }`.
 
-| direction | messages | handled in |
+| Hướng | Thông điệp | Nơi xử lý |
 |---|---|---|
-| client → server | `hello` (name, reconnect token) → `welcome`; `ping` → `pong` | `server/net.js` |
-| | `room.*`: create, join, ready, difficulty, AI seats, kick, start, the 干员调配 loadout, 干员持有 ownership, 自选编队 picks, spectating | `server/lobby.js` |
-| | `g.*`: match intents — buy, refresh, freeze, level up, sell, move, equip, Arts, rewards, 机变 choices, ready, emotes, watching, pause … | `server/match/match/intents.js` → `server/match/player/` |
-| | `b.progress`, `b.result`: the battle reports of the authoritative browser | `server/match/match/reports.js` |
-| | `b.rehearsalResult`: the host's choice of AI layout (only with `SP_BOT_REHEARSAL=host`) | `server/match/match/rehearsal.js` |
+| client → server | `hello` (tên, token kết nối lại) → `welcome`; `ping` → `pong` | `server/net.js` |
+| | `room.*`: tạo, vào phòng, sẵn sàng, độ khó, ghế AI, đuổi khỏi phòng, bắt đầu, thiết lập cán viên (干员调配), sở hữu cán viên (干员持有), tự chọn đội hình (自选编队), theo dõi trận đấu | `server/lobby.js` |
+| | `g.*`: hành động trong ván — mua, làm mới, đóng băng, nâng cấp, bán, di chuyển, trang bị, Pháp thuật (Arts), phần thưởng, chọn Ứng biến (机变), sẵn sàng, biểu cảm, quan sát, tạm dừng … | `server/match/match/intents.js` → `server/match/player/` |
+| | `b.progress`, `b.result`: báo cáo diễn biến và kết quả trận đấu từ trình duyệt có thẩm quyền | `server/match/match/reports.js` |
+| | `b.rehearsalResult`: lựa chọn bố cục AI của chủ phòng (chỉ khi bật `SP_BOT_REHEARSAL=host`) | `server/match/match/rehearsal.js` |
 | server → client | `room.state`, `room.closed` | `server/lobby.js` |
-| | `m.public` (what every player sees), `m.private` (one player's shop, hand, funds …), `m.field`, `m.toast`, `m.ticker`, `m.emote`, `m.unitStats`, `m.result` | `server/match/match/views.js`, `server/match/player/views.js` |
-| | `b.start` (a BattleSpec), `b.pool` (the shared leader HP), `b.end`; `b.snap` / `b.ev` only in the server-run mode | `server/match/match/clientCombat.js` |
-| | `b.rehearsal`, `b.rehearsalCancel`: ask the host to test AI layouts or stop that task | `server/match/match/rehearsal.js` |
-| | (fork) `b.botBattle`, `b.botBattleCancel`: ask a human's browser to run a bot field's battle or stop it (`SP_BOT_BATTLES=host`) | `server/match/match/botBattles.js` |
-| | (fork) `b.botTask`, `b.botAck`, `b.botHurry`, `b.botCancel`, `b.botWarm`: a bot seat's prep and picks in a human's browser (`SP_BOT_EXECUTION=host`) | `server/match/match/botTasks.js` |
+| | `m.public` (thông tin mọi người chơi đều thấy), `m.private` (cửa hàng, khu dự bị, kinh phí… của riêng một người chơi), `m.field`, `m.toast`, `m.ticker`, `m.emote`, `m.unitStats`, `m.result` | `server/match/match/views.js`, `server/match/player/views.js` |
+| | `b.start` (một BattleSpec), `b.pool` (Điểm Căn Cứ dùng chung), `b.end`; `b.snap` / `b.ev` chỉ dùng ở chế độ chạy trên server | `server/match/match/clientCombat.js` |
+| | `b.rehearsal`, `b.rehearsalCancel`: yêu cầu chủ phòng thử nghiệm bố cục AI hoặc dừng tác vụ đó | `server/match/match/rehearsal.js` |
+| | (fork) `b.botBattle`, `b.botBattleCancel`: yêu cầu trình duyệt của một người chơi chạy trận đấu sân bot hoặc dừng tác vụ (`SP_BOT_BATTLES=host`) | `server/match/match/botBattles.js` |
+| | (fork) `b.botTask`, `b.botAck`, `b.botHurry`, `b.botCancel`, `b.botWarm`: xử lý Giai đoạn chuẩn bị và chọn thẻ cho ghế bot trên trình duyệt của một người chơi (`SP_BOT_EXECUTION=host`) | `server/match/match/botTasks.js` |
 
-- A request that carries `rid` is answered with `ok` or `error` echoing it. `server/net.js` rate-limits each socket,
-  validates every message against `C2S` and refuses anything unknown; the handlers never trust the client.
-- Messages meant for people (`m.toast`, `m.ticker`) carry a message id and its parameters, so each client shows them in
-  its own language (`shared/i18n.js` `wireMessage`).
-- `welcome` and `room.state` carry the content identity — the hash `cs` of the code and data the room plays, the
-  vanilla one for rooms without gameplay plugins — and every BattleSpec repeats it; a room's cosmetic plugins
-  (`room.setPlugins`, the host's) are named by the visual hash `vs` beside it (DESIGN §8.4, PLUGINS.md §9).
-- The exact view shapes: DESIGN §8.3 and META §5.
+- Yêu cầu nào mang `rid` sẽ được phản hồi bằng `ok` hoặc `error` kèm lại `rid` đó. `server/net.js` giới hạn tần suất (rate-limit) trên từng socket, kiểm tra mọi thông điệp đối chiếu với `C2S` và từ chối mọi thứ không xác định; các bộ xử lý không bao giờ tin tưởng dữ liệu từ client.
+- Các thông điệp hiển thị cho người chơi (`m.toast`, `m.ticker`) mang theo mã thông điệp và tham số đi kèm, để mỗi client hiển thị theo đúng ngôn ngữ của mình (`shared/i18n.js` `wireMessage`).
+- `welcome` và `room.state` mang theo định danh nội dung — mã băm `cs` của mã nguồn và dữ liệu mà phòng đang chơi (là mã gốc đối với phòng không có plugin lối chơi) — và mọi BattleSpec đều lặp lại mã này; các plugin ngoại trang của phòng (`room.setPlugins`, theo chủ phòng) được định danh bằng mã băm hình ảnh `vs` đi kèm bên cạnh (DESIGN §8.4, PLUGINS.md §9).
+- Cấu trúc chi tiết các view: DESIGN §8.3 và META §5.
 
-## 3. The directory layout
+## 3. Bố cục thư mục
 
-0.2.0 split the big files without changing behaviour. Three classes keep their constructor in one file and their
-methods in a folder, installed on the prototype in a fixed order (a method name defined twice throws):
-`server/sim/Battle.js` with `server/sim/battle/`, `server/match/Match.js` with `server/match/match/`, and
-`server/match/PlayerState.js` with `server/match/player/`. Two client modules became barrels that re-export a folder,
-so old imports keep working: `public/js/ui/gameLogic.js` (`public/js/ui/gameLogic/`) and `public/js/render/fx.js`
-(`public/js/render/fx/`). DESIGN §2 lists every file.
+Phiên bản 0.2.0 đã tách các tệp lớn mà không làm thay đổi hành vi. Ba lớp giữ constructor trong một tệp và các phương thức trong một thư mục, được gắn vào prototype theo thứ tự cố định (định nghĩa trùng tên phương thức sẽ ném lỗi): `server/sim/Battle.js` cùng `server/sim/battle/`, `server/match/Match.js` cùng `server/match/match/`, và `server/match/PlayerState.js` cùng `server/match/player/`. Hai module phía client trở thành barrel tái xuất từ thư mục con để các lệnh import cũ vẫn hoạt động: `public/js/ui/gameLogic.js` (`public/js/ui/gameLogic/`) và `public/js/render/fx.js` (`public/js/render/fx/`). DESIGN §2 liệt kê đầy đủ từng tệp.
 
-### Server and shared code
+### Mã nguồn server và mã dùng chung
 
-| path | what |
+| đường dẫn | mô tả |
 |---|---|
-| `server/index.js` | the process entry (`npm start`); `startServer()` wires `server/http/` |
-| `server/http/` | `csp.js` (site importmap hashes and independent simulation-Worker CSP), `config.js` (environment), `websocket.js` (sessions, `/ws`, permessage-deflate), `static.js` (the mounts, the `~<hash>` asset routes), `media.js`, `files.js` (MIME, brotli / gzip, ETag, ranges), `buildTag.js`, `routes.js` (`/healthz` and the Operator Forge API checked before the GET/HEAD-only guard), `traffic.js` (bytes sent by category and on the WebSocket, `/healthz?traffic=1`), `loopStats.js` ((fork) the event loop's lateness per minute, `/healthz?traffic=1` `loop`), `assetIndex.js` (the content hashes of `public/assets/` and `public/fonts/`, cached in `.cache/asset-hashes.json`), `assetViews.js` (the served `/data/assets.json` and `/data/local-assets.json`: every art URL with its hash segment; ASSETS.md), `common.js`, `boot.js` (a pending update package first, banner, shutdown) |
-| `server/operator-forge.js` | (fork) the Operator Forge HTTP API (`/api/operator-forge/meta|search|preview|apply|edit|delete|apk|apk/status|apk/download`), loopback/private or `OPERATOR_FORGE_TOKEN` write guard; calls `tools/operator-forge.mjs` and reloads `server/data.js` after apply/edit/delete (OPERATOR_FORGE.md) |
-| `server/forge-apk.js` | (fork) the single-job APK export runner behind the Forge's `/apk` routes; it spawns `tools/android/build-apk.mjs`, keeps a bounded log tail and streams only the pipeline's own cached artifact (OPERATOR_FORGE.md, tools/android/README.md) |
-| `server/net.js` | sessions and reconnect tokens, rate limits, message validation |
-| `server/lobby.js` | rooms, seats, AI seats, spectators; starts a `Match` |
-| `server/data.js` | loads `data/*.json` once (frozen); `getVersionData` reads an official version's build under `data/versions/<slug>/` |
-| `server/versions.js` | the official versions a server enables (DESIGN §35.23; nothing set enables all four, `SP_VERSIONS` narrows, §35.23.11): each version's `cs` hashed at boot, its data, official-bounds snapshot and `/cs/` manifest loaded on first use, the offered difficulties, the welcome list, and the contents interface of the version match hosts (`server/match/host/` kind `'version'`, forked on the first match, never at boot) |
-| `server/plugins/` | the plugin system (PLUGINS.md, DESIGN §32): `registry.js` finds the language packs of `public/i18n/`, the pack folders of `packs/` and the plugins of `plugins/`, validates them (a cosmetic plugin's asset overlay too, its files hashed), answers `/packs/index.json`, `/plugins/index.json` and which files may be served, re-reads the folders when they change; `identity.js` computes the vanilla content hash `cs` from the served sim, shared code and data at start (`/cs/<cs16>/index.json`, `/healthz`, `welcome`, `room.state`); `visualSet.js` the visual sets of cosmetic plugins — a room's or a player's, named by `vs` — served at `/vs/<vs16>/overlay.json` (the composition and each plugin's writes: the browser composes the art itself, `public/js/assets.js`), their files at `/p/<id>/<hash8>/<path>`; `contentSet.js` builds a content set of data plugins (C1, DESIGN §32.5); `roomSets.js` turns a room's plugin list into its visual set and its content set, `contentSets.js` keeps the content sets rooms hold (by `cs`, the concurrent limit, `/cs/<cs16>/…`), `policy.js` reads the server owner's `plugins/config.json` (P1c, DESIGN §32.6) |
-| `server/plugins/` (scripts and installs) | `contentData.js` reads declared JSON; `trusted.js` checks mode, lock pins and listening addresses; `scriptPreflight.js` / `scriptProbe.js` probe setup in disposable children; `scriptTestSetup.js` preloads author tests; `trustedRuntime.js` / `trustedEntry.js` / `trustedApi.js` host native server extensions; `install.js` checks and installs local or hash-pinned HTTPS zips; `forgeImport.js` converts Forge packs without executing their scripts, and `forgeKits.js` carries their `kits/` into one sandboxed script plugin |
-| `server/plugins/` (packing) | `pack.js` checks a plugin folder and writes its `plugin.lock.json` (Spine clip data parsed from the skeleton), `zip.js` its deterministic zip — for `tools/plugin.mjs` and the studio |
-| `server/studio/` | the plugin studio 插件工作台 (PLUGINS.md §15, DESIGN §32.9): `index.js` serves `/studio/` and its API to this machine and the local network only (`gate.js`; every change carries the studio's key, `key.js`; `paths.js` its URLs for the static server), `files.js` keeps every read and write inside `plugins/<id>/` (no link followed), `templates/` (one module per template), `targets.js` (targets by official name), `edit.js` (fields, slots, one-click fixes), `preview.js` (the temporary composition), `watch.js` (hot reload: fs.watch → rescan → rooms apply again) |
-| `server/studio/` (gameplay authoring) | `gameData.js` reads official data and bundled template files; `authoring.js` validates/revises wizard drafts; `dslExamples.js` supplies examples; `trialOptions.js` lists scenarios; `trialScenario.js` builds BattleSpecs; `trial.js` owns jobs; `trialChild.js` builds content sets; `trialRunner.js` simulates in a disposable child; `trialDraft.js` confines draft writes and cleanup |
-| `server/studio/console.js`, `shared/studio/scenario.js` | standalone test console: keyed validation and match-equivalent BattleSpec building; versioned bounded scenario JSON shared with the browser; no rooms or server battle jobs |
-| `server/match/host/` | where a room with gameplay plugins plays (P1c, DESIGN §32.6): `index.js` one child process — or worker thread, `SP_MATCH_HOST=worker` — per content set, the watchdog and the limits; `childHost.js` adds permission-limited JSON-IPC children for sandbox scripts; `entry.js` inside it checks the set's bytes against `cs`, installs the data and only then imports `Match.js`; `ipc.js` validates and bounds child messages in the parent; `proxy.js` is the lobby's `room.match` for such a match (Promise answers, the room's messages in order) |
-| `server/packs.js` | the content-pack API of 0.2.0 (PACKS.md), a compatibility export of `server/plugins/registry.js` |
-| `server/update.js` | the update package on the player's machine (DEPLOY.md §1.5): before the server starts, an extracted `UPDATE.json` is finished — the install verified against `MANIFEST.json`, the files the new version dropped deleted, or the start refused when the install is another version; doctor's `MANIFEST.json` check |
-| `server/ai/transport.js` | Operator-enabled external AI HTTP(S) / stdio IO; match policy and seat observations live in `server/match/externalAI.js` ([API](EXTERNAL_AI.md)). Development-only; omitted from release packages (§35.66) |
-| `server/match/Match.js` | one match: the phase machine, timers, the round loop, co-op, the views; its methods are in `server/match/match/` (`phases.js`, `prep.js`, `combat.js`, `clientCombat.js`, `rehearsal.js`, `botTasks.js`, `reports.js`, `unitePhase.js`, `bossRounds.js`, `settle.js`, `views.js`, `intents.js` …) |
-| `server/match/botWorld.js`, `shadowMatch.js`, `botRunner.js` | (fork) a bot seat's prep played outside the match, off by default: the snapshot, the match restored from it, and the real bot code run on that copy with its actions recorded as `g.*` moves. Design and status: [docs/host-browser-bots.md](host-browser-bots.md). |
-| `server/match/match/botBattles.js`, `botBattleRun.js`, `botWorkerEnv.js`, `botStrategyList.js`, `server/http/botModules.js`, `public/js/battle/botWorker.js`, `botHost.js` | (fork) bot work in a human's browser, off by default: bot fields' battles, the Worker and its page side, and the exact `/match/` files that Worker may load |
-| `server/match/PlayerState.js` | one player's shop, hand, board, items, bonds and LP, and every prep intent; its methods are in `server/match/player/` (`economy.js`, `acquire.js`, `placement.js`, `items.js`, `pieces.js`, `prep.js`, `round.js`, `diy.js`, `views.js` …) |
-| `server/match/` (the rest) | `pool.js` (the shared chess pool), `board.js` (placement), `bondsMeta.js`, `effectsMeta.js` and `builtinMeta.js` (prep-phase effects), `choices.js` (机变), `waves.js`, `unite.js` (联防), `finalAssault.js`, `results.js`, `bot.js` (AI players and AI 托管), `botPrep.js` (shared synchronous prep sequencing), `botFormationCandidates.js` (opt-in contact geometry), `fields.js` (the battles of a combat phase), `simMeter.js` ((fork) the server-side simulation time per minute, `/healthz?traffic=1` `sim`), `scheduler.js`, `gamedata.js` |
-| `server/sim/Battle.js` | one battle field; its methods are in `server/sim/battle/` (`lifecycle.js`, `spawns.js`, `deploy.js`, `blocking.js`, `combat.js`, `status.js`, `summons.js`, `displacement.js`, `events.js` …) |
-| `server/sim/` (the rest) | `skills.js`, `ai.js`, `attack.js` (the explicit settlement API), `attack/` (hit, ordered injury effects, transfers, health, element, heal and helpers), `buffs.js`, `targeting.js`, `grid.js` (pathing), `units.js`, `professions.js`, `snapshot.js`, `spec.js` (the BattleSpec), `rehearsal.js` (tests AI layouts and picks the best, shared with the browser), `simdata.js` (data records → engine defs), `nodeData.js` (the Node-only data loader, never served) |
-| `server/sim/content/` | everything game-specific, installed into a battle by `server/sim/content/index.js` |
-| `server/sim/content/kits/` | the operator kits: `ops/` holds one file per chess (`<chessId>-<codename>.js`, 129), per 补位 stand-in (`standin-<codename>.js`, 9) and per 自选 operator (`op-<codename>.js`, 75); `shared/` the helpers several kits use; `index.js` the registry; `README.md` the guide |
-| `server/sim/content/enemies/` | the enemy kits by special type (`invisible.js`, `times.js`, `element.js`, `dot.js`, `reflection.js`, `fly.js`, `special.js`) and `leaders.js`; `server/sim/content/enemies.js` dispatches them, `server/sim/content/bosses.js` scripts the leaders |
-| `server/sim/content/garrisons/`, `items/`, `bands/` | 特质, equipment and strategies: `battle.js` is the battle side, `meta.js` the prep side (`registerMeta`, META §2) |
-| `server/sim/content/bonds/` | the 23 bonds: `core.js` the 8 core bonds (both sides), `server/sim/content/bonds/addon/` the 15 add-on bonds (`battle.js`, `meta.js`) |
-| `server/sim/content/` (the rest) | `tokens.js` (summons), `devices.js` (terrain and stage devices), `generic.js` (the kit built from a skill's data when a chess has none), `prefab.js` (reuses an existing common-effect SkillSpec for forge-added operators before the generic kit), `choices.js` (机变 cards in battle), `traitMods.js` (the module trait line the engine applies to every operator: 「攻击范围内存在N名及以上敌人时攻击速度+X」) |
-| `server/sim/content/dsl/`, `server/sim/content/extensions.js`, `server/match/dslMeta.js` | the declarative compiler/validator/vocabulary/bounds; script registration and budgets; prep DSL hooks (PLUGINS.md §12–§13) |
-| `shared/plugins/` (data and author APIs) | `patch.js`, `records.js`, `recordsSchema.js`, `skillSpec.js`, `validate.js`, `dataUtils.js` compose and check data; `limits.js`, `officialBounds.js`, `steps.js`, `textNumber.js`, `textPatterns.js` share work bounds; `scriptCheck.js` checks portable entry syntax; `ui.js` the read-only frame protocol; `catalog.js` validates catalogue entries; `surface.js` anchors the generated API table |
-| `shared/` | imported by the server and the browser: `protocol.js`, `constants.js`, `i18n.js`, `i18nData.js` and `i18nPacks.js` (languages), `packs.js` (the language-pack index), `shared/plugins/` (`sandbox.js` the per-plugin SES loader and verified descriptor adapter; `scriptLoad.js` shared verification and native source routes; `sdk.js` the common registration facade; `manifest.js` the plugin manifest, `identity.js` the content hash, `visual.js` a cosmetic plugin's asset overlay and the visual hash, `order.js` a set's load order, `errors.js` the error catalogue: every `PLUGIN_*` code in plain words), `sha256.js` (SHA-256 in plain JavaScript), `standIn.js` (补位), `diy.js` (自选编队), `highGround.js`, `loadoutRecord.js` |
+| `server/index.js` | điểm vào tiến trình (`npm start`); `startServer()` kết nối `server/http/` |
+| `server/http/` | `csp.js` (hash importmap của trang và CSP độc lập cho simulation-Worker), `config.js` (biến môi trường), `websocket.js` (phiên làm việc, `/ws`, permessage-deflate), `static.js` (các mount, route tài nguyên `~<hash>`), `media.js`, `files.js` (MIME, brotli / gzip, ETag, range), `buildTag.js`, `routes.js` (`/healthz` và Operator Forge API được kiểm tra trước bộ lọc chỉ cho phép GET/HEAD), `traffic.js` (số byte đã gửi theo danh mục và qua WebSocket, `/healthz?traffic=1`), `loopStats.js` ((fork) độ trễ event loop mỗi phút, `/healthz?traffic=1` `loop`), `assetIndex.js` (mã băm nội dung của `public/assets/` và `public/fonts/`, lưu đệm tại `.cache/asset-hashes.json`), `assetViews.js` (phục vụ `/data/assets.json` và `/data/local-assets.json`: mọi URL hình ảnh kèm đoạn mã băm; ASSETS.md), `common.js`, `boot.js` (xử lý gói cập nhật đang chờ trước tiên, banner, tắt server an toàn) |
+| `server/operator-forge.js` | (fork) HTTP API của Operator Forge (`/api/operator-forge/meta|search|preview|apply|edit|delete|apk|apk/status|apk/download`), bảo vệ ghi bằng loopback/private IP hoặc `OPERATOR_FORGE_TOKEN`; gọi `tools/operator-forge.mjs` và nạp lại `server/data.js` sau khi apply/edit/delete (OPERATOR_FORGE.md) |
+| `server/forge-apk.js` | (fork) trình chạy xuất APK đơn tác vụ phía sau các route `/apk` của Forge; khởi chạy `tools/android/build-apk.mjs`, giữ log đuôi giới hạn dung lượng và chỉ stream tệp tạo phẩm đã lưu đệm của chính pipeline (OPERATOR_FORGE.md, tools/android/README.md) |
+| `server/net.js` | phiên kết nối và token kết nối lại, giới hạn tần suất, xác thực thông điệp |
+| `server/lobby.js` | phòng chơi, ghế người chơi, ghế AI, khán giả; khởi tạo một `Match` |
+| `server/data.js` | tải `data/*.json` một lần (đóng băng); `getVersionData` đọc bản dựng của một phiên bản chính thức trong `data/versions/<slug>/` |
+| `server/versions.js` | các phiên bản chính thức được server bật (DESIGN §35.23; không thiết lập thì bật cả bốn, `SP_VERSIONS` thu hẹp danh sách, §35.23.11): mã băm `cs` của từng phiên bản được tính khi khởi động, dữ liệu, snapshot giới hạn chính thức và manifest `/cs/` được tải khi dùng lần đầu, các độ khó cung cấp, danh sách chào mừng, và giao diện nội dung cho các match host phiên bản (`server/match/host/` loại `'version'`, fork ở ván đầu tiên, không bao giờ fork khi khởi động) |
+| `server/plugins/` | hệ thống plugin (PLUGINS.md, DESIGN §32): `registry.js` tìm các gói ngôn ngữ trong `public/i18n/`, các thư mục pack trong `packs/` và các plugin trong `plugins/`, xác thực chúng (bao gồm lớp phủ tài nguyên của plugin ngoại trang, băm từng tệp), trả lời `/packs/index.json`, `/plugins/index.json` và danh sách tệp được phép phục vụ, đọc lại thư mục khi có thay đổi; `identity.js` tính mã băm nội dung gốc `cs` từ sim, mã dùng chung và dữ liệu khi khởi động (`/cs/<cs16>/index.json`, `/healthz`, `welcome`, `room.state`); `visualSet.js` tập hợp hình ảnh của các plugin ngoại trang — của phòng hoặc của người chơi, định danh bởi `vs` — phục vụ tại `/vs/<vs16>/overlay.json` (tổ hợp và các ghi đè của từng plugin: trình duyệt tự ghép tài nguyên, `public/js/assets.js`), tệp của chúng đặt tại `/p/<id>/<hash8>/<path>`; `contentSet.js` xây dựng bộ nội dung từ các plugin dữ liệu (C1, DESIGN §32.5); `roomSets.js` chuyển danh sách plugin của phòng thành bộ hình ảnh và bộ nội dung, `contentSets.js` giữ các bộ nội dung mà phòng đang dùng (theo `cs`, giới hạn đồng thời, `/cs/<cs16>/…`); `policy.js` đọc `plugins/config.json` của chủ server (P1c, DESIGN §32.6) |
+| `server/plugins/` (script và cài đặt) | `contentData.js` đọc JSON đã khai báo; `trusted.js` kiểm tra chế độ, ghim khóa và địa chỉ lắng nghe; `scriptPreflight.js` / `scriptProbe.js` thăm dò thiết lập trong tiến trình con dùng một lần; `scriptTestSetup.js` nạp trước các bài test của tác giả; `trustedRuntime.js` / `trustedEntry.js` / `trustedApi.js` vận hành phần mở rộng server gốc; `install.js` kiểm tra và cài đặt tệp zip cục bộ hoặc qua HTTPS có ghim mã băm; `forgeImport.js` chuyển đổi gói Forge mà không thực thi script bên trong, và `forgeKits.js` đưa `kits/` của chúng vào một plugin script chạy trong sandbox |
+| `server/plugins/` (đóng gói) | `pack.js` kiểm tra thư mục plugin và ghi `plugin.lock.json` (dữ liệu clip Spine được phân tích từ skeleton), `zip.js` tạo tệp zip tất định — phục vụ `tools/plugin.mjs` và Studio |
+| `server/studio/` | Plugin Studio — Xưởng plugin 插件工作台 (PLUGINS.md §15, DESIGN §32.9): `index.js` phục vụ `/studio/` và API chỉ cho máy cục bộ và mạng LAN (`gate.js`; mọi thay đổi phải mang khóa studio, `key.js`; `paths.js` các URL dành cho static server), `files.js` giữ mọi thao tác đọc/ghi nằm trong `plugins/<id>/` (không theo symlink), `templates/` (mỗi mẫu một module), `targets.js` (đối tượng theo tên chính thức), `edit.js` (trường dữ liệu, slot, sửa lỗi một chạm), `preview.js` (tổ hợp tạm thời), `watch.js` (tải nóng: fs.watch → quét lại → áp dụng lại cho các phòng) |
+| `server/studio/` (biên soạn lối chơi) | `gameData.js` đọc dữ liệu chính thức và các tệp mẫu đi kèm; `authoring.js` xác thực/chỉnh sửa bản nháp wizard; `dslExamples.js` cung cấp ví dụ; `trialOptions.js` liệt kê kịch bản; `trialScenario.js` tạo BattleSpec; `trial.js` quản lý các job thử nghiệm; `trialChild.js` dựng content set; `trialRunner.js` mô phỏng trong tiến trình con dùng một lần; `trialDraft.js` cô lập việc ghi và dọn dẹp bản nháp |
+| `server/studio/console.js`, `shared/studio/scenario.js` | bàn điều khiển kiểm thử độc lập: xác thực có khóa và tạo BattleSpec tương đương ván thật; JSON kịch bản có phiên bản và giới hạn dùng chung với trình duyệt; không tạo phòng hay job trận đấu trên server |
+| `server/match/host/` | nơi vận hành các phòng có plugin lối chơi (P1c, DESIGN §32.6): `index.js` mỗi bộ nội dung một tiến trình con — hoặc worker thread nếu `SP_MATCH_HOST=worker` — kèm watchdog và giới hạn tài nguyên; `childHost.js` bổ sung tiến trình con JSON-IPC giới hạn quyền cho script sandbox; `entry.js` bên trong kiểm tra các byte của bộ nội dung so với `cs`, cài đặt dữ liệu và chỉ sau đó mới import `Match.js`; `ipc.js` xác thực và giới hạn thông điệp từ tiến trình con ở tiến trình cha; `proxy.js` đóng vai trò `room.match` của lobby cho các ván như vậy (trả lời bằng Promise, giữ đúng thứ tự thông điệp của phòng) |
+| `server/packs.js` | API gói nội dung của 0.2.0 (PACKS.md), là export tương thích từ `server/plugins/registry.js` |
+| `server/update.js` | gói cập nhật trên máy người chơi (DEPLOY.md §1.5): trước khi server khởi động, tệp `UPDATE.json` đã giải nén sẽ được hoàn tất — xác minh bản cài đặt theo `MANIFEST.json`, xóa các tệp bị phiên bản mới loại bỏ, hoặc từ chối khởi động nếu bản cài đặt thuộc phiên bản khác; lệnh kiểm tra `MANIFEST.json` của doctor |
+| `server/ai/transport.js` | giao tiếp HTTP(S) / stdio với AI ngoài do người vận hành bật; chính sách ván đấu và quan sát ghế nằm trong `server/match/externalAI.js` ([API](EXTERNAL_AI.md)). Chỉ dành cho phát triển; bị lược bỏ khỏi các gói phát hành (§35.66) |
+| `server/match/Match.js` | một ván đấu: máy trạng thái giai đoạn, bộ đếm thời gian, vòng lặp lượt, chế độ đồng đội, các view; phương thức nằm trong `server/match/match/` (`phases.js`, `prep.js`, `combat.js`, `clientCombat.js`, `rehearsal.js`, `botTasks.js`, `reports.js`, `unitePhase.js`, `bossRounds.js`, `settle.js`, `views.js`, `intents.js` …) |
+| `server/match/botWorld.js`, `shadowMatch.js`, `botRunner.js` | (fork) Giai đoạn chuẩn bị của một ghế bot chạy ngoài ván đấu chính, mặc định tắt: snapshot, ván đấu khôi phục từ snapshot, và chạy mã bot thật trên bản sao đó rồi ghi lại thao tác thành các nước đi `g.*`. Thiết kế và trạng thái: [docs/host-browser-bots.md](host-browser-bots.md). |
+| `server/match/match/botBattles.js`, `botBattleRun.js`, `botWorkerEnv.js`, `botStrategyList.js`, `server/http/botModules.js`, `public/js/battle/botWorker.js`, `botHost.js` | (fork) công việc của bot chạy trên trình duyệt người chơi, mặc định tắt: trận đấu sân bot, Worker cùng phía trang web, và danh sách chính xác các tệp `/match/` mà Worker đó được phép tải |
+| `server/match/PlayerState.js` | cửa hàng, khu dự bị, bàn cờ, trang bị, Minh Ước và Điểm Căn Cứ (LP) của một người chơi, cùng mọi thao tác trong Giai đoạn chuẩn bị; phương thức nằm trong `server/match/player/` (`economy.js`, `acquire.js`, `placement.js`, `items.js`, `pieces.js`, `prep.js`, `round.js`, `diy.js`, `views.js` …) |
+| `server/match/` (phần còn lại) | `pool.js` (bể quân cờ dùng chung), `board.js` (đặt quân), `bondsMeta.js`, `effectsMeta.js` và `builtinMeta.js` (hiệu ứng Giai đoạn chuẩn bị), `choices.js` (Ứng biến / 机变), `waves.js`, `unite.js` (Liên phòng / 联防), `finalAssault.js`, `results.js`, `bot.js` (người chơi AI và AI ủy thác), `botPrep.js` (chuỗi thao tác chuẩn bị đồng bộ dùng chung), `botFormationCandidates.js` (hình học tiếp xúc tùy chọn), `fields.js` (các trận đấu trong một giai đoạn tác chiến), `simMeter.js` ((fork) thời gian mô phỏng phía server mỗi phút, `/healthz?traffic=1` `sim`), `scheduler.js`, `gamedata.js` |
+| `server/sim/Battle.js` | một chiến trường đơn lẻ; phương thức nằm trong `server/sim/battle/` (`lifecycle.js`, `spawns.js`, `deploy.js`, `blocking.js`, `combat.js`, `status.js`, `summons.js`, `displacement.js`, `events.js` …) |
+| `server/sim/` (phần còn lại) | `skills.js`, `ai.js`, `attack.js` (API kết toán sát thương tường minh), `attack/` (hit, hiệu ứng thương tổn theo thứ tự, chuyển sát thương, máu, nguyên tố, hồi máu và hàm phụ trợ), `buffs.js`, `targeting.js`, `grid.js` (tìm đường), `units.js`, `professions.js`, `snapshot.js`, `spec.js` (BattleSpec), `rehearsal.js` (thử nghiệm bố cục AI và chọn phương án tốt nhất, dùng chung với trình duyệt), `simdata.js` (bản ghi dữ liệu → định nghĩa của engine), `nodeData.js` (bộ nạp dữ liệu chỉ dành cho Node, không bao giờ phục vụ cho trình duyệt) |
+| `server/sim/content/` | toàn bộ nội dung đặc thù của game, được nạp vào trận đấu bởi `server/sim/content/index.js` |
+| `server/sim/content/kits/` | bộ kỹ năng/logic cán viên: `ops/` chứa mỗi quân cờ một tệp (`<chessId>-<codename>.js`, 129), mỗi cán viên thay thế 补位 một tệp (`standin-<codename>.js`, 9) và mỗi cán viên tự chọn 自选 một tệp (`op-<codename>.js`, 75); `shared/` chứa hàm hỗ trợ dùng chung cho nhiều kit; `index.js` là registry; `README.md` là tài liệu hướng dẫn |
+| `server/sim/content/enemies/` | logic kẻ địch theo loại đặc biệt (`invisible.js`, `times.js`, `element.js`, `dot.js`, `reflection.js`, `fly.js`, `special.js`) và `leaders.js`; `server/sim/content/enemies.js` điều phối chúng, `server/sim/content/bosses.js` lập kịch bản cho các thủ lĩnh |
+| `server/sim/content/garrisons/`, `items/`, `bands/` | Đặc chất (特质), trang bị và chiến lược: `battle.js` là phía chiến đấu, `meta.js` là phía Giai đoạn chuẩn bị (`registerMeta`, META §2) |
+| `server/sim/content/bonds/` | 23 Minh Ước: `core.js` gồm 8 Minh Ước cốt lõi (cả hai phía), `server/sim/content/bonds/addon/` gồm 15 Minh Ước bổ sung (`battle.js`, `meta.js`) |
+| `server/sim/content/` (phần còn lại) | `tokens.js` (vật triệu hồi), `devices.js` (địa hình và thiết bị màn chơi), `generic.js` (kit dựng từ dữ liệu kỹ năng khi quân cờ chưa có kit riêng), `prefab.js` (tái sử dụng SkillSpec hiệu ứng phổ thông có sẵn cho cán viên thêm qua Forge trước khi rơi về generic kit), `choices.js` (thẻ Ứng biến trong chiến đấu), `traitMods.js` (dòng đặc tính module mà engine áp dụng cho mọi cán viên: 「攻击范围内存在N名及以上敌人时攻击速度+X」) |
+| `server/sim/content/dsl/`, `server/sim/content/extensions.js`, `server/match/dslMeta.js` | trình biên dịch/kiểm tra hợp lệ/từ vựng/giới hạn khai báo; đăng ký script và ngân sách tài nguyên; các hook DSL ở Giai đoạn chuẩn bị (PLUGINS.md §12–§13) |
+| `shared/plugins/` (dữ liệu và API tác giả) | `patch.js`, `records.js`, `recordsSchema.js`, `skillSpec.js`, `validate.js`, `dataUtils.js` tổ hợp và kiểm tra dữ liệu; `limits.js`, `officialBounds.js`, `steps.js`, `textNumber.js`, `textPatterns.js` chia sẻ giới hạn xử lý; `scriptCheck.js` kiểm tra cú pháp entry khả chuyển; `ui.js` giao thức frame chỉ đọc; `catalog.js` xác thực mục danh mục; `surface.js` làm neo cho bảng API tự sinh |
+| `shared/` | được import bởi cả server và trình duyệt: `protocol.js`, `constants.js`, `i18n.js`, `i18nData.js` và `i18nPacks.js` (ngôn ngữ), `packs.js` (chỉ mục gói ngôn ngữ), `shared/plugins/` (`sandbox.js` trình tải SES theo từng plugin và adapter mô tả đã xác thực; `scriptLoad.js` xác minh dùng chung và route nguồn gốc; `sdk.js` facade đăng ký chung; `manifest.js` manifest plugin, `identity.js` mã băm nội dung, `visual.js` lớp phủ tài nguyên của plugin ngoại trang và mã băm hình ảnh, `order.js` thứ tự nạp của bộ plugin, `errors.js` danh mục lỗi: giải thích mọi mã `PLUGIN_*` bằng lời dễ hiểu), `sha256.js` (SHA-256 viết bằng JavaScript thuần), `standIn.js` (thay thế 补位), `diy.js` (tự chọn đội hình 自选编队), `highGround.js`, `loadoutRecord.js` |
 
 ### Client (`public/`)
 
-| path | what |
+| đường dẫn | mô tả |
 |---|---|
-| `public/index.html`, `public/js/main.js` | the page and its entry: boot, the router (title → lobby → room → game) |
-| `public/js/net.js`, `public/js/store.js`, `public/js/data.js` | the socket client, the observable store, the data loader (`/data/*.json`, with the English overlay) |
-| `public/js/screens/sweep.js` | the lobby's S.W.E.E.P. report: bonds, strategies, leaders and the enemy codex; waits for both its files and the selected version's checked content set, with retry after a version check fails (§35.112); `css/screens/sweep.css` keeps content and Modal veils visible independently of animation playback (§35.113) |
-| `public/js/content.js` | the room's cosmetic plugins and the player's own (PLUGINS.md §9): fetched, checked against `room.state.content.vs` and laid over the art manifest (`public/js/cosmetics.js` cosmetic layers — small; `shared/plugins/visual.js` loads with the first set —, data.js's view of `assets`); the plugin catalogue; the room's 插件 tag is `public/js/ui/pluginTag.js`, its panel `public/js/ui/pluginPanel.js` (loaded when it opens) |
-| `public/js/battle/` | `runner.js` (the local battle clock and reports), `simHost.js` (C4: vanilla InPageSimHost, every gameplay set WorkerSimHost), `simWorker.js` / `simWorkerRuntime.js` (pure Worker engine, no JSON fetch), `simLoader.js` (shared data loader), `rehearsal.js` / `rehearsalWorker.js` (same-origin module Worker: test AI layouts when `SP_BOT_REHEARSAL=host`), `observe.js` (who may watch which field) |
-| `public/js/screens/` | `title.js`, `lobby.js`, `room.js`, `loadout.js` (干员调配), `cultivation.js` (its 潜能 / 练度 controls), `ownership.js` (干员持有), `diy.js` (自选编队), `briefing.js`, `bandDraft.js`, `game.js` with `public/js/screens/game/`, `result.js` |
-| `public/js/ui/` | the HUD components (`hud.js`, `shopBar.js`, `detailPanel.js`, `bondStrip.js`, `teamPanel.js` …); `public/js/ui/gameLogic/` the pure in-match logic, unit-tested in Node |
-| `public/js/render/` | the field view: `app.js` with `public/js/render/app/`, `units.js` and `spine.js` (models), `tiles.js`, `projection.js`, `interp.js`, `pick.js`, `drag.js`, `public/js/render/fx/` (effects; `kinds.js` maps the fx kinds), `public/js/render/vfx/` (the official battle effects from the local client: a Unity ParticleSystem interpreter, GLSL shader ports, the WebGL2 pass, the event wiring and the skills' plans and their runtime, `skills.js` / `skillfx.js`, the 驭械术士's floating units, `funnels.js` / `funnelfx.js`; DESIGN §9), `public/js/render/board3d/` (the official 3D board) |
-| `public/css/`, `public/i18n/<code>.json` | the styles; the UI strings of each language pack (English ships) |
-| `public/studio/` | the plugin studio's page (`/studio/`, local network only): `index.html`, `studio.css`; `public/studio/js/main.js` the shell, `api.js` keyed requests, `create.js` / `picker.js` creation, `slots.js` / `info.js` / `issues.js` editing and findings, `labels.js` display names |
-| `public/studio/js/` (gameplay and import) | `authoring.js` / `validateDraft.js` wizard saves and validation; `editors/` template forms (including `dslForm.js` and shared `controls.js`); `trial.js` trial controls; `preview/` the game's cards, field and sound plus `replay.js` / `layers.js`; `forge.js` and `catalog.js` import/install flows |
-| `public/studio/console.html`, `public/studio/js/console/` | test console page: `main.js` key/JSON/persistence, `editor.js` scenario controls, `view.js` real sim/field host, `runtime.js` fixed-tick driving and bounded inspector/effect logs |
-| `public/js/ui/pluginSettings.js`, `public/js/ui/numberInput.js`, `public/js/ui/uiPlugins.js`, `public/js/ui/pluginFrame.js` | room settings controls, decimal input, personal UI switches and the sandboxed frame host |
+| `public/index.html`, `public/js/main.js` | trang web và điểm khởi chạy: boot, bộ định tuyến (màn hình tiêu đề → sảnh → phòng → ván đấu) |
+| `public/js/net.js`, `public/js/store.js`, `public/js/data.js` | client WebSocket, store có thể quan sát, bộ tải dữ liệu (`/data/*.json`, kèm lớp phủ ngôn ngữ) |
+| `public/js/screens/sweep.js` | báo cáo S.W.E.E.P. ở sảnh: Minh Ước, chiến lược, thủ lĩnh và từ điển kẻ địch; chờ cả tệp của mình lẫn content set đã kiểm tra của phiên bản đang chọn, có thử lại khi kiểm tra phiên bản thất bại (§35.112); `css/screens/sweep.css` giữ nội dung và lớp phủ Modal hiển thị độc lập với việc phát hoạt ảnh (§35.113) |
+| `public/js/content.js` | plugin ngoại trang của phòng và của riêng người chơi (PLUGINS.md §9): được tải về, đối chiếu với `room.state.content.vs` và phủ lên manifest hình ảnh (`public/js/cosmetics.js` các lớp ngoại trang — gọn nhẹ; `shared/plugins/visual.js` tải cùng bộ đầu tiên —, góc nhìn của `data.js` về `assets`); danh mục plugin; thẻ 插件 của phòng là `public/js/ui/pluginTag.js`, bảng điều khiển là `public/js/ui/pluginPanel.js` (tải khi mở) |
+| `public/js/battle/` | `runner.js` (đồng hồ trận đấu cục bộ và báo cáo), `simHost.js` (C4: bản gốc dùng InPageSimHost, mọi bộ lối chơi dùng WorkerSimHost), `simWorker.js` / `simWorkerRuntime.js` (engine thuần trong Worker, không fetch JSON), `simLoader.js` (bộ nạp dữ liệu dùng chung), `rehearsal.js` / `rehearsalWorker.js` (module Worker cùng nguồn: thử nghiệm bố cục AI khi bật `SP_BOT_REHEARSAL=host`), `observe.js` (ai được phép xem chiến trường nào) |
+| `public/js/screens/` | `title.js`, `lobby.js`, `room.js`, `loadout.js` (thiết lập cán viên 干员调配), `cultivation.js` (điều khiển Tiềm năng / Mức độ bồi dưỡng 潜能 / 练度), `ownership.js` (sở hữu cán viên 干员持有), `diy.js` (tự chọn đội hình 自选编队), `briefing.js`, `bandDraft.js`, `game.js` cùng `public/js/screens/game/`, `result.js` |
+| `public/js/ui/` | các thành phần HUD (`hud.js`, `shopBar.js`, `detailPanel.js`, `bondStrip.js`, `teamPanel.js` …); `public/js/ui/gameLogic/` là logic thuần trong ván đấu, được unit test trên Node |
+| `public/js/render/` | góc nhìn chiến trường: `app.js` cùng `public/js/render/app/`, `units.js` và `spine.js` (mô hình), `tiles.js`, `projection.js`, `interp.js`, `pick.js`, `drag.js`, `public/js/render/fx/` (hiệu ứng; `kinds.js` ánh xạ các loại hiệu ứng), `public/js/render/vfx/` (hiệu ứng chiến đấu chính thức trích từ client gốc: trình thông dịch Unity ParticleSystem, bản chuyển GLSL shader, pass WebGL2, nối sự kiện cùng kế hoạch kỹ năng và runtime của chúng, `skills.js` / `skillfx.js`, đơn vị bay của Thuật sĩ điều khiển thiết bị 驭械术士, `funnels.js` / `funnelfx.js`; DESIGN §9), `public/js/render/board3d/` (bàn cờ 3D chính thức) |
+| `public/css/`, `public/i18n/<code>.json` | bảng định kiểu CSS; chuỗi giao diện của từng gói ngôn ngữ (đi kèm tiếng Anh và các gói khác) |
+| `public/studio/` | trang Plugin Studio (`/studio/`, chỉ trong mạng nội bộ): `index.html`, `studio.css`; `public/studio/js/main.js` khung giao diện, `api.js` yêu cầu có khóa, `create.js` / `picker.js` tạo mới, `slots.js` / `info.js` / `issues.js` chỉnh sửa và chẩn đoán lỗi, `labels.js` tên hiển thị |
+| `public/studio/js/` (lối chơi và nhập gói) | `authoring.js` / `validateDraft.js` lưu và xác thực wizard; `editors/` biểu mẫu theo mẫu (gồm `dslForm.js` và `controls.js` dùng chung); `trial.js` điều khiển chạy thử; `preview/` thẻ, chiến trường và âm thanh của game cùng `replay.js` / `layers.js`; `forge.js` và `catalog.js` luồng nhập/cài đặt |
+| `public/studio/console.html`, `public/studio/js/console/` | trang bàn điều khiển kiểm thử: `main.js` khóa/JSON/lưu trạng thái, `editor.js` điều khiển kịch bản, `view.js` host sim/chiến trường thật, `runtime.js` chạy theo tick cố định và nhật ký kiểm tra/hiệu ứng có giới hạn |
+| `public/js/ui/pluginSettings.js`, `public/js/ui/numberInput.js`, `public/js/ui/uiPlugins.js`, `public/js/ui/pluginFrame.js` | điều khiển cài đặt phòng, nhập số thập phân, công tắc UI cá nhân và khung host chạy trong sandbox |
 
-### Data, tools, tests
+### Dữ liệu, công cụ, kiểm thử
 
-| path | what |
+| đường dẫn | mô tả |
 |---|---|
-| `data/*.json` | generated by `tools/build-data.mjs` and committed — never edited by hand (DATA.md); `data/backups.json` holds the 补位 and 自选 data, `data/i18n/<code>.json` the game texts of a language pack (English), `data/assets.json` the art manifest; (fork) `data/custom-operators.json` and `data/custom-i18n.json` are the Operator Forge overlays, re-merged by `build-data.mjs` / `i18n.mjs` on rebuild |
-| `packs/` | content packs installed as folders, `packs/<id>/pack.json` + files (PACKS.md); empty in the repository but for its readme |
-| `plugins/` | a server's plugins, `plugins/<id>/plugin.json` + files (PLUGINS.md); git-ignored but for its readme, its guide for AI agents (`plugins/AGENTS.md`) and the templates (`plugins/_template/cosmetic/`, `plugins/_template/content/`, `plugins/_template/script/`, `plugins/_template/ui/`) |
-| `schemas/` | JSON Schemas of manifests, asset overlays, compact records, DSL, UI messages and community catalogues (PLUGINS.md §15), for editors and AI agents |
-| `tools/` | `build-data.mjs`, `build-i18n.mjs`, `i18n.mjs` (UI strings, language packs), `operator-forge.mjs` / `operator-forge-i18n.mjs` (the Operator Forge build, apply/delete/update + display dictionaries; OPERATOR_FORGE.md), `packs.mjs` (content packs), `plugin.mjs` (plugins: list, check, pack, new, test, errors, surface, import-forge, install, catalog), `setup.mjs` / `fetch-assets.mjs` / `tools/assets/` (art and audio), `tools/local-extract/` (art from a local game client), `vendor.mjs`, `golden.mjs`, `check-imports.mjs`, `package.mjs` / `package-update.mjs` (the release zips, the update package, the example asset pack), `doctor.mjs`; sweeps: `matchrun.mjs`, `simrun.mjs`, `botbench.mjs`, `balance.mjs` |
-| `test/` | `node:test` suites by area: `test/content/` (kits, enemies, bonds, items), `test/sim/` (the engine), `test/match/` (match engine, bots), `test/ui/`, `test/render/`, `test/golden/` (the stored digests), `test/plugins/` and `test/studio/` (the plugin system, the studio), `test/helpers/` (`battleHarness.js`; `designDocs.js`, the design document in § order for the doc tests), `test/e2e/` (browser and bot runs) |
-| `types/` | JSDoc typedefs of the type-checked slice (`types/README.md`) |
-| `docs/` | the documents; `docs/DESIGN.md` the index of the design document, `docs/design/` its current rules, `docs/history/` its per-release revisions; `docs/research/` the research on the official mode |
+| `data/*.json` | được sinh ra bởi `tools/build-data.mjs` và commit vào repo — tuyệt đối không sửa tay (DATA.md); `data/backups.json` giữ dữ liệu thay thế 补位 và tự chọn 自选, `data/i18n/<code>.json` giữ văn bản trong game của gói ngôn ngữ (tiếng Anh, tiếng Việt…), `data/assets.json` là manifest hình ảnh/âm thanh; (fork) `data/custom-operators.json` và `data/custom-i18n.json` là các lớp phủ của Operator Forge, được `build-data.mjs` / `i18n.mjs` gộp lại khi dựng lại dữ liệu |
+| `packs/` | các gói nội dung cài đặt theo thư mục, `packs/<id>/pack.json` + các tệp đi kèm (PACKS.md); để trống trong repo trừ tệp readme |
+| `plugins/` | các plugin của server, `plugins/<id>/plugin.json` + các tệp đi kèm (PLUGINS.md); bị git-ignore trừ tệp readme, tài liệu cho AI agent (`plugins/AGENTS.md`) và các mẫu (`plugins/_template/cosmetic/`, `plugins/_template/content/`, `plugins/_template/script/`, `plugins/_template/ui/`) |
+| `schemas/` | các JSON Schema cho manifest, lớp phủ tài nguyên, bản ghi thu gọn, DSL, thông điệp UI và danh mục cộng đồng (PLUGINS.md §15), phục vụ trình soạn thảo và AI agent |
+| `tools/` | `build-data.mjs`, `build-i18n.mjs`, `i18n.mjs` (chuỗi UI, gói ngôn ngữ), `operator-forge.mjs` / `operator-forge-i18n.mjs` (trình dựng Operator Forge, apply/delete/update + từ điển hiển thị; OPERATOR_FORGE.md), `packs.mjs` (gói nội dung), `plugin.mjs` (plugin: list, check, pack, new, test, errors, surface, import-forge, install, catalog), `setup.mjs` / `fetch-assets.mjs` / `tools/assets/` (hình ảnh và âm thanh), `tools/local-extract/` (trích xuất hình ảnh từ client game cài sẵn), `vendor.mjs`, `golden.mjs`, `check-imports.mjs`, `package.mjs` / `package-update.mjs` (file zip phát hành, gói cập nhật, gói tài nguyên mẫu), `doctor.mjs`; các công cụ quét/đo đạc: `matchrun.mjs`, `simrun.mjs`, `botbench.mjs`, `balance.mjs` |
+| `test/` | các bộ test `node:test` theo mảng: `test/content/` (kit, kẻ địch, Minh Ước, trang bị), `test/sim/` (engine), `test/match/` (bộ máy ván đấu, bot), `test/ui/`, `test/render/`, `test/golden/` (các digest lưu trữ), `test/plugins/` và `test/studio/` (hệ thống plugin, Studio), `test/helpers/` (`battleHarness.js`; `designDocs.js`, toàn bộ tài liệu thiết kế theo thứ tự § phục vụ kiểm thử tài liệu), `test/e2e/` (chạy trình duyệt và bot) |
+| `types/` | các typedef JSDoc cho phần mã nguồn được kiểm tra kiểu (`types/README.md`) |
+| `docs/` | tài liệu; `docs/DESIGN.md` mục lục tài liệu thiết kế, `docs/design/` các quy tắc hiện hành, `docs/history/` bản sửa đổi theo từng phiên bản; `docs/research/` nghiên cứu về chế độ chơi chính thức |
 
-## 4. Data flow
+## 4. Luồng dữ liệu
 
 ```
 official zh_CN tables (.cache/gamedata) ─┐
@@ -173,128 +136,59 @@ public/assets/ ─────────▶ public/js/render/, public/js/audio
                            served with content-hash segments: server/http/assetViews.js)
 ```
 
-- **Game data.** `tools/build-data.mjs` downloads the official zh_CN tables into `.cache/gamedata/` (or reads them
-  there with `--offline`), joins them with the research JSON and writes `data/*.json` deterministically; DATA.md
-  documents every field. A data fix goes into the builder: rebuild with `node tools/build-data.mjs --offline` and
-  compare the JSON to see that only the intended data changed. The official versions (`shared/versions.js`; build
-  profiles in `tools/versions/`) build the earlier versions into `data/versions/` with `--version <id>` (DATA.md
-  "Official versions (M0)"; DESIGN §35.22).
-- **On the server**, `server/data.js` loads the files once; the match reads them through `server/match/gamedata.js`,
-  the sim through `server/sim/simdata.js`, which turns every record into a frozen engine def.
-- **In the browser**, `public/js/data.js` fetches the same files once per page for the UI, and the battle runner hands
-  the sim those parsed files (`loadBrowserSim` `reuse`, adopting them as they are and freezing them there → `setSimData`;
-  only `waves` — which the UI never loads — is downloaded for the sim), so both sides simulate from the same data and
-  the page holds one object graph instead of two. The freeze happens when the sim loads, not when the page does: the
-  sim's guarantee (a content bug that writes into a record fails on both sides) starts at the first battle, and the
-  main thread's frozen objects are what the rehearsal Worker receives as its own structured-clone copy. `reuse` is only
-  for the original content: a room's content set passes its own files (`data`), and the loader adopts files only while
-  the page's owner (`reuseOwner` → `data.contentId`) is the original — checked around every retrieval — so a set that is
-  already in the store, or adopted while the load is in flight, is never handed to the original simulation. Measured with the loader called directly (Node 22.22.2, Apple M1, a fresh process
-  per run, heapUsed after GC): the loader's own allocation drops from 34.3 MiB to 26.0 MiB — the ten adopted files are
-  5.19 MB of JSON and are not parsed again. In a browser the absolute numbers differ; the saving is the same second copy
-  that no longer exists.
-- **Languages.** Chinese is the source language; every other language is a pack — `public/i18n/<code>.json` (UI
-  strings) and optionally `data/i18n/<code>.json` (game texts), listed by the server at `/packs/index.json`
-  (`server/packs.js`; PACKS.md). The English game texts come from the official EN client (`tools/build-i18n.mjs` →
-  `data/i18n/en.json`, applied by `public/js/data.js`); UI strings are wrapped in `t('…')` and translated in the packs
-  (`tools/i18n.mjs` lists what is missing); server messages travel as message ids. I18N.md.
-- **Content identity.** At start `server/plugins/identity.js` hashes the bytes the server serves — the sim, the
-  shared code, the `/data.js` stand-in and the gameplay `data/*.json` — into the content hash `cs`
-  (`shared/plugins/identity.js`, with `shared/sha256.js` in the browser); two machines with the same `cs` run the same
-  battles. PLUGINS.md §6.
-- **Art and audio** are never committed. `npm run setup` downloads them from public mirrors (`tools/fetch-assets.mjs`,
-  planned by `tools/assets/plan.mjs`) into `public/assets/` and writes the manifest `data/assets.json`;
-  `tools/local-extract/` can add art from a local game client. The client only requests URLs listed in the manifest.
-  ASSETS.md.
+- **Dữ liệu game.** `tools/build-data.mjs` tải các bảng dữ liệu zh_CN chính thức vào `.cache/gamedata/` (hoặc đọc sẵn tại đó với cờ `--offline`), kết hợp với JSON nghiên cứu rồi ghi ra `data/*.json` một cách tất định; DATA.md mô tả từng trường dữ liệu. Mọi bản sửa lỗi dữ liệu phải đi vào trình dựng: chạy lại `node tools/build-data.mjs --offline` và đối chiếu JSON để bảo đảm chỉ phần dữ liệu dự kiến thay đổi. Các phiên bản chính thức (`shared/versions.js`; cấu hình dựng trong `tools/versions/`) dựng các phiên bản cũ hơn vào `data/versions/` qua tham số `--version <id>` (DATA.md mục "Official versions (M0)"; DESIGN §35.22).
+- **Trên server**, `server/data.js` tải các tệp một lần; bộ máy ván đấu đọc qua `server/match/gamedata.js`, còn sim đọc qua `server/sim/simdata.js`, nơi chuyển từng bản ghi thành định nghĩa engine đã đóng băng.
+- **Trên trình duyệt**, `public/js/data.js` tải cùng các tệp đó một lần cho mỗi trang để phục vụ UI, và trình chạy trận đấu bàn giao chính các đối tượng đã phân tích đó cho sim (`loadBrowserSim` `reuse`, tiếp nhận nguyên trạng và đóng băng ngay tại đó → `setSimData`; chỉ có `waves` — tệp mà UI không bao giờ tải — là được tải riêng cho sim), nhờ đó cả hai phía mô phỏng trên cùng một dữ liệu và trang chỉ giữ một đồ thị đối tượng duy nhất thay vì hai. Việc đóng băng diễn ra khi sim nạp dữ liệu, chứ không phải khi trang tải về: bảo đảm an toàn của sim (lỗi nội dung ghi đè vào bản ghi sẽ báo lỗi ở cả hai phía) bắt đầu ngay từ trận đầu tiên, và các đối tượng đã đóng băng trên luồng chính chính là thứ mà rehearsal Worker nhận được dưới dạng bản sao structured-clone của riêng mình. `reuse` chỉ áp dụng cho nội dung gốc: bộ nội dung của một phòng tự truyền tệp riêng (`data`), và trình tải chỉ tiếp nhận lại tệp khi chủ sở hữu của trang (`reuseOwner` → `data.contentId`) vẫn là bản gốc — được kiểm tra trước và sau mỗi lần lấy dữ liệu — nên một bộ dữ liệu đã nằm trong store, hoặc được tiếp nhận trong lúc đang tải, sẽ không bao giờ bị đưa nhầm vào bản mô phỏng gốc. Đo trực tiếp với bộ tải (Node 22.22.2, Apple M1, mỗi lần chạy một tiến trình mới, `heapUsed` sau GC): lượng cấp phát riêng của bộ tải giảm từ 34.3 MiB xuống 26.0 MiB — mười tệp được tiếp nhận lại có tổng dung lượng 5.19 MB JSON và không phải phân tích cú pháp lần nữa. Trên trình duyệt con số tuyệt đối sẽ khác; mức tiết kiệm chính là bản sao thứ hai không còn tồn tại.
+- **Ngôn ngữ.** Tiếng Trung là ngôn ngữ nguồn; mọi ngôn ngữ khác đều là một gói ngôn ngữ — `public/i18n/<code>.json` (chuỗi UI) và tùy chọn `data/i18n/<code>.json` (văn bản trong game), được server liệt kê tại `/packs/index.json` (`server/packs.js`; PACKS.md). Văn bản game tiếng Anh lấy từ client EN chính thức (`tools/build-i18n.mjs` → `data/i18n/en.json`, áp dụng bởi `public/js/data.js`); chuỗi UI được bọc trong `t('…')` và dịch trong các gói (`tools/i18n.mjs` liệt kê phần còn thiếu); thông điệp từ server truyền đi dưới dạng mã thông điệp. Xem I18N.md.
+- **Định danh nội dung.** Khi khởi động, `server/plugins/identity.js` băm các byte mà server phục vụ — sim, mã dùng chung, bản thay thế `/data.js` và các tệp lối chơi `data/*.json` — thành mã băm nội dung `cs` (`shared/plugins/identity.js`, cùng `shared/sha256.js` trên trình duyệt); hai máy có cùng `cs` sẽ chạy các trận đấu giống hệt nhau. Xem PLUGINS.md §6.
+- **Hình ảnh và âm thanh** không bao giờ được commit vào git. `npm run setup` tải chúng từ các mirror công khai (`tools/fetch-assets.mjs`, lập kế hoạch bởi `tools/assets/plan.mjs`) vào `public/assets/` và ghi tệp manifest `data/assets.json`; `tools/local-extract/` có thể bổ sung hình ảnh từ một client game cài sẵn trên máy. Client chỉ yêu cầu các URL có mặt trong manifest. Xem ASSETS.md.
 
-## 5. Safety nets
+## 5. Lưới an toàn
 
-- **Golden results** (`tools/golden.mjs`, `test/golden/`, `test/golden.test.js`): a fixed corpus of seeded scenarios —
-  every chess with every skill and module, every bond, every leader and 联防 field, whole bot matches, every 补位
-  stand-in and every 自选 operator — reduced to digests. `npm test` checks a fast subset; `npm run golden` or
-  `GOLDEN_FULL=1 node --test test/golden.test.js` checks everything. A refactor must never change them; a gameplay
-  change runs `npm run golden:update` and commits the new digests with the change, naming the scenarios that moved
-  and why (`test/golden/README.md`).
-- **Import boundaries** (`tools/check-imports.mjs`, `npm run check:imports`): `server/sim/` is served to browsers, so it
-  may not import the match, the lobby, the server entry, the net layer (`ws`, `node:http` …), `public/` or any Node
-  builtin; `server/match/` may not import `public/` or the net layer. The one listed exception is
-  `server/sim/nodeData.js`, the Node-only data loader the browser never loads, and `test/check-imports.test.js` pins
-  that list. The kit layout test (`test/content/kits_layout.test.js`) also refuses Node-only imports, clocks and
-  `Math.random` in kits.
-- **Lint and types.** `npm run lint` is a correctness-only ESLint (`eslint.config.js`: warnings are allowed, errors
-  are not); `npm run typecheck` checks a JSDoc slice (`jsconfig.json`; `types/README.md` says how to widen it). CI
-  runs both once, and the tests on Ubuntu and Windows with Node 22 and 24 (`.github/workflows/ci.yml`).
-- **Tests.** `npm test` runs every suite that needs no browser (`node --test` over the test files; a bare `node --test`
-  also runs the helpers and fixtures under test/); the browser suites are opt-in ([CONTRIBUTING.md](../CONTRIBUTING.md) §2).
-  The battle harness `test/helpers/battleHarness.js` (SIM.md §10) sets up a battle in a few lines.
+- **Kết quả chuẩn (Golden results)** (`tools/golden.mjs`, `test/golden/`, `test/golden.test.js`): một tập cố định các kịch bản có seed — từng quân cờ với mọi kỹ năng và module, từng Minh Ước, từng thủ lĩnh và sân Liên phòng, toàn bộ ván đấu bot, từng cán viên thay thế 补位 và từng cán viên tự chọn 自选 — được rút gọn thành các mã băm digest. `npm test` kiểm tra một tập con nhanh; `npm run golden` hoặc `GOLDEN_FULL=1 node --test test/golden.test.js` kiểm tra toàn bộ. Một lần tái cấu trúc mã không được phép làm thay đổi chúng; một thay đổi lối chơi có chủ đích cần chạy `npm run golden:update` và commit các digest mới kèm theo, ghi rõ những kịch bản nào dịch chuyển và lý do (`test/golden/README.md`).
+- **Ranh giới import** (`tools/check-imports.mjs`, `npm run check:imports`): `server/sim/` được phục vụ cho trình duyệt, nên không được phép import tầng ván đấu, sảnh, điểm vào server, tầng mạng (`ws`, `node:http` …), `public/` hoặc bất kỳ module tích hợp nào của Node; `server/match/` không được phép import `public/` hay tầng mạng. Ngoại lệ duy nhất được liệt kê là `server/sim/nodeData.js`, trình tải dữ liệu chỉ dành cho Node mà trình duyệt không bao giờ tải, và `test/check-imports.test.js` ghim chặt danh sách đó. Bài test bố cục kit (`test/content/kits_layout.test.js`) cũng từ chối các import chỉ dành cho Node, đồng hồ hệ thống và `Math.random` bên trong các kit.
+- **Lint và kiểm tra kiểu.** `npm run lint` dùng cấu hình ESLint chỉ bắt lỗi đúng đắn (`eslint.config.js`: cho phép cảnh báo, không cho phép lỗi); `npm run typecheck` kiểm tra một phần mã dùng JSDoc (`jsconfig.json`; `types/README.md` hướng dẫn cách mở rộng). CI chạy cả hai lệnh một lần, và chạy các bài test trên Ubuntu và Windows với Node 22 và 24 (`.github/workflows/ci.yml`).
+- **Kiểm thử.** `npm test` chạy toàn bộ các bộ test không cần trình duyệt (`node --test` trên các tệp test; chạy trần `node --test` sẽ chạy nhầm cả các helper và fixture trong `test/`); các bộ test trình duyệt là tùy chọn ([CONTRIBUTING.md](../CONTRIBUTING.md) §2). Bộ công cụ giả lập trận đấu `test/helpers/battleHarness.js` (SIM.md §10) giúp thiết lập một trận đấu chỉ trong vài dòng mã.
 
-## 6. Where to start
+## 6. Bắt đầu từ đâu
 
-| to change … | start at | then |
+| muốn thay đổi … | bắt đầu tại | bước tiếp theo |
 |---|---|---|
-| an operator's skill, talent or module | its kit in `server/sim/content/kits/ops/` (search for the chess id or the Chinese name) | the fidelity checklist of `server/sim/content/kits/README.md`, a test in `test/content/`, golden |
-| add a 自选 operator | `server/sim/content/kits/README.md`, "How to add an operator (自选)" | `op-<codename>.js`, `OPERATOR_KIT_FILES`, `test/content/op_<codename>.test.js` |
-| a rule of the battle engine (blocking, damage, statuses, skills) | `server/sim/battle/`, `server/sim/attack.js`, `server/sim/attack/`, `server/sim/skills.js`, `server/sim/targeting.js`, `server/sim/ai.js` | SIM.md, DESIGN §5 |
-| an enemy or a leader | `server/sim/content/enemies/`, `server/sim/content/bosses.js` | `test/content/enemies_bosses.test.js` |
-| a bond, 特质, item or strategy | `server/sim/content/bonds/`, `server/sim/content/garrisons/`, `server/sim/content/items/`, `server/sim/content/bands/` (the battle side and the prep side apart) | META.md §2 |
-| the shop, economy, hand or placement | `server/match/player/`, `server/match/pool.js`, `server/match/board.js` | `test/match/` |
-| phases, timers, 联防, the Final Assault | `server/match/match/phases.js`, `server/match/match/unitePhase.js`, `server/match/match/bossRounds.js`, `server/match/unite.js`, `server/match/finalAssault.js` | META.md §1, §4 |
-| the bots | `server/match/bot.js` (unchanged legacy), `server/match/botStrategyContract.js` (definitions), `server/match/botStrategies.js` (registry), `server/match/botIoleta.js` / `botAdaptive.js` (opt-in strategies) | `docs/BOT_STRATEGIES.md`, `tools/botbench.mjs` |
-| a new client message | `shared/protocol.js` (`C2S`), then `server/match/match/intents.js` (or `server/lobby.js` for `room.*`) | DESIGN §8 |
-| data from the official tables | `tools/build-data.mjs` | rebuild `--offline`, JSON compare, DATA.md, golden |
-| a screen or a HUD panel | `public/js/screens/`, `public/js/ui/`; pure logic in `public/js/ui/gameLogic/` | `test/ui/` |
-| battle visuals | `public/js/render/fx/kinds.js`, `public/js/render/units.js`, `public/js/render/spine.js` | `test/render/` |
-| a UI text | `t('…')` in the code, the English in `public/i18n/en.json` | I18N.md |
-| a language | `public/i18n/<code>.json` (`node tools/i18n.mjs template <code>`), no code | I18N.md "Adding a language", PACKS.md |
-| a cosmetic plugin (art, models, voices, music) | `/studio/` of a running server, or `node tools/plugin.mjs new` | docs/PLUGIN-GUIDE.md, PLUGINS.md §9 / §15 |
-| data / DSL / script plugin behavior | `shared/plugins/`, `server/plugins/contentSet.js`, `server/sim/content/dsl/`, `shared/plugins/sdk.js` | PLUGINS.md §10–§13, PLUGIN-DSL.md, PLUGIN-API.md |
-| studio wizard, trial or import/install | `server/studio/`, `public/studio/js/`, `server/plugins/install.js`, `server/plugins/forgeImport.js` | `test/studio/`, `test/plugins/` |
-| HTTP, headers, static routes | `server/http/` | `test/version.test.js`, `test/client-static.test.js` |
+| kỹ năng, thiên phú hoặc module của cán viên | kit của cán viên đó trong `server/sim/content/kits/ops/` (tìm theo mã cờ hoặc tên tiếng Trung) | bảng kiểm độ trung thực tại `server/sim/content/kits/README.md`, bài test trong `test/content/`, golden |
+| thêm cán viên tự chọn (自选) | `server/sim/content/kits/README.md`, mục "How to add an operator (自选)" | `op-<codename>.js`, `OPERATOR_KIT_FILES`, `test/content/op_<codename>.test.js` |
+| quy tắc của bộ máy chiến đấu (chặn địch, sát thương, trạng thái, kỹ năng) | `server/sim/battle/`, `server/sim/attack.js`, `server/sim/attack/`, `server/sim/skills.js`, `server/sim/targeting.js`, `server/sim/ai.js` | SIM.md, DESIGN §5 |
+| kẻ địch hoặc thủ lĩnh | `server/sim/content/enemies/`, `server/sim/content/bosses.js` | `test/content/enemies_bosses.test.js` |
+| Minh Ước, Đặc chất (特质), trang bị hoặc chiến lược | `server/sim/content/bonds/`, `server/sim/content/garrisons/`, `server/sim/content/items/`, `server/sim/content/bands/` (tách riêng phía chiến đấu và Giai đoạn chuẩn bị) | META.md §2 |
+| cửa hàng, kinh tế, khu dự bị hoặc xếp đội hình | `server/match/player/`, `server/match/pool.js`, `server/match/board.js` | `test/match/` |
+| các giai đoạn, bộ đếm thời gian, Liên phòng, Đợt tấn công cuối | `server/match/match/phases.js`, `server/match/match/unitePhase.js`, `server/match/match/bossRounds.js`, `server/match/unite.js`, `server/match/finalAssault.js` | META.md §1, §4 |
+| bot | `server/match/bot.js` (bản legacy giữ nguyên), `server/match/botStrategyContract.js` (định nghĩa), `server/match/botStrategies.js` (registry), `server/match/botIoleta.js` / `botAdaptive.js` (chiến lược tùy chọn) | `docs/BOT_STRATEGIES.md`, `tools/botbench.mjs` |
+| thông điệp mới từ client | `shared/protocol.js` (`C2S`), sau đó `server/match/match/intents.js` (hoặc `server/lobby.js` cho `room.*`) | DESIGN §8 |
+| dữ liệu từ các bảng chính thức | `tools/build-data.mjs` | dựng lại bằng `--offline`, đối chiếu JSON, DATA.md, golden |
+| một màn hình hoặc bảng HUD | `public/js/screens/`, `public/js/ui/`; logic thuần trong `public/js/ui/gameLogic/` | `test/ui/` |
+| hiệu ứng hình ảnh trong trận | `public/js/render/fx/kinds.js`, `public/js/render/units.js`, `public/js/render/spine.js` | `test/render/` |
+| một chuỗi văn bản UI | `t('…')` trong mã nguồn, bản tiếng Anh trong `public/i18n/en.json` | I18N.md |
+| một ngôn ngữ | `public/i18n/<code>.json` (`node tools/i18n.mjs template <code>`), không cần sửa mã nguồn | I18N.md "Adding a language", PACKS.md |
+| plugin ngoại trang (hình ảnh, mô hình, giọng nói, âm nhạc) | `/studio/` của server đang chạy, hoặc `node tools/plugin.mjs new` | docs/PLUGIN-GUIDE.md, PLUGINS.md §9 / §15 |
+| hành vi plugin dữ liệu / DSL / script | `shared/plugins/`, `server/plugins/contentSet.js`, `server/sim/content/dsl/`, `shared/plugins/sdk.js` | PLUGINS.md §10–§13, PLUGIN-DSL.md, PLUGIN-API.md |
+| trình hướng dẫn Studio, chạy thử hoặc nhập/cài đặt | `server/studio/`, `public/studio/js/`, `server/plugins/install.js`, `server/plugins/forgeImport.js` | `test/studio/`, `test/plugins/` |
+| HTTP, header, route tĩnh | `server/http/` | `test/version.test.js`, `test/client-static.test.js` |
 
-Before changing a rule, read the DESIGN section that owns it (module headers cite their sections; the table in
-DESIGN.md names the file that holds each) and the official source; a rule no source settles is marked `[ASSUMED]`
-([CONTRIBUTING.md](../CONTRIBUTING.md) §3).
+Trước khi sửa một quy tắc, hãy đọc phần DESIGN nắm giữ quy tắc đó (phần đầu mỗi module đều trích dẫn mục liên quan; bảng trong DESIGN.md chỉ ra tệp chứa từng mục) cùng nguồn chính thức; quy tắc nào chưa có nguồn xác thực sẽ được đánh dấu `[ASSUMED]` ([CONTRIBUTING.md](../CONTRIBUTING.md) §3).
 
-Browser sim reuse requires both a data getter and an explicit ownership getter returning null before and after retrieval.
-Without either hook it fetches normally; plugin and historical-version data keep their structured clones (PR #722).
+Cơ chế tái sử dụng dữ liệu sim trên trình duyệt đòi hỏi cả hàm lấy dữ liệu lẫn hàm kiểm tra quyền sở hữu tường minh trả về `null` trước và sau khi lấy dữ liệu. Nếu thiếu một trong hai hook đó, trình duyệt sẽ tải dữ liệu như bình thường; dữ liệu của plugin và các phiên bản lịch sử vẫn giữ bản sao structured clone riêng (PR #722).
 
-## 7. The server-side worker pool
+## 7. Nhóm worker phía server (server-side worker pool)
 
-`server/workers/pool.js` is where CPU-heavy work can leave the main thread. One pool owns a bounded set of worker
-threads; work is submitted as a task (a function name plus its arguments) and comes back as a promise.
+`server/workers/pool.js` là nơi các tác vụ tốn nhiều CPU có thể tách khỏi luồng chính. Một pool quản lý một tập hợp giới hạn các worker thread; công việc được gửi vào dưới dạng tác vụ (tên hàm cùng các tham số) và trả về dưới dạng Promise.
 
-- **Opt-in, and off by default.** `SP_WORKERS` names the thread count (`1`–`32`); unset, `0` or an unusable value
-  starts no pool at all, so the code paths below simply keep running on the main thread. Nothing in this section
-  changes a server that does not set it.
-- **Bounded, not elastic.** The thread count never exceeds the configured maximum, so an overloaded server does not turn
-  into a thread storm: work that does not fit the queue is refused (`POOL_FULL`). The queue is bounded too and has a
-  priority, so a low-priority task cannot starve a player-visible one.
-- **Cancellation and timeouts** are first-class: a task can be cancelled before it starts, and one that runs longer
-  than its timeout is terminated and replaced, so a worker stuck on bad input cannot quietly wedge the pool.
-- **Thread reuse.** A worker is returned to the idle list after each task instead of being respawned, which matters on
-  Windows where thread start-up costs tens of milliseconds.
-- **One pool, no lanes.** `server/workers/roomPool.js` provides the submission method a match needs — a room registers a key while it
-  holds work, and `stats()` counts those rooms — over that one pool. It deliberately does not pin rooms to lanes: a pool
-  per room (or per lane) would multiply the thread count, and the pool is the server's, not a room's.
-- **What runs in it today.** Bot layout rehearsals: `MatchRehearsal.poolRehearsal` (`server/match/match/rehearsal.js`)
-  submits the same candidates the local run would simulate to `server/workers/simulation.js`, which builds each
-  candidate Battle lazily from a serialized BattleSpec with the original cap and adaptive limits and returns the winning index. The pool decides where the
-  CPU is spent, never what is compared. A room's simulation tick, snapshot encoding and the state writes are *not* in
-  the pool yet — they arrive as separate changes.
-- **Every refusal is a fallback, not an error.** An absent, busy or broken pool, `POOL_FULL` or a failed task resumes the same candidates on the main thread; ending a prep cancels pending work; a busy pool costs latency, never a different
-  layout. Gameplay-plugin and non-default-version rooms never receive this default-data pool; their own match host rehearses locally.
-- **A dead thread is replaced, not isolated.** A worker that exits abnormally or overruns its timeout is terminated
-  and replaced, and the task it was running is rejected (`WORKER_FAILED` / `TASK_TIMEOUT`), so the caller sees an error
-  instead of a hang; while it is stopping it still counts against the pool size — and it keeps its place in the queue
-  budget too, so a `terminate()` that never resolves cannot make repeated submissions overrun the bound. This is not a
-  safety boundary: a worker is a thread of the same process, so an out-of-memory kill or a native crash there can still
-  take the whole server down — why this pool only receives rehearsal jobs; plugin/version match hosts have separate transport settings.
-- **Measuring it.** `server/health/eventLoop.js` samples main-thread event-loop delay (`monitorEventLoopDelay`) per
-  window with no pool involved and writes one local log line — `[loop] p50=… p95=… p99=… max=… samples=… cpu=… mem=…
-  rooms=… matches=… humans=… spectators=… phase=… rehearsals=…`. Off by default, `SP_LOOP_SAMPLE=1` turns it on, `SP_LOOP_WINDOW_MS`
-  sets the window; the last lines stay in memory for a report. It is deliberately *not* part of `/healthz`: the operator
-  reads it to tell a rehearsal stall from a battle slice, which is what decides whether more work should move into the
-  pool at all. `stats()` on the pool reports the live threads, the queue depth and the tasks finished; the tests read it.
+- **Tùy chọn tham gia, mặc định tắt.** `SP_WORKERS` đặt số lượng luồng (`1`–`32`); nếu không đặt, đặt `0` hoặc giá trị không hợp lệ thì không khởi tạo pool nào cả, các nhánh mã bên dưới cứ thế chạy tiếp trên luồng chính. Mọi nội dung trong mục này không làm thay đổi hành vi của server không bật biến này.
+- **Có giới hạn, không tự phình to.** Số lượng luồng không bao giờ vượt quá mức tối đa đã cấu hình, nhờ vậy server quá tải sẽ không biến thành cơn bão luồng: tác vụ không vừa hàng đợi sẽ bị từ chối (`POOL_FULL`). Hàng đợi cũng bị giới hạn và có mức độ ưu tiên, để tác vụ ưu tiên thấp không làm đói tài nguyên của tác vụ người chơi nhìn thấy trực tiếp.
+- **Hủy bỏ và quá hạn (timeout)** là tính năng hạng nhất: một tác vụ có thể bị hủy trước khi bắt đầu, và tác vụ nào chạy quá thời hạn sẽ bị ngắt và thay thế luồng, nhờ vậy một worker bị kẹt vì dữ liệu đầu vào xấu không thể âm thầm làm nghẽn cả pool.
+- **Tái sử dụng luồng.** Sau mỗi tác vụ, worker được trả về danh sách rảnh thay vì tạo mới lại từ đầu, điều này rất quan trọng trên Windows nơi chi phí khởi tạo thread mất hàng chục mili-giây.
+- **Một pool duy nhất, không chia làn.** `server/workers/roomPool.js` cung cấp phương thức gửi tác vụ mà một ván đấu cần — phòng đăng ký một khóa trong lúc giữ công việc, và `stats()` đếm các phòng đó — trên cùng một pool duy nhất. Thiết kế cố tình không ghim phòng vào từng làn riêng: tạo một pool cho mỗi phòng (hoặc mỗi làn) sẽ nhân bội số luồng, trong khi pool thuộc về toàn server chứ không thuộc về riêng phòng nào.
+- **Những gì đang chạy trong đó hiện nay.** Thử nghiệm bố cục đội hình bot: `MatchRehearsal.poolRehearsal` (`server/match/match/rehearsal.js`) gửi cùng các phương án ứng viên mà luồng cục bộ sẽ mô phỏng tới `server/workers/simulation.js`; worker này dựng lười từng Battle ứng viên từ BattleSpec đã tuần tự hóa với đúng mức trần ban đầu và các giới hạn thích ứng rồi trả về chỉ số phương án thắng. Pool chỉ quyết định nơi tiêu tốn CPU, không bao giờ thay đổi tiêu chí so sánh. Từng tick mô phỏng của phòng, việc mã hóa snapshot và ghi trạng thái *chưa* nằm trong pool — chúng sẽ được tách riêng trong các thay đổi khác.
+- **Mọi lần từ chối đều dự phòng, không coi là lỗi.** Pool vắng mặt, bận hay hỏng, lỗi `POOL_FULL` hoặc tác vụ thất bại sẽ quay lại chạy chính các ứng viên đó trên luồng chính; kết thúc Giai đoạn chuẩn bị sẽ hủy các công việc đang chờ; một pool quá tải chỉ tốn thêm độ trễ, không bao giờ cho ra bố cục khác. Phòng dùng plugin lối chơi hoặc phiên bản không mặc định không bao giờ nhận pool dữ liệu mặc định này; match host riêng của chúng tự chạy thử nghiệm cục bộ.
+- **Luồng chết được thay thế, không được cô lập.** Một worker thoát bất thường hoặc chạy quá giờ sẽ bị kết thúc và thay thế, còn tác vụ nó đang chạy bị từ chối (`WORKER_FAILED` / `TASK_TIMEOUT`), để bên gọi nhận được lỗi thay vì treo cứng; trong lúc đang dừng, nó vẫn tính vào kích thước pool — và vẫn giữ suất trong ngân sách hàng đợi, nên một lệnh `terminate()` không bao giờ hoàn tất cũng không thể khiến các lần gửi lặp lại vượt quá giới hạn. Đây không phải ranh giới bảo mật: worker là một luồng trong cùng tiến trình, nên việc bị giết do hết bộ nhớ hay lỗi crash native ở đó vẫn có thể kéo sập toàn bộ server — đó là lý do pool này chỉ nhận tác vụ thử nghiệm bố cục; các match host cho plugin/phiên bản có cấu hình tách tiến trình riêng.
+- **Đo lường.** `server/health/eventLoop.js` lấy mẫu độ trễ event loop của luồng chính (`monitorEventLoopDelay`) theo từng cửa sổ thời gian mà không dính dáng tới pool, và ghi ra một dòng log cục bộ — `[loop] p50=… p95=… p99=… max=… samples=… cpu=… mem=… rooms=… matches=… humans=… spectators=… phase=… rehearsals=…`. Mặc định tắt, `SP_LOOP_SAMPLE=1` bật nó lên, `SP_LOOP_WINDOW_MS` đặt độ dài cửa sổ; các dòng gần nhất được giữ trong bộ nhớ để xuất báo cáo. Nó cố ý *không* nằm trong `/healthz`: người vận hành đọc log này để phân biệt tình trạng nghẽn do rehearsal với nghẽn do lát cắt trận đấu, qua đó quyết định xem có cần chuyển thêm việc vào pool hay không. `stats()` trên pool báo cáo số luồng đang sống, độ sâu hàng đợi và số tác vụ đã hoàn tất; các bài test đọc thông số này.
 
-The rule of thumb for new work: if it is pure CPU over data the worker can be given (a simulation step, an encode, a
-snapshot), it belongs in a task; if it touches sockets, timers or the lobby, it stays on the main thread.
+Nguyên tắc chung cho tác vụ mới: nếu đó là xử lý thuần CPU trên dữ liệu có thể truyền vào worker (một bước mô phỏng, mã hóa, tạo snapshot), nó thuộc về một task; nếu nó chạm tới socket, bộ đếm thời gian hoặc sảnh chờ, nó phải ở lại trên luồng chính.

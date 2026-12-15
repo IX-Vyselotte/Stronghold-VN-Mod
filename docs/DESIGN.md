@@ -1,177 +1,152 @@
-# 卫戍协议：盟约 — Web Remake · Architecture & Contracts (DESIGN.md)
+# 卫戍协议：盟约 — Bản dựng lại Web · Kiến trúc & Quy ước (DESIGN.md)
 
-This is the **single source of truth** for every implementer. Research lives in `docs/research/` (start with `00-INDEX.md`; where a research file's body and its "Addendum (critic)" disagree, the addendum wins). When this document and research disagree, **this document wins**; when this document is silent, follow research; when both are silent, choose the simplest faithful behaviour and write it down in the module's header comment.
+Đây là **nguồn chân lý duy nhất (single source of truth)** cho mọi lập trình viên. Tài liệu nghiên cứu nằm trong `docs/research/` (bắt đầu từ `00-INDEX.md`; khi phần thân của một tệp nghiên cứu và mục "Addendum (critic)" của nó mâu thuẫn, phần addendum sẽ thắng). Khi tài liệu này và phần nghiên cứu mâu thuẫn, **tài liệu này thắng**; khi tài liệu này im lặng, hãy tuân theo tài liệu nghiên cứu; khi cả hai đều im lặng, hãy chọn hành vi trung thực và đơn giản nhất rồi ghi lại vào phần chú thích đầu module.
 
-Language: player-facing text is **Simplified Chinese** by default, with an English switch since 0.2.0 (§25.2, docs/I18N.md: UI strings through `t('中文')`, game texts from the official Chinese data or the official EN client's). Code, comments and identifiers are English.
+Ngôn ngữ: văn bản hiển thị cho người chơi mặc định là **Tiếng Trung Giản thể**, có tùy chọn chuyển sang tiếng Anh từ bản 0.2.0 (§25.2, docs/I18N.md: chuỗi giao diện đi qua `t('中文')`, văn bản game lấy từ dữ liệu tiếng Trung chính thức hoặc client EN chính thức). Mã nguồn, chú thích và định danh đều bằng tiếng Anh.
 
-Versions: the first public release was **0.1.0** (2026-10-02, the state of §0–§20.15); the releases after it add the player feedback and GitHub reports — 0.1.1 §21, 0.1.2 §22, 0.1.3 §23, 0.1.4 §24 — and **0.2.0** (2026-10-07; `CHANGELOG.md`) the maintainability refactor, two languages, 补位, 自选编队 and their fidelity work — §25 — **0.2.1** (2026-10-07) the 联防 battlefield restored, full potential and the GitHub fixes after it — §26 — and **0.2.2** (2026-10-09) per-operator 潜能 / 练度, Japanese voices, the statistics page, 失衡, whole-frame attack timing and the GitHub fixes after 0.2.1 — §27. **0.2.3** (2026-10-10; `package.json`, `shared/constants.js APP_VERSION`) 克莱门莎 and new modules, community fixes, text size, per-operator voices, installation, the opening reroll and local match recovery — §28. **0.2.4** (2026-10-11) the official shared card pool and item stock, Raid revival and #475, and the community fixes after 0.2.3 — §29. **0.2.5** (2026-10-12) fixed gifts and already displayed operator offers under the shared stock, random boss pairing, the official battlefield scenes on the 3D board (optional local art: the full bundle includes them when extracted, a missing scene keeps the metal board; §15, §30.21), the official damage-number option, the 驭械术师 / hit-tile / bot ports and the community fixes after 0.2.4 — §30; its rules supersede the corresponding 0.2.4 ones. **0.2.6** (2026-10-13) the host-bandwidth layers 0 and 1 (no BGM download while the music is silent, WebSocket compression, content-hashed asset URLs with long caching, brotli, WebP guide pages), the official scene light gains, the impostor bounds, the deploy-animation replays, the optional ammo count and the community fixes after 0.2.5 — §31; its rules supersede the corresponding 0.2.5 ones. **0.3.0** (2026-10-14) the plugin system (插件) and the fixes after 0.2.6 — §32; **0.3.1** (2026-10-18) the Forge-pack additions, the studio templates and the fixes after 0.3.0 — §34; **0.3.2** (2026-10-24) the fixes after 0.3.1 — [§35](history/0.3.2.md); **0.3.3** (2026-10-25) is its three-fix hotfix — [§36](history/0.3.3.md), the state this document describes; it includes the first two milestones of the official version switch: M0 (§35.22: the version registry, the builds of the earlier versions, behaviour keyed by charId / effectId, the default pinned by tests), invisible to players, and M1 (§35.23: the lobby's version button, the room's version switched by the host's vote, version match hosts, settings by operator and statistics by version), enabled by default for all four official versions (`SP_VERSIONS` narrows the list, §35.23.11). The labels v1 / v2 / v2.1–v2.5.2 in §0, §14–§20 and in the BALANCE / SIM comparisons name the design generations and the private playtest builds that came before it; they are kept as history.
+Các phiên bản: bản phát hành công khai đầu tiên là **0.1.0** (2026-10-02, trạng thái của §0–§20.15); các bản sau đó bổ sung phản hồi người chơi và báo cáo trên GitHub — 0.1.1 §21, 0.1.2 §22, 0.1.3 §23, 0.1.4 §24 — và **0.2.0** (2026-10-07; `CHANGELOG.md`) với đợt tái cấu trúc tăng khả năng bảo trì, song ngữ, 补位 (cán viên thay thế), 自选编队 (tự chọn đội hình) và công tác đối chiếu độ trung thực — §25 — **0.2.1** (2026-10-07) khôi phục chiến trường Liên phòng (联防), mở tối đa tiềm năng và các bản sửa lỗi GitHub sau đó — §26 — và **0.2.2** (2026-10-09) bổ sung Tiềm năng / Mức độ bồi dưỡng theo từng cán viên (潜能 / 练度), lồng tiếng Nhật, trang thống kê, trạng thái Mất thăng bằng (失衡), nhịp tấn công tròn khung hình và các bản sửa lỗi GitHub sau 0.2.1 — §27. **0.2.3** (2026-10-10; `package.json`, `shared/constants.js APP_VERSION`) bổ sung 克莱门莎 và các module mới, bản sửa từ cộng đồng, cỡ chữ, giọng lồng tiếng theo từng cán viên, cài đặt PWA, rút lại đầu trận và khôi phục ván đấu cục bộ — §28. **0.2.4** (2026-10-11) bổ sung bể thẻ và kho trang bị dùng chung chính thức, hồi sinh Raid cùng #475, và các bản sửa từ cộng đồng sau 0.2.3 — §29. **0.2.5** (2026-10-12) bổ sung quà tặng cố định và thẻ cán viên đã hiển thị dưới kho dùng chung, ghép cặp thủ lĩnh ngẫu nhiên, khung cảnh chiến trường chính thức trên bàn cờ 3D (hình ảnh cục bộ tùy chọn: gói đầy đủ sẽ bao gồm khi được trích xuất, thiếu cảnh sẽ giữ bàn cờ kim loại; §15, §30.21), tùy chọn hiển thị số sát thương chính thức, phần chuyển ngữ của 驭械术师 / ô trúng đòn / bot và các bản sửa từ cộng đồng sau 0.2.4 — §30; các quy tắc của bản này thay thế các quy tắc tương ứng của 0.2.4. **0.2.6** (2026-10-13) bổ sung các lớp tiết kiệm băng thông máy chủ 0 và 1 (không tải nhạc nền khi tắt nhạc, nén WebSocket, URL tài nguyên gắn mã băm kèm bộ nhớ đệm dài hạn, brotli, trang hướng dẫn WebP), mức tăng ánh sáng khung cảnh chính thức, giới hạn impostor, phát lại hoạt ảnh ra sân, tùy chọn hiển thị số đạn và các bản sửa từ cộng đồng sau 0.2.5 — §31; các quy tắc của bản này thay thế các quy tắc tương ứng của 0.2.5. **0.3.0** (2026-10-14) bổ sung hệ thống plugin (插件) và các bản sửa sau 0.2.6 — §32; **0.3.1** (2026-10-18) bổ sung phần mở rộng gói Forge, mẫu Studio và các bản sửa sau 0.3.0 — §34; **0.3.2** (2026-10-24) là các bản sửa sau 0.3.1 — [§35](history/0.3.2.md); **0.3.3** (2026-10-25) là bản vá nóng gồm ba sửa lỗi — [§36](history/0.3.3.md), chính là trạng thái mà tài liệu này mô tả; nó bao gồm hai cột mốc đầu tiên của tính năng chuyển phiên bản chính thức: M0 (§35.22: registry phiên bản, bản dựng của các phiên bản cũ, hành vi gắn theo charId / effectId, bản mặc định được ghim bằng test), ẩn với người chơi, và M1 (§35.23: nút phiên bản ở sảnh, phiên bản phòng được chuyển bằng bỏ phiếu của chủ phòng, các match host theo phiên bản, cài đặt theo cán viên và thống kê theo phiên bản), bật mặc định cho cả bốn phiên bản chính thức (`SP_VERSIONS` thu hẹp danh sách, §35.23.11). Các nhãn v1 / v2 / v2.1–v2.5.2 trong §0, §14–§20 và trong các bảng so sánh BALANCE / SIM đặt tên cho các thế hệ thiết kế và bản playtest nội bộ trước đó; chúng được giữ lại làm tư liệu lịch sử.
 
 ---
 
-0.3.4 work in development is recorded in [§37](history/0.3.4.md); the latest released version remains 0.3.3.
+Các công việc đang phát triển cho bản 0.3.4 được ghi lại trong [§37](history/0.3.4.md); phiên bản phát hành mới nhất vẫn là 0.3.3.
 
-The 0.3.1 Forge integration/browser polish is [§34.27](history/0.3.1.md#3427-plugin-polish-after-the-end-to-end-checks):
-companion cosmetic hints, accurate import reports, record DSL permission checks and usable result panels (§32.8/§32.12).
+Phần hoàn thiện tích hợp Forge / trình duyệt của bản 0.3.1 nằm ở [§34.27](history/0.3.1.md#3427-plugin-polish-after-the-end-to-end-checks):
+gợi ý ngoại trang đi kèm, báo cáo nhập chính xác, kiểm tra quyền DSL bản ghi và bảng kết quả hữu dụng (§32.8/§32.12).
 
-Studio presentation authoring extends §32.9 in [§34.30](history/0.3.1.md#3430-studio-templates-for-the-031-presentation-features): theme, notices, fx and skins forms reuse the existing validators, slots and trial routes.
+Phần biên soạn trình diễn của Studio mở rộng §32.9 trong [§34.30](history/0.3.1.md#3430-studio-templates-for-the-031-presentation-features): các biểu mẫu chủ đề, thông báo, hiệu ứng và trang phục tái sử dụng các trình xác thực, slot và route chạy thử hiện có.
 
-Blemishine S2 attack clips extend §9 in [§34.31](history/0.3.1.md#3431-official-effects-and-a-skill-clip-the-maintainer-reported-after-030):
-a verified mode mapping for 瑕光 S2 only, with or without the effects index; held skill loops and every other skill keep their roles.
+Clip tấn công S2 của Blemishine mở rộng §9 trong [§34.31](history/0.3.1.md#3431-official-effects-and-a-skill-clip-the-maintainer-reported-after-030):
+ánh xạ chế độ đã xác minh chỉ dành cho 瑕光 S2, dù có hay không có chỉ mục hiệu ứng; vòng lặp kỹ năng giữ trạng thái và mọi kỹ năng khác giữ nguyên vai trò của chúng.
 
-The verified list expands in [§35.20](history/0.3.2.md#3520-verified-skill-attack-clips): 德克萨斯 S1/S2, 伺夜 S1/S2,
-归溟幽灵鲨 S1, 焰影苇草 S2 and 耀骑士临光 S2 use their model's normal attack role across facings and skins.
-The earlier 郁金香 S2 candidate remains unimplemented for the identity mismatch documented in
-[§35.21](history/0.3.2.md#3521-tulips-s2-candidate-remains-unimplemented). Current contract: [design/client.md](design/client.md).
-(fork) 野鬃 S2's mode attack clip and its start without a clip: [§37.107](history/0.3.4.md#37107-wild-mane-s2-no-lunge-at-the-skills-start-fork).
-(fork) When units become impostors, enemies first, and 设置「简化单位动画」: [§37.108](history/0.3.4.md#37108-impostors-later-and-shorter-in-big-fields-设置简化单位动画-fork); contract: [design/client.md](design/client.md) §9.
-(fork) The Hidden Core 铳 pair's second gun at the battle's start, no car damage split and each gun's ×0.2 from the units it marked: [§37.109](history/0.3.4.md#37109-hidden-core-铳-pair-the-cars-chase-both-guns-in-turn-no-damage-split-between-them-fork).
-(fork) Settings「单人模式选项」— solo-only infinite funds, unlimited deployment and covenant on/off + fixed layers, saved at room create and (§37.118) changeable in a solo prep: [§37.110](history/0.3.4.md#37110-settings单人模式选项-solo-only-funds-deployment-and-covenant-aids-fork); contracts: [design/client.md](design/client.md) §10, [design/network.md](design/network.md) §8, [design/match.md](design/match.md) §6.2.
-(fork) Bond Forge's per-tier member / all-deployed-operator combat scope and live descriptions with tier-resolved values: [§37.120](history/0.3.4.md#37120-bond-forge-scopes-each-tier-and-supports-live-descriptions-fork); contracts: [design/engine.md](design/engine.md), [design/client.md](design/client.md), [BOND_FORGE.md](BOND_FORGE.md).
-(fork) Operator Forge's optional arknights.wiki.gg battle voices for added operators: [§37.112](history/0.3.4.md#37112-operator-forge-optional-battle-voices-from-arknightswikigg-fork); reference: [OPERATOR_FORGE.md](OPERATOR_FORGE.md) "Battle voices".
-(fork) Solo infinite-funds shop affordability, Forge voice playback and tier-1 shop pool fixes: [§37.113](history/0.3.4.md#37113-solo-infinite-funds-shop-affordability-forge-voice-playback-and-tier-1-shop-pool-fixes-fork); contracts: [design/client.md](design/client.md) §10, [design/network.md](design/network.md) §8, [design/match.md](design/match.md) §6.2, [OPERATOR_FORGE.md](OPERATOR_FORGE.md).
+Danh sách đã xác minh được mở rộng trong [§35.20](history/0.3.2.md#3520-verified-skill-attack-clips): 德克萨斯 S1/S2, 伺夜 S1/S2,
+归溟幽灵鲨 S1, 焰影苇草 S2 và 耀骑士临光 S2 sử dụng vai trò đòn đánh thường của mô hình trên mọi hướng quay và trang phục.
+Ứng viên 郁金香 S2 trước đây vẫn chưa được triển khai do sai lệch danh tính được ghi nhận tại
+[§35.21](history/0.3.2.md#3521-tulips-s2-candidate-remains-unimplemented). Quy ước hiện tại: [design/client.md](design/client.md).
+(fork) Clip tấn công chế độ S2 của 野鬃 và phần khởi đầu không có clip: [§37.107](history/0.3.4.md#37107-wild-mane-s2-no-lunge-at-the-skills-start-fork).
+(fork) Thời điểm đơn vị chuyển sang impostor, ưu tiên kẻ địch trước, và tùy chọn 设置「简化单位动画」: [§37.108](history/0.3.4.md#37108-impostors-later-and-shorter-in-big-fields-设置简化单位动画-fork); quy ước: [design/client.md](design/client.md) §9.
+(fork) Khẩu súng thứ hai của cặp 铳 trong Lõi Bí Ẩn khi bắt đầu trận, không chia sát thương xe và hệ số ×0.2 của mỗi khẩu từ các đơn vị nó đánh dấu: [§37.109](history/0.3.4.md#37109-hidden-core-铳-pair-the-cars-chase-both-guns-in-turn-no-damage-split-between-them-fork).
+(fork) Thiết lập「单人模式选项」— vô hạn kinh phí chỉ cho chơi đơn, triển khai không giới hạn và bật/tắt Minh Ước + số tầng cố định, lưu khi tạo phòng và (§37.118) đổi được ngay trong Giai đoạn chuẩn bị solo: [§37.110](history/0.3.4.md#37110-settings单人模式选项-solo-only-funds-deployment-and-covenant-aids-fork); quy ước: [design/client.md](design/client.md) §10, [design/network.md](design/network.md) §8, [design/match.md](design/match.md) §6.2.
+(fork) Phạm vi chiến đấu theo thành viên / toàn bộ cán viên trên sân cho từng bậc của Bond Forge và mô tả trực tiếp theo giá trị bậc đã giải: [§37.120](history/0.3.4.md#37120-bond-forge-scopes-each-tier-and-supports-live-descriptions-fork); quy ước: [design/engine.md](design/engine.md), [design/client.md](design/client.md), [BOND_FORGE.md](BOND_FORGE.md).
+(fork) Giọng chiến đấu tùy chọn từ arknights.wiki.gg của Operator Forge cho cán viên thêm mới: [§37.112](history/0.3.4.md#37112-operator-forge-optional-battle-voices-from-arknightswikigg-fork); tham chiếu: [OPERATOR_FORGE.md](OPERATOR_FORGE.md) "Battle voices".
+(fork) Khả năng chi trả cửa hàng khi vô hạn kinh phí chơi đơn, phát giọng nói Forge và sửa bể cửa hàng bậc 1: [§37.113](history/0.3.4.md#37113-solo-infinite-funds-shop-affordability-forge-voice-playback-and-tier-1-shop-pool-fixes-fork); quy ước: [design/client.md](design/client.md) §10, [design/network.md](design/network.md) §8, [design/match.md](design/match.md) §6.2, [OPERATOR_FORGE.md](OPERATOR_FORGE.md).
 
-(fork) Forge option language, post-apply data refresh and tier < 3 shop report: [§37.114](history/0.3.4.md#37114-forge-option-language-post-apply-data-refresh-and-tier--3-shop-report-fork); contracts: [design/client.md](design/client.md) §10, [design/network.md](design/network.md) §8, [design/match.md](design/match.md) §6.2, [I18N.md](I18N.md) §1, [OPERATOR_FORGE.md](OPERATOR_FORGE.md).
+(fork) Ngôn ngữ tùy chọn Forge, làm mới dữ liệu sau khi áp dụng và báo cáo cửa hàng bậc < 3: [§37.114](history/0.3.4.md#37114-forge-option-language-post-apply-data-refresh-and-tier--3-shop-report-fork); quy ước: [design/client.md](design/client.md) §10, [design/network.md](design/network.md) §8, [design/match.md](design/match.md) §6.2, [I18N.md](I18N.md) §1, [OPERATOR_FORGE.md](OPERATOR_FORGE.md).
 
-(fork) Forge-added operators: shipped-tier shop and ban parity: [§37.115](history/0.3.4.md#37115-forge-added-operators-shipped-tier-shop-and-ban-parity-fork); contract: [design/match.md](design/match.md) §6.2, [OPERATOR_FORGE.md](OPERATOR_FORGE.md).
+(fork) Cán viên thêm qua Forge: tương đồng về cửa hàng và cấm chọn ở bậc đi kèm: [§37.115](history/0.3.4.md#37115-forge-added-operators-shipped-tier-shop-and-ban-parity-fork); quy ước: [design/match.md](design/match.md) §6.2, [OPERATOR_FORGE.md](OPERATOR_FORGE.md).
 
-(fork) A forge write reaches the Lobby's live data getter, so the next match's shop pool sees the new operator: [§37.116](history/0.3.4.md#37116-a-forge-write-reaches-the-lobbys-live-data-getter-fork); contracts: [design/match.md](design/match.md) §6.2, [OPERATOR_FORGE.md](OPERATOR_FORGE.md).
+(fork) Ghi dữ liệu Forge chạm tới bộ lấy dữ liệu trực tiếp của Lobby, để bể cửa hàng ván tiếp theo nhìn thấy cán viên mới: [§37.116](history/0.3.4.md#37116-a-forge-write-reaches-the-lobbys-live-data-getter-fork); quy ước: [design/match.md](design/match.md) §6.2, [OPERATOR_FORGE.md](OPERATOR_FORGE.md).
 
-(fork) Forge battle voices: choose which dub is installed and optionally reuse every wiki dialogue line so a repeated event is not always the same sentence: [§37.117](history/0.3.4.md#37117-forge-battle-voices-chosen-dub-and-wiki-wide-variety-fork); contract: [OPERATOR_FORGE.md](OPERATOR_FORGE.md) §Battle voices.
+(fork) Giọng chiến đấu Forge: chọn bản lồng tiếng được cài đặt và tùy chọn tái sử dụng mọi câu thoại trên wiki để sự kiện lặp lại không phát mãi một câu: [§37.117](history/0.3.4.md#37117-forge-battle-voices-chosen-dub-and-wiki-wide-variety-fork); quy ước: [OPERATOR_FORGE.md](OPERATOR_FORGE.md) §Battle voices.
 
-(fork) Solo options take effect in the current prep: funds / deployment switches and per-covenant on/off + stack overrides sent with `g.soloOptions`, host / only-human only: [§37.118](history/0.3.4.md#37118-solo-options-take-effect-in-the-current-prep-fork); contracts: [design/client.md](design/client.md) §10, [design/network.md](design/network.md) §8, [design/match.md](design/match.md) §6.
+(fork) Tùy chọn chơi đơn có hiệu lực ngay trong Giai đoạn chuẩn bị hiện tại: công tắc kinh phí / triển khai và bật/tắt + ghi đè số tầng theo từng Minh Ước gửi qua `g.soloOptions`, chỉ dành cho chủ phòng / người chơi duy nhất: [§37.118](history/0.3.4.md#37118-solo-options-take-effect-in-the-current-prep-fork); quy ước: [design/client.md](design/client.md) §10, [design/network.md](design/network.md) §8, [design/match.md](design/match.md) §6.2.
 
-The 0.3.1 sim investigation and rule correction are [§34.32](history/0.3.1.md#3432-瑕光-attacks-the-enemies-she-put-to-sleep-琳琅诗怀雅s-s3-keeps-its-coins):
-瑕光 S2 retains sleeper targeting and attack replay events; 琳琅诗怀雅 S3 keeps double attacks and coins at the cap,
-following the official mode's no-auto-close rule. Current contracts: [design/engine.md](design/engine.md).
+Phần điều tra sim và hiệu chỉnh quy tắc của bản 0.3.1 nằm ở [§34.32](history/0.3.1.md#3432-瑕光-attacks-the-enemies-she-put-to-sleep-琳琅诗怀雅s-s3-keeps-its-coins):
+瑕光 S2 giữ nguyên việc chọn mục tiêu đang ngủ và sự kiện phát lại đòn đánh; 琳琅诗怀雅 S3 giữ đánh đúp và đồng xu khi đạt trần,
+tuân theo quy tắc không tự đóng của chế độ chính thức. Quy ước hiện tại: [design/engine.md](design/engine.md).
 
-Q / X prefer the selected operator, otherwise the hovered operator (PR #859, the maintainer's decision of 2026-10-23) in
+Phím Q / X ưu tiên cán viên đang được chọn, nếu không thì dùng cán viên đang di chuột qua (PR #859, quyết định của người bảo trì ngày 2026-10-23) trong
 [§35.31](history/0.3.2.md#3531-q--x-prefer-the-selected-operator-otherwise-use-hover-pr-859-felixsion28).
-Current interaction contract: [design/client.md](design/client.md).
+Quy ước tương tác hiện tại: [design/client.md](design/client.md).
 
-设置 → 异形屏适配 →「界面大小」 (75–100 %, manual, default 100 %, at 文字大小 小 only) scales the layout root and every
-px floor while the touch floor stays: [§35.43](history/0.3.2.md#3543-界面大小-in-异形屏适配-837-pr-838-reworked-zasx77771); contract:
+Tùy chọn 设置 → 异形屏适配 →「界面大小」 (75–100 %, thủ công, mặc định 100 %, chỉ bật khi 文字大小 là 小) thu phóng gốc bố cục và mọi ngưỡng px trong khi ngưỡng chạm vẫn giữ nguyên: [§35.43](history/0.3.2.md#3543-界面大小-in-异形屏适配-837-pr-838-reworked-zasx77771); quy ước:
 [design/client.md](design/client.md).
 
-The damage settlement follows PRTS 伤判效果 / 伤害分类 since 0.3.2 (@Siornya's series): the public entry
-server/sim/attack.js and fixed before percentage penetration in
-[§35.30](history/0.3.2.md#3530-settlement-penetration-order-prs-796-and-798-siornya), the ordered pipeline and the
-consumers that depend on it in [§35.32](history/0.3.2.md#3532-ordered-settlement-pipeline-and-dependent-consumers-pr-802-siornya)–§35.34,
-the contract and the series' verification in [§35.35](history/0.3.2.md#3535-settlement-contract-and-the-series-verification-pr-856-siornya).
-Current contracts: [design/engine.md](design/engine.md) §5.5 and [SIM.md](SIM.md) §4. The batch's merge review
-(burst damage dodgeable, fixed reductions by name, #848's manifest, 界面大小 at 小 only) is
-[§35.44](history/0.3.2.md#3544-merge-review-of-the-pr-batch-2026-10-23); its second review (the injury fields in SIM §3,
-the 界面大小 reading) is [§35.45](history/0.3.2.md#3545-second-review-of-the-pr-batch-2026-10-23), the third
-[§35.46](history/0.3.2.md#3546-third-review-of-the-pr-batch-2026-10-23), the fourth (界面大小's disabled row and the lobby
-dialogs at 75 %, #796's credit, one dodge notice per masked hit, the single-human reroll throttle)
+Quy trình kết toán sát thương tuân theo PRTS 伤判效果 / 伤害分类 từ bản 0.3.2 (chuỗi PR của @Siornya): điểm vào công khai `server/sim/attack.js` và xuyên giáp cố định trước phần trăm trong
+[§35.30](history/0.3.2.md#3530-settlement-penetration-order-prs-796-and-798-siornya), đường ống theo thứ tự và các bên tiêu thụ phụ thuộc vào nó trong [§35.32](history/0.3.2.md#3532-ordered-settlement-pipeline-and-dependent-consumers-pr-802-siornya)–§35.34,
+quy ước và phần kiểm chứng của chuỗi PR trong [§35.35](history/0.3.2.md#3535-settlement-contract-and-the-series-verification-pr-856-siornya).
+Quy ước hiện tại: [design/engine.md](design/engine.md) §5.5 và [SIM.md](SIM.md) §4. Đợt rà soát hợp nhất của loạt PR này
+(sát thương bộc phát có thể né, giảm trừ cố định theo tên, manifest của #848, 界面大小 chỉ ở mức 小) nằm tại
+[§35.44](history/0.3.2.md#3544-merge-review-of-the-pr-batch-2026-10-23); đợt rà soát thứ hai (các trường thương tổn trong SIM §3, phần đọc 界面大小) là [§35.45](history/0.3.2.md#3545-second-review-of-the-pr-batch-2026-10-23), thứ ba là
+[§35.46](history/0.3.2.md#3546-third-review-of-the-pr-batch-2026-10-23), thứ tư (dòng bị vô hiệu hóa của 界面大小 và hộp thoại sảnh chờ ở mức 75 %, ghi công #796, một thông báo né cho mỗi đòn bị che chắn, giới hạn tần suất rút lại khi chỉ có một người chơi) là
 [§35.47](history/0.3.2.md#3547-fourth-review-of-the-pr-batch-2026-10-23).
 
-Picture-only outfits become wearable under the maintainer's 2026-10-18 option A in
-[§35.4](history/0.3.2.md#354-picture-only-outfits-b6): per-seat pictures with default battle models;
-current rendering rules are in [design/client.md](design/client.md) and [SKINS.md](SKINS.md).
+Trang phục chỉ có ảnh (Picture-only outfits) có thể mặc được theo phương án A ngày 2026-10-18 của người bảo trì trong
+[§35.4](history/0.3.2.md#354-picture-only-outfits-b6): ảnh riêng theo ghế cùng mô hình chiến đấu mặc định;
+quy tắc kết xuất hiện tại nằm trong [design/client.md](design/client.md) và [SKINS.md](SKINS.md).
 
-Re-entrant buff removal is specified in [§35.5](history/0.3.2.md#355-re-entrant-buff-removal): reverse-order candidates,
-current object lookup and actual removal counts; [ASSUMED] extension API policy. Current contract: [design/engine.md](design/engine.md) §5.3 and [SIM.md](SIM.md) §3.
+Việc gỡ bỏ buff đệ quy (Re-entrant buff removal) được đặc tả trong [§35.5](history/0.3.2.md#355-re-entrant-buff-removal): danh sách ứng viên theo thứ tự ngược, tra cứu đối tượng hiện hành và số lượng gỡ thực tế; chính sách extension API là `[ASSUMED]`. Quy ước hiện tại: [design/engine.md](design/engine.md) §5.3 và [SIM.md](SIM.md) §3.
 
-Wild Mane S2's rear-target exception is superseded by the maintainer's official recordings in
-[§35.10](history/0.3.2.md#3510-wild-mane-s2-rear-push-782): radial away, force level −2, about 0.09 tile at weight 1.
-Front distances stay unchanged; using the effect column only behind her is [ASSUMED] scope, not an official
-direction-dependent classification. Current contract: [design/engine.md](design/engine.md) §5.4 and [SIM.md](SIM.md) §6.
+Ngoại lệ đẩy mục tiêu phía sau của Wild Mane S2 được thay thế bởi bản ghi hình chính thức của người bảo trì trong
+[§35.10](history/0.3.2.md#3510-wild-mane-s2-rear-push-782): hướng tâm tỏa ra ngoài, cấp lực −2, khoảng 0.09 ô ở trọng lượng 1.
+Khoảng cách phía trước giữ nguyên; việc chỉ dùng cột hiệu ứng ở phía sau cô là phạm vi `[ASSUMED]`, không phải phân loại phụ thuộc hướng chính thức. Quy ước hiện tại: [design/engine.md](design/engine.md) §5.4 và [SIM.md](SIM.md) §6.
 
-盐风主教昆图斯's attack-class 大潮 / 崩坍 take the normal attack's turn under PRTS's skill rules in
-[§35.19](history/0.3.2.md#3519-quintuss-tide-takes-the-attacks-turn-maintainer-recordings-2026-10-22): cooldowns
-from the clip's end, equal priorities at random, 断裂生殖 limited to its level branch. The other leaders and enemies
-follow the same turns in §35.29 / §35.52; longer clips hold the next attack and “自在”'s 破桎而出 needs an attack target
-in §35.54. 昆图斯's 断裂生殖 / 物种爆发 join the turns in §35.55. Current contract: [SIM.md](SIM.md) §1.2 and
-[design/engine.md](design/engine.md) §7. Attack-turn casts play their official clips in §35.57
-([design/client.md](design/client.md)); the draft and briefing headers and the 机变 overlay fit larger text in §35.56.
+Các kỹ năng thuộc nhóm đòn đánh 大潮 / 崩坍 của 盐风主教昆图斯 chiếm lượt của đòn đánh thường theo quy tắc kỹ năng PRTS trong
+[§35.19](history/0.3.2.md#3519-quintuss-tide-takes-the-attacks-turn-maintainer-recordings-2026-10-22): thời gian hồi tính từ cuối clip, các mức ưu tiên bằng nhau chọn ngẫu nhiên, 断裂生殖 giới hạn theo nhánh màn chơi. Các thủ lĩnh và kẻ địch khác tuân theo cùng lượt đánh trong §35.29 / §35.52; clip dài giữ lại đòn đánh kế tiếp và 破桎而出 của “自在” cần có mục tiêu tấn công trong §35.54. 断裂生殖 / 物种爆发 của 昆图斯 gia nhập hệ thống lượt trong §35.55. Quy ước hiện tại: [SIM.md](SIM.md) §1.2 và
+[design/engine.md](design/engine.md) §7. Các lần thi triển theo lượt đánh phát đúng clip chính thức trong §35.57
+([design/client.md](design/client.md)); tiêu đề chọn đội, thông tin ván đấu và lớp phủ Ứng biến tự co vừa chữ lớn trong §35.56.
 
-The official version switch starts in 0.3.2 with M0, recorded in
-[§35.22](history/0.3.2.md#3522-official-versions-groundwork-m0): four versions named by period, as the maintainer named
-them on 2026-10-22 — 第一期 is the official `act1autochess` (「卫戍协议：盟约」 上半期活动), 第二期 `act2autochess` (下半期活动),
-and each period's 上半 / 下半 its sub-versions V1_1 / V1_2 and V2_1 / V2_2; 第二期下半, today's game, stays the default
-byte for byte. M1, recorded in [§35.23](history/0.3.2.md#3523-official-versions-the-version-switch-m1), makes them
-playable by default (all four; `SP_VERSIONS` narrows the list, [§35.23.11](history/0.3.2.md#352311-every-official-version-is-enabled-unless-the-list-is-narrowed)): each player's lobby switch, the room's version
-switched before the match by a unanimous vote of the seated humans (the host proposes, as in 重刷), one match process per
-version; the earlier versions still play with 第二期下半's rules where they differ (M2). Current contract:
-[DATA.md](DATA.md) "Official versions (M0)" (registry, profiles, builds) and "Serving the versions (M1)",
-[design/network.md](design/network.md) §8.5 (the messages), [design/client.md](design/client.md) "Official versions"
-and [SIM.md](SIM.md) §7.2 (behaviour keyed by charId / effectId).
+Chức năng chuyển phiên bản chính thức bắt đầu ở bản 0.3.2 với M0, được ghi nhận tại
+[§35.22](history/0.3.2.md#3522-official-versions-groundwork-m0): bốn phiên bản đặt tên theo kỳ, như người bảo trì đã đặt ngày 2026-10-22 — 第一期 là sự kiện chính thức `act1autochess` (hoạt động nửa đầu 「卫戍协议：盟约」), 第二期 `act2autochess` (hoạt động nửa sau), và 上半 / 下半 của mỗi kỳ là các tiểu phiên bản V1_1 / V1_2 và V2_1 / V2_2; 第二期下半, tức trò chơi hiện nay, giữ nguyên mặc định từng byte. M1, được ghi nhận tại [§35.23](history/0.3.2.md#3523-official-versions-the-version-switch-m1), cho phép chơi chúng mặc định (cả bốn; `SP_VERSIONS` thu hẹp danh sách, [§35.23.11](history/0.3.2.md#352311-every-official-version-is-enabled-unless-the-list-is-narrowed)): nút chuyển ở sảnh của từng người chơi, phiên bản phòng được đổi trước ván đấu bằng biểu quyết đồng thuận của các người chơi đang ngồi (chủ phòng đề xuất, giống như 重刷), mỗi phiên bản một tiến trình ván đấu; các phiên bản cũ vẫn chơi theo quy tắc của 第二期下半 ở những điểm còn khác biệt (M2). Quy ước hiện tại:
+[DATA.md](DATA.md) mục "Official versions (M0)" (registry, hồ sơ, bản dựng) và "Serving the versions (M1)",
+[design/network.md](design/network.md) §8.5 (các thông điệp), [design/client.md](design/client.md) "Official versions"
+và [SIM.md](SIM.md) §7.2 (hành vi gắn theo charId / effectId).
 
-Versions' intentional deviations / 有意偏差: the remake's deliberate conveniences carry across versions
-(§35.22). Since 0.3.3, full-bench swaps are also allowed in 第一期上／下半 by the maintainer's 2026-10-25 decision,
-after reviewing [official news 5114](https://ak.hypergryph.com/news/5114): the official first period did not allow
-this swap; the second period added it. This is an **INTENTIONAL DEVIATION**, recorded in
-[§36.2](history/0.3.3.md), [design/match.md](design/match.md), [META.md](META.md) and [DATA.md](DATA.md).
+Các sai lệch có chủ đích giữa các phiên bản (Versions' intentional deviations / 有意偏差): những tiện ích chủ động của bản dựng lại này được áp dụng xuyên suốt mọi phiên bản (§35.22). Kể từ 0.3.3, thao tác hoán đổi khi đầy khu dự bị cũng được phép trong 第一期上／下半 theo quyết định ngày 2026-10-25 của người bảo trì, sau khi xem lại [tin tức chính thức 5114](https://ak.hypergryph.com/news/5114): kỳ đầu tiên chính thức không cho phép hoán đổi này; kỳ thứ hai mới bổ sung. Đây là một **SAI LỆCH CÓ CHỦ ĐÍCH (INTENTIONAL DEVIATION)**, được ghi nhận tại
+[§36.2](history/0.3.3.md), [design/match.md](design/match.md), [META.md](META.md) và [DATA.md](DATA.md).
 
-0.3.4 未发布变更见 [§37](history/0.3.4.md)。名片干员的可选范围扩展到本版本的自选编队池（#877）见 [§37.50](history/0.3.4.md)：候选 = 可见、非自选的 chess 干员 ∪ `backups.diy.ownedPool`，服务器白名单与 `ui/loadoutSync.js installCardSync` 共用同一份名单；跨时期干员本次不做。
+Các thay đổi chưa phát hành của bản 0.3.4 xem tại [§37](history/0.3.4.md). Phạm vi lựa chọn Cán viên Danh thiếp được mở rộng sang bể tự chọn đội hình của phiên bản hiện tại (#877) xem tại [§37.50](history/0.3.4.md): ứng viên = cán viên chess hiển thị, không thuộc tự chọn ∪ `backups.diy.ownedPool`, danh sách trắng phía server và `ui/loadoutSync.js installCardSync` dùng chung một danh sách; cán viên liên kỳ lần này chưa làm.
 
-## Where each section lives
+## Vị trí từng mục
 
+Các bản sửa lỗi kiểm tra trang bị cửa hàng và hiển thị ô trống kỳ 1 của bản 0.3.3 (phát hành 2026-10-25, bản vá nóng của 0.3.2) xem tại [§36.1](history/0.3.3.md), bản sửa hoán đổi khi đầy khu dự bị xem tại mục §36.2 cùng tệp.
+Bản sửa lỗi bộ nhớ đệm tra cứu kết xuất và biểu tượng trang bị liên phiên bản của bản 0.3.3 xem tại [§36.3](history/0.3.3.md); quy ước định danh cache hiện tại xem tại
+[design/client.md](design/client.md)「Official versions」 và [ASSETS.md](ASSETS.md)「Id scope」.
+Quy tắc hiện tại xem tại [design/match.md](design/match.md), các trường bố cục ô trống xem tại [design/network.md](design/network.md).
 
-0.3.3（2026-10-25 发布，0.3.2 热修复）的第一期商店装备核查与空栏显示修正见 [§36.1](history/0.3.3.md)，满休整区互换修正见同文件 §36.2。
-0.3.3 跨版本装备贴图与渲染查表缓存修正见 [§36.3](history/0.3.3.md)；当前缓存身份约定见
-[design/client.md](design/client.md)「Official versions」与 [ASSETS.md](ASSETS.md)「Id scope」。
-当前规则见 [design/match.md](design/match.md)，空栏布局字段见 [design/network.md](design/network.md)。
+Các công thức đóng băng/tái triển khai có nguồn tham chiếu của cố vấn trong [§35.12](history/0.3.2.md#3512-regenerable-advisor-strategy-playbook)
+đòi hỏi các vai trò nòng cốt có tên chạm tới được và các ngưỡng tách biệt; dữ liệu hiện hành ghi đè cách viết tắt cộng đồng.
+Đây là các khuyến nghị `[ASSUMED]`, được đặc tả tại [AI-STRATEGY §9](AI-STRATEGY.md#9-sourced-freeze-and-redeployment-builds-assumed).
 
-The sourced freeze/redeployment advisor recipes in [§35.12](history/0.3.2.md#3512-regenerable-advisor-strategy-playbook)
-require reachable named core roles and distinct thresholds; current data overrides community shorthand.
-These are [ASSUMED] recommendations, specified in [AI-STRATEGY §9](AI-STRATEGY.md#9-sourced-freeze-and-redeployment-builds-assumed).
+Tùy chọn đồng hồ đếm Minh Ước cho đơn vị đang chọn (#746, được người bảo trì phê duyệt ngày 2026-10-18) mở rộng §9 trong
+[§35.3](history/0.3.2.md#353-optional-selected-unit-bond-timers-746): HUD tiện ích mặc định tắt, thời hạn từng tầng Sargon độc lập và tách biệt hiệu ứng triển khai/ẩn nấp/hậu ẩn nấp của Siracusa, tất cả đều đọc từ snapshot mô phỏng.
+Bản game chính thức không có HUD đồng hồ số; cách hiển thị là `[ASSUMED]`. Quy ước hiện tại: [design/client.md](design/client.md).
 
-Optional selected-unit bond timers (#746, maintainer approved 2026-10-18) extend §9 in
-[§35.3](history/0.3.2.md#353-optional-selected-unit-bond-timers-746): default-off convenience HUD, independent Sargon
-stack expiry and separate Siracusa deployment/stealth/post-stealth effects, all read from simulation snapshots.
-The official game has no numeric timer HUD; the presentation is [ASSUMED]. Current contract: [design/client.md](design/client.md).
-
-Studio §32.9 gains five graphical gameplay templates and isolated Match exercises in
-[§34.29](history/0.3.1.md#3429-studio-templates-for-the-031-gameplay-features); the current UI contract is in
+Studio §32.9 được bổ sung năm mẫu lối chơi đồ họa và bài kiểm thử Match cô lập trong
+[§34.29](history/0.3.1.md#3429-studio-templates-for-the-031-gameplay-features); quy ước UI hiện tại nằm trong
 [design/client.md](design/client.md#plugin-studio-gameplay-previews-3291).
 
-Section numbers are global and never change: code, tests and the other documents cite them as "DESIGN §N". The
-current rules by area are in `docs/design/`, the per-release revisions (the evidence behind each rule) in
-`docs/history/`. When a revision changes a rule, the rule in `docs/design/` is rewritten too (the revision lists the
-normative lines it rewrote).
+Số mục là toàn cục và không bao giờ thay đổi: mã nguồn, bài test và các tài liệu khác trích dẫn chúng dưới dạng "DESIGN §N". Các quy tắc hiện hành theo từng mảng nằm trong `docs/design/`, các bản sửa đổi theo từng phiên bản (bằng chứng đằng sau mỗi quy tắc) nằm trong `docs/history/`. Khi một bản sửa đổi thay đổi một quy tắc, quy tắc trong `docs/design/` cũng được viết lại (bản sửa đổi sẽ liệt kê những dòng quy phạm mà nó đã viết lại).
 
-Optional official art for plugin operators outside the roster is specified in [§34.28](history/0.3.1.md#3428-official-art-for-plugin-operators-outside-the-roster), updating §32.3's installation-manifest composition.
-Its review fixes keep §32.3 permission classification on the original manifest while references use merged art;
-discovery requires official-table membership, caps distinct operators, and full extraction uses explicit art consent.
+Hình ảnh chính thức tùy chọn cho cán viên plugin nằm ngoài danh sách gốc được đặc tả tại [§34.28](history/0.3.1.md#3428-official-art-for-plugin-operators-outside-the-roster), cập nhật phần tổ hợp manifest cài đặt của §32.3.
+Các bản sửa sau rà soát giữ nguyên phân loại quyền của §32.3 trên manifest gốc trong khi tham chiếu dùng hình ảnh đã gộp;
+việc phát hiện đòi hỏi phải thuộc bảng dữ liệu chính thức, giới hạn số lượng cán viên riêng biệt, và trích xuất đầy đủ cần có sự đồng ý trích xuất ảnh tường minh.
 
-Official tables for out-of-roster plugin operators are downloaded on demand during Forge import and setup's
-startup/update gap preparation, per the maintainer's 2026-10-17 decision in
+Các bảng chính thức cho cán viên plugin ngoài danh sách gốc được tải theo nhu cầu khi nhập Forge và chuẩn bị phần thiếu lúc khởi động/cập nhật của setup, theo quyết định ngày 2026-10-17 của người bảo trì trong
 [§34.33](history/0.3.1.md#3433-official-tables-for-plugin-operators-outside-the-roster-downloaded-when-needed).
-Offline checks and game runtime never fetch them; derived records and the plugin format are unchanged.
+Kiểm tra ngoại tuyến và thời gian chạy game không bao giờ tải chúng; các bản ghi dẫn xuất và định dạng plugin giữ nguyên.
 
-| sections | file | content |
+| các mục | tệp | nội dung |
 |---|---|---|
-| §0, §1, §2, §11, §12 | [design/overview.md](design/overview.md) | Scope, stack, repository layout, quality bar |
-| §3, §4 | [design/geometry-time.md](design/geometry-time.md) | Coordinates, fields, geometry and time |
-| §5, §7 | [design/engine.md](design/engine.md) | The battle engine (server/sim) and content modules |
-| §6, §16 | [design/match.md](design/match.md) | The match and meta engine (server/match), operator loadouts |
-| §8, §14 | [design/network.md](design/network.md) | The network protocol and client-side combat |
-| §9, §10, §13, §15 | [design/client.md](design/client.md) | Rendering, UI, local-client art, the 3D board |
-| §17 | [history/v2.2-playtest3.md](history/v2.2-playtest3.md) | User playtest #3 (v2.2) |
-| §18 | [history/v2.3-playtest4.md](history/v2.3-playtest4.md) | User playtest #4 (v2.3) |
-| §19 | [history/v2.4-playtest5.md](history/v2.4-playtest5.md) | User playtest #5 (v2.4) |
-| §20 | [history/v2.5-playtest6.md](history/v2.5-playtest6.md) | User playtest #6 (v2.5) and its follow-ups, up to 0.1.0 |
-| §21 | [history/0.1.1.md](history/0.1.1.md) | 0.1.1 — player feedback after 0.1.0 |
-| §22 | [history/0.1.2.md](history/0.1.2.md) | 0.1.2 — GitHub issues after 0.1.1 |
-| §23 | [history/0.1.3.md](history/0.1.3.md) | 0.1.3 — community reports after 0.1.2 |
-| §24 | [history/0.1.4.md](history/0.1.4.md) | 0.1.4 — community reports after 0.1.3 |
+| §0, §1, §2, §11, §12 | [design/overview.md](design/overview.md) | Phạm vi, ngăn xếp công nghệ, bố cục kho mã nguồn, tiêu chuẩn chất lượng |
+| §3, §4 | [design/geometry-time.md](design/geometry-time.md) | Tọa độ, chiến trường, hình học và thời gian |
+| §5, §7 | [design/engine.md](design/engine.md) | Bộ máy chiến đấu (server/sim) và các module nội dung |
+| §6, §16 | [design/match.md](design/match.md) | Bộ máy ván đấu và meta (server/match), thiết lập cán viên |
+| §8, §14 | [design/network.md](design/network.md) | Giao thức mạng và mô phỏng chiến đấu phía client |
+| §9, §10, §13, §15 | [design/client.md](design/client.md) | Kết xuất đồ họa, UI, tài nguyên client cục bộ, bàn cờ 3D |
+| §17 | [history/v2.2-playtest3.md](history/v2.2-playtest3.md) | Thử nghiệm người dùng #3 (v2.2) |
+| §18 | [history/v2.3-playtest4.md](history/v2.3-playtest4.md) | Thử nghiệm người dùng #4 (v2.3) |
+| §19 | [history/v2.4-playtest5.md](history/v2.4-playtest5.md) | Thử nghiệm người dùng #5 (v2.4) |
+| §20 | [history/v2.5-playtest6.md](history/v2.5-playtest6.md) | Thử nghiệm người dùng #6 (v2.5) và các phần tiếp theo tới 0.1.0 |
+| §21 | [history/0.1.1.md](history/0.1.1.md) | 0.1.1 — phản hồi người chơi sau 0.1.0 |
+| §22 | [history/0.1.2.md](history/0.1.2.md) | 0.1.2 — các issue GitHub sau 0.1.1 |
+| §23 | [history/0.1.3.md](history/0.1.3.md) | 0.1.3 — báo cáo cộng đồng sau 0.1.2 |
+| §24 | [history/0.1.4.md](history/0.1.4.md) | 0.1.4 — báo cáo cộng đồng sau 0.1.3 |
 | §25 | [history/0.2.0.md](history/0.2.0.md) | 0.2.0 |
-| §26 | [history/0.2.1.md](history/0.2.1.md) | 0.2.1 — after the 0.2.0 release |
-| §27 | [history/0.2.2.md](history/0.2.2.md) | 0.2.2 — after the 0.2.1 release (2026-10-09) |
-| §28 | [history/0.2.3.md](history/0.2.3.md) | 0.2.3 — after the 0.2.2 release (2026-10-10) |
-| §29 | [history/0.2.4.md](history/0.2.4.md) | 0.2.4 — after the 0.2.3 release (2026-10-11) |
-| §30 | [history/0.2.5.md](history/0.2.5.md) | 0.2.5 — after the 0.2.4 release (2026-10-12) |
-| §31 | [history/0.2.6.md](history/0.2.6.md) | 0.2.6 — after the 0.2.5 release (2026-10-13) |
-| §90 | [design/matchmaking.md](design/matchmaking.md) | 搜寻队友 / solo queue (fork): rooms merge in the lobby by version, difficulty and size, with a ready gate and seat handover; lone Doctors queue without a room |
-| §91 | [design/large-rooms.md](design/large-rooms.md) | Grand Alliance (大同盟): 8 seats in two squads, humans only; One for All, the room's secret strategy vote (§91.9) — fork-only |
-| §32 | [history/0.3.0.md](history/0.3.0.md) | 0.3.0 — the plugin system (插件) and the fixes after 0.2.6 (2026-10-14) |
-| §33 | [design/vfx-format.md](design/vfx-format.md) | Official battle effects (特效): the extracted format the runtime reads |
-| §34 | [history/0.3.1.md](history/0.3.1.md) | 0.3.1 — released 2026-10-18, after the 0.3.0 release (2026-10-16): the effects audit's R18–R21, Forge import U1–U6, settings, Spine skill loops, lingering areas and standing effects under the official effects, 阻隔工事's client model (#663), the test console, 高台 placement in every language (#676), skill attack sounds by mode (#679), local-extract checks (#665), lossless scene maps and emission (#658), theme variables and announcements (§34.14), four plugin rule switches (§34.15), new gameplay records and official operators outside the roster (§34.16), a Forge panel compatibility layer (§34.17), plugin operator effects (§34.18), the 联防 billing of the escaped wave only (§34.19, #675), plugin interaction windows (§34.20, #682), the boss centre-column check warning (§34.21, #659), 凯瑟琳's 突变细胞 once per player per match (§34.22, #677), operator skins (§34.23, #685 / #686), exactly duplicated scene renderers dropped (§34.24, #684), attack / hit sounds by the official audio pools (§34.25, #680), custom operator traits (§34.26, #671), plugin polish after the end-to-end checks (§34.27), official art for plugin operators outside the roster (§34.28), studio templates for the gameplay features (§34.29), studio templates for the presentation features (§34.30), reported effects and 瑕光's skill clip (§34.31), 瑕光's sleepers and 琳琅诗怀雅's coins (§34.32), official tables when needed (§34.33), the split of the old UI PR #643 (§34.34) |
-| §35 | [history/0.3.2.md](history/0.3.2.md) | 0.3.2 — released 2026-10-24, fixes after 0.3.1; AI strategy framework (§35.7), external AI (§35.8; [API](EXTERNAL_AI.md), development-only and omitted from release packages, §35.66); opt-in advisor plans, knowledge and benchmarks (§35.9); committed example LLM plans and private diagnostics (§35.11); regenerable [strategy playbook](AI-STRATEGY.md) and staged candidates (§35.12); advisor level floors, reasoned holds and expiring-fund spending (§35.13); advisor execution fidelity, exact IDs and hand-room protection (§35.14); advisor input for skilled play (§35.15); the event UI splits of #643 by @isomerpoi — loadout card view, lobby hub, seat cards with synced outfits, own lobby backdrop and music, match top bar, pre-game flow (§35.18); the official versions groundwork M0 (§35.22); the version switch M1 (§35.23); strategy grants at the prep start (§35.24); 终极 bot cycles and the Final Assault rehearsal (§35.62–§35.64); one 鸭爵 draw per round (§35.26); the Hidden Core's pairs drawn anew (§35.27); 火力电台 by the PRTS notes (§35.28); the other leaders' attack-class skills in the attack's turn (§35.29); enemy skill clips by the official ability (§35.48); the §35.18 UI leftovers (§35.51); the bounty leaders' and normal enemies' attack-class skills in the attack's turn (§35.52); the operators' 「进入休整期时」 traits at the prep start (§35.53); long skill clips and 自在's attack target (§35.54); 昆图斯's remaining skill turns (§35.55); pre-game text fit (§35.56); attack-turn cast clips (§35.57); the PR batch — settlement (§35.30–§35.35), open rosters (§35.36), the art-index lock (§35.37), skill-mode sounds (§35.38), 蕾缪安's crosshair (§35.39), zip errors (§35.40), 重刷本局 (§35.41), literal msgids in PR #850 (§35.42), 界面大小 (§35.43) and the batch reviews (§35.44–§35.47) |
-| §36 | [history/0.3.3.md](history/0.3.3.md) | 0.3.3 — released 2026-10-25，0.3.2 的热修复；第一期商店装备核查与空栏显示（§36.1）、满休整区互换（§36.2）、跨版本装备图标缓存（§36.3） |
-| §37 | [history/0.3.4.md](history/0.3.4.md) | 0.3.4 — 未发布：round54 的问题修正、小功能、人机与合入的 PR；开发中的 LLM 顾问（§37.21–§37.23，不随版本发布，2026-11-05 起搁置，§37.85）、名片干员可选自选编队干员（§37.50）；持续施法（狂欢式演奏、死亡之眼）施法期间只停走路（§37.56） |
+| §26 | [history/0.2.1.md](history/0.2.1.md) | 0.2.1 — sau bản phát hành 0.2.0 |
+| §27 | [history/0.2.2.md](history/0.2.2.md) | 0.2.2 — sau bản phát hành 0.2.1 (2026-10-09) |
+| §28 | [history/0.2.3.md](history/0.2.3.md) | 0.2.3 — sau bản phát hành 0.2.2 (2026-10-10) |
+| §29 | [history/0.2.4.md](history/0.2.4.md) | 0.2.4 — sau bản phát hành 0.2.3 (2026-10-11) |
+| §30 | [history/0.2.5.md](history/0.2.5.md) | 0.2.5 — sau bản phát hành 0.2.4 (2026-10-12) |
+| §31 | [history/0.2.6.md](history/0.2.6.md) | 0.2.6 — sau bản phát hành 0.2.5 (2026-10-13) |
+| §90 | [design/matchmaking.md](design/matchmaking.md) | Tìm đồng đội / hàng chờ đơn (fork): các phòng tự gộp ở sảnh theo phiên bản, độ khó và quy mô, có cổng sẵn sàng và bàn giao ghế; Bác sĩ đi lẻ xếp hàng không cần tạo phòng |
+| §91 | [design/large-rooms.md](design/large-rooms.md) | Đại Đồng Minh (大同盟): 8 ghế chia hai đội, chỉ dành cho người chơi; chế độ One for All, bỏ phiếu chiến lược bí mật của phòng (§91.9) — chỉ có trên fork |
+| §32 | [history/0.3.0.md](history/0.3.0.md) | 0.3.0 — hệ thống plugin (插件) và các bản sửa sau 0.2.6 (2026-10-14) |
+| §33 | [design/vfx-format.md](design/vfx-format.md) | Hiệu ứng chiến đấu chính thức (特效): định dạng đã trích xuất mà runtime đọc |
+| §34 | [history/0.3.1.md](history/0.3.1.md) | 0.3.1 — phát hành 2026-10-18, sau bản 0.3.0 (2026-10-16): kiểm tra hiệu ứng R18–R21, nhập Forge U1–U6, cài đặt, vòng lặp kỹ năng Spine, vùng duy trì và hiệu ứng đứng yên dưới hiệu ứng chính thức, mô hình client của 阻隔工事 (#663), bàn điều khiển kiểm thử, đặt 高台 ở mọi ngôn ngữ (#676), âm thanh tấn công kỹ năng theo chế độ (#679), kiểm tra local-extract (#665), bản đồ cảnh không mất dữ liệu và phát xạ (#658), biến chủ đề và thông báo (§34.14), bốn công tắc quy tắc plugin (§34.15), bản ghi lối chơi mới và cán viên chính thức ngoài danh sách (§34.16), lớp tương thích bảng Forge (§34.17), hiệu ứng cán viên plugin (§34.18), tính điểm 联防 chỉ theo đợt thoát cuối (#675, §34.19), cửa sổ tương tác plugin (§34.20, #682), cảnh báo kiểm tra cột giữa của boss (#34.21, #659), 突变细胞 của 凯瑟琳 mỗi người mỗi ván một lần (§34.22, #677), trang phục cán viên (§34.23, #685 / #686), loại bỏ trình kết xuất cảnh trùng hệt (§34.24, #684), âm thanh đánh / trúng đòn theo bể âm thanh chính thức (§34.25, #680), đặc chất cán viên tùy chỉnh (§34.26, #671), hoàn thiện plugin sau kiểm thử đầu-cuối (§34.27), ảnh chính thức cho cán viên plugin ngoài danh sách (§34.28), mẫu Studio cho tính năng lối chơi (§34.29), mẫu Studio cho tính năng trình diễn (§34.30), hiệu ứng được báo cáo và clip kỹ năng của 瑕光 (§34.31), mục tiêu ngủ của 瑕光 và đồng xu của 琳琅诗怀雅 (§34.32), tải bảng chính thức khi cần (§34.33), tách nhỏ PR UI cũ #643 (§34.34) |
+| §35 | [history/0.3.2.md](history/0.3.2.md) | 0.3.2 — phát hành 2026-10-24, các bản sửa sau 0.3.1; khung chiến lược AI (§35.7), AI ngoài (§35.8; [API](EXTERNAL_AI.md), chỉ dành cho phát triển và bỏ khỏi gói phát hành, §35.66); kế hoạch cố vấn tùy chọn, tri thức và đo chuẩn (§35.9); kế hoạch LLM mẫu đã commit và chẩn đoán riêng (§35.11); [cẩm nang chiến lược](AI-STRATEGY.md) tái sinh được và ứng viên phân giai đoạn (§35.12); sàn cấp độ cố vấn, giữ lại có lý do và chi tiêu kinh phí sắp hết hạn (§35.13); độ trung thực thực thi của cố vấn, ID chính xác và bảo vệ chỗ trống khu dự bị (§35.14); đầu vào cố vấn cho lối chơi thuần thục (§35.15); tách các phần UI sự kiện của #643 bởi @isomerpoi — chế độ xem thẻ thiết lập, trung tâm sảnh chờ, thẻ ghế đồng bộ trang phục, hình nền và nhạc sảnh riêng, thanh trên trong ván, luồng trước trận (§35.18); nền móng phiên bản chính thức M0 (§35.22); nút chuyển phiên bản M1 (§35.23); cấp chiến lược khi bắt đầu chuẩn bị (§35.24); chu kỳ bot tối thượng và chạy thử Đợt tấn công cuối (§35.62–§35.64); mỗi vòng tối đa một lần xuất hiện 鸭爵 (§35.26); vẽ mới các cặp của Lõi Bí Ẩn (§35.27); 火力电台 theo ghi chú PRTS (§35.28); kỹ năng nhóm đòn đánh của các thủ lĩnh khác trong lượt đánh (§35.29); clip kỹ năng kẻ địch theo năng lực chính thức (§35.48); phần UI còn lại của §35.18 (§35.51); kỹ năng nhóm đòn đánh của thủ lĩnh treo thưởng và kẻ địch thường trong lượt đánh (§35.52); đặc chất「进入休整期时」của cán viên khi bắt đầu chuẩn bị (§35.53); clip kỹ năng dài và mục tiêu đánh của 自在 (§35.54); các lượt kỹ năng còn lại của 昆图斯 (§35.55); độ vừa vặn chữ trước trận (§35.56); clip thi triển theo lượt đánh (§35.57); loạt PR — kết toán (§35.30–§35.35), danh sách mở (§35.36), khóa chỉ mục hình ảnh (§35.37), âm thanh chế độ kỹ năng (§35.38), tâm ngắm của 蕾缪安 (§35.39), lỗi zip (§35.40), 重刷本局 (§35.41), chuỗi msgid nguyên văn trong PR #850 (§35.42), 界面大小 (§35.43) và các đợt rà soát loạt PR (§35.44–§35.47) |
+| §36 | [history/0.3.3.md](history/0.3.3.md) | 0.3.3 — phát hành 2026-10-25, bản vá nóng của 0.3.2; kiểm tra trang bị cửa hàng và hiển thị ô trống kỳ 1 (§36.1), hoán đổi khi đầy khu dự bị (§36.2), bộ nhớ đệm biểu tượng trang bị liên phiên bản (§36.3) |
+| §37 | [history/0.3.4.md](history/0.3.4.md) | 0.3.4 — chưa phát hành: sửa lỗi round54, tính năng nhỏ, bot và các PR đã hợp nhất; cố vấn LLM đang phát triển (§37.21–§37.23, không phát hành kèm phiên bản, tạm gác từ 2026-11-05, §37.85), cán viên danh thiếp cho phép chọn cán viên tự chọn đội hình (§37.50); thi triển duy trì (狂欢式演奏, 死亡之眼) trong lúc thi triển chỉ dừng di chuyển (§37.56) |
 
-Default-off spectator AI handover (maintainer decision 2026-10-24, §35.100): [AI handover rules](history/0.3.2/ai-handover.md).
+Quy tắc bàn giao AI cho khán giả (mặc định tắt, quyết định của người bảo trì ngày 2026-10-24, §35.100): [Quy tắc bàn giao AI](history/0.3.2/ai-handover.md).
 
-0.3.3 之后面向 **0.3.4（未发布）** 的修正记录在 [§37](history/0.3.4.md)。
+Các bản sửa đổi hướng tới **0.3.4 (chưa phát hành)** sau bản 0.3.3 được ghi nhận trong [§37](history/0.3.4.md).

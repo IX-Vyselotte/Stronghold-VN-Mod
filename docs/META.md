@@ -1,9 +1,9 @@
-# META.md — match & meta engine (server/match)
+# META.md — engine trận đấu & meta (`server/match`)
 
-Audience: **content authors** writing prep-side ("SERVER_*") effects in `server/sim/content/*.js → registerMeta(registry)`,
-the **UI owner** consuming `m.public` / `m.private` / `m.result`, and anyone driving matches in tests or tools.
-Normative contracts stay in DESIGN.md §6 and §8 ([design/match.md](design/match.md),
-[design/network.md](design/network.md)); this file documents the implementation and every assumption it makes.
+Đối tượng: **tác giả nội dung** viết các hiệu ứng phía giai đoạn chuẩn bị ("SERVER_*") trong `server/sim/content/*.js → registerMeta(registry)`,
+**người phụ trách UI** sử dụng `m.public` / `m.private` / `m.result`, và bất kỳ ai điều khiển trận đấu trong các bài kiểm thử hoặc công cụ.
+Các giao ước chuẩn mực vẫn nằm trong DESIGN.md §6 và §8 ([design/match.md](design/match.md),
+[design/network.md](design/network.md)); tài liệu này ghi lại phần triển khai cụ thể và mọi giả định mà nó đưa ra.
 
 ```
 server/match/
@@ -40,7 +40,7 @@ server/match/
 
 ---
 
-## 1. Match flow
+## 1. Luồng trận đấu (Match flow)
 
 ```
 LOBBY → INFO_CHECK (co-op 45 s; solo and single-human matches untimed; all humans confirmed ⇒ next) → BAND_DRAFT → BATTLE_CHECK (3 s)
@@ -64,466 +64,108 @@ LOBBY → INFO_CHECK (co-op 45 s; solo and single-human matches untimed; all hum
 → RESULT (m.result to every human, then onEnd once)
 ```
 
-**Deploy field (user playtest #5 item 7).** From the ROUND_START of a boss round (最终攻势 / 隐秘核心) a player deploys on
-its half of the boss field (`Match.deployFieldOf` → `'bossL'`, or `'bossR'` for the second player of a drawn pair — the
-same pairing as the fields, `bossWaves` / `Match.bossGroupOf`, planned in `startRound` BEFORE the players' round start
-so R14 → R15 never re-checks a boss-half board against the normal field, and re-paired — with an immediate re-check —
-when a teammate quits before the fight): `board.js buildDeployMap`
-reads the stage tile (r − 7, c) / mirrored (r − 7, 20 − c) under every board tile (r, c) (official
-ConvertChessPositionInfoToBossMap, player_map_ud_offset 7) and that half's devices under the player's overrides. Board
-coordinates never change (g.move, the battle input). A change of the deploy field re-checks the board like a terrain
-change (`PlayerState.deployMap` → `_evictIllegal`; the read-only checker `invariants.js` uses the pure
-`Match.deployMapFor`); on the data's 11 stages everything legal on the normal board is legal on both boss halves (and
-the two halves have the same classes), and the boss halves add act2 m01's fenced tiles (board (10–12, 8)), which stay
-legal from R14 into R15. The client mirrors it
-(`ui/gameLogic.js deployFieldOf` / `placementContext({ field })`); the bot plans on the same map.
+**Vùng triển khai (Deploy field — user playtest #5 mục 7).** Từ `ROUND_START` của một vòng boss (Đợt tấn công cuối / Lõi Bí Ẩn — 最终攻势 / 隐秘核心), mỗi người chơi triển khai trên nửa sân boss của mình (`Match.deployFieldOf` → `'bossL'`, hoặc `'bossR'` cho người chơi thứ hai của một cặp đã bốc thăm — cùng cách ghép cặp với các chiến trường, `bossWaves` / `Match.bossGroupOf`, được lên kế hoạch trong `startRound` TRƯỚC khi vòng của người chơi bắt đầu để R14 → R15 không bao giờ kiểm tra lại bàn cờ nửa sân boss theo sân thường, và được ghép cặp lại — kèm kiểm tra lại ngay lập tức — khi một đồng đội thoát trước trận đấu): `board.js buildDeployMap` đọc ô màn chơi `(r − 7, c)` / đối xứng `(r − 7, 20 − c)` bên dưới mỗi ô bàn cờ `(r, c)` (chính thức `ConvertChessPositionInfoToBossMap`, `player_map_ud_offset` 7) và các thiết bị (devices) của nửa sân đó dưới các ghi đè của người chơi. Tọa độ bàn cờ không bao giờ thay đổi (`g.move`, dữ liệu đầu vào trận đấu). Việc thay đổi vùng triển khai sẽ kiểm tra lại bàn cờ giống như một thay đổi địa hình (`PlayerState.deployMap` → `_evictIllegal`; trình kiểm tra chỉ-đọc `invariants.js` dùng hàm thuần `Match.deployMapFor`); trên 11 màn chơi trong dữ liệu, mọi thứ hợp lệ trên bàn cờ thường đều hợp lệ trên cả hai nửa sân boss (và hai nửa có cùng phân loại ô), đồng thời các nửa sân boss bổ sung thêm các ô có hàng rào của act2 m01 (ô bàn cờ `(10–12, 8)`), vốn giữ nguyên tính hợp lệ từ R14 sang R15. Phía client phản chiếu điều này (`ui/gameLogic.js deployFieldOf` / `placementContext({ field })`); bot lập kế hoạch trên cùng bản đồ đó.
 
-| Timer (real s, × `opts.timerScale`) | Value |
+| Bộ đếm giờ (giây thực, × `opts.timerScale`) | Giá trị |
 |---|---|
-| INFO_CHECK | `config.timers.infoCheck` 45 (official 25 + 20, fork) |
-| band draft turn | `Match.BAND_TURN_SECONDS` 50 (owner official-play report, 2026-10-10) (= `timers.bandTurn`), the step's only countdown: `m.public.deadline` = the current turn's end, no step cap (`timers.bandDraft` 50 = the official whole step, informational) (co-op; solo / single human untimed) |
-| BATTLE_CHECK | `battleCheck` 3 |
-| 机变 first / other pickers | `spFirst` 30 / `spTurn` 16 (co-op; solo / single human untimed) |
-| PREP | `modes[m].rounds[r].prepTime` (co-op; solo / single human untimed) |
-| COMBAT / 联防 | `modes[m].rounds[r].combatTimeLimit` (= the level's `maxPlayTime`) real seconds = 2× that in game seconds |
-| 最终攻势 / 隐秘核心 | no hard stop: countdown `rounds[r].levelMaxPlayTime` 120 real s; overtime drain at 120 real s for all-human teams, configured 150 real s with a non-departed AI teammate; 1 team LP per real s (§3) |
-| ROUND_START / after combat / SETTLE | 2 / 1.5 / 3 (presentation delays, `Match.DELAYS`) |
-| bot action delay | 0.9 s (+0.35 s per seat) |
+| `INFO_CHECK` | `config.timers.infoCheck` 45 (chính thức 25 + 20, fork) |
+| Lượt chọn chiến lược (band draft turn) | `Match.BAND_TURN_SECONDS` 50 (báo cáo chơi bản chính thức của chủ dự án, 2026-10-10) (= `timers.bandTurn`), bộ đếm ngược duy nhất của bước này: `m.public.deadline` = thời điểm kết thúc lượt hiện tại, không có giới hạn tổng bước (`timers.bandDraft` 50 = toàn bộ bước chính thức, mang tính tham khảo) (Đồng minh; Độc lập / một người chơi thật không giới hạn giờ) |
+| `BATTLE_CHECK` | `battleCheck` 3 |
+| Cơ biến (机变) người chọn đầu / các người chọn sau | `spFirst` 30 / `spTurn` 16 (Đồng minh; Độc lập / một người chơi thật không giới hạn giờ) |
+| `PREP` (Giai đoạn chuẩn bị) | `modes[m].rounds[r].prepTime` (Đồng minh; Độc lập / một người chơi thật không giới hạn giờ) |
+| `COMBAT` / Liên phòng (`联防`) | `modes[m].rounds[r].combatTimeLimit` (= `maxPlayTime` của màn) giây thực = 2× con số đó theo giây trong game |
+| Đợt tấn công cuối (`最终攻势`) / Lõi Bí Ẩn (`隐秘核心`) | không dừng cứng: đếm ngược `rounds[r].levelMaxPlayTime` 120 giây thực; rút máu bù giờ (overtime drain) ở 120 giây thực đối với đội toàn người thật, cấu hình 150 giây thực khi có đồng đội AI chưa rời trận; 1 LP đội mỗi giây thực (§3) |
+| `ROUND_START` / sau tác chiến / `SETTLE` | 2 / 1.5 / 3 (độ trễ trình diễn, `Match.DELAYS`) |
+| Độ trễ hành động của bot | 0.9 s (+0.35 s mỗi vị trí) |
 
-A match with a single human seat at the start (独立模拟, or a 同盟 room started alone / with AI teammates only:
-`Match.loneHuman` → `Match.soloUntimed`, user playtest #4 item 3) times nothing outside its battles: no INFO_CHECK /
-band draft / 机变 / PREP deadline, and BATTLE_CHECK / ROUND_START / SETTLE run silently (deadline 0); the co-op rules
-(draft order and skip, 6 机变 cards, 联防) stay.
-`m.public.deadline` is the absolute end of the current timer (ms epoch, 0 = untimed; combat: estimated end at 2×;
-最终攻势 / 隐秘核心: the boss level's `levelMaxPlayTime` countdown, 120 real s — the battle goes on past it — with
-`m.public.overtimeAt` = when the overtime drain starts: 120 real s for all-human teams, 150 real s with an AI teammate at fight start; both on the field clock).
+Một trận đấu chỉ có một vị trí người chơi thật ngay từ đầu (Mô phỏng độc lập / 独立模拟, hoặc phòng Đồng minh / 同盟 bắt đầu một mình / chỉ có đồng đội AI: `Match.loneHuman` → `Match.soloUntimed`, user playtest #4 mục 3) không tính giờ cho bất kỳ thứ gì ngoài các trận tác chiến: không có hạn chót `INFO_CHECK` / chọn chiến lược / Cơ biến (`机变`) / `PREP`, và `BATTLE_CHECK` / `ROUND_START` / `SETTLE` chạy âm thầm (deadline 0); các quy tắc Đồng minh (thứ tự chọn và bỏ lượt, 6 thẻ Cơ biến, Liên phòng) vẫn giữ nguyên.
+`m.public.deadline` là thời điểm kết thúc tuyệt đối của bộ đếm giờ hiện tại (ms epoch, 0 = không giới hạn giờ; tác chiến: thời điểm kết thúc ước tính ở tốc độ 2×; Đợt tấn công cuối / Lõi Bí Ẩn: đếm ngược `levelMaxPlayTime` của màn boss, 120 giây thực — trận đấu vẫn tiếp tục quá mốc đó — với `m.public.overtimeAt` = thời điểm bắt đầu rút máu bù giờ: 120 giây thực cho đội toàn người thật, 150 giây thực khi có đồng đội AI lúc bắt đầu trận; cả hai đều tính trên đồng hồ chiến trường).
 
-### 1.1 Band draft
-Co-op: random order (all seats, bots included), one pick per turn, ONE countdown: `BAND_TURN_SECONDS` 50 s per turn,
-published as `m.public.deadline` (= `draft.turnDeadline`; `draft.turnSeconds` its length) — no step cap; AI seats pick
-at once. A turn that runs out takes the strategy the player highlights in the draft screen (`g.bandFocus {bandId?}`,
-`Match.timeoutBand`) while it is allowed and no teammate holds it, else `bandDraft.timeoutBandId` 华法琳, else the first
-free strategy by sortId (`defaultBand`; a departing seat keeps its place, the AI drafts for it, §37.65). One skip per player (`g.bandSkip`: the
-player moves to the end of the order; refused when nobody is left to pass to). The draft screen disables skip when
-no other unpicked player remains; finished players stay in the published order but are not skip targets. A strategy a teammate already took is
-refused (队友已选); band must list the mode type in `modeTypeList`. A single human (co-op with AI teammates only):
-untimed. Solo: free pick, no timer, no skip. Starting LP = `bands[id].totalHp` (a seat gone before its pick keeps 0, §37.65).
-(fork) One for All (DESIGN §91.9): one room-wide secret vote instead of turns — `g.band` locks the vote, `m.public.draft`
-carries only `mode: 'vote'`, `voters` and `locked` counts until `reveal { picks, random, counts, winner }` in
-BATTLE_CHECK (7.5 s), and `m.private.vote { bandId, locked }` is the player's own vote.
+### 1.1 Chọn chiến lược (Band draft)
+Mô phỏng đồng minh (Co-op): thứ tự ngẫu nhiên (tất cả vị trí, bao gồm bot), mỗi lượt một lựa chọn, MỘT bộ đếm ngược: `BAND_TURN_SECONDS` 50 s mỗi lượt, được công bố qua `m.public.deadline` (= `draft.turnDeadline`; `draft.turnSeconds` là độ dài của nó) — không giới hạn tổng bước; vị trí AI chọn ngay lập tức. Khi hết giờ lượt, hệ thống sẽ lấy chiến lược mà người chơi đang tô sáng trên màn hình chọn (`g.bandFocus {bandId?}`, `Match.timeoutBand`) nếu chiến lược đó hợp lệ và chưa có đồng đội nào giữ, nếu không thì lấy `bandDraft.timeoutBandId` 华法琳, nếu không nữa thì lấy chiến lược còn trống đầu tiên theo `sortId` (`defaultBand`; vị trí rời trận giữ nguyên chỗ trong thứ tự và AI chọn thay cho nó, §37.65). Mỗi người chơi được bỏ lượt một lần (`g.bandSkip`: người chơi chuyển xuống cuối thứ tự; bị từ chối khi không còn ai để nhường lượt). Màn hình chọn sẽ vô hiệu hóa nút bỏ lượt khi không còn người chơi nào khác chưa chọn; những người chơi đã chọn xong vẫn ở trong thứ tự được công bố nhưng không phải mục tiêu để nhường lượt. Chiến lược mà đồng đội đã lấy sẽ bị từ chối (`队友已选`); chiến lược phải liệt kê loại chế độ trong `modeTypeList`. Một người chơi thật (Đồng minh chỉ có đồng đội AI): không giới hạn giờ. Mô phỏng độc lập (Solo): chọn tự do, không đếm giờ, không bỏ lượt. LP khởi đầu = `bands[id].totalHp` (vị trí rời trận trước lượt chọn của mình giữ mức 0, §37.65).
+(fork) One for All (DESIGN §91.9): một cuộc bỏ phiếu bí mật toàn phòng thay vì theo lượt — `g.band` khóa phiếu bầu, `m.public.draft` chỉ mang `mode: 'vote'`, `voters` và số lượng `locked` cho đến khi `reveal { picks, random, counts, winner }` diễn ra ở `BATTLE_CHECK` (7.5 s), và `m.private.vote { bandId, locked }` là phiếu bầu riêng của người chơi.
 
-### 1.2 机变 (SP draft)
-Family = weighted pick from `choices.schedule[modeId].rounds[r].families`; cards: co-op 6 shared (each player takes 1,
-random order, 30 s first / 16 s others, timeout ⇒ a random remaining card), solo 3; solo and single-human drafts are
-untimed. The UI picks a card with two taps (select → 确认选择, DESIGN §18.2). A 驰援 tactic card
-(`single_special_choice_gain_bond_chess`) is only offered while its bond still has chess in this match's pool
-(`Match.bondInPool`; a bond whose every member is banned would grant nothing); more generally a 驰援 or 盟誓
-(`global_special_choice_bond_addlayer`) card is offered only while one of its bonds is live (`Match.bondLive`: not in
-the mode's static `inactiveBondIds` — 标准 has no 拉特兰 / 阿戈尔 / 卡西米尔 / 奥术 … — and with chess in the pool), so
-玛恩纳的盟誓 / 莫斯提马的盟誓 / 卡西米尔驰援 never show up in 标准. Card generation and the
-family defaults are documented in `choices.js` (bounty / supply / shop / tactic). 机密商店 cards are **free** (official
-text "无需消耗资金") and follow the 4 official 机密商店 (choices.json `shopDraft`, build-data `SHOP_DRAFT`; the user:
-"机密商店按官方改成可以重复吧"): six slots drawn with replacement — VI, VI, V, 盟约之币 and twice V / IV / III / 盟约之币,
-an item within its tier weighted by the official cards it showed on — so the same item can be offered twice (official:
-盟约之币 ×2, 变形同构体 ×2; the slot split and the weights [ASSUMED]) — at R11 (绝境 / 终极), the round of the
-screenshots; the earlier 机密商店 of 标准 / 险境 (no screenshot) keep the previous draw, any tier I–VI per card with
-replacement [ASSUMED]; two identical cards are two cards (picks go by index). 战术决策 follows the 4 official 战术决策
-(choices.json `tacticDraft`, build-data `TACTIC_DRAFT`, `choices.js tacticDraftCards`; the user: "战术决策也按官方改成可以
-重复吧"): each card drawn on its own, with replacement, so the same card can be offered twice (official match 7 R11:
-补给 ×2) — at R11 (绝境 / 终极) only the ally cards (the 24 official cards hold no 排斥 / 责罚 / 裁决 and no terrain card),
-each weighted 1 + the official cards it showed on (列装 / 财富 / 补给 / 整备 / 升华 made half of them) [ASSUMED: the
-weights]; the earlier 战术决策 of 标准 / 险境 (no screenshot) keep every card, uniform, terrain cards only for the match
-stage, with replacement too [ASSUMED]. At R11 the cards are drawn independently rather than in slots like the 机密商店
-[ASSUMED, open: all 4 drafts hold a 驰援, a 盟誓 and two of 列装 / 财富 / 补给 / 整备 / 升华 — about 3 % under
-independent draws, but a pattern spotted after the fact]. Identical tactic cards are separate cards as well: each pick
-applies its own card once, and two picks of one team card (two players taking the twins) both reach every teammate and
-add up — settled for the prep cards (补给 "可叠加"; 列装 / 财富 / 盟誓 grant their own items, coin and layers each time),
-[ASSUMED] for the battle passives 自愈 / 火力 / 征召 / 无瑕 / 锐利: one buff per pick, so 锐利 ×2 ignores 60 % of the DEF
-(open: whether the official keeps one instance of a 同名 env buff; twin passives come in about 4–5 % of R11 drafts).
-The header reads the official "进行协同调整，做好迎战准备。". 悬赏决策 offers only choices.json cards with `draft: true` (`choices.js draftBounty`): never 战术特训 (PRTS
-"※以下悬赏任务仅由法术教鞭生成") nor the 鸭爵 / 高普尼克 / 流泪小子 / 圆仔 cards (user playtest #6 item 4). **Each draft is
-built like the official one of its round** (`choices.js bountyDraftCards`, choices.json `bountyDrafts` / schedule
-`bountyDraft`; player feedback after 0.1.0, report #2 — late bounty enemies in the early drafts — settled by 66
-screenshots of 22 official co-op 绝境 / 终极 matches of this season, readings in
-`test/fixtures/official-bounty-drafts.json`): the event is a fixed card list and the draft shows 6 different cards of
-it, each drawn with weight 1 + the official drafts of its group it showed in [ASSUMED]. **R3** one of the 10 official
-sets of six "接下来两场作战" cards (all six), 3 × I + 2 × II + 1 × III in 22 of 22 — 9 seen, hand-made (one holds two
-series-20 cards), the 10th built by a rule whose III is 法术大师A1 or 鼎沸 (the two-battle cards no draft showed)
-[ASSUMED]; **R9** boss bounties + 源石虫·特训: one of 6 groups (one per bossInitial event; 庞贝 and 鼠王 never
-together) of 9, 9, 9, 9, 8 and 6 cards — 9 where three named bosses came, the single-draft groups completed only with
-the base cards they lack [ASSUMED; match 4's base-only group may instead be a draft of the 泥岩 group]; the 鼠王 group (杰斯顿 / “自在” / 陷落雪祀) came in 14 of 22 matches, every match on the dark grey board
-among them, so a group is picked by the matches it came in [ASSUMED: something of the match — map, leader or
-difficulty — decides, open]; **R11** (绝境 / 终极 co-op: 悬赏决策 14, 机密商店 4, 战术决策 4, never 道具补给, weights =
-those counts; solo the same [ASSUMED]) a list of 7 "下场战斗" cards — one 特异III giant, one card per faction series —
-of which the draft leaves out one (matches 1 / 6 / 21 / 22 leave out four different cards of one list); one of the 7
-lists seen, uniform, so no list is invented [ASSUMED] (the data does not say which of the 15 events bounty_hunter_*
-R11 fires: by its blocks it would be the 8 events 8..15, beside the 绝境 / 终极-only hardbuff_select; 7, 8 or 9 events
-fit 14 drafts showing 7 lists about equally, 15 do not — with 8, an unseen list would come in about 1 R11 bounty draft
-in 8, open), the 4 lists seen with 6 cards completed by that shape — so the R11 cards no draft showed (12_8 / 16_2 /
-16_6) come in about 1 draft in 15 [ASSUMED]. 险境 R6 drafts like R3
-[ASSUMED]. A card's enemy is fixed by its effect (`enemy_id`): the title only names category and tier (悬赏·损伤I =
-底海滑动者 or 临时收音师). The players pick in turn from one shared draft (a taken card stays greyed with the taker's
-avatar, as in the official matches 17 and 21).
-No official draft showed a multi-round card, a pre-series card (enemyeffect_3_*) or the boss bounties 凋零骑士 / “遗弃者”
-/ 锏 / 扎罗 / 迷路的巨像: `draftExcluded: 'unseen'` [ASSUMED], flipped by adding them to build-data
-`BOUNTY_INITIAL_SETS` / `BOUNTY_BOSS_GROUPS` / `BOUNTY_HUNTER_GROUPS` once a screenshot shows one. The card positions are shuffled; solo
-shows 3 of the 6 [ASSUMED]. The mode's inactive enemy list does not thin the draft (PRTS
-11/18 note "不影响悬赏决策出场"). Every bounty card carries the effect's official rich text `descRaw` (the battles in blue
-"下场作战" / "两场作战"; the overlay and the effects column render it; the effects column also says "还剩 N 场作战").
-**Multi-round cards last two battles** (`choices.js MULTI_ROUND_BOUNTY_BATTLES = 2`, `bountyBattles` / `bountyText`): the
-user does not remember any multi-round bounty (playtest #6 answer, "我不记得有过多轮悬赏"), so until that is confirmed
-otherwise every "之后 / 后续的每场作战" card — e.g. 教鞭's 法术大师A2·多轮战术特训 — lasts two battles exactly like the
-"接下来两场作战" cards, and its card and effects text read "接下来两场作战" in the same blue (还剩 N 场作战).
-`MULTI_ROUND_BOUNTY_BATTLES = null` restores the official red "每场" (every later battle; effects column
-"之后的每场作战"). The 战术特训 cards are what the 教鞭 Art offers (§2.5).
-A `choice:<effectId>` registry handler overrides the default application (§2.4).
+### 1.2 Cơ biến (`机变` / SP draft)
+Nhóm thẻ (Family) = bốc có trọng số từ `choices.schedule[modeId].rounds[r].families`; số thẻ: Đồng minh 6 thẻ dùng chung (mỗi người chơi lấy 1, thứ tự ngẫu nhiên, 30 s cho người đầu / 16 s cho người sau, hết giờ ⇒ bốc ngẫu nhiên một thẻ còn lại), Độc lập 3 thẻ; lượt chọn Độc lập và một người chơi thật không giới hạn giờ. UI chọn thẻ bằng hai lần chạm (chọn → `确认选择`, DESIGN §18.2). Thẻ chiến thuật `驰援` (`single_special_choice_gain_bond_chess`) chỉ được mở bán khi Minh Ước của nó vẫn còn quân cờ trong kho chung của trận này (`Match.bondInPool`; một Minh Ước mà mọi thành viên đều bị cấm sẽ không thể trao gì); tổng quát hơn, thẻ `驰援` hoặc `盟誓` (`global_special_choice_bond_addlayer`) chỉ được xuất hiện khi ít nhất một Minh Ước của nó đang hoạt động trong chế độ (`Match.bondLive`: không nằm trong `inactiveBondIds` tĩnh của chế độ — chế độ `标准` không có `拉特兰` / `阿戈尔` / `卡西米尔` / `奥术` … — và còn quân cờ trong kho), do đó `玛恩纳的盟誓` / `莫斯提马的盟誓` / `卡西米尔驰援` không bao giờ xuất hiện trong `标准`. Cách tạo thẻ và mặc định nhóm thẻ được ghi lại trong `choices.js` (bounty / supply / shop / tactic). Các thẻ `机密商店` là **miễn phí** (văn bản chính thức `"无需消耗资金"`) và tuân theo 4 mẫu `机密商店` chính thức (`choices.json` `shopDraft`, `build-data` `SHOP_DRAFT`; người dùng: `"机密商店按官方改成可以重复吧"`): sáu ô được bốc có hoàn lại — VI, VI, V, `盟约之币` và hai lần V / IV / III / `盟约之币`, một vật phẩm trong bậc của nó có trọng số theo số thẻ chính thức mà nó từng xuất hiện — vì vậy cùng một vật phẩm có thể xuất hiện hai lần (chính thức: `盟约之币` ×2, `变形同构体` ×2; phần chia ô và trọng số là [ASSUMED]) — ở R11 (`绝境` / `终极`), vòng có ảnh chụp màn hình; các vòng `机密商店` sớm hơn của `标准` / `险境` (không có ảnh chụp) giữ cách bốc trước đó, bất kỳ bậc I–VI nào cho mỗi thẻ có hoàn lại [ASSUMED]; hai thẻ giống nhau là hai thẻ riêng biệt (việc chọn tính theo chỉ số `idx`). `战术决策` tuân theo 4 mẫu `战术决策` chính thức (`choices.json` `tacticDraft`, `build-data` `TACTIC_DRAFT`, `choices.js tacticDraftCards`; người dùng: `"战术决策也按官方改成可以重复吧"`): mỗi thẻ được bốc độc lập, có hoàn lại, nên cùng một thẻ có thể xuất hiện hai lần (trận chính thức 7 R11: `补给` ×2) — ở R11 (`绝境` / `终极`) chỉ có các thẻ đồng minh (24 thẻ chính thức không có `排斥` / `责罚` / `裁决` và không có thẻ địa hình), mỗi thẻ có trọng số `1 + số thẻ chính thức nó từng xuất hiện` (`列装` / `财富` / `补给` / `整备` / `升华` chiếm một nửa số đó) [ASSUMED: phần trọng số]; các vòng `战术决策` sớm hơn của `标准` / `险境` (không có ảnh chụp) giữ toàn bộ thẻ, phân phối đều, thẻ địa hình chỉ dành cho màn chơi của trận, cũng có hoàn lại [ASSUMED]. Ở R11 các thẻ được bốc độc lập thay vì theo ô như `机密商店` [ASSUMED, mở: cả 4 lượt chọn đều có một `驰援`, một `盟誓` và hai trong số `列装` / `财富` / `补给` / `整备` / `升华` — khoảng 3 % nếu bốc độc lập, nhưng là một quy luật được phát hiện sau đó]. Các thẻ chiến thuật giống nhau cũng là các thẻ riêng biệt: mỗi lượt chọn áp dụng thẻ riêng một lần, và hai lượt chọn cùng một thẻ đội (hai người chơi lấy thẻ giống nhau) đều tác động tới mọi đồng đội và cộng dồn — đã xác nhận với các thẻ chuẩn bị (`补给` `"可叠加"`; `列装` / `财富` / `盟誓` trao vật phẩm, tiền và tầng riêng mỗi lần), [ASSUMED] đối với các nội tại tác chiến `自愈` / `火力` / `征召` / `无瑕` / `锐利`: mỗi lượt chọn tạo một buff, nên `锐利` ×2 bỏ qua 60 % DEF (mở: liệu bản chính thức có giữ chỉ một thực thể của buff môi trường cùng tên không; cặp nội tại trùng xuất hiện khoảng 4–5 % trong các lượt chọn R11).
+Tiêu đề hiển thị dòng chính thức `"进行协同调整，做好迎战准备。"`. `悬赏决策` chỉ đưa ra các thẻ trong `choices.json` có `draft: true` (`choices.js draftBounty`): không bao giờ có `战术特训` (PRTS `"※以下悬赏任务仅由法术教鞭生成"`) hay các thẻ `鸭爵` / `高普尼克` / `流泪小子` / `圆仔` (user playtest #6 mục 4). **Mỗi lượt chọn được tạo giống bản chính thức của vòng tương ứng** (`choices.js bountyDraftCards`, `choices.json` `bountyDrafts` / lịch `bountyDraft`; phản hồi người chơi sau 0.1.0, báo cáo #2 — kẻ địch truy nã muộn xuất hiện ở các lượt chọn đầu — được giải quyết bằng 66 ảnh chụp màn hình của 22 trận `绝境` / `终极` đồng minh chính thức mùa này, dữ liệu đọc tại `test/fixtures/official-bounty-drafts.json`): sự kiện là một danh sách thẻ cố định và lượt chọn hiển thị 6 thẻ khác nhau từ danh sách đó, mỗi thẻ được bốc với trọng số `1 + số lượt chọn chính thức trong nhóm của nó mà nó từng xuất hiện` [ASSUMED]. **R3**: một trong 10 bộ chính thức gồm sáu thẻ `"接下来两场作战"` (cả sáu thẻ), 3 × I + 2 × II + 1 × III trong 22/22 trận — 9 bộ đã thấy, thiết kế thủ công (một bộ chứa hai thẻ series-20), bộ thứ 10 được dựng theo quy tắc có thẻ III là `法术大师A1` hoặc `鼎沸` (hai thẻ hai-trận chưa từng xuất hiện trong ảnh) [ASSUMED]; **R9** truy nã boss + `源石虫·特训`: một trong 6 nhóm (mỗi sự kiện `bossInitial` một nhóm; `庞贝` và `鼠王` không bao giờ đi cùng nhau) gồm 9, 9, 9, 9, 8 và 6 thẻ — 9 thẻ ở những nơi có ba boss có tên xuất hiện, các nhóm chỉ xuất hiện một lần được bổ sung bằng các thẻ cơ bản mà chúng thiếu [ASSUMED; nhóm chỉ có thẻ cơ bản của trận 4 thực chất có thể là một lượt bốc từ nhóm `泥岩`]; nhóm `鼠王` (`杰斯顿` / `“自在”` / `陷落雪祀`) xuất hiện trong 14 trên 22 trận, mọi trận trên bàn cờ xám đậm đều nằm trong số đó, vì vậy một nhóm được chọn theo các trận mà nó từng xuất hiện [ASSUMED: yếu tố nào đó của trận — bản đồ, thủ lĩnh hoặc độ khó — quyết định điều này, vẫn mở]; **R11** (Đồng minh `绝境` / `终极`: `悬赏决策` 14, `机密商店` 4, `战术决策` 4, không bao giờ có `道具补给`, trọng số = các số đếm đó; Độc lập tương tự [ASSUMED]) một danh sách gồm 7 thẻ `"下场战斗"` — một khổng lồ `特异III`, mỗi series phe phái một thẻ — mà lượt chọn bỏ bớt một thẻ (các trận 1 / 6 / 21 / 22 bỏ bớt bốn thẻ khác nhau trong cùng một danh sách); một trong 7 danh sách đã thấy, xác suất đều, nên không tự bịa thêm danh sách [ASSUMED] (dữ liệu không nói rõ sự kiện nào trong 15 sự kiện `bounty_hunter_*` được kích hoạt ở R11: theo các khối của nó thì là 8 sự kiện 8..15, bên cạnh `hardbuff_select` chỉ có ở `绝境` / `终极`; 7, 8 hoặc 9 sự kiện đều khớp gần như ngang nhau với 14 lượt chọn cho thấy 7 danh sách, còn 15 thì không — với 8, một danh sách chưa thấy sẽ xuất hiện khoảng 1 trên 8 lượt truy nã R11, mở), 4 danh sách thấy với 6 thẻ được hoàn thiện theo cấu trúc đó — nên các thẻ R11 chưa từng thấy trong lượt chọn (`12_8` / `16_2` / `16_6`) xuất hiện khoảng 1 lần trong 15 lượt [ASSUMED]. R6 của `险境` bốc giống R3 [ASSUMED]. Kẻ địch của một thẻ được cố định bởi hiệu ứng của nó (`enemy_id`): tiêu đề chỉ nêu hạng mục và bậc (`悬赏·损伤I` = `底海滑动者` hoặc `临时收音师`). Người chơi chọn theo lượt từ một bảng chung (thẻ đã lấy giữ màu xám kèm ảnh đại diện của người lấy, giống trận chính thức 17 và 21).
+Không có lượt chọn chính thức nào từng xuất hiện thẻ nhiều vòng, thẻ tiền-series (`enemyeffect_3_*`) hoặc các truy nã boss `凋零骑士` / `“遗弃者”` / `锏` / `扎罗` / `迷路的巨像`: `draftExcluded: 'unseen'` [ASSUMED], có thể bật lại bằng cách thêm chúng vào `BOUNTY_INITIAL_SETS` / `BOUNTY_BOSS_GROUPS` / `BOUNTY_HUNTER_GROUPS` trong `build-data` khi có ảnh chụp màn hình. Vị trí các thẻ được xáo trộn; Độc lập hiển thị 3 trong 6 thẻ [ASSUMED]. Danh sách kẻ địch không hoạt động của chế độ không làm mỏng bảng chọn (ghi chú PRTS 11/18 `"不影响悬赏决策出场"`). Mỗi thẻ truy nã mang văn bản định dạng chính thức `descRaw` của hiệu ứng (số trận màu xanh lam `"下场作战"` / `"两场作战"`; lớp phủ và cột hiệu ứng hiển thị nó; cột hiệu ứng cũng ghi `"还剩 N 场作战"`).
+**Thẻ nhiều vòng kéo dài hai trận** (`choices.js MULTI_ROUND_BOUNTY_BATTLES = 2`, `bountyBattles` / `bountyText`): người dùng không nhớ từng có truy nã nhiều vòng nào (câu trả lời playtest #6, `"我不记得有过多轮悬赏"`), nên cho đến khi có xác nhận khác thì mọi thẻ `"之后 / 后续的每场作战"` — ví dụ `法术大师A2·多轮战术特训` của `教鞭` — đều kéo dài đúng hai trận giống thẻ `"接下来两场作战"`, và văn bản thẻ lẫn cột hiệu ứng của nó đều ghi `"接下来两场作战"` cùng màu xanh lam (`还剩 N 场作战`). Đặt `MULTI_ROUND_BOUNTY_BATTLES = null` sẽ khôi phục chữ đỏ chính thức `"每场"` (mọi trận sau đó; cột hiệu ứng `"之后的每场作战"`). Các thẻ `战术特训` là những thẻ do Nghệ thuật `教鞭` mở ra (§2.5).
+Một handler `choice:<effectId>` trong registry sẽ ghi đè cách áp dụng mặc định (§2.4).
 
-### 1.3 Disconnects, AI takeover
-* Local multi-window recovery (#431, DESIGN §28.27) sends optional `hello.noReplace` for a tentative shared token,
-  and `hello.claimAt` for a previously welcomed token. Before binding a different socket, the server rejects a
-  connected seat when no replacement was allowed or the request has a later stamp than the attached holder
-  (`SESSION_IN_USE`). Equal stamps still allow normal reload/reconnect. These hints do not authenticate players
-  and do not change the bearer token or expiration rules below.
-* Disconnected human: the seat keeps playing its last lineup; drafts auto-resolve at their deadlines, prep auto-readies at
-  the deadline (an open 教鞭 choice is picked at random first, §2.5; then the temp pieces due at that prep are sold/destroyed). Nothing is bought for them. A battle the human was authority of goes to the server
-  (normal / 联防: re-simulated from t = 0) or, on a boss field, to the partner's replica (DESIGN §14). The session stays
-  resumable for 10 min (net.js `reconnectWindowMs`); a **solo** run's for the official `constants.singleReconnectTime`
-  (86 400 s = 24 h, lobby.js `soloResumeWindowMs`) when the data has it, else that same 24 h fallback. 第一期's constData
-  has no `singleReconnectTime`, so its window is the fallback: a carried-over convenience [ASSUMED], not official 第一期
-  data, and not because the run is untimed (a 第一期 solo is timed unless the room's 「不限时」 is on, DESIGN §35.23.10).
-  `onReconnect`
-  resends `m.public`, `m.private` and the `b.start` of the field the player is on / watching.
-* `g.autoplay { on }` ("AI 托管"): the bot plays the seat (drafts, buying, placement, an open 教鞭 choice, ready) until turned off.
-* `onLeave` (quit / reconnect window expired): 中途退出 counts as elimination (research 00-INDEX §3, 01 §9, 06 §7 /
-  §10.3): every copy the seat holds returns to the shared pool at once; the seat leaves the round loop and the Final
-  Assault pairing (re-planned when it quits before the boss fight) and the boss pool (bloodPoint per player alive when
-  the fight starts — a departed seat no longer counts, DESIGN §25.13.4); its
-  running normal battle is force-ended; a pending band pick
-  is the AI's at the seat's turn (Touch while nobody else holds it, never 歌利亚, §37.65), a 机变 turn passes on and an open 教鞭 choice goes with the seat (`eliminate`). Status `left`, LP 0 (kept when the AI drafts its strategy, §37.65), rounds passed = the rounds it had survived.
-  When no human is left at all the match ends immediately (`reason: 'abandoned'`); when only eliminated spectators are
-  left it ends as `'eliminated'`.
+### 1.3 Ngắt kết nối, AI tiếp quản (Disconnects, AI takeover)
+* Khôi phục nhiều cửa sổ cục bộ (#431, DESIGN §28.27) gửi kèm các trường tùy chọn `hello.noReplace` cho một token dùng chung tạm thời, và `hello.claimAt` cho một token đã được chào đón trước đó. Trước khi gắn một socket khác, máy chủ từ chối một vị trí đang kết nối nếu không cho phép thay thế hoặc yêu cầu có dấu thời gian muộn hơn người đang giữ kết nối (`SESSION_IN_USE`). Dấu thời gian bằng nhau vẫn cho phép tải lại/kết nối lại bình thường. Các gợi ý này không xác thực người chơi và không thay đổi quy tắc bearer token hoặc thời hạn bên dưới.
+* Người thật ngắt kết nối: vị trí đó tiếp tục đánh với đội hình cuối cùng của mình; các lượt chọn tự động giải quyết khi hết giờ, giai đoạn chuẩn bị tự động sẵn sàng khi hết giờ (một lựa chọn `教鞭` đang mở sẽ được bốc ngẫu nhiên trước, §2.5; sau đó các quân tạm đến hạn ở giai đoạn chuẩn bị đó sẽ bị bán/hủy). Không có gì được mua thêm cho họ. Trận đấu mà người chơi này từng là bên có thẩm quyền (authority) sẽ chuyển về máy chủ (thường / Liên phòng: mô phỏng lại từ `t = 0`) hoặc, trên sân boss, chuyển sang bản sao của đồng đội (DESIGN §14). Phiên vẫn có thể tiếp tục kết nối lại trong 10 phút (`net.js` `reconnectWindowMs`); thời gian nối lại của một lượt **Độc lập** dùng `constants.singleReconnectTime` chính thức (86 400 s = 24 giờ, `lobby.js` `soloResumeWindowMs`) khi dữ liệu có giá trị này, nếu không dùng dự phòng 24 giờ tương tự. `constData` của `第一期` không có `singleReconnectTime`, nên cửa sổ của nó là giá trị dự phòng: một tiện ích kế thừa [ASSUMED], không phải dữ liệu `第一期` chính thức, và không phải vì lượt chơi đó không giới hạn giờ (một lượt Độc lập `第一期` vẫn tính giờ trừ khi phòng bật `「不限时」`, DESIGN §35.23.10).
+  `onReconnect` gửi lại `m.public`, `m.private` và `b.start` của chiến trường mà người chơi đang tham chiến / quan chiến.
+* `g.autoplay { on }` (`"AI 托管"`): bot chơi thay vị trí đó (chọn thẻ, mua sắm, sắp xếp đội hình, lựa chọn `教鞭` đang mở, sẵn sàng) cho tới khi tắt.
+* `onLeave` (thoát trận / hết hạn kết nối lại): `中途退出` bị tính là bị loại (nghiên cứu 00-INDEX §3, 01 §9, 06 §7 / §10.3): mọi bản sao vị trí đó đang giữ lập tức trả về kho chung; vị trí rời khỏi vòng lặp và cặp ghép Đợt tấn công cuối (được lên kế hoạch lại nếu thoát trước trận boss) và bể máu boss (`bloodPoint` theo số người chơi còn sống khi trận bắt đầu — vị trí đã rời trận không còn được tính, DESIGN §25.13.4); trận tác chiến thường đang chạy của nó bị kết thúc cưỡng bức; một lượt chọn chiến lược đang chờ sẽ do AI chọn khi tới lượt vị trí đó (`Touch` khi chưa ai giữ, không bao giờ chọn `歌利亚`, §37.65), một lượt Cơ biến (`机变`) bị bỏ qua và lựa chọn `教鞭` đang mở biến mất cùng vị trí (`eliminate`). Trạng thái `left`, LP 0 (được giữ khi AI chọn chiến lược cho nó, §37.65), số vòng vượt qua = số vòng nó đã sống sót.
+  Khi không còn người thật nào nữa, trận đấu kết thúc ngay lập tức (`reason: 'abandoned'`); khi chỉ còn khán giả đã bị loại, trận đấu kết thúc với `'eliminated'`.
 
-### 1.3a Solo pause
-`g.pause { on }` (`Match.setPause`, DESIGN §14 Solo pause): solo matches only (co-op → `WRONG_PHASE`), `on: true` only
-while a battle runs (COMBAT / 最终攻势 / 隐秘核心 with a live field, not while the Final Assault is ending); `on: false`
-always. While paused (`m.public.paused`) the field clocks, the authority deadlines / release timers, the boss clock
-(overtime drain, silence watchdog) and the server pacers stand still; `_resume()` shifts `deadline`, `overtimeAt`, the
-fields' `startAt` / `lastProgressAt` and the boss start by the paused time and re-arms the timers. A disconnect or
-`onLeave` resumes; the battle phase ending clears it (`pausedMs` totals the paused time).
+### 1.3a Tạm dừng chế độ Độc lập (Solo pause)
+`g.pause { on }` (`Match.setPause`, DESIGN §14 Solo pause): chỉ áp dụng cho trận Độc lập (Đồng minh → `WRONG_PHASE`), `on: true` chỉ hợp lệ khi một trận đấu đang chạy (`COMBAT` / `最终攻势` / `隐秘核心` có chiến trường đang sống, không áp dụng khi Đợt tấn công cuối đang kết thúc); `on: false` luôn hợp lệ. Khi tạm dừng (`m.public.paused`), đồng hồ chiến trường, hạn chót thẩm quyền / bộ đếm giải phóng, đồng hồ boss (rút máu bù giờ, watchdog im lặng) và các bộ điều nhịp của máy chủ đứng yên; `_resume()` dịch chuyển `deadline`, `overtimeAt`, `startAt` / `lastProgressAt` của các chiến trường và thời điểm bắt đầu boss theo đúng khoảng thời gian đã tạm dừng và kích hoạt lại các bộ đếm giờ. Ngắt kết nối hoặc `onLeave` sẽ tiếp tục trận; việc kết thúc giai đoạn tác chiến sẽ xóa trạng thái tạm dừng (`pausedMs` tổng hợp thời gian đã tạm dừng).
 
-### 1.4 Watching fields
-Client-side combat (the default, DESIGN §14 Spectating; `Match._watchClient`): `g.watch` answers with the field's
-`b.start` (a display replica fast-forwarded to the field clock); an alive player may not watch another normal field
-while its own normal battle runs (`WRONG_PHASE 'own battle running'`) nor the other pair's boss field (`BAD_TARGET 'other
-group hidden'`); eliminated players watch anything. Whatever is watched, the viewer's bond strip shows the bonds of the
-player on screen from that player's `m.public players[].bonds` (§5) plus the replica's live layers (DESIGN §20.15) — no
-extra message. On a shared field (联防 / a pair's boss field) the client remembers the teammate picked with 前往查看
-(the `g.watch` request still names the field) and frames that player's half; a viewer who does not fight on the field
-never gets its own strip there. A detail card's bond chips — and the popup a chip opens — follow the unit's owner
-(the popup carries the player it was opened for); a teammate's popup lists as members their operators in the battle on
-screen (the runner's `ownerOps`, its field meta predating their deploy). A client-side 返回战场 without an own field to return to (a 联防 leaker, an eliminated
-player) sends no `g.watch` (it would be refused with `BAD_TARGET 'no such field'`). A reload / reconnect while watching a
-teammate's battle after the own one gets the watched field again (`_resendBattle`, `b.start watch: true`); the fresh
-screen adopts it as the watched field once per battle (`battle/observe.js resumedWatch`: a living player's teammate
-normal battle in COMBAT, first seen while watching nothing), so the observing pill, 返回战场 and the own row work again.
-Spectator seats (a remake feature, community report #26; server/lobby.js): `opts.spectators` / `addSpectator(id)` register
-a spectator — no PlayerState, a stand-in with `alive: false` — that every watch path treats like an eliminated human
-(`_viewers()`: the first field of each battle, the 联防 spec, the first boss field, `g.watch` anything; `addSpectator`
-also resends the state on a join mid-match and each resume); it never gets `m.private` / `m.toast` / `m.unitStats`, is
-never a field's player or authority, its `b.start` spec omits the players' `contentInfo.funds` (`_spectatorSpec`: read by
-no battle effect), it gets the settlement's `m.result`, and `handle()` answers only its `g.watch` (else `SPECTATOR`).
-The rest of this section is the legacy server-run mode
-(`SP_COMBAT=server`):
-`g.watch { fieldId }`: any live field during COMBAT / 联防; while no battle field is up (PREP, drafts, SETTLE)
-`'n:<pid>'` keeps the viewer scouting that board and pushes `prepFieldMeta` again when it changes (GitHub #87) — during a battle phase an `'n:<pid>'` id must name a live field
-(`BAD_TARGET 'no such field'` otherwise, and the viewer keeps its stream). In the
-最终攻势 / 隐秘核心 a player fighting in a boss field may only watch its own field ("两名参与者会处于同一个战场，但无法查看
-另一组队友的战场情况" → `BAD_TARGET 'other group hidden'`); eliminated / departed players spectate any field.
+### 1.4 Quan chiến chiến trường (Watching fields)
+Tác chiến phía client (mặc định, DESIGN §14 Spectating; `Match._watchClient`): `g.watch` trả về `b.start` của chiến trường đó (một bản sao hiển thị được tua nhanh tới đồng hồ chiến trường); một người chơi còn sống không được xem chiến trường thường khác trong khi trận thường của chính mình đang chạy (`WRONG_PHASE 'own battle running'`) cũng không được xem sân boss của cặp kia (`BAD_TARGET 'other group hidden'`); người chơi đã bị loại xem được mọi thứ. Dù xem sân nào, thanh Minh Ước của người xem luôn hiển thị các Minh Ước của người chơi trên màn hình từ `m.public players[].bonds` của người đó (§5) cộng với các tầng trực tiếp từ bản sao (DESIGN §20.15) — không cần thông điệp phụ. Trên một chiến trường dùng chung (Liên phòng / sân boss của một cặp), client ghi nhớ đồng đội đã chọn bằng `前往查看` (yêu cầu `g.watch` vẫn chỉ định chiến trường đó) và canh khung hình vào nửa sân của người chơi đó; người xem không chiến đấu trên sân đó không bao giờ nhận thanh Minh Ước của riêng mình tại đó. Các thẻ Minh Ước trên thẻ chi tiết — và cửa sổ bật lên khi bấm vào thẻ — đi theo chủ sở hữu của đơn vị (cửa sổ bật lên mang thông tin người chơi mà nó được mở cho); cửa sổ bật lên của đồng đội liệt kê thành viên là các cán viên của họ có mặt trong trận trên màn hình (`ownerOps` của runner, siêu dữ liệu chiến trường có trước khi họ triển khai). Nút `返回战场` phía client khi không có sân riêng để quay về (người thủng cổng ở Liên phòng, người chơi đã bị loại) không gửi `g.watch` (vì sẽ bị từ chối với `BAD_TARGET 'no such field'`). Việc tải lại / kết nối lại khi đang xem trận của đồng đội sau trận của mình sẽ nhận lại chiến trường đang xem (`_resendBattle`, `b.start watch: true`); màn hình mới sẽ nhận lại nó làm chiến trường đang xem một lần mỗi trận (`battle/observe.js resumedWatch`: trận thường của đồng đội của người chơi còn sống trong `COMBAT`, lần đầu gặp khi chưa xem gì), để thẻ trạng thái đang quan chiến, `返回战场` và hàng của chính mình hoạt động lại.
+Vị trí khán giả (tính năng của bản làm lại, báo cáo cộng đồng #26; `server/lobby.js`): `opts.spectators` / `addSpectator(id)` đăng ký một khán giả — không có `PlayerState`, một bản thế chỗ với `alive: false` — mà mọi đường dẫn quan chiến đối xử như người thật đã bị loại (`_viewers()`: chiến trường đầu tiên của mỗi trận, đặc tả Liên phòng, sân boss đầu tiên, `g.watch` bất kỳ; `addSpectator` cũng gửi lại trạng thái khi vào giữa trận và mỗi lần tiếp tục); khán giả không bao giờ nhận `m.private` / `m.toast` / `m.unitStats`, không bao giờ là người chơi hay bên có thẩm quyền của chiến trường, đặc tả `b.start` gửi cho khán giả lược bỏ `contentInfo.funds` của người chơi (`_spectatorSpec`: không hiệu ứng trận đấu nào đọc), khán giả nhận `m.result` khi tổng kết, và `handle()` chỉ trả lời `g.watch` của khán giả (các lệnh khác trả `SPECTATOR`).
+Phần còn lại của mục này là chế độ chạy phía máy chủ cũ (`SP_COMBAT=server`):
+`g.watch { fieldId }`: bất kỳ chiến trường đang sống nào trong `COMBAT` / `联防`; khi chưa có chiến trường nào mở (`PREP`, chọn thẻ, `SETTLE`) thì `'n:<pid>'` giữ người xem theo dõi bàn cờ đó và đẩy lại `prepFieldMeta` khi bàn cờ thay đổi (GitHub #87) — trong giai đoạn tác chiến, một id `'n:<pid>'` phải trỏ tới một chiến trường đang sống (`BAD_TARGET 'no such field'` nếu không, và người xem giữ luồng hiện tại). Trong Đợt tấn công cuối / Lõi Bí Ẩn, người chơi đang chiến đấu trên một sân boss chỉ được xem sân của chính mình (`"两名参与者会处于同一个战场，但无法查看另一组队友的战场情况"` → `BAD_TARGET 'other group hidden'`); người chơi đã bị loại / đã rời trận được xem mọi sân.
 
-### 1.5 AI player (bot.js)
+### 1.5 Người chơi AI (`bot.js`)
 
-The synchronous prep orchestrator lives in `server/match/botPrep.js`. `bot.js` binds its existing actions through
-`createBotPrepSteps(actions)`; trusted strategies can override an operation while keeping reward, economy,
-placement and cleanup sequencing. Overrides are synchronous functions or synchronous iterators according to the
-operation they replace. Each iterator yields only between complete actions. Per-seat state belongs to the player
-or match, never the shared action definition. The default adapter retains the original action references, refresh
-limit, yield boundaries, delegated job and Ready path. Purchase scoring remains inside the bound economy actions.
-Prep begin runs a plan's own spending fields (`planSpendSteps`: `items.buy`, explicit `buy` targets, `freezeSearch`)
-after the spare level-up and before the bot's `spendDown`; without those fields the step does nothing. Nothing spends
-or re-arranges after the rehearsed layout (§35.13–35.14, §37.71).
+Bộ điều phối giai đoạn chuẩn bị đồng bộ nằm ở `server/match/botPrep.js`. `bot.js` gắn các hành động hiện có của nó thông qua `createBotPrepSteps(actions)`; các chiến lược tin cậy có thể ghi đè một thao tác trong khi vẫn giữ nguyên trình tự phần thưởng, kinh tế, xếp quân và dọn dẹp. Các hàm ghi đè là hàm đồng bộ hoặc iterator đồng bộ tùy theo thao tác chúng thay thế. Mỗi iterator chỉ `yield` giữa các hành động hoàn chỉnh. Trạng thái theo từng vị trí thuộc về người chơi hoặc trận đấu, không bao giờ thuộc về định nghĩa hành động dùng chung. Bộ chuyển đổi mặc định giữ nguyên tham chiếu hành động gốc, giới hạn làm mới, ranh giới `yield`, tác vụ ủy thác và đường dẫn Sẵn sàng (Ready). Việc chấm điểm mua sắm vẫn nằm bên trong các hành động kinh tế đã gắn.
+Đầu giai đoạn chuẩn bị chạy các trường chi tiêu riêng của kế hoạch (`planSpendSteps`: `items.buy`, các mục tiêu `buy` tường minh, `freezeSearch`) sau bước nâng cấp dư thừa và trước `spendDown` của bot; nếu không có các trường đó, bước này không làm gì. Không có gì chi tiêu hoặc sắp xếp lại sau bố cục đã diễn tập (§35.13–35.14, §37.71).
 
-An opt-in `createContactPrepSteps()` adapter uses `contactCandidatePlansSteps` for final ordinary-round layouts.
-It derives contacts from current routes and resolved ranges, retaining existing damage activity, air exposure,
-healing and held routes. Pure medics and tokens remain fixed during search; normal deployment still handles summons.
-[ASSUMED] Contact weighting and the two-pass local search are AI heuristics. The adapter keeps the default candidate
-and earlier variants, using the final configured rehearsal slot for one distinct repair (maximum eight candidates).
-With a budget of three, the first two original candidates precede the repair. Disabled/single-candidate rehearsal,
-Boss/hidden rounds, missing geometry and duplicate repairs retain the original candidates. The normal Match path
-still uses the legacy prep adapter; a trusted strategy must explicitly select these hooks.
+Một bộ chuyển đổi tùy chọn `createContactPrepSteps()` sử dụng `contactCandidatePlansSteps` cho các bố cục vòng thường cuối cùng. Nó suy ra các điểm chạm từ tuyến đường hiện tại và tầm đánh đã phân giải, giữ lại hoạt động sát thương hiện có, độ phơi nhiễm không quân, hồi máu và các tuyến đã chặn. Cán viên trị thương thuần túy và token giữ cố định trong lúc tìm kiếm; triển khai thông thường vẫn xử lý vật triệu hồi.
+[ASSUMED] Trọng số điểm chạm và tìm kiếm cục bộ hai lượt là các heuristic của AI. Bộ chuyển đổi giữ lại ứng viên mặc định và các biến thể trước đó, dùng khe diễn tập cấu hình cuối cùng cho một lần sửa khác biệt (tối đa tám ứng viên). Với ngân sách ba ứng viên, hai ứng viên gốc đầu tiên đứng trước phần sửa. Diễn tập bị tắt / chỉ có một ứng viên, vòng Boss/ẩn, thiếu hình học và các bản sửa trùng lặp sẽ giữ nguyên các ứng viên gốc. Đường dẫn `Match` thông thường vẫn dùng bộ chuyển đổi chuẩn bị cũ; một chiến lược tin cậy phải chọn tường minh các hook này.
 
 
-**Strategy** (`botPickBand`): weighted by starting LP among the offered bands (alone, 老鲤's withheld first-round funds
-× 0.02), on 终极 also by the bots' measured strength with each band (`bandStrength`:
-80 forced games per band, shrunk toward the mean, to the 6th power; §37.46); a band whose mechanic rides on a bond the mode switches off weighs 0 — `GameData.bandBondIds` (bands.json
-`bondIds`, built by shared/bandBonds.js: the bond names in <…> of its text, the bond ids / bond pools of its blackboards)
-∩ `modeInactiveBonds`: 标准's 潘格尼尼, 克莱门莎, 玛恩纳 — and with every offered band excluded it takes the default band;
-one rng draw per pick (DESIGN §21.26). The strategy draft marks the same bands 本局禁用 for humans (still selectable).
-In a co-op 终极 draft a seat the AI drafts for takes Touch (外勤医疗: a reserve medic on every player's field, kept after
-its holder falls, §30.14) × 1000 once another player holds 歌利亚 and nobody else holds Touch (§37.63; a plugin strategy
-built on either counts by its effectRef). A co-op seat gone before its pick (a human who left during INFO_CHECK or
-during the draft: eliminated, it keeps its place in the order and the AI drafts for it at its turn) has no field, so
-the LP, strength and other own-seat weights do not apply: it takes Touch while nobody else holds it, else any offered
-band alike (a switched-off bond's band still never), never 歌利亚, on every difficulty, whatever strategy plays the AI
-seats (`SP_BOT_STRATEGY`: scheduleBandBot drafts it with the built-in bot); while it is still to pick, no other seat
-boosts Touch (§37.65).
-In a solo 终极 draft the AI's own seat (not AI 托管) takes 杰西卡 whenever the shared pool can still supply 谢拉格's top
-threshold — 6 distinct members of tier ≤ 5; a drawn 本局禁用 谢拉格 removes the single-bond ones — with the one rng draw
-of a weighted pick (§37.69, the owner's strategy for 谢拉格), and builds 谢拉格 from R1 as its main bond (`bandMain`, like
-a 职业队 bond): each 寻呼模块 is equipped at the prep start on the member whose offer most likely shows a missing member
-(`pagerCarrier`: 1 − (1 − q)³, q the missing members' copies over every chess sharing a bond with it as equipped) and the offer takes
-a missing member; a missing member the shop shows is bought first, that purchase keeping the funds of the round's
-planned level-ups (`pagerBuy`: every step levelUp takes toward LEVEL_TARGET; its other purchases are as before, and its
-room never comes from a piece carrying equipment); one it could not buy is not refreshed away and freezes the shop;
-before the level-up it refreshes up to 4 more times while one refresh shows a missing member with a chance of 15 % or
-more; its sell steps keep the last copy of a member (a temp one goes before a copy of a pair only when nothing else
-can; the Final Assault's bench sale, §37.67, still sells an unfielded one).
-Buys toward a full board first (the cap is 8 from R1; leftover funds are lost), completes the merges it can afford,
-then levels on a curve (L2 ≈ R3, L3 ≈ R5, L4 ≈ R7, L5 ≈ R10, L6 ≈ R12 — the competent curve of docs/BALANCE.md; free
-levels always), then spends the rest (a band that keeps its leftover funds — 坎诺特 利滚利 — holds its interest capital
-of 5 back from refreshes, full-board buys that complete nothing, items and spare level-ups). It builds around a
-**focus core bond** (owned members × 10 + reachable members capped at 4 + banked layers / 10 capped at 6; last
-focus adds 16 with at least 3 owned members, otherwise 6). [ASSUMED] A living teammate's public main core or opening
-strategy bond subtracts 30, except bonds required by the bot's own opening strategy; human and AI teammates count
-equally. Public claims participate in the per-prep cache and end on elimination (§37.15). A bot's own seat (not
-a human's under AI 托管) fixes its focus for the round at the start of every prep and plays it as its plan's main at
-priority 5 (aiPlan advisorPlan; §37.75): members +30 to buy and +7.5 in the lineup, a member whose removal lowers the
-focus's active tier is not sold. An external plan's own bonds replace it. The bot also picks a
-**second bond** (most owned members, next threshold within reach); its keepers are the deployed
-operators, the focus / second members and chess of tier ≥ shop level − 1. With a full board a purchase must be merge
-progress or a lineup upgrade **and** be worth more than the refreshes its price would pay for: a refresh is worth
-Σ over the held pairs of P(the refresh shows the third copy) × the value of an elite (the shop's copy-weighted odds
-over the remaining pool; an elite also brings the merge's free pick of the next tier, so any pair is worth completing)
-— otherwise it refreshes. Up to 4 pairs wait on the bench (6 spare units, pairs first); a third copy it cannot afford
-freezes the shop for the next round (freeze is free). Purchase scores: merge progress > bond thresholds > role needs
-(2 blockers, anti-air when the wave flies, ≤ 2 healers) > tier, the 特质 that keep adding layers, and armour fit (the
-share of a dealer's damage that gets through the round's DEF / RES — `mitigate` of the sim per hit, HP-weighted over
-the wave; an attack on every enemy in range counts ×2 — 阵法术师 / 轰击术师, `rangeAoe` since 0.1.1 —, a splash ×1.3, a
-chain ×1.4 [ASSUMED], `CROWD`). The deployed set maximizes unit value + activated bond tiers (exact counting via `computeBonds`; every
-deployed focus member counts toward the next threshold). `lineupScore` projects unchosen board members into the actual
-free hand slots in withdrawal order, before deployment, and excludes those the arrangement must sell. Purchase
-probes reserve the bought operator's slot first. [ASSUMED] Scores within `1e-9` tie in favour of the cheaper offer;
-pre-emptive hand shedding requires more owned operators than the deploy cap (#315). Items by what they do: equipment on the strongest deployed
-damage dealers (survival items on blockers first, bond signature items on a member), 信标 on a bench single (never the
-lineup when a bench single exists), 拟态物质 on a pair (never on 2 copies whose pool is out), 博士投影 (both qualities — neither takes an elite) on the strongest
-normal operator, 突变细胞 on the highest-tier normal operator below 6阶, a member of the focus bond last, then the least valuable (§37.45; deployed or benched — never an elite, never one
-of a merge pair, never one already carrying a cell; it comes back after every transformation, and a cell left in temp
-gets a hand slot made for it, `makeHandRoom` — on a bot's own seat by destroying the cheapest other hand item if no
-chess can be sold, never a human's item under AI 托管 — on such a seat any item left in temp with a full hand gets a
-hand slot the same way, a bench operator sold for it; only a hand of nothing but items still drops it, as the temp
-deadline would; the operator a transformation gains waits on the bench and the next prep's lineup step deploys it
-like any owned unit — AI 托管 too; the buy loop's bench shed, which sells by piece value while the bench is crowded,
-never sells a piece gained since the bot's last prep ended, `rememberOwned`), 身份牌 / 通讯机 / 寻呼模块 on a focus
-member; 画卷 copies the most
-valuable deployed operator; 教鞭 / “神秘顾客” are used after a perfect battle and otherwise kept in the hand — a bot drops
-a kept one only when it needs the hand slot (“神秘顾客” then pays its fund), a human's seat under AI 托管 never; 教鞭's three
-cards are scored like a 机变 bounty draft (§2.5). At the Final Assault prep (§37.67) a damage item — equipment whose
-blackboards raise its carrier's hits (`faItemMods`, by the bbStr keys the battle reads: the stat buff's ATK % and ASPD,
-有限加速器's ASPD per attack up to its stacks, averaged over the boss rehearsal's length from the carrier's own interval,
-激光发射器's RES ignored, 双模机械臂's 弱点伤害; never 源石溶剂, whose drain kills a back-line carrier) — waits for the
-rehearsed layout, and the boss rehearsal counts each own operator's leader damage (piece uid). After the layout the
-bench is sold (kept: a member of a bond that counts the hand, a piece with items, a recurring 特质) and the funds refresh
-the shop; a damage item is bought when a deployed dealer with a free slot gains and goes, like the held ones, to the
-one with the most rehearsed leader damage × its relative DPS gain against the boss field's armour (its own items
-counted; without counts the most DPS gained; 维多利亚 / lending members first as above). 坎诺特 keeps its interest
-capital (`fundsReserve`); a full hand neither buys nor refreshes. The rest of that prep sells none of the bench the
-hunt keeps (`sellWeakestHand` skips `faKeeps`; a full hand drops the temp piece instead, §37.68). Not a seat under AI
-托管; on a plan seat the hunt keeps the plan's protected pieces and `items.keep` (§37.71). 机变: a
-bounty card is scored by its expected payout minus its expected leaks × the value of an LP (2 + 20 / LP), the kill
-chance from the exposure model below for that one enemy against the own board as it stands (its HP × the round's
-multiplier, DEF / RES, speed, route kind) — an expected-value comparison: it prefers the card with the best payout
-minus expected LP loss and takes one it is unlikely to beat only when nothing better is offered or the pay difference
-is large (in co-op 绝境 most remaining bounty leaks come from drafts with no beatable card at all); tactic cards by what
-they act on (a 盟誓 / 驰援 card on its bonds, 升华, …). Placement uses the round's enemy preview: every route is traced
-over the own board (ground: the stage's device-aware ground paths; flyers: through their checkpoints) and weighted by
-its enemies; an exposure model (time on each tile × DPS against the round's armour of the units covering it — each
-unit's cover is the range it is deployed with under the player's loadout, `rangeRec` = `attackRangeGrid`, the grid the
-server's `summonRange` and the card use — except 信仰搅拌机 S3, which is planned on that skill's own two-side grid,
-and which SPT-Y does not grow (#31) —, blocker hold time, anti-air only on flying routes) is maximized greedily
-(blockers, then damage dealers, then healers) over the server's deploy map (no 深水区, PlayerState.deployMap); a
-blocker whose range is its own tile only (range 0-1, the one grid (0,0): 角峰, 古米, 泡泡, 折桠, 菲莱, 蛇屠箱, 塞雷娅, 余) takes a free
-tile of the enemy road first — it blocks and hits nothing off it — and only when the road has none free any legal tile (0.2.2, PR #339 by
-@IceCodeNew); a tactician's 援军 goes on a tile of the tactician's attack range (`PlayerState.summonRange`, the server's own rule; player
-report #9 after 0.1.0), and a tile the server's `g.move` refuses is skipped for the next best one (the planner reads
-`board.js legalTiles` on the deploy map; `g.move` is the judge). Boss
-rounds: the player's boss-field template (`Match.bossWaves`) is mapped onto the own board (rows −7, the right player
-of a pair mirrored, only the routes that end on its half) and the leader counts as 10 tough enemies with a 30 s dwell
-on its first tiles, so the damage dealers reach stationary leaders. A walking leader that patrols checkpoints (卢西恩,
-铳) has its route joined by the sim's own ground path between them (`bossGroundPath`, sim grid.js `findPath` with the
-stage's crates / platforms / mounds — not straight lines, which crossed fences and walls; §37.74). Against a leader with
-a blink skill (卢西恩, who blinks 1.5 tiles past his blocker every 15 s and turns back at the dead end of his loop) the
-default lineup and each damage lineup get two hold plans after every other candidate: the blockers (highest block count
-first) on the melee path tiles nearest the dead end — packed or every other tile — facing the way he comes, the other
-units planned with the body term (0.005 × DPS) on those tiles and the path tiles beside them, without the road penalty.
-A self-bound leader (content/bosses.js
-`SELF_BOUND`: 胄, 管, 昆图斯, 阿利斯泰尔, “萨米的意志” — they stand on their spawn tile all fight and are hit anywhere on
-their 5 × 3 body, sim body.js) also gets one candidate on the **body model** (`fieldModel(m, ps, true)`, §37.61): the
-leader is the tiles of its body, its route is dropped, and every damage dealer whose range touches the body adds
-0.005 × its DPS to the layout value (linear — the default model's 10 × 40 000 HP leader saturates, and most dealers
-went to the escorts' road). The candidate goes in right after the default plan; the default candidates stay.
-The Final Assault's lineup is also re-chosen for damage (§37.62, `faDamageLineups`): `chooseLineup` once per
-`FA_DAMAGE_WEIGHTS` weight W (1, 3) with every unit valued + W × its DPS against the boss field's armour / 100 and
-without the blocker and solo healer composition terms (that fight seldom leaks; it is lost to the overtime drain with the
-pool unfinished). Each lineup that differs from the default one is planned with the default parameters plus the body plan
-(a self-bound leader) or the leader chain (a walking one), after the usual candidates, whose places do not change; that
-prep's candidate ceiling grows by as many. The rehearsed winner's incoming pieces take the tiles of the pieces they replace
-(`plan.swaps`, also §37.37's single swaps); a swap the replaced piece's tile refuses (a melee piece in for one on a 高台)
-first moves the replaced piece onto the incoming piece's planned tile, or into the hand.
-Against a plus-shaped area strike (§37.64, content/bosses.js `PLUS_STRIKE`: 阿利斯泰尔's 【王权号令】, a random operator
-within its rangeRadius and the four tiles beside it) the body model also marks the own tiles where the strike may pick
-its target (`lead.strike`), and the default lineup and each damage lineup get one more body plan spaced against it: two
-units side by side, at least one of them there, cost 1 × 0.005 × their mean DPS (each at least 150), a non-blocker there
-0.5 × 0.005 × its DPS (also at least 150). These plans go after every other candidate.
-In co-op normal rounds R5–R13 the rehearsal also tries lineup alternatives (§37.63, `coopAltLineups`; a perfect seat
-cleans its teammates' leaks through 联防, so a lineup that leaks less is worth more than in solo): `chooseLineup` once
-per `COOP_ALT_WEIGHTS` weight W (1, 3) with + W × the DPS against the round's armour / 100 (the composition terms kept),
-and the two best single bench swaps by lineup score (`benchSwaps`, never a bench copy with the same items for its deployed twin). Each
-lineup that differs by chess and items gets one default plan after the usual candidates.
-With an active 阿戈尔, a normal round's battle-start devour is scored by the bot's model of the sim's (§37.70,
-`devourModel` / `devourMarks`): the members mark in the sim's order, each the piece in front of it (a 海沟实验体 holder: its
-four neighbours) and, through marked members, theirs, never one that marked it; a mark is one `damage_value` 物理流失 less
-the piece's DEF against its HP (the record × its 练度, a member × (1 + base_max_hp + max_hp_per_stack · L)), and members
-knocked out revive in the sim's scan order while the 5-member tier's revives last. The positional plan (§37.37) counts a
-devoured piece's tier for the plan and a piece that stays down (a non-member, or a member past the revives) against it.
-Every candidate the rehearsal takes that feeds a piece that stays down also gets a devour-safe twin — the positional
-plan's moves for the devour alone, within `POSITION_TOLERANCE` of that candidate's own layout value, its lineup and swaps
-kept — after every other candidate, the ceiling growing by as many: the rehearsal takes the twin when it leaks less,
-else the original, whose knocked-out pieces' tiers count among the layers the battle gained. A boss field (the Final
-Assault, the hidden core) gains no layers and its positional plan scores no devour: there it moves the victims' base ATK
-and block onto the members, and the devour-safe candidates dealt less leader damage.
-The Final Assault goes for it (§37.77, `devourFeedSteps`): `feedDps` rates a plan's damage per second on the leader — each
-dealer's hits against the field's armour at (its ATK × airflow + the base ATK of all it marks) × 练度, × its share of the
-fight with the leader in range (`leaderShareOf`: a self-bound leader's body, whole on any touch; a walking leader, its
-route's time on the covered tiles), less the redeploy time of a piece that stays down; 浊心斯卡蒂's S3 (`TIDE_SKILL`) counts
-from the skill's numbers for the part of the fight it runs, its 鼓舞 on the dealers in its range and its true damage on the
-leader. The `FA_FEED_PLANS` (2) candidates rated highest are rearranged by the positional plan's moves for `feedDps` alone,
-with no layout floor, their lineup and swaps kept, after every other candidate, the ceiling growing by as many; the boss
-rehearsal judges them by leader damage. Block is not in the rating (it made the plans worse): the rehearsal sees what it does.
-A prep rehearses at most
-`REHEARSAL_MAX_CANDIDATES` (16) candidates, which also bounds a delegated rehearsal's answer (`b.rehearsalResult`).
-After placing the whole formation, the planner checks isolated self-range guards as specified in DESIGN §6.6.
-[ASSUMED] A blocking medic prefers an off-road tile, then a supported road tile, then a legal fallback (#577/#315).
-`supportedContact` is shared with the guard repair: each incoming ground route needs one damage
-dealer covering both the tile and the preceding contact, with different allies allowed per route. Within each group,
-the exposure model ranks positions. Boss rounds place wider healing ranges first; on equal exposure scores, medics
-prefer allied estimated DPS not already covered by another placed medic, then tile noise (#315).
-**Rehearsal:** with `opts.botRehearsal = N` (default 6, §37.47; 3 before) the bot simulates the N best
-distinct layout variants once each with the real `Battle` and `Match._normalOpts`, including `onBattleStart`, enemy
-replacements, teammate effects and in-battle layer gains. [ASSUMED] Every candidate uses the normal field seed (#315)
-and its own clone of the current meta RNG. A boss round (`m.wave` null, `bossGroupOf` already planned) rehearses the
-same variants on that wave: seed `deriveSeed(0xA11CE, fa:${round}:${seat})` — not the match seed and not the live
-fight's seed — a fresh `bossPoolHp` pool per candidate, the teammate's current board, preview dispatch only, and a
-cap of the visible countdown on the combat clock (`faRehearsalTicks`: `bossLevelTime` × `combatTimeScale` game
-seconds; history §35.64). Counted leaks rank first, then `perPlayer.bossDamage`, kills and candidate order — on a
-boss field leader damage × (1 − counted leaks / 150) ranks first (§37.61: a leak costs about one real second of a fight
-that lasts until the team's LP runs out), an equal value falls back to that order, and no boss candidate stops early.
-The layer-gain tie-break trial was withdrawn after the solo NORMAL guard regressed (history §37.20).
-`previewPlayer` builds a detached candidate board/hand/bonds view without
-calling live `recompute`; the original pieces, directions, hand/temp and dirty flags never change, even at a yield.
-The preview dispatcher supplies copied read results, no-op state writers, isolated teammate/player contexts and a
-local script budget; errors stay out of match diagnostics, and preview results never reach settlement. Actual starts
-use the original dispatcher and RNG. Estimates reflect current preparation only. The bot keeps the fewest leaks; a candidate whose counted leaks already exceed the best finished one's stops
-early. A candidate is a whole battle — ≈ 20–300 ms of CPU (late rounds, 4 bots: 0.2–1 s per bot prep, about twice the
-CPU of the real battles), so it never runs in one go on a real server: `Match.scheduleBotPrep` runs `botPrepBegin`
-(economy + the default layout on the board), then steps the rehearsal in slices of ≤ `opts.botSliceMs` (default 8 ms of
-wall clock, checked every 4 ticks; one scheduler callback each, so other rooms' battles and every request keep
-flowing), then `botPrepEnd` (the rehearsed layout when it won, temp, Ready). On the server path each candidate's
-`Battle` is built in that generator step from the detached preview board, then stepped; a takeover (below) builds
-the same inputs when its turn comes, inside the slice budget. A single build cannot be interrupted. The prep ending
-first drops the job (the default layout stays). Virtual time runs it in one go (same decisions). Tests default
-rehearsal to 0 (`test/match/harness.js`); `tools/matchrun.mjs --rehearsal N` sets it.
+**Chiến lược (`botPickBand`)**: lấy trọng số theo LP khởi đầu trong số các chiến lược được mở (một mình quỹ vòng đầu bị giữ lại của `老鲤` × 0.02), ở độ khó `终极` còn nhân theo sức mạnh đo được của bot với từng chiến lược (`bandStrength`: 80 trận ép buộc mỗi chiến lược, co về trung bình, lũy thừa bậc 6; §37.46); một chiến lược có cơ chế dựa trên một Minh Ước bị chế độ tắt sẽ có trọng số 0 — `GameData.bandBondIds` (`bands.json` `bondIds`, dựng bởi `shared/bandBonds.js`: tên Minh Ước trong `<…>` của văn bản, id Minh Ước / nhóm Minh Ước của blackboard) ∩ `modeInactiveBonds`: `潘格尼尼`, `克莱门莎`, `玛恩纳` của `标准` — và khi mọi chiến lược được mở đều bị loại trừ thì lấy chiến lược mặc định; mỗi lượt chọn tiêu tốn một lần gọi rng (DESIGN §21.26). Lượt chọn chiến lược đánh dấu các chiến lược đó là `本局禁用` đối với người thật (vẫn chọn được).
+Trong lượt chọn Đồng minh `终极`, một vị trí do AI chọn sẽ lấy `Touch` (`外勤医疗`: một trị thương dự bị trên sân mọi người chơi, được giữ lại sau khi chủ sở hữu ngã xuống, §30.14) × 1000 ngay khi một người chơi khác giữ `歌利亚` và chưa ai khác giữ `Touch` (§37.63; một chiến lược plugin dựng trên một trong hai cũng được tính theo `effectRef` của nó). Một vị trí Đồng minh đã rời trận trước lượt chọn của mình (người thật thoát trong `INFO_CHECK` hoặc trong lượt chọn: bị loại, giữ vị trí trong thứ tự và AI chọn thay khi tới lượt) không có chiến trường, nên LP, sức mạnh và các trọng số riêng của vị trí không áp dụng: nó lấy `Touch` khi chưa ai khác giữ, nếu không thì bất kỳ chiến lược nào được mở như nhau (chiến lược của Minh Ước bị tắt vẫn không bao giờ chọn), không bao giờ chọn `歌利亚`, ở mọi độ khó, bất kể chiến lược nào điều khiển các vị trí AI (`SP_BOT_STRATEGY`: `scheduleBandBot` chọn nó bằng bot tích hợp sẵn); trong khi nó vẫn còn chưa chọn, không vị trí nào khác tăng trọng số cho `Touch` (§37.65).
+Trong lượt chọn Độc lập `终极`, vị trí của chính AI (không phải `AI 托管`) sẽ lấy `杰西卡` bất cứ khi nào kho chung vẫn cung cấp đủ ngưỡng cao nhất của `谢拉格` — 6 thành viên phân biệt bậc ≤ 5; một lần bốc `本局禁用` `谢拉格` sẽ loại bỏ các chiến lược đơn-Minh-Ước đó — bằng một lần gọi rng của lượt chọn có trọng số (§37.69, chiến lược của chủ dự án cho `谢拉格`), và xây dựng `谢拉格` từ R1 làm Minh Ước chính (`bandMain`, giống Minh Ước `职业队`): mỗi `寻呼模块` được trang bị vào đầu giai đoạn chuẩn bị cho thành viên mà đề xuất của nó có xác suất ra một thành viên còn thiếu cao nhất (`pagerCarrier`: `1 − (1 − q)³`, `q` là số bản sao của các thành viên còn thiếu trên tổng số mọi quân cờ cùng Minh Ước với nó khi đang trang bị) và đề xuất đó chọn một thành viên còn thiếu; một thành viên còn thiếu xuất hiện trong cửa hàng được mua trước tiên, giao dịch mua đó giữ lại quỹ cho các lần nâng cấp đã lên kế hoạch của vòng (`pagerBuy`: mỗi bước `levelUp` tiến tới `LEVEL_TARGET`; các giao dịch mua khác giữ nguyên như trước, và chỗ trống không bao giờ lấy từ quân đang mang trang bị); quân không đủ tiền mua không bị làm mới mất mà sẽ đóng băng cửa hàng; trước khi nâng cấp nó làm mới thêm tối đa 4 lần miễn là một lần làm mới có xác suất ≥ 15 % ra một thành viên còn thiếu; các bước bán giữ lại bản sao cuối cùng của một thành viên (một quân tạm sẽ bị bán trước một bản sao của một cặp chỉ khi không còn gì khác có thể bán; bước bán hàng chờ ở Đợt tấn công cuối, §37.67, vẫn bán một quân chưa ra sân).
+Mua hướng tới đủ đội hình trên bàn cờ trước (giới hạn là 8 từ R1; quỹ thừa sẽ mất), hoàn tất các lần hợp nhất đủ tiền mua, sau đó nâng cấp theo đường cong (L2 ≈ R3, L3 ≈ R5, L4 ≈ R7, L5 ≈ R10, L6 ≈ R12 — đường cong thành thạo trong `docs/BALANCE.md`; nâng cấp miễn phí luôn lấy), sau đó tiêu phần còn lại (chiến lược giữ lại quỹ thừa — `坎诺特` `利滚利` — giữ vốn lấy lãi 5 lại khỏi việc làm mới, các giao dịch mua khi đủ bàn không hoàn tất gì, trang bị và các lần nâng cấp dư thừa). Nó xây dựng quanh một **Minh Ước lõi trọng tâm (focus core bond)** (`số thành viên sở hữu × 10 + số thành viên có thể đạt được tối đa 4 + tầng tích trữ / 10 tối đa 6`; trọng tâm trước đó cộng thêm 16 nếu có ít nhất 3 thành viên sở hữu, ngược lại cộng 6). [ASSUMED] Minh Ước lõi chính công khai hoặc Minh Ước chiến lược mở màn của đồng đội còn sống trừ 30 điểm, ngoại trừ các Minh Ước bắt buộc bởi chiến lược mở màn của chính bot; đồng đội người và AI tính ngang nhau. Các tuyên bố công khai tham gia vào bộ nhớ đệm theo từng giai đoạn chuẩn bị và kết thúc khi bị loại (§37.15). Vị trí của chính bot (không phải của người thật dưới `AI 托管`) cố định trọng tâm cho vòng vào đầu mỗi giai đoạn chuẩn bị và chơi nó làm Minh Ước chính của kế hoạch ở mức ưu tiên 5 (`aiPlan` `advisorPlan`; §37.75): thành viên +30 để mua và +7.5 trong đội hình, một thành viên mà việc bỏ đi làm giảm bậc kích hoạt của trọng tâm sẽ không bị bán. Các Minh Ước riêng của một kế hoạch bên ngoài sẽ thay thế nó. Bot cũng chọn một **Minh Ước thứ hai (second bond)** (nhiều thành viên sở hữu nhất, ngưỡng tiếp theo trong tầm với); các quân giữ lại gồm các cán viên đang triển khai, thành viên trọng tâm / Minh Ước thứ hai và quân cờ có bậc ≥ `cấp cửa hàng − 1`. Khi đã đủ bàn cờ, một giao dịch mua phải là tiến độ hợp nhất hoặc nâng cấp đội hình **và** có giá trị lớn hơn số lần làm mới mà giá của nó có thể trả: một lần làm mới đáng giá `Σ trên các cặp đang giữ của P(lần làm mới ra bản sao thứ ba) × giá trị của một tinh nhuệ` (tỷ lệ theo trọng số bản sao của cửa hàng trên phần kho còn lại; một tinh nhuệ cũng mang lại lượt chọn miễn phí bậc tiếp theo từ hợp nhất, nên bất kỳ cặp nào cũng đáng hoàn tất) — nếu không thì nó sẽ làm mới. Tối đa 4 cặp chờ trên hàng dự bị (6 ô dự bị, ưu tiên cặp); bản sao thứ ba chưa đủ tiền mua sẽ đóng băng cửa hàng cho vòng sau (đóng băng miễn phí). Điểm mua sắm: tiến độ hợp nhất > ngưỡng Minh Ước > nhu cầu vai trò (2 chặn địch, phòng không khi đợt địch có quân bay, ≤ 2 trị thương) > bậc, các `特质` tiếp tục cộng tầng, và mức tương thích giáp (tỷ lệ sát thương của nguồn gây sát thương xuyên qua DEF / RES của vòng — `mitigate` của sim trên mỗi đòn, có trọng số theo HP trên toàn đợt; đòn đánh lên mọi kẻ địch trong tầm tính ×2 — `阵法术师` / `轰击术师`, `rangeAoe` từ 0.1.1 —, đánh lan ×1.3, đánh chuỗi ×1.4 [ASSUMED], `CROWD`). Tập hợp triển khai tối đa hóa giá trị đơn vị + các bậc Minh Ước kích hoạt (đếm chính xác qua `computeBonds`; mỗi thành viên trọng tâm được triển khai tính vào ngưỡng kế tiếp). `lineupScore` chiếu các thành viên bàn cờ không được chọn vào các ô trống thực tế trên tay theo thứ tự rút về, trước khi triển khai, và loại trừ những quân mà cách sắp xếp bắt buộc phải bán. Thử nghiệm mua sắm giữ trước ô cho cán viên vừa mua. [ASSUMED] Các điểm số chênh nhau trong `1e-9` ưu tiên đề xuất rẻ hơn; việc dọn bớt tay trước yêu cầu số cán viên sở hữu nhiều hơn giới hạn triển khai (#315). Vật phẩm theo công dụng: trang bị lên các nguồn sát thương đang triển khai mạnh nhất (vật phẩm sinh tồn lên quân chặn trước, vật phẩm đặc trưng Minh Ước lên thành viên của nó), `信标` lên quân lẻ trên hàng dự bị (không bao giờ lên đội hình chính nếu có quân lẻ dự bị), `拟态物质` lên một cặp (không bao giờ lên 2 bản sao đã hết kho), `博士投影` (cả hai phẩm chất — không cái nào nhận tinh nhuệ) lên cán viên thường mạnh nhất, `突变细胞` lên cán viên thường bậc cao nhất dưới 6 bậc, thành viên của Minh Ước trọng tâm sau cùng, rồi mới tới quân ít giá trị nhất (§37.45; đang triển khai hoặc dự bị — không bao giờ là tinh nhuệ, không bao giờ là một quân trong cặp hợp nhất, không bao giờ là quân đã mang tế bào; nó quay về sau mỗi lần biến đổi, và một tế bào còn sót trong hàng tạm sẽ được dọn một ô tay cho nó, `makeHandRoom` — trên vị trí riêng của bot bằng cách hủy vật phẩm rẻ nhất khác trên tay nếu không bán được quân cờ nào, không bao giờ hủy vật phẩm của người thật dưới `AI 托管` — trên vị trí đó bất kỳ vật phẩm nào sót trong hàng tạm khi đầy tay đều được dọn ô tay theo cùng cách, bán một cán viên dự bị cho nó; chỉ khi một tay toàn vật phẩm thì mới đánh rơi nó, giống như khi hết hạn hàng tạm; cán viên nhận được từ biến đổi chờ trên hàng dự bị và bước xếp đội hình của giai đoạn chuẩn bị kế tiếp sẽ triển khai nó như bất kỳ đơn vị nào đang sở hữu — kể cả dưới `AI 托管`; bước bớt hàng dự bị của vòng lặp mua sắm, vốn bán theo giá trị quân khi hàng dự bị chật, không bao giờ bán một quân nhận được kể từ khi giai đoạn chuẩn bị trước của bot kết thúc, `rememberOwned`), `身份牌` / `通讯机` / `寻呼模块` lên thành viên trọng tâm; `画卷` sao chép cán viên đang triển khai giá trị nhất; `教鞭` / `“神秘顾客”` được dùng sau một trận thắng hoàn hảo và ngược lại được giữ trên tay — bot chỉ bỏ một cái đang giữ khi cần ô tay (`“神秘顾客”` lúc đó trả quỹ của nó), vị trí người thật dưới `AI 托管` không bao giờ bỏ; ba thẻ của `教鞭` được chấm điểm giống lượt chọn truy nã Cơ biến (§2.5). Ở giai đoạn chuẩn bị Đợt tấn công cuối (§37.67), một vật phẩm sát thương — trang bị có blackboard tăng sát thương đòn đánh cho người mang (`faItemMods`, theo các khóa `bbStr` mà trận đấu đọc: phần trăm ATK và ASPD của stat buff, ASPD mỗi đòn tối đa theo cộng dồn của `有限加速器` tính trung bình trên độ dài diễn tập boss từ khoảng giãn đòn riêng của người mang, lượng RES bỏ qua của `激光发射器`, `弱点伤害` của `双模机械臂`; không bao giờ là `源石溶剂`, vốn rút máu làm chết chủ lực tuyến sau) — chờ bố cục diễn tập xong, và buổi diễn tập boss đếm sát thương lên thủ lĩnh của từng cán viên phe mình (`piece uid`). Sau khi chốt bố cục, hàng dự bị được bán hết (giữ lại: thành viên của Minh Ước đếm cả trên tay, quân có trang bị, `特质` lặp lại) và tiền dùng để làm mới cửa hàng; một vật phẩm sát thương được mua khi có một quân gây sát thương đang triển khai còn ô trống thu được lợi ích và được gắn, giống các vật phẩm đang giữ, cho quân có `sát thương thủ lĩnh diễn tập × mức tăng DPS tương đối trước giáp của sân boss` cao nhất (trang bị sẵn có của nó được tính; chưa có thì tính mức tăng DPS nhiều nhất; thành viên `维多利亚` / cho mượn ưu tiên trước như trên). `坎诺特` giữ vốn lấy lãi (`fundsReserve`); tay đầy thì không mua cũng không làm mới. Phần còn lại của giai đoạn chuẩn bị đó không bán bất kỳ quân dự bị nào mà cuộc săn giữ lại (`sellWeakestHand` bỏ qua `faKeeps`; khi đầy tay sẽ bỏ quân ở hàng tạm thay thế, §37.68). Không áp dụng cho vị trí dưới `AI 托管`; trên vị trí dùng kế hoạch, cuộc săn giữ lại các quân được bảo vệ của kế hoạch và `items.keep` (§37.71). Cơ biến (`机变`): một thẻ truy nã được chấm theo `tiền thưởng kỳ vọng − số lọt cổng kỳ vọng × giá trị của 1 LP (2 + 20 / LP)`, xác suất hạ gục lấy từ mô hình phơi nhiễm bên dưới cho riêng một kẻ địch đó trước bàn cờ hiện tại của mình (HP × hệ số vòng, DEF / RES, tốc độ, loại tuyến đường) — một phép so sánh giá trị kỳ vọng: nó ưu tiên thẻ có tiền thưởng trừ tổn thất LP kỳ vọng tốt nhất và chỉ lấy thẻ khó đánh thắng khi không có thẻ nào tốt hơn hoặc chênh lệch tiền thưởng lớn (ở `绝境` Đồng minh hầu hết số lọt cổng truy nã còn lại đến từ những lượt chọn không có thẻ nào đánh thắng nổi); các thẻ chiến thuật chấm theo đối tượng chúng tác động (thẻ `盟誓` / `驰援` theo Minh Ước của nó, `升华`, …). Xếp quân sử dụng bản xem trước kẻ địch của vòng: mọi tuyến đường được dò qua bàn cờ của mình (mặt đất: các đường mặt đất có xét thiết bị của màn; quân bay: qua các điểm kiểm tra của chúng) và có trọng số theo kẻ địch của nó; một mô hình phơi nhiễm (`thời gian trên mỗi ô × DPS trước giáp của vòng của các đơn vị bao phủ ô đó` — tầm phủ của mỗi đơn vị là tầm mà nó được triển khai dưới trang bị/kỹ năng của người chơi, `rangeRec` = `attackRangeGrid`, lưới ô mà `summonRange` của máy chủ và thẻ dùng — ngoại trừ `信仰搅拌机` S3, vốn được lập kế hoạch trên lưới hai phía riêng của kỹ năng đó, và cái mà SPT-Y không mở rộng (#31) —, thời gian giữ chân của quân chặn, phòng không chỉ trên tuyến đường bay) được tối đa hóa tham lam (quân chặn, rồi nguồn sát thương, rồi trị thương) trên bản đồ triển khai của máy chủ (không có `深水区`, `PlayerState.deployMap`); một quân chặn có tầm đánh chỉ ở chính ô của mình (tầm 0-1, một ô `(0,0)`: `角峰`, `古米`, `泡泡`, `折桠`, `菲莱`, `蛇屠箱`, `塞雷娅`, `余`) ưu tiên lấy một ô trống trên đường đi kẻ địch trước — ngoài đường nó không chặn cũng không đánh được gì — và chỉ khi đường không còn ô trống mới lấy ô hợp lệ bất kỳ (0.2.2, PR #339 bởi @IceCodeNew); `援军` của chiến thuật gia đi lên một ô trong tầm đánh của chiến thuật gia (`PlayerState.summonRange`, đúng quy tắc của máy chủ; báo cáo người chơi #9 sau 0.1.0), và một ô bị `g.move` của máy chủ từ chối sẽ bị bỏ qua để lấy ô tốt kế tiếp (bộ lập kế hoạch đọc `board.js legalTiles` trên bản đồ triển khai; `g.move` là trọng tài). Vòng boss: mẫu sân boss của người chơi (`Match.bossWaves`) được ánh xạ lên bàn cờ riêng (`rows −7`, người chơi bên phải của một cặp được lật đối xứng, chỉ lấy các tuyến kết thúc ở nửa sân của mình) và thủ lĩnh được tính là 10 kẻ địch trâu với thời gian dừng 30 s trên các ô đầu tiên của nó, để các nguồn sát thương vươn tới các thủ lĩnh đứng yên. Một thủ lĩnh biết đi tuần qua các điểm kiểm tra (`卢西恩`, `铳`) có tuyến đường nối bằng chính đường đi mặt đất của sim giữa chúng (`bossGroundPath`, sim `grid.js findPath` có tính thùng / bệ / ụ của màn — không dùng đường thẳng vốn đi xuyên hàng rào và tường; §37.74). Trước một thủ lĩnh có kỹ năng dịch chuyển (`卢西恩`, dịch chuyển 1.5 ô vượt qua người chặn cứ mỗi 15 s và quay đầu ở ngõ cụt vòng lặp), đội hình mặc định và mỗi đội hình sát thương có thêm hai phương án giữ chốt sau mọi ứng viên khác: các quân chặn (số chặn cao nhất trước) đứng trên các ô đường cận chiến gần ngõ cụt nhất — xếp khít hoặc cách một ô — quay mặt về hướng hắn tới, các đơn vị khác được xếp theo hệ số thân thể (`0.005 × DPS`) trên các ô đó và các ô đường bên cạnh, không bị phạt đứng trên đường.
+Một thủ lĩnh tự-gắn-thân (`content/bosses.js SELF_BOUND`: `胄`, `管`, `昆图斯`, `阿利斯泰尔`, `“萨米的意志”` — chúng đứng trên ô xuất phát suốt trận và chịu đòn ở bất kỳ đâu trên thân thể `5 × 3` của mình, sim `body.js`) cũng nhận thêm một ứng viên theo **mô hình thân thể (body model)** (`fieldModel(m, ps, true)`, §37.61): thủ lĩnh là các ô của thân thể nó, tuyến đường của nó được bỏ qua, và mỗi nguồn sát thương có tầm chạm tới thân thể cộng `0.005 × DPS` của nó vào giá trị bố cục (tuyến tính — thủ lĩnh `10 × 40 000 HP` của mô hình mặc định bị bão hòa, khiến hầu hết nguồn sát thương chạy sang đường của lính hộ tống). Ứng viên này nằm ngay sau phương án mặc định; các ứng viên mặc định giữ nguyên.
+Đội hình Đợt tấn công cuối cũng được chọn lại để tối ưu sát thương (§37.62, `faDamageLineups`): gọi `chooseLineup` một lần cho mỗi trọng số `FA_DAMAGE_WEIGHTS` `W` (1, 3) với mỗi đơn vị được định giá `+ W × DPS trước giáp của sân boss / 100` và bỏ các hạng mục cấu trúc đội hình quân chặn và một trị thương (trận đó hiếm khi lọt cổng; thua là do hết máu bởi rút máu bù giờ khi bể máu boss chưa cạn). Mỗi đội hình khác với đội hình mặc định được xếp theo các tham số mặc định cộng với phương án thân thể (thủ lĩnh tự-gắn-thân) hoặc chuỗi đường thủ lĩnh (thủ lĩnh biết đi), sau các ứng viên thường lệ có vị trí không đổi; trần ứng viên của giai đoạn chuẩn bị đó tăng thêm tương ứng. Các quân mới vào của phương án thắng diễn tập sẽ lấy ô của các quân chúng thay thế (`plan.swaps`, cũng là các lần đổi đơn của §37.37); một lần đổi mà ô của quân bị thay từ chối (một quân cận chiến thay cho một quân đứng trên `高台`) trước tiên sẽ chuyển quân bị thay sang ô đã lập kế hoạch của quân mới vào, hoặc đưa về tay.
+Trước đòn đánh chữ thập diện rộng (§37.64, `content/bosses.js PLUS_STRIKE`: `【王权号令】` của `阿利斯泰尔`, một cán viên ngẫu nhiên trong `rangeRadius` của nó và bốn ô kề bên), mô hình thân thể cũng đánh dấu các ô trên sân mình nơi đòn đánh có thể chọn mục tiêu (`lead.strike`), và đội hình mặc định cùng mỗi đội hình sát thương có thêm một phương án thân thể giãn cách chống đòn này: hai đơn vị đứng cạnh nhau mà ít nhất một đơn vị nằm ở đó sẽ tốn `1 × 0.005 × DPS trung bình của chúng` (mỗi đơn vị ít nhất 150), một đơn vị không-chặn đứng ở đó tốn `0.5 × 0.005 × DPS của nó` (cũng ít nhất 150). Các phương án này nằm sau mọi ứng viên khác.
+Trong các vòng thường R5–R13 của Đồng minh, buổi diễn tập cũng thử các đội hình thay thế (§37.63, `coopAltLineups`; một vị trí hoàn hảo sẽ dọn lọt cổng của đồng đội qua Liên phòng, nên đội hình ít lọt cổng hơn đáng giá hơn ở Độc lập): gọi `chooseLineup` một lần cho mỗi trọng số `COOP_ALT_WEIGHTS` `W` (1, 3) với `+ W × DPS trước giáp của vòng / 100` (giữ nguyên các hạng mục cấu trúc đội hình), và hai lần đổi đơn tốt nhất từ hàng dự bị theo điểm đội hình (`benchSwaps`, không bao giờ đổi một bản sao dự bị mang cùng trang bị lấy bản song sinh đang triển khai của nó). Mỗi đội hình khác biệt về quân cờ và trang bị nhận một phương án mặc định sau các ứng viên thường lệ.
+Khi có `阿戈尔` đang kích hoạt, cơ chế nuốt chửng đầu trận của một vòng thường được chấm điểm bằng mô hình của bot mô phỏng theo sim (§37.70, `devourModel` / `devourMarks`): các thành viên đánh dấu theo thứ tự của sim, mỗi người đánh dấu quân ngay trước mặt mình (người giữ `海沟实验体`: bốn ô kề cạnh) và qua các thành viên đã đánh dấu sẽ lan sang quân của họ, không bao giờ đánh dấu quân đã đánh dấu mình; một dấu là một lần `物理流失` `damage_value` trừ DEF của quân so với HP của nó (hồ sơ × `练度` của nó, thành viên × `(1 + base_max_hp + max_hp_per_stack · L)`), và các thành viên bị hạ gục hồi sinh theo thứ tự quét của sim khi lượt hồi sinh của bậc 5 thành viên vẫn còn. Phương án theo vị trí (§37.37) tính bậc của quân bị nuốt làm điểm cộng cho phương án và tính quân bị nằm lại (không phải thành viên, hoặc thành viên vượt quá số lần hồi sinh) làm điểm trừ. Mỗi ứng viên mà diễn tập lấy nhưng lại cho ăn một quân bị nằm lại cũng nhận được một bản song sinh an toàn khi nuốt — các bước di chuyển của phương án vị trí chỉ cho riêng cơ chế nuốt, nằm trong `POSITION_TOLERANCE` so với giá trị bố cục của chính ứng viên đó, giữ nguyên đội hình và các lần đổi — đứng sau mọi ứng viên khác, trần ứng viên tăng thêm tương ứng: diễn tập lấy bản song sinh nếu nó lọt cổng ít hơn, ngược lại lấy bản gốc mà bậc của các quân bị hạ gục tính vào số tầng trận đấu nhận được. Một sân boss (Đợt tấn công cuối, Lõi Bí Ẩn) không nhận tầng và phương án vị trí của nó không chấm điểm nuốt: ở đó cơ chế chuyển ATK cơ bản và số chặn của nạn nhân sang các thành viên, và các ứng viên né nuốt lại gây ít sát thương thủ lĩnh hơn.
+Đợt tấn công cuối tận dụng điều đó (§37.77, `devourFeedSteps`): `feedDps` đánh giá sát thương mỗi giây của phương án lên thủ lĩnh — đòn đánh của mỗi nguồn sát thương trước giáp sân boss ở mức `(ATK × airflow + ATK cơ bản của tất cả quân nó đánh dấu) × 练度`, `× tỷ lệ thời gian của trận mà thủ lĩnh nằm trong tầm` (`leaderShareOf`: thân thể của thủ lĩnh tự-gắn-thân là toàn bộ nếu chạm vào; thủ lĩnh biết đi là thời gian tuyến đường của nó đi qua các ô được phủ), trừ đi thời gian tái triển khai của quân bị nằm lại; S3 của `浊心斯卡蒂` (`TIDE_SKILL`) tính theo các con số của kỹ năng trong phần thời gian trận mà nó chạy, `鼓舞` của nó lên các nguồn sát thương trong tầm và sát thương chuẩn của nó lên thủ lĩnh. `FA_FEED_PLANS` (2) ứng viên được chấm cao nhất được sắp xếp lại bằng các bước di chuyển của phương án vị trí cho riêng `feedDps`, không có sàn bố cục, giữ nguyên đội hình và các lần đổi, sau mọi ứng viên khác, trần ứng viên tăng thêm tương ứng; diễn tập boss đánh giá chúng theo sát thương thủ lĩnh. Số chặn không nằm trong đánh giá (nó làm phương án tệ đi): diễn tập sẽ tự thấy kết quả nó làm được.
+Một giai đoạn chuẩn bị diễn tập tối đa `REHEARSAL_MAX_CANDIDATES` (16) ứng viên, đồng thời cũng giới hạn câu trả lời của một lượt diễn tập được ủy thác (`b.rehearsalResult`).
+Sau khi đặt toàn bộ đội hình, bộ lập kế hoạch kiểm tra các cận vệ tầm-tự-thân bị cô lập như quy định trong DESIGN §6.6.
+[ASSUMED] Một trị thương có chặn ưu tiên ô ngoài đường, rồi tới ô đường có hỗ trợ, rồi tới ô dự phòng hợp lệ (#577/#315).
+`supportedContact` được dùng chung với phần sửa cho cận vệ: mỗi tuyến đường mặt đất đi vào cần một nguồn sát thương bao phủ cả ô đó và điểm chạm đứng trước, cho phép dùng các đồng minh khác nhau cho từng tuyến. Trong mỗi nhóm, mô hình phơi nhiễm xếp hạng các vị trí. Các vòng boss đặt những người có tầm hồi máu rộng hơn trước; khi điểm phơi nhiễm bằng nhau, trị thương ưu tiên DPS ước tính của đồng minh chưa được trị thương khác bao phủ, rồi tới nhiễu ô (#315).
+**Diễn tập (Rehearsal):** với `opts.botRehearsal = N` (mặc định 6, §37.47; trước đây là 3), bot mô phỏng mỗi trong N biến thể bố cục khác biệt tốt nhất một lần bằng `Battle` thật và `Match._normalOpts`, bao gồm `onBattleStart`, thay thế kẻ địch, hiệu ứng đồng đội và các tầng nhận trong trận. [ASSUMED] Mọi ứng viên dùng hạt giống (seed) của chiến trường thường (#315) và một bản sao riêng của RNG meta hiện tại. Một vòng boss (`m.wave` null, `bossGroupOf` đã lên kế hoạch sẵn) diễn tập các biến thể tương tự trên đợt đó: hạt giống `deriveSeed(0xA11CE, fa:${round}:${seat})` — không phải hạt giống trận đấu và không phải hạt giống trận thực tế — một bể `bossPoolHp` mới cho mỗi ứng viên, bàn cờ hiện tại của đồng đội, chỉ điều phối xem trước (preview dispatch), và giới hạn bằng thời gian đếm ngược hiển thị trên đồng hồ tác chiến (`faRehearsalTicks`: `bossLevelTime` × `combatTimeScale` giây trong game; lịch sử §35.64). Số lọt cổng được tính xếp hạng đầu tiên, rồi tới `perPlayer.bossDamage`, số hạ gục và thứ tự ứng viên — trên sân boss, `sát thương thủ lĩnh × (1 − số lọt cổng được tính / 150)` xếp hạng đầu tiên (§37.61: một lần lọt cổng tốn khoảng một giây thực của một trận kéo dài tới khi cạn LP đội), giá trị bằng nhau thì rơi về thứ tự kia, và không có ứng viên boss nào dừng sớm.
+Thử nghiệm ưu tiên đồng mức theo tầng nhận được đã bị rút lại sau khi cận vệ Độc lập NORMAL bị tụt hạng (lịch sử §37.20).
+`previewPlayer` dựng một khung nhìn bàn cờ/tay/Minh Ước ứng viên tách biệt mà không gọi `recompute` trực tiếp; các quân cờ gốc, hướng quay, tay/tạm và cờ bẩn không bao giờ thay đổi, ngay cả khi `yield`.
+Bộ điều phối xem trước cung cấp kết quả đọc đã sao chép, các hàm ghi trạng thái không tác dụng (no-op), ngữ cảnh đồng đội/người chơi cô lập và ngân sách kịch bản cục bộ; lỗi không đi vào chẩn đoán trận đấu, và kết quả xem trước không bao giờ đi tới tổng kết. Các lần bắt đầu thật vẫn dùng bộ điều phối và RNG gốc. Các ước tính chỉ phản ánh giai đoạn chuẩn bị hiện tại. Bot giữ phương án ít lọt cổng nhất; một ứng viên có số lọt cổng được tính đã vượt quá phương án hoàn thành tốt nhất sẽ dừng sớm. Một ứng viên là cả một trận đấu — ≈ 20–300 ms CPU (các vòng muộn, 4 bot: 0.2–1 s cho mỗi giai đoạn chuẩn bị của bot, gấp khoảng hai lần CPU của các trận thật), nên nó không bao giờ chạy một mạch trên máy chủ thật: `Match.scheduleBotPrep` chạy `botPrepBegin` (kinh tế + bố cục mặc định lên bàn cờ), rồi chạy từng lát diễn tập trong tối đa `opts.botSliceMs` (mặc định 8 ms đồng hồ thực, kiểm tra mỗi 4 tick; mỗi lát là một callback của bộ lập lịch, để các trận của phòng khác và mọi yêu cầu vẫn trôi chảy), rồi tới `botPrepEnd` (bố cục đã diễn tập nếu thắng, hàng tạm, Ready). Trên đường dẫn máy chủ, `Battle` của mỗi ứng viên được tạo ngay trong bước generator đó từ bàn cờ xem trước tách biệt, rồi chạy từng bước; việc tiếp quản (bên dưới) cũng dựng cùng các đầu vào đó khi tới lượt, nằm trong ngân sách lát cắt. Một lần dựng đơn lẻ không thể bị ngắt. Nếu giai đoạn chuẩn bị kết thúc trước, tác vụ sẽ bị hủy (bố cục mặc định giữ nguyên). Thời gian ảo chạy hết trong một lần (cùng quyết định). Các bài kiểm thử mặc định diễn tập bằng 0 (`test/match/harness.js`); `tools/matchrun.mjs --rehearsal N` thiết lập số này.
 
-**Host rehearsal (upstream's, off by default: `Match.botRehearsalDelegate`, `SP_BOT_REHEARSAL=host`; (fork) `SP_BOT_EXECUTION=host`
-replaces it, see `docs/host-browser-bots.md`):** the room host's browser simulates the candidate layouts of AI teammates
-during prep, and only that. The server still plays the bot's economy, its picks and the building and scoring of the
-candidate list (from the preview inputs above, same seed), and applies the chosen layout. The server rehearses
-itself when the work is not delegated or falls back (no connected host, no answer within 3 s, a bad answer).
-Both sides use `server/sim/rehearsal.js`. The host returns only a candidate index; an accepted choice is applied once,
-without another simulation. Actual battles and human seats under AI 托管 (rehearsed by the server) are unchanged. A
-gameplay-plugin room (`requireCs`) never delegates, because this Worker is handed only the official data. The server rehearses
-those rooms itself. That is a limit of this Worker, not of browsers: host mode's bot Worker loads a room's data and scripts.
+**Diễn tập phía chủ phòng (của upstream, tắt mặc định: `Match.botRehearsalDelegate`, `SP_BOT_REHEARSAL=host`; (fork) `SP_BOT_EXECUTION=host` thay thế nó, xem `docs/host-browser-bots.md`):** trình duyệt của chủ phòng mô phỏng các bố cục ứng viên của các đồng đội AI trong giai đoạn chuẩn bị, và chỉ làm đúng việc đó. Máy chủ vẫn tự xử lý kinh tế của bot, các lượt chọn thẻ và việc dựng cũng như chấm điểm danh sách ứng viên (từ các đầu vào xem trước ở trên, cùng hạt giống), rồi áp dụng bố cục được chọn. Máy chủ tự diễn tập khi công việc không được ủy thác hoặc rơi về dự phòng (không có chủ phòng đang kết nối, không trả lời trong 3 s, câu trả lời lỗi). Cả hai phía đều dùng `server/sim/rehearsal.js`. Chủ phòng chỉ trả về một chỉ số ứng viên; lựa chọn được chấp nhận được áp dụng một lần, không mô phỏng lại. Các trận đấu thật và các vị trí người thật dưới `AI 托管` (do máy chủ diễn tập) không thay đổi. Một phòng dùng plugin lối chơi (`requireCs`) không bao giờ ủy thác, vì Worker này chỉ được trao dữ liệu chính thức. Máy chủ tự diễn tập các phòng đó. Đó là giới hạn của Worker này, không phải của trình duyệt: Worker bot của chế độ host nạp dữ liệu và kịch bản của một phòng.
 
-The interface a later local or external compute can plug into — this version makes no external network call — is:
-the server offers one task (`b.rehearsal`: task id, the AI seat, the tick cap, the candidate specs); the executor
-answers with the winning index or `error: true`; a timeout (`botRehearsalDelegateMs`, default 3 s), a missing host,
-a host change, a disconnect, an invalid index or an error makes the server run the same candidates; prep ending
-cancels the task and keeps the default layout. The deadline never moves. Only the connected human host may answer,
-and only while the task is still waiting. Late, repeated and forged answers are ignored.
+Giao diện để phần tính toán cục bộ hoặc bên ngoài về sau có thể cắm vào — phiên bản này không thực hiện cuộc gọi mạng ra ngoài nào — là: máy chủ đưa ra một tác vụ (`b.rehearsal`: id tác vụ, vị trí AI, giới hạn tick, các đặc tả ứng viên); bên thực thi trả lời bằng chỉ số thắng hoặc `error: true`; hết giờ (`botRehearsalDelegateMs`, mặc định 3 s), thiếu chủ phòng, đổi chủ phòng, ngắt kết nối, chỉ số không hợp lệ hoặc lỗi sẽ khiến máy chủ tự chạy lại chính các ứng viên đó; kết thúc giai đoạn chuẩn bị sẽ hủy tác vụ và giữ bố cục mặc định. Hạn chót không bao giờ dịch chuyển. Chỉ chủ phòng người thật đang kết nối mới được trả lời, và chỉ khi tác vụ vẫn đang chờ. Câu trả lời muộn, lặp lại và giả mạo đều bị bỏ qua.
 
-The browser uses one same-origin module Worker (`/js/battle/rehearsalWorker.js`, no `blob:` URL and no `eval`)
-without rendering, and posts the official data the page already loaded. A spec that names a content set is answered
-`error` and is not simulated there. It clears tasks when leaving the match or losing its connection. Message
-details: DESIGN §14 ([design/network.md](design/network.md)).
+Trình duyệt sử dụng một module Worker cùng nguồn gốc (`/js/battle/rehearsalWorker.js`, không `blob:` URL và không `eval`) không có phần kết xuất, và gửi qua dữ liệu chính thức mà trang đã nạp sẵn. Một đặc tả có chỉ định bộ nội dung sẽ bị trả về `error` và không được mô phỏng ở đó. Nó xóa tác vụ khi rời trận hoặc mất kết nối. Chi tiết thông điệp: DESIGN §14 ([design/network.md](design/network.md)).
 
 ---
 
-### 1.6 Selectable AI implementations
+### 1.6 Các bản triển khai AI có thể lựa chọn (Selectable AI implementations)
 
-`Match({ botStrategy })` resolves a registered ID or a trusted server-side definition object using
-`server/match/botStrategies.js`. The explicit option overrides `SP_BOT_STRATEGY`; the default
-is `legacy`, an adapter referencing the original `bot.js` functions. Its decisions and RNG consumption
-are unchanged. `botStrategyContract.js` provides validated immutable definitions, hook inheritance and pure
-registries; it rejects duplicate IDs and malformed hooks instead of altering other matches' registrations.
-An unset or empty `SP_BOT_STRATEGY` uses the original bot when no explicit option is supplied. `startServer()` validates the environment
-selection before data loading or listening; an invalid ID prevents startup with a diagnostic naming the variable,
-rejected value, available IDs and how to unset it to restore the default.
-`SP_BOT_STRATEGY_SEATS` / `opts.botStrategySeats` (`seat:id,…`, seats 0–3, registered IDs) override single seats;
-`Match.botFor(ps)` returns the seat's override, else the match's strategy, for an AI seat and a human under AI
-takeover alike. `startServer()` validates the variable the same way. An external default or seat creates one
-external host; only external seats ask it, still narrowed by `SP_EXTERNAL_AI_SEATS` (#816 P1).
-The test input journal stores the resolved `botStrategy` ID and, with overrides, `botStrategySeats` (seat → ID).
-Replay uses the recorded IDs (older records: `legacy`, no overrides),
-never the replay host's environment, and preserves `testSlice` counts for prep generators and rehearsal jobs.
-Band draft order is unchanged; selecting an AI implementation grants no seat priority.
+`Match({ botStrategy })` phân giải một ID đã đăng ký hoặc một đối tượng định nghĩa phía máy chủ tin cậy bằng `server/match/botStrategies.js`. Tùy chọn tường minh ghi đè `SP_BOT_STRATEGY`; mặc định là `legacy`, một bộ chuyển đổi tham chiếu tới các hàm `bot.js` gốc. Các quyết định và mức tiêu thụ RNG của nó không đổi. `botStrategyContract.js` cung cấp các định nghĩa bất biến đã xác thực, kế thừa hook và các registry thuần túy; nó từ chối các ID trùng lặp và hook sai định dạng thay vì làm thay đổi các đăng ký của trận khác.
+Biến `SP_BOT_STRATEGY` chưa đặt hoặc rỗng sẽ dùng bot gốc khi không truyền tùy chọn tường minh. `startServer()` xác thực lựa chọn môi trường trước khi nạp dữ liệu hoặc lắng nghe cổng; một ID không hợp lệ sẽ ngăn khởi động kèm chẩn đoán nêu tên biến, giá trị bị từ chối, các ID khả dụng và cách bỏ đặt biến để khôi phục mặc định.
+`SP_BOT_STRATEGY_SEATS` / `opts.botStrategySeats` (`seat:id,…`, vị trí 0–3, các ID đã đăng ký) ghi đè từng vị trí riêng lẻ; `Match.botFor(ps)` trả về phần ghi đè của vị trí đó, nếu không thì trả về chiến lược của trận đấu, áp dụng cho cả vị trí AI và người thật đang dưới `AI 托管`. `startServer()` xác thực biến môi trường này theo cách tương tự. Một mặc định hoặc vị trí `external` sẽ tạo một host ngoài; chỉ các vị trí `external` mới hỏi nó, và vẫn bị thu hẹp bởi `SP_EXTERNAL_AI_SEATS` (#816 P1).
+Nhật ký đầu vào kiểm thử lưu lại ID `botStrategy` đã phân giải và, nếu có ghi đè, cả `botStrategySeats` (seat → ID). Việc phát lại (replay) dùng các ID đã ghi lại (bản ghi cũ: `legacy`, không ghi đè), không bao giờ dùng biến môi trường của máy phát lại, và bảo toàn số lượng `testSlice` cho các generator chuẩn bị và tác vụ diễn tập. Thứ tự chọn chiến lược không đổi; việc chọn bản triển khai AI không trao thêm ưu tiên vị trí nào.
 
-Band/common-card/private-bounty picks and both sliced prep stages use the seat's selected object. Prep retains its existing
-iterator, rehearsal/delegation and deadline protocol. A custom hook failing before it creates an iterator still
-enters cleanup. `tools/matchrun.mjs --bot ID` and `tools/botbench.mjs --bot ID` select registered implementations
-explicitly; botbench records the ID and calls its bounty estimator. Its solo band override leaves the real band
-metadata intact. No alternative economy, formation, bond or sub-route policy is introduced.
+Lượt chọn chiến lược/thẻ chung/truy nã riêng và cả hai giai đoạn chuẩn bị chia lát đều dùng đối tượng đã chọn của vị trí. Giai đoạn chuẩn bị giữ nguyên giao thức iterator, diễn tập/ủy thác và hạn chót hiện có. Một hook tùy chỉnh gặp lỗi trước khi tạo được iterator vẫn đi vào bước dọn dẹp. `tools/matchrun.mjs --bot ID` và `tools/botbench.mjs --bot ID` chọn tường minh các bản triển khai đã đăng ký; `botbench` ghi lại ID và gọi bộ ước lượng truy nã của nó. Việc ghi đè chiến lược Độc lập của nó giữ nguyên siêu dữ liệu chiến lược thật. Không có chính sách kinh tế, đội hình, Minh Ước hay tuyến phụ thay thế nào được đưa vào.
 
-The operator may select `external` (maintainer decision 2026-10-17 / request 2026-10-19, DESIGN §35.8):
-the optional `decide` handoff sends the existing seat wire views to HTTP(S) or a per-match stdio child and applies
-its human intents via `validateC2S` and the shared `Match._handleSeatIntent` path. Band/card turns, prep and
-plugin offers keep their phase timers. Legacy finishes incomplete/failed decisions, including sliced rehearsal.
-[ASSUMED] Defaults: 1000 ms, 64 intents, 64 KiB reply, three consecutive failures to match-long legacy,
-1000 ms restart backoff; a direct-mode decision spends at most half the remaining phase time, a plan-mode one the
-window minus the built-in bot's per-round reserve (§37.72). Journals record
-replies and failures, replay without transport IO, and omit endpoint/command/credentials. See
-[External AI API](EXTERNAL_AI.md) and the [Chinese server-owner guide](EXTERNAL_AI_ZH.md).
-A release package omits this host (maintainer 2026-10-23, §35.66): the zip, the update package and the Docker image
-leave the files out, and a packaged server ignores external-AI settings and plays the built-in bot.
+Người vận hành có thể chọn `external` (quyết định của người bảo trì 2026-10-17 / yêu cầu 2026-10-19, DESIGN §35.8):
+bước chuyển giao tùy chọn `decide` gửi các khung nhìn dây (wire views) hiện có của vị trí tới HTTP(S) hoặc một tiến trình con stdio theo từng trận và áp dụng các intent người chơi của nó thông qua `validateC2S` và đường dẫn dùng chung `Match._handleSeatIntent`. Các lượt chọn chiến lược/thẻ, giai đoạn chuẩn bị và các đề xuất plugin vẫn giữ nguyên bộ đếm giờ của giai đoạn. `legacy` hoàn tất các quyết định chưa xong/thất bại, kể cả phần diễn tập chia lát.
+[ASSUMED] Mặc định: 1000 ms, 64 intent, phản hồi 64 KiB, ba lần lỗi liên tiếp sẽ chuyển về `legacy` cho suốt trận, 1000 ms backoff khi khởi động lại; một quyết định ở chế độ trực tiếp (direct-mode) tiêu tốn tối đa một nửa thời gian giai đoạn còn lại, còn chế độ kế hoạch (plan-mode) dùng cửa sổ thời gian trừ đi phần dự trữ mỗi vòng của bot tích hợp sẵn (§37.72). Nhật ký ghi lại các phản hồi và lỗi, phát lại không cần IO truyền tải, và lược bỏ endpoint/lệnh/thông tin xác thực. Xem [External AI API](EXTERNAL_AI.md) và [hướng dẫn tiếng Trung cho chủ máy chủ](EXTERNAL_AI_ZH.md).
+Gói phát hành (release package) lược bỏ host này (người bảo trì 2026-10-23, §35.66): tệp zip, gói cập nhật và Docker image bỏ các tệp đó ra ngoài, và máy chủ đóng gói bỏ qua các thiết lập external-AI để chơi bằng bot tích hợp sẵn.
 
-The maintainer's 2026-10-19 advisor extension (§35.9) adds `mode: 'plan'`: once per prep round the external
-agent returns bounded preferences and legacy executes its procurement and rehearsal. Band/card/offer replies
-can name a short human-action ID. `aiPlan.js` owns validation/soft weights; `aiDigest.js` names only human-visible
-state, including existing public scouting; `server/ai/knowledge.js` hashes the active static data, language and
-room rules into a cached primer. Default external mode remains direct; knowledge hello is opt-in there and
-on by default for plan. Unknown preferences degrade to ordinary choices, malformed replies to legacy; no new
-economy or placement rule. [ASSUMED] Schema, scores, cache policy, shortcuts and benchmark statistics are in
-[External AI API](EXTERNAL_AI.md). `tools/ai/run-match.mjs` waits for bounded external IO in both benchmark tools;
-`tools/ai/llm-agent.mjs` is an environment-configured, mock-tested compatible chat adapter with no default provider.
+Phần mở rộng cố vấn ngày 2026-10-19 của người bảo trì (§35.9) bổ sung `mode: 'plan'`: mỗi vòng chuẩn bị một lần, tác nhân bên ngoài trả về các ưu tiên có giới hạn và `legacy` thực thi việc mua sắm và diễn tập. Phản hồi chọn chiến lược/thẻ/đề xuất có thể chỉ định một ID hành động người chơi ngắn gọn. `aiPlan.js` sở hữu việc xác thực/trọng số mềm; `aiDigest.js` chỉ gọi tên các trạng thái mà người thật nhìn thấy được, bao gồm cả phần do thám công khai hiện có; `server/ai/knowledge.js` băm dữ liệu tĩnh đang hoạt động, ngôn ngữ và quy tắc phòng thành một bản tóm tắt có bộ nhớ đệm. Chế độ `external` mặc định vẫn là `direct`; ở đó bản chào `knowledge` là tùy chọn bật thêm, còn với `plan` thì bật mặc định. Các ưu tiên không xác định sẽ hạ cấp về lựa chọn thông thường, phản hồi sai định dạng rơi về `legacy`; không có quy tắc kinh tế hay xếp quân mới nào. [ASSUMED] Lược đồ (schema), điểm số, chính sách bộ nhớ đệm, lối tắt và thống kê benchmark nằm trong [External AI API](EXTERNAL_AI.md). `tools/ai/run-match.mjs` chờ IO ngoài có giới hạn ở cả hai công cụ benchmark; `tools/ai/llm-agent.mjs` là bộ chuyển đổi chat tương thích cấu hình qua biến môi trường, đã kiểm thử giả lập, không có nhà cung cấp mặc định.
 
-Advisor execution (§35.14, §37.71): each plan field changes only what it names, and an absent or empty field leaves
-the legacy rule as it is (`aiPlan.planOf`; a plan of empty fields plays exactly like none). Merge completion precedes
-an affordable level floor (`economy.level`, at most the bots' L5 cap), which precedes filling. Exact keep/sell forms,
-merge-aware buy/bond weights, explicit-target freezing, `items.buy`, bounded `freezeSearch` and field-based protection
-(`aiEconomy.planProtected`) are specified in [EXTERNAL_AI](EXTERNAL_AI.md#advisor-mode-and-readable-observations-359). Cleanup compares
-actual bond thresholds through `computeBonds`; successful purchases track UIDs for this prep only. These are
-[ASSUMED] executor choices; ordinary PlayerState handlers and official economy/hand/merge rules are unchanged.
+Thực thi cố vấn (§35.14, §37.71): mỗi trường kế hoạch chỉ thay đổi đúng thứ nó nêu tên, và một trường vắng mặt hoặc rỗng sẽ giữ nguyên quy tắc `legacy` (`aiPlan.planOf`; một kế hoạch gồm các trường rỗng chơi hệt như không có kế hoạch). Hoàn tất hợp nhất đi trước sàn cấp độ đủ tiền mua (`economy.level`, tối đa theo trần L5 của bot), rồi mới tới lấp đầy bàn. Dạng giữ/bán chính xác, trọng số mua/Minh Ước có xét hợp nhất, đóng băng mục tiêu tường minh, `items.buy`, `freezeSearch` có giới hạn và bảo vệ theo sân (`aiEconomy.planProtected`) được quy định trong [EXTERNAL_AI](EXTERNAL_AI.md#advisor-mode-and-readable-observations-359). Việc dọn dẹp so sánh các ngưỡng Minh Ước thực tế thông qua `computeBonds`; các giao dịch mua thành công theo dõi UID chỉ trong giai đoạn chuẩn bị này. Đây là các lựa chọn thực thi [ASSUMED]; các hàm xử lý `PlayerState` thông thường và các quy tắc kinh tế/tay/hợp nhất chính thức không thay đổi.
 
-See [Adding an AI strategy](BOT_STRATEGIES.md) for signatures, examples, state ownership and the validation workflow.
+Xem [Adding an AI strategy](BOT_STRATEGIES.md) để biết chữ ký hàm, ví dụ, quyền sở hữu trạng thái và quy trình xác thực.
 
-## 2. Effect registry (content API)
+## 2. Registry hiệu ứng (API nội dung)
 
 ```js
 // server/sim/content/bands.js
@@ -538,82 +180,64 @@ export function registerMeta(registry) {
 }
 ```
 
-### 2.1 Keys
-One handler object per key; a later `register` of the same key **replaces** the earlier one (content registers after
-the engine built-ins, so content always wins). Sugar: `registry.band(id, h)`, `.bond`, `.garrison`, `.item`,
-`.choice`, `.effect`, `.global`. A bare function registers `{ run: fn }`.
+### 2.1 Khóa (Keys)
+Mỗi khóa có một đối tượng handler; một lần `register` sau cho cùng khóa sẽ **thay thế** lần trước (nội dung đăng ký sau các phần tích hợp sẵn của engine, nên nội dung luôn thắng). Cú pháp rút gọn: `registry.band(id, h)`, `.bond`, `.garrison`, `.item`, `.choice`, `.effect`, `.global`. Một hàm trần sẽ đăng ký `{ run: fn }`.
 
-| key | runs for | source (`ctx.source`) |
+| khóa | chạy cho | nguồn (`ctx.source`) |
 |---|---|---|
-| `global:<name>` | every player, every hook | `{ kind:'global' }` |
-| `band:<bandId>` | the band's owner | `{ kind:'band', bandId, band }` |
-| `bond:<bondId>` | every player (active or not — check `ctx.bondActive`) | `{ kind:'bond', bondId, bond: {count,active,tier,layers} }` |
-| `garrison:<effectKey>` | owners of chess whose garrison has that `effectKey`, on its eventType hook only (§2.3) | `{ kind:'garrison', piece, garrisonId, garrison, bb, bbStr, where }` |
-| `item:<itemKey>` | items **equipped** on owned chess (every hook); the item itself for onEquip / onArt / onDestroy | `{ kind:'item', piece, holder, item }` |
-| `effect:<id>` | EffectRefs in `ps.effects` whose `key` is this key | `{ kind:'effect', ref }` |
-| `choice:<effectId>` | the picker (and teammates for team cards) when the card is applied | `{ kind:'choice', card }` |
+| `global:<name>` | mọi người chơi, mọi hook | `{ kind:'global' }` |
+| `band:<bandId>` | chủ sở hữu của chiến lược | `{ kind:'band', bandId, band }` |
+| `bond:<bondId>` | mọi người chơi (kích hoạt hay chưa — kiểm tra `ctx.bondActive`) | `{ kind:'bond', bondId, bond: {count,active,tier,layers} }` |
+| `garrison:<effectKey>` | chủ sở hữu của quân cờ có đặc tính (garrison) mang `effectKey` đó, chỉ trên hook `eventType` của nó (§2.3) | `{ kind:'garrison', piece, garrisonId, garrison, bb, bbStr, where }` |
+| `item:<itemKey>` | vật phẩm **được trang bị** trên quân cờ sở hữu (mọi hook); chính vật phẩm đó cho `onEquip` / `onArt` / `onDestroy` | `{ kind:'item', piece, holder, item }` |
+| `effect:<id>` | các `EffectRef` trong `ps.effects` có `key` là khóa này | `{ kind:'effect', ref }` |
+| `choice:<effectId>` | người chọn (và đồng đội với thẻ đội) khi thẻ được áp dụng | `{ kind:'choice', card }` |
 
-`itemKey` = item id without `_a`/`_b` (`chess_item_1_03_e`); Arts have no suffix (`chess_item_6_02_m`).
-Normal and golden share the key: read `ctx.gd.item(ctx.source.piece.id).params` (or `ev.item`) for the numbers.
-The official item handlers of the content (`server/sim/content/items/meta.js`; official versions M0, 0.3.2, DESIGN §35.22) are
-declared in its `OVERRIDES` table by the normal record's `effectId` (`eff_acarm075` 寻呼模块, `eff_acchal` 教鞭 …), the buff
-key each one reads and the item's default key. The default data and the plugin content sets built on it bind the default
-key, as before. Another official version gives these ids to other items (in 第一期, 盟约·上半, `chess_item_4_01_e` is 催泪瓦斯 and
-寻呼模块 is `chess_item_5_03_e`): on its build (`config.version`) an override binds the item keys whose normal record
-carries its effectId and its buff, so an effect the data does not have, or has with another mechanic (上半's 寻呼模块 reads
-`use_equip_add_goods_rule_with_refresh_shop`), binds nothing. The registry keys stay `item:<itemKey>` of the loaded data,
-so the dispatcher, the built-ins and the bots see no difference. The battle side does the same (`items/battle.js`
-`BY_EFFECT`, docs/SIM.md §7.2).
+`itemKey` = id vật phẩm bỏ hậu tố `_a`/`_b` (`chess_item_1_03_e`); Nghệ thuật (Arts) không có hậu tố (`chess_item_6_02_m`).
+Bản thường và bản vàng dùng chung khóa: đọc `ctx.gd.item(ctx.source.piece.id).params` (hoặc `ev.item`) để lấy các con số.
+Các handler vật phẩm chính thức của nội dung (`server/sim/content/items/meta.js`; các phiên bản chính thức M0, 0.3.2, DESIGN §35.22) được khai báo trong bảng `OVERRIDES` của nó theo `effectId` của bản ghi thường (`eff_acarm075` `寻呼模块`, `eff_acchal` `教鞭` …), khóa buff mà từng cái đọc và khóa mặc định của vật phẩm. Dữ liệu mặc định và các bộ nội dung plugin dựng trên nó gắn với khóa mặc định như trước. Một phiên bản chính thức khác lại gán các id này cho vật phẩm khác (trong `第一期`, `盟约·上半`, `chess_item_4_01_e` là `催泪瓦斯` và `寻呼模块` là `chess_item_5_03_e`): trên bản dựng của nó (`config.version`), một phần ghi đè sẽ gắn các khóa vật phẩm mà bản ghi thường của chúng mang `effectId` và buff của nó, nên một hiệu ứng mà dữ liệu không có, hoặc có với cơ chế khác (`寻呼模块` của `上半` đọc `use_equip_add_goods_rule_with_refresh_shop`), sẽ không gắn gì cả. Các khóa registry vẫn là `item:<itemKey>` của dữ liệu đang nạp, nên bộ điều phối, các phần tích hợp sẵn và bot không thấy sự khác biệt. Phía trận đấu cũng làm tương tự (`items/battle.js` `BY_EFFECT`, `docs/SIM.md` §7.2).
 
-### 2.2 Hooks and events
-Every handler method is `(ctx, ev)`; `ev` is shared by all handlers of one dispatch and may be mutated where noted.
+### 2.2 Hook và sự kiện
+Mỗi phương thức handler nhận `(ctx, ev)`; `ev` được dùng chung bởi tất cả các handler của một lần điều phối và có thể bị thay đổi ở những chỗ được ghi chú.
 
-| hook | when | `ev` |
+| hook | khi nào | `ev` |
 |---|---|---|
-| `onIncome` | ROUND_START, before the income is credited | `{ round, income, pending }` — write `ev.income` / `ev.pending` (e.g. 老鲤 withholds R1–R2 income until R3) |
-| `onRoundStart` | ROUND_START, after income / shop roll | `{ round }` |
-| `onPrepStart` | PREP opens (after 机变) | `{ round }` — the strategies' 「进入休整期时」 / 「休整期开始时」 grants (老鲤, 松桐, 杜宾, 娜仁图亚, the `preparation_start_*` keys; GitHub #851, DESIGN §35.24) and the operators' 「<进入休整期时>」 traits (SERVER_PREP_START, §2.3; DESIGN §35.53) |
-| `onPrepEnd` | prep end, before funds are cleared | `{ round }` |
-| `onGain` | a chess / item was acquired (buy, reward, grant, merge result) | `{ piece, kind:'chess'|'item', source }` |
-| `onSold` | a chess was sold (after refund of copies) | `{ piece, gain }` — **write `ev.gain`** to change the funds paid |
-| `onRefresh` | manual refresh | `{ slots, free, price }` (slots mutable, or use `ctx.setShopSlot`) |
-| `onPrice` | every price query of a shop slot (views + buy) — must be **pure** | `{ slot, kind, id, price }` — write `ev.price` / `ctx.setPrice` / `ctx.modifyPrice` |
-| `onBuy` | after a shop purchase (`g.buy` only) | `{ piece, slot, price, kind }` (`piece` = owned result, elite after a merge). The "购买" counters — 休露丝 首名<谢拉格> 1 资金, 玛恩纳 每购买一名<卡西米尔>, 升华 / 整备 "接下来购买的…" — hook it, so a free pick (promotion reward, 寻呼模块 / 信标 / 凯瑟琳 offers: `g.reward`) or a grant (紧急调度券, 简易通讯机, 拟态物质, strategies) never counts as a purchase (player report F2 after 0.1.0; PRTS 帮助 describes the promotion reward as a 0-cost temporary shop — whether the official 雪域礼赠 counts that pick is unknown, [ASSUMED] no) |
-| `onMerge` | chess or item merge | `{ kind, piece, baseId|itemId, consumed:[uid], area? }` — a chess merge's `area` is where its elite went: 'board' (a consumed copy's tile) \| 'hand' \| 'temp' |
-| `onLevelUp` | shop level up | `{ level, price }` |
-| `onSpend` | a payment's action is complete (buy / refresh / levelUp / reward / effect) | `{ amount, reason, total }` (`total` = funds spent this match) |
-| `onBattleStart` | a battle input is built (normal / unite / boss / hidden); also for the stats preview (`g.unitStats`, DESIGN §18.5) and bot rehearsals | `{ input: PlayerBattleInput, kind, round, spawns?, waveSpawns?, routes?, side?, preview? }` — mutate/replace `ev.input`; `ev.spawns` (the field's spawn list, shared by a boss field's players) may be edited in place; `ev.waveSpawns` (normal / boss / hidden) is a copy of the round's own wave before the player's bounty units, for a draw every player shares (鸭爵, GitHub #839). Normal, boss and hidden fields carry the wave's `routes` (鸭爵's lower-lane rule); boss / hidden fields also carry the player's `side` ('L' / 'R' on a pair field — its half is the routes ending left / right of the middle column — null on a one-player field), so a handler can edit only the player's own enemies (鸭爵's swap). With `ev.preview` true the dispatcher isolates the event and context: copied reads, no-op state writers (also on teammates/player), an independent RNG and script budget, no match error logging. Handlers may edit the detached input and spawns; stats previews omit spawns. Normal starts retain their live context and RNG |
-| `onBattleResult` | SETTLE (normal rounds) and after boss fields | `{ result, lpLoss, perfect, unite?|boss? }` |
-| `onChoicePick` | a 机变 card was applied (the card's own `choice:` handler runs first, then every source observes) | `{ card, family, picker, forTeammate }` |
-| `onEquip` | `g.equip` (item handler only) | `{ item, target, golden, consumed, keep, error }` — see §2.5 |
-| `onArt` | `g.art` (item handler only) | `{ item, row, col, targets:[pieces], error, used }` |
-| `onDestroy` | an item was destroyed (player / replaced) | `{ item, holder, reason }` |
-| `onLayers` | bond layers were added (prep or battle gains) | `{ bondId, from, to, reason }` (milestones: 维多利亚 25, 远见 10, 奇迹 100 …); `to` ≤ 999 (`BOND_LAYER_CAP`) — a gain at the cap dispatches nothing, so the milestones stop with the count |
-| `onActiveBonds` | the set of active bonds changed: `PlayerState.recompute` (`player/round.js _reportActiveBonds`) compares the bonds it computed with the previous computed state — every path that changes what the bonds count ends there: placing / moving / swapping / withdrawing a piece in prep, buys, sells, merges, transformations, temp → hand moves, equipment (变形同构体), effects (`setBondCountBonus`, grants), evictions — any phase; never for an eliminated player | `{ activated: string[], deactivated: string[] }` (bond ids, data order; read only). A handler's own recompute (a grant's) reports only what changed after it. The layer milestones owed while a bond was off subscribe it and pay as soon as it lights up — 维多利亚's 维式重锤 (`bonds/core.js payHammers`: placing the third member in prep grants it at once, the maintainer's report of 2026-10-15), 远见 / 奇迹's funds and 远见's discount latch (`bonds/addon/meta.js`) — each milestone once (their counters), however often the bond goes off and on (DESIGN §32.14.31) |
+| `onIncome` | `ROUND_START`, trước khi cộng thu nhập | `{ round, income, pending }` — ghi `ev.income` / `ev.pending` (vd. `老鲤` giữ lại thu nhập R1–R2 tới R3) |
+| `onRoundStart` | `ROUND_START`, sau thu nhập / quay cửa hàng | `{ round }` |
+| `onPrepStart` | `PREP` mở (sau Cơ biến `机变`) | `{ round }` — phần thưởng `「进入休整期时」` / `「休整期开始时」` của các chiến lược (`老鲤`, `松桐`, `杜宾`, `娜仁图亚`, các khóa `preparation_start_*`; GitHub #851, DESIGN §35.24) và các đặc tính `「<进入休整期时>」` của cán viên (`SERVER_PREP_START`, §2.3; DESIGN §35.53) |
+| `onPrepEnd` | kết thúc chuẩn bị, trước khi xóa quỹ | `{ round }` |
+| `onGain` | khi nhận được quân cờ / vật phẩm (mua, phần thưởng, trao tặng, kết quả hợp nhất) | `{ piece, kind:'chess'|'item', source }` |
+| `onSold` | khi bán một quân cờ (sau khi hoàn trả bản sao) | `{ piece, gain }` — **ghi `ev.gain`** để đổi số quỹ nhận được |
+| `onRefresh` | làm mới thủ công | `{ slots, free, price }` (`slots` có thể sửa, hoặc dùng `ctx.setShopSlot`) |
+| `onPrice` | mọi lần truy vấn giá của một ô cửa hàng (khung nhìn + mua) — bắt buộc phải **thuần túy (pure)** | `{ slot, kind, id, price }` — ghi `ev.price` / `ctx.setPrice` / `ctx.modifyPrice` |
+| `onBuy` | sau khi mua ở cửa hàng (chỉ `g.buy`) | `{ piece, slot, price, kind }` (`piece` = kết quả sở hữu, tinh nhuệ sau khi hợp nhất). Các bộ đếm `"购买"` — `休露丝` `首名<谢拉格> 1 资金`, `玛恩纳` `每购买一名<卡西米尔>`, `升华` / `整备` `"接下来购买的…"` — gắn vào hook này, nên một lượt chọn miễn phí (thưởng thăng cấp, đề xuất `寻呼模块` / `信标` / `凯瑟琳`: `g.reward`) hoặc trao tặng (`紧急调度券`, `简易通讯机`, `拟态物质`, các chiến lược) không bao giờ tính là một lần mua (báo cáo người chơi F2 sau 0.1.0; PRTS 帮助 mô tả thưởng thăng cấp như một cửa hàng tạm 0-chi-phí — việc `雪域礼赠` chính thức có đếm lượt chọn đó hay không chưa rõ, [ASSUMED] không) |
+| `onMerge` | hợp nhất quân cờ hoặc vật phẩm | `{ kind, piece, baseId|itemId, consumed:[uid], area? }` — `area` của một lần hợp nhất quân cờ là nơi tinh nhuệ của nó đi tới: `'board'` (ô của một bản sao bị tiêu thụ) \| `'hand'` \| `'temp'` |
+| `onLevelUp` | nâng cấp cửa hàng | `{ level, price }` |
+| `onSpend` | một hành động thanh toán hoàn tất (mua / làm mới / nâng cấp / phần thưởng / hiệu ứng) | `{ amount, reason, total }` (`total` = tổng quỹ đã tiêu trong trận này) |
+| `onBattleStart` | một đầu vào trận đấu được tạo (thường / liên phòng / boss / ẩn); cũng chạy cho xem trước chỉ số (`g.unitStats`, DESIGN §18.5) và diễn tập của bot | `{ input: PlayerBattleInput, kind, round, spawns?, waveSpawns?, routes?, side?, preview? }` — sửa/thay thế `ev.input`; `ev.spawns` (danh sách sinh quân của chiến trường, dùng chung giữa các người chơi của sân boss) có thể chỉnh trực tiếp tại chỗ; `ev.waveSpawns` (thường / boss / ẩn) là bản sao đợt riêng của vòng trước các đơn vị truy nã của người chơi, cho một lần bốc thăm mà mọi người chơi dùng chung (`鸭爵`, GitHub #839). Chiến trường thường, boss và ẩn mang theo `routes` của đợt (quy tắc làn dưới của `鸭爵`); sân boss / ẩn còn mang theo `side` của người chơi (`'L'` / `'R'` trên sân ghép cặp — nửa của nó là các tuyến kết thúc ở bên trái / phải cột giữa — `null` trên sân một người chơi), để một handler chỉ chỉnh sửa kẻ địch của riêng người chơi đó (đổi vị trí của `鸭爵`). Khi `ev.preview` là true, bộ điều phối cô lập sự kiện và ngữ cảnh: bản sao dữ liệu đọc, hàm ghi trạng thái không tác dụng (kể cả trên đồng đội/người chơi), RNG và ngân sách kịch bản độc lập, không ghi lỗi trận đấu. Handler có thể sửa bản sao `input` và `spawns` tách biệt; xem trước chỉ số lược bỏ `spawns`. Các lần bắt đầu thật giữ nguyên ngữ cảnh và RNG trực tiếp |
+| `onBattleResult` | `SETTLE` (các vòng thường) và sau các sân boss | `{ result, lpLoss, perfect, unite?|boss? }` |
+| `onChoicePick` | một thẻ Cơ biến (`机变`) được áp dụng (handler `choice:` của chính thẻ chạy trước, rồi mọi nguồn khác quan sát) | `{ card, family, picker, forTeammate }` |
+| `onEquip` | `g.equip` (chỉ handler vật phẩm) | `{ item, target, golden, consumed, keep, error }` — xem §2.5 |
+| `onArt` | `g.art` (chỉ handler vật phẩm) | `{ item, row, col, targets:[pieces], error, used }` |
+| `onDestroy` | một vật phẩm bị hủy (do người chơi / bị thay thế) | `{ item, holder, reason }` |
+| `onLayers` | các tầng Minh Ước được cộng thêm (giai đoạn chuẩn bị hoặc cộng từ tác chiến) | `{ bondId, from, to, reason }` (các mốc: `维多利亚` 25, `远见` 10, `奇迹` 100 …); `to` ≤ 999 (`BOND_LAYER_CAP`) — cộng ở mức trần không điều phối gì, nên các mốc dừng lại cùng bộ đếm |
+| `onActiveBonds` | tập Minh Ước kích hoạt thay đổi: `PlayerState.recompute` (`player/round.js _reportActiveBonds`) so sánh các Minh Ước nó vừa tính với trạng thái đã tính trước đó — mọi đường dẫn làm thay đổi thứ mà Minh Ước đếm đều kết thúc ở đây: đặt / di chuyển / hoán đổi / rút quân trong giai đoạn chuẩn bị, mua, bán, hợp nhất, biến đổi, chuyển `temp → hand`, trang bị (`变形同构体`), hiệu ứng (`setBondCountBonus`, trao tặng), đuổi khỏi ô — bất kỳ giai đoạn nào; không bao giờ chạy cho người chơi đã bị loại | `{ activated: string[], deactivated: string[] }` (các id Minh Ước, theo thứ tự dữ liệu; chỉ đọc). Lần `recompute` riêng của một handler (của một lần trao tặng) chỉ báo cáo phần thay đổi sau nó. Các mốc tầng còn nợ khi một Minh Ước đang tắt sẽ đăng ký theo dõi nó và trả ngay khi nó sáng lên — `维式重锤` của `维多利亚` (`bonds/core.js payHammers`: đặt thành viên thứ ba trong giai đoạn chuẩn bị sẽ trao nó ngay lập tức, báo cáo của người bảo trì ngày 2026-10-15), quỹ của `远见` / `奇迹` và chốt giảm giá của `远见` (`bonds/addon/meta.js`) — mỗi mốc một lần (bộ đếm riêng của chúng), bất kể Minh Ước tắt bật bao nhiêu lần (DESIGN §32.14.31) |
 
-Dispatch order per player: `global` → `band` → `bond` (data order) → garrisons (board in reading order — top row first, `board.js boardOrder` —, then hand)
-→ equipped items → EffectRefs (insertion order). `onPrice` runs the priced chess's own 特质 first (购买价格为N sets the
-price that 远见's discount and the strategies' caps then act on). Every call is isolated with try/catch (the error is
-logged once and counted in `match.dispatcher.errors`); nested dispatches are capped at depth 6.
-The equipped-items step walks a snapshot (the owned chess and each holder's items as they stand when it begins: every
-[holder, item] pair, taken before the first item runs) and runs an item only if, when its turn comes, it is still
-equipped on that holder and the holder is still owned: handlers move and destroy pieces mid-walk (突变细胞 transforms its
-holder, normal 博士投影 destroys itself), so an item a handler took off is skipped and the item after it still runs; a
-piece gained or equipped meanwhile waits for the next dispatch, and an item moved meanwhile runs at most once.
+Thứ tự điều phối cho mỗi người chơi: `global` → `band` → `bond` (thứ tự dữ liệu) → garrisons (bàn cờ theo thứ tự đọc — hàng trên cùng trước, `board.js boardOrder` —, rồi tới tay) → trang bị đang đeo → EffectRefs (thứ tự chèn). `onPrice` chạy `特质` của chính quân cờ đang định giá trước tiên (`购买价格为N` đặt mức giá mà giảm giá của `远见` và các mức trần của chiến lược sau đó tác động lên). Mỗi lời gọi được cô lập bằng `try/catch` (lỗi được ghi log một lần và đếm vào `match.dispatcher.errors`); điều phối lồng nhau giới hạn ở độ sâu 6.
+Bước duyệt các trang bị đang đeo đi qua một ảnh chụp (các quân cờ sở hữu và vật phẩm của từng người mang tại thời điểm bước bắt đầu: mỗi cặp `[holder, item]`, lấy trước khi vật phẩm đầu tiên chạy) và chỉ chạy một vật phẩm nếu, khi tới lượt nó, nó vẫn đang được trang bị trên đúng người mang đó và người mang vẫn thuộc sở hữu: các handler có thể di chuyển và hủy quân ngay giữa vòng duyệt (`突变细胞` biến đổi người mang, `博士投影` thường tự hủy chính nó), nên vật phẩm bị handler gỡ ra sẽ bị bỏ qua và vật phẩm sau nó vẫn chạy; một quân được nhận hoặc trang bị trong lúc đó chờ lượt điều phối tiếp theo, và một vật phẩm bị di chuyển trong lúc đó chạy tối đa một lần.
 
-### 2.3 Garrisons (特质)
-The dispatcher calls `handler[hook] ?? handler.run` only on the hook of the garrison's `eventType` (a handler may widen
-that per garrison with `garrisonHooks(garrison) → hook[]`, e.g. "<进入休整期时><休整期结束时>"):
+### 2.3 Đặc tính (`Garrisons` / `特质`)
+Bộ điều phối chỉ gọi `handler[hook] ?? handler.run` trên hook tương ứng với `eventType` của đặc tính (một handler có thể mở rộng phạm vi đó theo từng đặc tính bằng `garrisonHooks(garrison) → hook[]`, vd. `"<进入休整期时><休整期结束时>"`):
 
-| eventType | hook | whose garrisons |
+| eventType | hook | đặc tính của ai |
 |---|---|---|
-| `SERVER_GAIN` 获得时 | `onGain` | the gained piece — run **×2 while 投资人 is active, ×3 at ≥ 100 投资人 layers** |
-| `SERVER_PREP_START` 进入休整期时 | `onPrepStart` (PREP opens, after the 机变 draft — DESIGN §35.53; the strategies' grants moved in §35.24; until 0.3.2 `onRoundStart`) | owned chess: board, and hand unless `bbStr.conditionkey === 'character_target_inboard'` |
-| `SERVER_PREP_FIN` 休整期结束时 | `onPrepEnd` | same |
-| `SERVER_REFRESH_SHOP` 刷新时 | `onRefresh` | same, as they stood when the refresh happened (taken before its first handler: a chess gained during the dispatch — 贾维's gift, the elite it completes — waits for the next refresh; one that left is skipped) — manual refreshes only (`ev.trigger` marks a re-run); 拉普兰德's "本回合首次主动刷新" counts per copy (`incPieceCounter`) |
-| `SERVER_CHESS_SOLD` 售出时 | `onSold` | the sold piece |
-| `SERVER_PRICE` 购买价格 | `onPrice` (first) | the chess in the priced slot (`ctx.source.where === 'shop'`); SERVER_CHESS_PRICE `bb.price` is the discount off the tier price (至简 3 − 2 = 1, 红豆 2 − 1 = 1: both texts say 购买价格为1) |
-| `IN_BATTLE` | — | battle side (server/sim/content/garrisons.js `install`) |
+| `SERVER_GAIN` `获得时` | `onGain` | quân cờ vừa nhận — chạy **×2 khi `投资人` đang kích hoạt, ×3 ở ≥ 100 tầng `投资人`** |
+| `SERVER_PREP_START` `进入休整期时` | `onPrepStart` (`PREP` mở, sau lượt chọn Cơ biến — DESIGN §35.53; phần thưởng chiến lược đã dời sang §35.24; trước 0.3.2 là `onRoundStart`) | quân cờ sở hữu: bàn cờ, và trên tay trừ khi `bbStr.conditionkey === 'character_target_inboard'` |
+| `SERVER_PREP_FIN` `休整期结束时` | `onPrepEnd` | tương tự |
+| `SERVER_REFRESH_SHOP` `刷新时` | `onRefresh` | tương tự, theo trạng thái lúc làm mới diễn ra (chụp trước handler đầu tiên: quân cờ nhận được trong lúc điều phối — quà của `贾维`, tinh nhuệ mà nó hoàn thành — chờ lần làm mới tiếp theo; quân rời đi bị bỏ qua) — chỉ làm mới thủ công (`ev.trigger` đánh dấu một lần chạy lại); `"本回合首次主动刷新"` của `拉普兰德` đếm theo từng bản sao (`incPieceCounter`) |
+| `SERVER_CHESS_SOLD` `售出时` | `onSold` | quân cờ bị bán |
+| `SERVER_PRICE` `购买价格` | `onPrice` (đầu tiên) | quân cờ trong ô đang định giá (`ctx.source.where === 'shop'`); `SERVER_CHESS_PRICE` `bb.price` là mức giảm trừ vào giá bậc (`至简` 3 − 2 = 1, `红豆` 2 − 1 = 1: cả hai văn bản đều ghi `购买价格为1`) |
+| `IN_BATTLE` | — | phía trận đấu (`server/sim/content/garrisons.js install`) |
 
 ```js
 // garrisons.js — "<获得时>获得等于当前调度中心等级的【炎】层数（无需激活盟约）"  (SERVER_ADD_BOND_METHOD, add_method shoplv)
@@ -629,129 +253,60 @@ registry.garrison('SERVER_ADD_BOND_METHOD', {
 });
 ```
 
-### 2.4 The handler context (`ctx`)
-Reads: `playerId seat name round phase modeId difficulty isSolo isCoop data (frozen raw data) gd (GameData) rng`
-(`rng()`, `rng.int(n)`, `rng.pick(a)`, `rng.chance(p)`, `rng.shuffle(a)` — the match's meta stream, never
-`Math.random`), `seedFor(salt)` (a uint32 from the match seed and `salt`, the same for every player, dispatch and preview:
-`createRng(ctx.seedFor('duck:' + round))` gives every player of a round the same draw, GitHub #839), `funds() lp() alive() bandId() shopLevel() bond(id) bonds() bondActive(id) bondCount(id) layers(id)
-board() hand() temp() piece(uid) pieceAt(row, col) pieceBonds(uid) garrisonsOf(uid) chessRecord(id) stats() roundStats()
-shopSlots() effect(id)` (`piece(uid)` adds `area`, `holderUid`, `idx`; "身前一格" of (r, c) is (r, c + 1)),
-counters `counter(k) setCounter(k, v) incCounter(k, n)` (player scope, persistent; prefix keys with your module) and
-`pieceCounter(uid, k) incPieceCounter(uid, k, n)` (per piece, current round only: 0 in a new round and for a new piece —
-bought, granted, transformed, or an elite merged this round (GitHub #169, the owner's decision of 2026-10-06) —; a move
-keeps it; `PlayerState.pieceRoundCount`; prefix keys with your module too) — 拉普兰德's "本回合首次主动刷新" is the
-first manual refresh that copy witnesses (player feedback after 0.1.0: "获得该干员后该回合的首次刷新" also stacks; a copy
-bought after selling one this round is a new copy and fires on its own first refresh [ASSUMED]).
+### 2.4 Ngữ cảnh handler (`ctx`)
+Đọc: `playerId seat name round phase modeId difficulty isSolo isCoop data (dữ liệu thô đóng băng) gd (GameData) rng`
+(`rng()`, `rng.int(n)`, `rng.pick(a)`, `rng.chance(p)`, `rng.shuffle(a)` — luồng meta của trận đấu, không bao giờ là `Math.random`), `seedFor(salt)` (một số uint32 từ hạt giống trận đấu và `salt`, giống nhau cho mọi người chơi, điều phối và xem trước: `createRng(ctx.seedFor('duck:' + round))` cho mọi người chơi của một vòng cùng kết quả bốc, GitHub #839), `funds() lp() alive() bandId() shopLevel() bond(id) bonds() bondActive(id) bondCount(id) layers(id) board() hand() temp() piece(uid) pieceAt(row, col) pieceBonds(uid) garrisonsOf(uid) chessRecord(id) stats() roundStats() shopSlots() effect(id)` (`piece(uid)` bổ sung `area`, `holderUid`, `idx`; `"身前一格"` của `(r, c)` là `(r, c + 1)`),
+các bộ đếm `counter(k) setCounter(k, v) incCounter(k, n)` (phạm vi người chơi, bền vững; đặt tiền tố khóa bằng tên module của bạn) và
+`pieceCounter(uid, k) incPieceCounter(uid, k, n)` (theo từng quân cờ, chỉ trong vòng hiện tại: bằng 0 ở vòng mới và với một quân cờ mới — vừa mua, được tặng, biến đổi, hoặc tinh nhuệ hợp nhất trong vòng này (GitHub #169, quyết định của chủ dự án ngày 2026-10-06) —; di chuyển vẫn giữ nguyên nó; `PlayerState.pieceRoundCount`; cũng đặt tiền tố khóa bằng tên module của bạn) — `"本回合首次主动刷新"` của `拉普兰德` là lần làm mới thủ công đầu tiên mà bản sao đó chứng kiến (phản hồi người chơi sau 0.1.0: `"获得该干员后该回合的首次刷新"` cũng cộng dồn; một bản sao mua lại sau khi bán một bản sao khác trong cùng vòng là bản sao mới và kích hoạt ở lần làm mới đầu tiên của riêng nó [ASSUMED]).
 
-Writes (validated, never throw on bad input; funds and available stock stay non-negative; authorized operator overdraw records an internal deficit):
+Ghi (được xác thực, không bao giờ ném ngoại lệ khi đầu vào xấu; quỹ và tồn kho khả dụng luôn không âm; chi vượt hạn mức được phép của cán viên sẽ ghi nhận một khoản thâm hụt nội bộ):
 
-| helper | effect |
+| hàm trợ giúp | tác dụng |
 |---|---|
-| `addFunds(n, reason?)` / `addPendingFunds(n)` / `spendFunds(n)` | funds now / at the next round start / pay (false when short) |
-| `addLayers(bondId, n, { requireActive })` | layer gain (`requireActive` = "使已激活的…"); returns layers added — at most the room left under `BOND_LAYER_CAP` (999, shared/constants.js `layerGainRoom`; the battle gains merged at SETTLE too); fires onLayers unless it added 0. During ROUND_START / SP_DRAFT / PREP, a positive gain also sends the owner an ephemeral `m.layer {playerId, bondId, add}` audio notification; no replay on resync or SETTLE backfill |
-| `grantChess(id, { toTemp, golden, requirePool=true, fromPool=true })` | acquire a chess (takes pool copies; with `requirePool` a pool chess with no copy left fails → `null`); merges; fires onGain. `toTemp` puts it into temp, but a free hand slot pulls it in at the next recompute (temp holds overflow only, `PlayerState._fillHandFromTemp`) |
-| `grantItem(id, { toTemp, requirePool=true })` | acquire an item (merges with an identical normal item); `toTemp` as for grantChess. `requirePool:false` bypasses stock only for fixed `SERVER_GAIN_EQUIP` gift families; every copy still counts in occupancy (§30.1). |
-| `rollChess({ maxTier, tier, bond, filter })` / `rollItem({ pool, tier, maxTier, exclude })` | copy-weighted chess id from the shared pool / item id (choices.json pools); item exclusions are applied before sampling, including `also` and explicit weighted pools |
-| `grantFreeRefresh(n)` | free refreshes (stack) |
-| `modifyPrice(delta)` / `setPrice(v)` | onPrice only: edit `ev.price` |
-| `promote(uid)` / `transform(uid, chessId)` / `upgradeItem(uid)` | elite in place / 突变细胞's transformation: destroy the chess wherever it stands (a board tile is freed; its equipment returns to the hand first, overflow temp), then gain `chessId` like `grantChess` (hand, overflow into the expandable temp queue; a merge it completes as usual — the carrier's tile is no copy's) and return the gained piece (the elite after a merge) / item → golden |
-| `destroyPiece(uid)` / `equipDirect(itemUid, chessUid)` | remove a piece (chess copies return, items go back) / attach without equip effects |
-| `offerChess(ids, { tier, label })` | queue a pick-one offer (shown as `shop.rewardOffer`, free) — 寻呼模块 / 信标 style; `label` (default `effectsMeta.offerLabel(source)`: the strategy's effect name, the item's name or the 特质's operator) is the shop bar's header instead of 晋升奖励 (`rewardOffer.source` `'special'`; the promotion reward is `'merge'`) |
-| `offerItems(ids, { tier, label })` | the same for items (slots of kind `'item'`, drawn as item cards) — 凯瑟琳 定向投放 style (player report #6 after 0.1.0) |
-| `triggerGarrisons(uid, eventType, { asUid })` | run another owned chess's 特质 of that eventType now (铃兰 "触发…的获得时效果"); 投资人 still multiplies SERVER_GAIN; SERVER_PRICE cannot be triggered; depth-capped |
-| `setShopSlot(i, { kind, id, price?, frozen? } \| null)` | rewrite a shop slot (special refreshes) |
-| `addDeployCap(n)` / `setDeployCapAtLeast(n)` | deploy cap (+effects; 人事部文档 = 9) |
-| `setBondCountBonus(bondId, n)` | extra member count for a bond |
-| `setDeviceActive(alias, on)` / `setTileOverride(r, c, 'melee'\|'ranged'\|'none')` | terrain changes of this player's board (legality + battle input `deviceOverrides`) |
-| `addEffect(ref)` / `removeEffect(id)` / `setEffectCounter(id, v)` | EffectRefs `{ id, key?, name, desc, iconKind, iconId, counter?, battle=true, params?, data?, hidden? }` — shown in `m.private.effects`, passed to battles as `playerEffects` when `battle` |
-| `addBounty(card)` | a bounty (choices.json cards.bounty shape) on the next battles |
-| `offerBountyChoice(cards, sourceItemId)` | 教鞭 only: open a PERSONAL choice of up to three of `cards` (cards.bounty entries) for this player — shuffled once with the meta rng, kept in `m.private.personalChoice` until the owner confirms one (`g.choice { idx, choiceId }`) or the prep's deadline / an AI seat picks (§2.5); returns the intent result (`{ ok }`, or `{ error, detail }` for a phase that is not PREP, a Ready player, a choice already open or no card — before any rng draw or id, so the Art stays in the hand) |
-| `toast(text, kind)` / `ticker(text)` / `giftTicker(fromName, chessId)` | messages |
-| `teammates()` / `player(playerId)` | ctx objects of other alive players (team effects) |
-| `teamMedicGranted()` | Whether this match has a confirmed Touch selection, including an eliminated/departed holder; only the retained 外勤医疗 grant uses this exception ([ASSUMED], §30.14) |
+| `addFunds(n, reason?)` / `addPendingFunds(n)` / `spendFunds(n)` | quỹ ngay lập tức / ở đầu vòng tiếp theo / chi tiêu (trả về `false` nếu thiếu) |
+| `addLayers(bondId, n, { requireActive })` | tăng tầng (`requireActive` = `"使已激活的…"`); trả về số tầng thực tế đã cộng — tối đa bằng khoảng trống còn lại dưới `BOND_LAYER_CAP` (999, `shared/constants.js layerGainRoom`; các tầng nhận trong trận cũng được gộp ở `SETTLE`); kích hoạt `onLayers` trừ khi cộng 0. Trong `ROUND_START` / `SP_DRAFT` / `PREP`, mức tăng dương còn gửi cho chủ sở hữu thông báo âm thanh nhất thời `m.layer {playerId, bondId, add}`; không phát lại khi đồng bộ lại hoặc bù ở `SETTLE` |
+| `grantChess(id, { toTemp, golden, requirePool=true, fromPool=true })` | nhận một quân cờ (lấy bản sao từ kho; với `requirePool`, quân trong kho hết bản sao sẽ thất bại → `null`); thực hiện hợp nhất; kích hoạt `onGain`. `toTemp` đưa vào hàng tạm, nhưng một ô trống trên tay sẽ kéo nó vào ở lần `recompute` kế tiếp (hàng tạm chỉ giữ phần tràn, `PlayerState._fillHandFromTemp`) |
+| `grantItem(id, { toTemp, requirePool=true })` | nhận một vật phẩm (hợp nhất với một vật phẩm thường giống hệt); `toTemp` giống `grantChess`. `requirePool:false` chỉ bỏ qua kiểm tra tồn kho đối với các nhóm quà tặng `SERVER_GAIN_EQUIP` cố định; mọi bản sao vẫn được tính vào mức chiếm dụng (§30.1). |
+| `rollChess({ maxTier, tier, bond, filter })` / `rollItem({ pool, tier, maxTier, exclude })` | id quân cờ quay có trọng số bản sao từ kho chung / id vật phẩm (các bể của `choices.json`); loại trừ vật phẩm được áp dụng trước khi lấy mẫu, bao gồm `also` và các bể có trọng số tường minh |
+| `grantFreeRefresh(n)` | lượt làm mới miễn phí (cộng dồn) |
+| `modifyPrice(delta)` / `setPrice(v)` | chỉ dùng trong `onPrice`: chỉnh sửa `ev.price` |
+| `promote(uid)` / `transform(uid, chessId)` / `upgradeItem(uid)` | lên tinh nhuệ tại chỗ / biến đổi của `突变细胞`: hủy quân cờ bất kể đang đứng đâu (ô bàn cờ được giải phóng; trang bị của nó trả về tay trước, tràn sang hàng tạm), sau đó nhận `chessId` như `grantChess` (vào tay, tràn vào hàng tạm mở rộng được; hợp nhất kích hoạt như bình thường — ô của quân mang cũ không phải của bản sao nào) và trả về quân nhận được (tinh nhuệ sau hợp nhất) / nâng vật phẩm → bản vàng |
+| `destroyPiece(uid)` / `equipDirect(itemUid, chessUid)` | xóa một quân (trả bản sao quân cờ về kho, vật phẩm quay lại) / gắn trực tiếp không kích hoạt hiệu ứng trang bị |
+| `offerChess(ids, { tier, label })` | đưa vào hàng đợi một đề xuất chọn-một (hiển thị dưới dạng `shop.rewardOffer`, miễn phí) — kiểu `寻呼模块` / `信标`; `label` (mặc định `effectsMeta.offerLabel(source)`: tên hiệu ứng của chiến lược, tên vật phẩm hoặc cán viên của `特质`) là tiêu đề thanh cửa hàng thay cho `晋升奖励` (`rewardOffer.source` `'special'`; phần thưởng thăng cấp là `'merge'`) |
+| `offerItems(ids, { tier, label })` | tương tự cho vật phẩm (các ô loại `'item'`, vẽ thành thẻ vật phẩm) — kiểu `凯瑟琳` `定向投放` (báo cáo người chơi #6 sau 0.1.0) |
+| `triggerGarrisons(uid, eventType, { asUid })` | chạy `特质` của một quân cờ sở hữu khác có `eventType` đó ngay lúc này (`铃兰` `"触发…的获得时效果"`); `投资人` vẫn nhân hệ số `SERVER_GAIN`; không thể kích hoạt `SERVER_PRICE`; giới hạn độ sâu |
+| `setShopSlot(i, { kind, id, price?, frozen? } \| null)` | viết lại một ô cửa hàng (các lượt làm mới đặc biệt) |
+| `addDeployCap(n)` / `setDeployCapAtLeast(n)` | giới hạn triển khai (+hiệu ứng; `人事部文档` = 9) |
+| `setBondCountBonus(bondId, n)` | số lượng thành viên cộng thêm cho một Minh Ước |
+| `setDeviceActive(alias, on)` / `setTileOverride(r, c, 'melee'\|'ranged'\|'none')` | các thay đổi địa hình trên bàn cờ của người chơi này (tính hợp lệ + `deviceOverrides` trong đầu vào trận đấu) |
+| `addEffect(ref)` / `removeEffect(id)` / `setEffectCounter(id, v)` | EffectRefs `{ id, key?, name, desc, iconKind, iconId, counter?, battle=true, params?, data?, hidden? }` — hiển thị trong `m.private.effects`, truyền vào trận đấu dưới dạng `playerEffects` khi `battle` bật |
+| `addBounty(card)` | một thẻ truy nã (dạng `choices.json cards.bounty`) cho các trận tiếp theo |
+| `offerBountyChoice(cards, sourceItemId)` | chỉ dành cho `教鞭`: mở một lựa chọn CÁ NHÂN gồm tối đa ba thẻ trong `cards` (các mục `cards.bounty`) cho người chơi này — xáo trộn một lần bằng rng meta, giữ trong `m.private.personalChoice` cho tới khi chủ sở hữu xác nhận một thẻ (`g.choice { idx, choiceId }`) hoặc hết hạn chuẩn bị / vị trí AI tự chọn (§2.5); trả về kết quả intent (`{ ok }`, hoặc `{ error, detail }` nếu giai đoạn không phải `PREP`, người chơi đã Sẵn sàng, đã có lựa chọn đang mở hoặc không còn thẻ nào — kiểm tra trước mọi lần quay rng hoặc cấp id, để Nghệ thuật vẫn nằm trên tay) |
+| `toast(text, kind)` / `ticker(text)` / `giftTicker(fromName, chessId)` | thông báo |
+| `teammates()` / `player(playerId)` | các đối tượng `ctx` của các người chơi còn sống khác (hiệu ứng đội) |
+| `teamMedicGranted()` | Trận đấu này có một lựa chọn `Touch` đã xác nhận hay không, bao gồm cả chủ sở hữu đã bị loại/rời trận; chỉ phần trao tặng `外勤医疗` được giữ lại mới dùng ngoại lệ này ([ASSUMED], §30.14) |
 
-### 2.5 Items: consume-on-equip and Arts
-Items whose data `kind` starts with `consume_on_equip` resolve through their `item:` handler's `onEquip` and are
-destroyed (they never take a slot); set `ev.keep = true` to keep the item equipped instead (博士投影 normal), or
-`ev.error = 'BAD_TARGET'` (+ `ev.detail`) to refuse. On a full carrier the item `replaceUid` names (else the oldest) comes
-off before `onEquip` runs and is destroyed (`onDestroy` reason `replace`) once the effect went through — the carrier keeps
-a free slot, which a kept item takes —, and goes back where it was when the effect refuses (GitHub #263). Without a
-registered handler the equip is refused (`BAD_TARGET 'effect not available'`). Arts (`MAGIC`): `g.art` needs a handler; at most `maxArtsPerRound` (2) per round;
-`ev.targets` are the pieces under the Art's `rangeGrid` at (row, col); set `ev.error` to refuse, `ev.used = false` to keep it.
-Other equipment: 2 slots; a third replaces the equipped item the player picks in the replace dialog — `g.equip
-{ itemUid, targetUid, replaceUid }` (research 09 §1.2 `UseEquipUp.unloadInstId`; absent ⇒ the oldest; a `replaceUid` not
-equipped on the target ⇒ `BAD_TARGET`, nothing changes) — and the replaced item is destroyed. Equipped items are
-otherwise locked (research 04 §2 / addendum: they leave the operator only on promotion, merge or sale): `g.destroy`
-refuses them (`BAD_TARGET 'equipped items are locked'`). A second copy of an equipped normal item merges into the golden
-item in the hand. Every path that hands an item to the player (buy, reward, 机变, grants, equip, the equipment a sale,
-a promotion or `ctx.destroyPiece` returns) ends with the auto-merge (`acquireItem` / `checkItemMerges`: "已拥有2件同一初始
-装备时…自动合并"), so a player never holds two identical mergeable normal items (`test/match/feedback1b-items.test.js`), except an item gained while 休整期结束 is dispatching (`onPrepEnd`, including a grant nested under it): it is stowed (hand, else temp) and merges at the next prep's start, and nothing already equipped is taken off for the fight. A full visible bench queues it beyond the five visible temp slots, retaining it until the next prep. [ASSUMED] every such grant, not only 维多利亚's hammer (owner's decision 2026-10-04). A buy, an onPrepStart grant and a grant at any other time still merge at once (`test/match/feedback3-prep-end-item.test.js`).
+### 2.5 Vật phẩm: tiêu-hao-khi-trang-bị (`consume-on-equip`) và Nghệ thuật (`Arts`)
+Các vật phẩm có `kind` trong dữ liệu bắt đầu bằng `consume_on_equip` được phân giải thông qua `onEquip` của handler `item:` và bị hủy (chúng không bao giờ chiếm ô); đặt `ev.keep = true` để giữ vật phẩm đó lại dưới dạng đang trang bị (`博士投影` bản thường), hoặc `ev.error = 'BAD_TARGET'` (+ `ev.detail`) để từ chối. Trên một quân mang đã đầy ô, vật phẩm mà `replaceUid` chỉ định (nếu không thì cái cũ nhất) sẽ được tháo ra trước khi `onEquip` chạy và bị hủy (`onDestroy` lý do `replace`) sau khi hiệu ứng đi qua — quân mang giữ lại một ô trống, mà một vật phẩm được giữ lại sẽ chiếm —, và quay trở lại chỗ cũ nếu hiệu ứng từ chối (GitHub #263). Nếu không có handler đăng ký, việc trang bị bị từ chối (`BAD_TARGET 'effect not available'`). Nghệ thuật (`MAGIC`): `g.art` cần một handler; tối đa `maxArtsPerRound` (2) lần mỗi vòng; `ev.targets` là các quân nằm dưới `rangeGrid` của Nghệ thuật tại `(row, col)`; đặt `ev.error` để từ chối, `ev.used = false` để giữ lại nó.
+Trang bị khác: 2 ô; món thứ ba thay thế trang bị đang đeo mà người chơi chọn trong hộp thoại thay thế — `g.equip { itemUid, targetUid, replaceUid }` (nghiên cứu 09 §1.2 `UseEquipUp.unloadInstId`; vắng mặt ⇒ món cũ nhất; một `replaceUid` không đeo trên mục tiêu ⇒ `BAD_TARGET`, không có gì thay đổi) — và vật phẩm bị thay thế sẽ bị hủy. Ngoài ra các trang bị đã đeo đều bị khóa (nghiên cứu 04 §2 / phụ lục: chúng chỉ rời khỏi cán viên khi thăng cấp, hợp nhất hoặc bán): `g.destroy` từ chối chúng (`BAD_TARGET 'equipped items are locked'`). Bản sao thứ hai của một trang bị thường đang đeo sẽ hợp nhất thành trang bị vàng trên tay. Mọi đường dẫn đưa một vật phẩm cho người chơi (mua, phần thưởng, Cơ biến, trao tặng, trang bị, trang bị được trả lại từ việc bán, thăng cấp hoặc `ctx.destroyPiece`) đều kết thúc bằng tự động hợp nhất (`acquireItem` / `checkItemMerges`: `"已拥有2件同一初始装备时…自动合并"`), nên người chơi không bao giờ giữ hai vật phẩm thường giống nhau có thể hợp nhất (`test/match/feedback1b-items.test.js`), ngoại trừ vật phẩm nhận được trong lúc kết thúc giai đoạn chuẩn bị đang điều phối (`onPrepEnd`, bao gồm một lần trao tặng lồng bên trong nó): nó được cất đi (tay, không thì hàng tạm) và hợp nhất vào đầu giai đoạn chuẩn bị kế tiếp, và không có món nào đã đeo bị tháo ra cho trận đấu. Một hàng dự bị hiển thị đã đầy sẽ xếp nó vào hàng đợi vượt quá năm ô tạm hiển thị, giữ nó lại tới giai đoạn chuẩn bị kế tiếp. [ASSUMED] áp dụng cho mọi lần trao tặng như vậy, không chỉ cây búa của `维多利亚` (quyết định của chủ dự án 2026-10-04). Việc mua, trao tặng ở `onPrepStart` và trao tặng ở bất kỳ lúc nào khác vẫn hợp nhất ngay lập tức (`test/match/feedback3-prep-end-item.test.js`).
 
-Built-ins (builtinMeta.js, overridable): 盟约之币 / 骑士储蓄罐 (random funds), 随身身份牌 (layers of the target's bonds),
-紧急调度券 (take shop chess), 精打细算玩偶 (+funds each round), 简易通讯机 (same-bond chess), 拟态物质 (with 2 copies
-owned the 3rd — nothing when the pool has none left, GitHub #207 —, else a same-bond chess), 见钱眼开玩偶
-(+funds next round), 人事部文档 (cap 9), 博士投影 (elite now / at the next round start), 寻呼模块 / 信标 (pick-one
-offers; 信标 gifts the original chess — an elite stays an elite — to the teammate with the most members of its bonds next
-round, also when the sender was eliminated meanwhile; a failed grant waits for the next round start), 商业包装方案 (every
-N sells → same-bond chess), 突变细胞 (after battle the carrier — deployed or on the bench — is destroyed, its tile freed;
-its equipment, the cell included, returns to the hand first; then a random NORMAL chess one tier higher, max 6, is
-gained like any gained operator: into the 整备区, overflow temp, never onto the carrier's tile — official footage,
-bilibili BV1vzyVBuEN9 ≈ 8:24 / BV1Qkw1zMEoR ≈ 7:25, pointed out in PR #2 — and a merge it completes as usual. The cell
-is not consumed: PRTS 下半 记录 备注 "生效时，原干员销毁，获得一名高一阶的随机初始干员（最高六阶）", PRTS 卫戍协议/帮助 "佩戴的
-装备无法手动卸除，在失去该干员（干员出售、销毁、合并等）…时自动卸除", players re-inject it every round; player feedback after
-0.1.0), 画卷 (copy the operator in range with its
-items — the copied items arrive unequipped in the hand, PRTS 画卷 备注 "获得的装备为未装备状态"), 教鞭 (a personal choice of three 战术特训 cards), “神秘顾客” (a random bounty is added).
+Các phần tích hợp sẵn (`builtinMeta.js`, có thể ghi đè): `盟约之币` / `骑士储蓄罐` (quỹ ngẫu nhiên), `随身身份牌` (các tầng của Minh Ước thuộc mục tiêu), `紧急调度券` (lấy quân cờ từ cửa hàng), `精打细算玩偶` (+quỹ mỗi vòng), `简易通讯机` (quân cờ cùng Minh Ước), `拟态物质` (khi sở hữu 2 bản sao thì lấy bản sao thứ 3 — không có gì nếu kho đã hết, GitHub #207 —, nếu không thì quân cờ cùng Minh Ước), `见钱眼开玩偶` (+quỹ vòng sau), `人事部文档` (trần 9), `博士投影` (lên tinh nhuệ ngay / vào đầu vòng sau), `寻呼模块` / `信标` (đề xuất chọn-một; `信标` tặng quân cờ gốc — tinh nhuệ vẫn là tinh nhuệ — cho đồng đội có nhiều thành viên thuộc các Minh Ước của nó nhất vào vòng sau, kể cả khi người gửi đã bị loại trong lúc đó; một lần trao tặng thất bại sẽ chờ tới đầu vòng tiếp theo), `商业包装方案` (mỗi N lần bán → quân cờ cùng Minh Ước), `突变细胞` (sau trận chiến, quân mang — đang triển khai hoặc trên hàng dự bị — bị hủy, ô của nó được giải phóng; trang bị của nó, bao gồm cả tế bào, quay về tay trước; sau đó nhận một quân cờ THƯỜNG ngẫu nhiên cao hơn một bậc, tối đa 6, giống mọi cán viên nhận được: vào `整备区`, tràn sang hàng tạm, không bao giờ lên ô của quân mang — video chính thức, bilibili BV1vzyVBuEN9 ≈ 8:24 / BV1Qkw1zMEoR ≈ 7:25, được chỉ ra trong PR #2 — và kích hoạt hợp nhất như bình thường. Tế bào không bị tiêu hao: PRTS 下半 记录 备注 `"生效时，原干员销毁，获得一名高一阶的随机初始干员（最高六阶）"`, PRTS 卫戍协议/帮助 `"佩戴的装备无法手动卸除，在失去该干员（干员出售、销毁、合并等）…时自动卸除"`, người chơi tiêm lại nó mỗi vòng; phản hồi người chơi sau 0.1.0), `画卷` (sao chép cán viên trong tầm kèm trang bị của người đó — các trang bị sao chép về tay ở trạng thái chưa đeo, PRTS 画卷 备注 `"获得的装备为未装备状态"`), `教鞭` (một lựa chọn cá nhân gồm ba thẻ `战术特训`), `“神秘顾客”` (thêm một truy nã ngẫu nhiên).
 
-**教鞭 offers a personal choice of three 战术特训 cards (0.2.2); “神秘顾客” stays a random bounty.** The official Arts open a
-personal 悬赏 choice ("选择一项（特殊）悬赏任务进行挑战", `choice_event hunter_band_1`, choiceType `PERSONAL_CHOOSE`). 教鞭
-(PRTS 下半 记录 §法术 教鞭 "使用后销毁，于3个战术特训的悬赏任务中选择一项"; §机变阶段 "※以下悬赏任务仅由法术教鞭生成"; 杜宾
-加练！ "<教鞭>：使用后为下场战斗添加额外敌人，若自身战斗完美作战可获得资金"; user playtest #6 item 4 review) offers three of
-the 20 战术特训 cards (payout `perfect`: extra enemies, the card's coins when the own phase is perfect), each limited to
-enemies the mode can field. Until 0.2.1 the server took one of the three at random — a deliberate simplification: a
-personal choice looked like it needed a phase of its own, a protocol message outside SP_DRAFT, a timer and an AI
-takeover for a rarely used Art. The owner decided on 2026-10-08 to follow the official choice (PR #353 by @Sukvii), and
-it fits in the existing parts:
+**`教鞭` mở ra một lựa chọn cá nhân gồm ba thẻ `战术特训` (0.2.2); `“神秘顾客”` vẫn là truy nã ngẫu nhiên.** Nghệ thuật chính thức mở ra một lựa chọn `悬赏` cá nhân (`"选择一项（特殊）悬赏任务进行挑战"`, `choice_event hunter_band_1`, `choiceType` `PERSONAL_CHOOSE`). `教鞭` (PRTS 下半 记录 §法术 `教鞭` `"使用后销毁，于3个战术特训的悬赏任务中选择一项"`; §机变阶段 `"※以下悬赏任务仅由法术教鞭生成"`; `杜宾` `加练！` `"<教鞭>：使用后为下场战斗添加额外敌人，若自身战斗完美作战可获得资金"`; đánh giá user playtest #6 mục 4) đưa ra ba trong số 20 thẻ `战术特训` (tiền thưởng `perfect`: thêm kẻ địch, nhận xu của thẻ khi giai đoạn của bản thân hoàn hảo), mỗi thẻ bị giới hạn trong những kẻ địch mà chế độ có thể xuất trận. Cho tới bản 0.2.1, máy chủ tự lấy ngẫu nhiên một trong ba thẻ — một sự đơn giản hóa có chủ đích: một lựa chọn cá nhân trông như đòi hỏi một giai đoạn riêng, một thông điệp giao thức ngoài `SP_DRAFT`, một bộ đếm giờ và một cơ chế AI tiếp quản cho một Nghệ thuật ít dùng. Chủ dự án quyết định ngày 2026-10-08 đi theo lựa chọn chính thức (PR #353 bởi @Sukvii), và nó khớp gọn vào các phần sẵn có:
 
-* **Offer.** Content (server/sim/content/items/meta.js) calls `ctx.offerBountyChoice(cards, itemId)` (`Match.offerBountyChoice`,
-  match/spDraft.js): the eligible cards are shuffled once with the meta rng and up to three different ones are kept in
-  `ps.personalChoice { id, round, sourceItemId, cards }`. The Art is used up (and counts for the two per round) when the
-  offer is made; nothing is applied yet. Refused — the Art stays in the hand, no rng draw, no id — outside the player's
-  PREP, for a Ready player, while an offer is already open and when no card is left to offer.
-* **Private.** Only the owner sees it: `m.private.personalChoice` (re-sent on a reconnect or a refresh, so the same cards
-  and id come back); never `m.public`, a scout's view or a spectator. Players have offers of their own, at the same time.
-* **Confirm.** `g.choice { idx, choiceId }` (`Match.pickPersonalChoice`) validates the owner, the id, the round and the
-  index, then adds the card with `addBounty` and closes the offer; a request without a `choiceId` is the public 机变 draft
-  as ever, and a stale, foreign or repeated id never falls through to it (`BAD_TARGET`). The client shows the overlay of
-  the 机变 draft (`ChoiceOverlay`, `personal`: the same two taps, no order, no turns) over a locked prep.
-* **No phase, no timer.** The offer lives inside PREP. Ready is refused while it is open (`setReady`: `BAD_TARGET`;
-  `m.private.canReady` false), and the prep's own deadline resolves it: in a timed co-op prep `prepDeadline` takes one of
-  the cards at random (the meta rng, like a 机变 turn that runs out) before the temp pieces and Ready; a solo or
-  single-human prep is untimed and has no timer for it, and a disconnected player waits for the deadline like for any
-  other prep action. A seat the engine plays — an AI teammate or a human under AI 托管 — picks like the bots do; a seat that
-  left is eliminated (`onLeave` → `eliminate`), which drops its open offer: nobody picks for it.
-* **The bots.** `bot.js` scores the three cards like a 机变 bounty draft (`botPickCard` → `bountyScore`: the expected
-  payout minus the expected leaks × the value of an LP, against the own board; the bots' seeded rng only breaks ties), so
-  the choice is deterministic for a seed: at the start of the bot's prep (an offer left by a human who turned 托管 on),
-  right after it cast the Art, and before Ready. When a step of the bot's prep fails, the scheduler's fallback readies the
-  seat with the random pick instead — no seat is ever left un-ready by an offer.
-* The chosen bounty is a bounty like any other: next battles (a multi-round card lasts two, §1.2), 联防 payouts, the Final
-  Assault / Hidden Core spawns — and in the boss rounds its perfect-battle coins (§3 Waves).
+* **Đề xuất (Offer).** Nội dung (`server/sim/content/items/meta.js`) gọi `ctx.offerBountyChoice(cards, itemId)` (`Match.offerBountyChoice`, `match/spDraft.js`): các thẻ hợp lệ được xáo trộn một lần bằng rng meta và tối đa ba thẻ khác nhau được giữ trong `ps.personalChoice { id, round, sourceItemId, cards }`. Nghệ thuật bị tiêu thụ (và tính vào giới hạn hai lần mỗi vòng) khi đề xuất được tạo; chưa có gì được áp dụng cả. Bị từ chối — Nghệ thuật vẫn trên tay, không quay rng, không cấp id — nếu ngoài `PREP` của người chơi, người chơi đã Sẵn sàng, khi đã có một đề xuất đang mở và khi không còn thẻ nào để đề xuất.
+* **Riêng tư (Private).** Chỉ chủ sở hữu nhìn thấy nó: `m.private.personalChoice` (được gửi lại khi kết nối lại hoặc làm mới, nên cùng các thẻ và id quay trở lại); không bao giờ có trong `m.public`, góc nhìn do thám hoặc khán giả. Các người chơi có đề xuất riêng của mình cùng một lúc.
+* **Xác nhận (Confirm).** `g.choice { idx, choiceId }` (`Match.pickPersonalChoice`) xác thực chủ sở hữu, id, vòng và chỉ số, rồi thêm thẻ bằng `addBounty` và đóng đề xuất; một yêu cầu không có `choiceId` là lượt chọn Cơ biến công khai như mọi khi, và một id cũ, của người khác hoặc lặp lại sẽ không bao giờ lọt xuống đó (`BAD_TARGET`). Phía client hiển thị lớp phủ của lượt chọn Cơ biến (`ChoiceOverlay`, `personal`: cùng kiểu hai lần chạm, không thứ tự, không theo lượt) đè lên một giai đoạn chuẩn bị đã khóa.
+* **Không giai đoạn riêng, không bộ đếm giờ riêng.** Đề xuất sống bên trong `PREP`. Lệnh Sẵn sàng bị từ chối khi nó đang mở (`setReady`: `BAD_TARGET`; `m.private.canReady` là false), và hạn chót của chính giai đoạn chuẩn bị sẽ giải quyết nó: trong một `PREP` Đồng minh có tính giờ, `prepDeadline` lấy ngẫu nhiên một trong các thẻ (bằng rng meta, giống một lượt Cơ biến hết giờ) trước khi xử lý các quân tạm và Sẵn sàng; một giai đoạn chuẩn bị Độc lập hoặc một-người-thật không giới hạn giờ nên không có bộ đếm giờ cho nó, và một người chơi mất kết nối chờ tới hạn chót giống mọi hành động chuẩn bị khác. Một vị trí do engine chơi — đồng đội AI hoặc người thật dưới `AI 托管` — chọn giống cách bot chọn; một vị trí đã rời trận bị loại (`onLeave` → `eliminate`), làm hủy bỏ đề xuất đang mở của nó: không ai chọn thay cho nó.
+* **Bot.** `bot.js` chấm điểm ba thẻ giống một lượt chọn truy nã Cơ biến (`botPickCard` → `bountyScore`: tiền thưởng kỳ vọng trừ số lọt cổng kỳ vọng × giá trị của 1 LP, so với bàn cờ của chính mình; rng có hạt giống của bot chỉ phân định khi hòa), nên lựa chọn mang tính tất định theo hạt giống: ở đầu giai đoạn chuẩn bị của bot (một đề xuất còn sót lại từ người thật vừa bật `托管`), ngay sau khi nó dùng Nghệ thuật, và trước khi Sẵn sàng. Khi một bước chuẩn bị của bot thất bại, phương án dự phòng của bộ lập lịch sẽ cho vị trí Sẵn sàng kèm lựa chọn ngẫu nhiên thay thế — không vị trí nào bị kẹt chưa sẵn sàng vì một đề xuất.
+* Thẻ truy nã được chọn hoạt động như mọi truy nã khác: các trận tiếp theo (thẻ nhiều vòng kéo dài hai trận, §1.2), trả thưởng Liên phòng, sinh quân Đợt tấn công cuối / Lõi Bí Ẩn — và trong các vòng boss là tiền xu tác chiến hoàn hảo của nó (§3 Sóng quái).
 
-“神秘顾客” (granted by nothing in act2, no PRTS list of its cards) remains random: three cards are drawn from the band-bounty
-family `enemyeffect_b_*` [ASSUMED], limited to enemies the mode can field, and one is added with `ctx.addBounty` (the
-built-in fallback: a random tier ≤ II bounty of `cards.bounty`). Its destroy clause (+1 fund, the Art passes to the next
-alive player) is content too (`onDestroy`).
-EffectRefs: `effect:builtin_round_coin`, `effect:builtin_gift`, `effect:builtin_next_buy_golden_item` (整备),
-`effect:builtin_next_buy_elite` (升华). An eliminated player gets no dispatch, except an EffectRef whose handler sets
-`afterElimination: true` (its `onRoundStart` still runs: `EffectDispatcher.dispatchEliminated`, called by
-`Match.startRound`) — only `effect:builtin_gift` does, so a 信标 gift reaches the teammate (GitHub #86).
+`“神秘顾客”` (không có gì trao tặng trong act2, không có danh sách PRTS cho các thẻ của nó) vẫn giữ ngẫu nhiên: ba thẻ được bốc từ nhóm truy nã chiến lược `enemyeffect_b_*` [ASSUMED], giới hạn trong các kẻ địch chế độ có thể xuất trận, và một thẻ được thêm bằng `ctx.addBounty` (dự phòng tích hợp sẵn: một truy nã ngẫu nhiên bậc ≤ II trong `cards.bounty`). Điều khoản khi hủy (+1 quỹ, Nghệ thuật chuyển cho người chơi còn sống kế tiếp) cũng nằm ở phần nội dung (`onDestroy`).
+EffectRefs: `effect:builtin_round_coin`, `effect:builtin_gift`, `effect:builtin_next_buy_golden_item` (`整备`), `effect:builtin_next_buy_elite` (`升华`). Một người chơi đã bị loại không nhận điều phối, trừ một EffectRef có handler đặt `afterElimination: true` (`onRoundStart` của nó vẫn chạy: `EffectDispatcher.dispatchEliminated`, được gọi bởi `Match.startRound`) — chỉ `effect:builtin_gift` đặt cờ này, để món quà `信标` tới được tay đồng đội (GitHub #86).
 
-### 2.6 机变 card application
-`choice:<effectId>` handler (content) → else the family default (choices.js): bounty → `ctx.addBounty`; supply/shop →
-item to the hand; tactic by buff key (`global_special_choice_gain_equip`, `_bond_addlayer`, `_gain_coin`, `_refresh_free`,
-`single_special_choice_gloden_equip_chess`, `_gloden_char_chess`, `_gain_bond_chess`, `auto_chess_change_map`); every
-other buff becomes a battle EffectRef (`key: 'choice:<effectId>'`, `params` = effect params) for the sim content.
-Team cards (`team: true`) apply to every alive teammate as well.
+### 2.6 Áp dụng thẻ Cơ biến (`机变`)
+Handler `choice:<effectId>` (nội dung) → nếu không có thì theo mặc định nhóm thẻ (`choices.js`): `bounty` → `ctx.addBounty`; `supply`/`shop` → vật phẩm vào tay; `tactic` theo khóa buff (`global_special_choice_gain_equip`, `_bond_addlayer`, `_gain_coin`, `_refresh_free`, `single_special_choice_gloden_equip_chess`, `_gloden_char_chess`, `_gain_bond_chess`, `auto_chess_change_map`); mọi buff khác trở thành một EffectRef trận đấu (`key: 'choice:<effectId>'`, `params` = tham số hiệu ứng) cho nội dung sim.
+Thẻ đội (`team: true`) áp dụng cho cả mọi đồng đội còn sống.
 
 ```js
 // choices.js — override the 自愈 card: keep it as a battle effect but show a counter
@@ -765,584 +320,206 @@ registry.choice('allybuff_select_11', {
   },
 });
 ```
-Any `choice:` handler whose EffectRef reuses its own key must guard like this (or give the EffectRef an `effect:` key).
+Bất kỳ handler `choice:` nào có EffectRef dùng lại chính khóa của nó đều phải kiểm tra bảo vệ như vậy (hoặc cấp cho EffectRef một khóa `effect:`).
 
 ---
 
-## 3. Rules implemented (summary; details in each module header)
+## 3. Các quy tắc đã triển khai (tóm tắt; chi tiết nằm ở phần đầu mỗi module)
 
-* **Economy**: income `config.economy.income[r]` (= min(3+r, 12)); bounty coins / pending funds credited at the next
-  round start; leftover funds lost at prep end except `leftoverFundsKeptByBands`. Chess price by tier (2/3/3/3/4/4),
-  items by `price`, refresh 1 (free refreshes first), sell +1 (elite too; items cannot be sold, only destroyed).
-* **Shop**: `shopSlots[level]` chess slots + item slot(s), copy-weighted rolls over remaining pool copies of unbanned,
-  visible chess with tier ≤ level; item slot: tier by the same shares, uniform item within the tier. Level-up price =
-  base per mode, −1 each round start (floor 0), reset to the next base after upgrading; an upgrade opens the new level's
-  extra slots at once, empty (the cards shown stay; the empty slots fill on the next roll); `MAX_LEVEL` at 6. The
-  private view's `shop.layout: { chess, item }` preserves empty equipment positions: 第一期 opens its first equipment
-  slot at level 5, 第二期 at level 1 (all lobby difficulties). An unopened slot is not sold out; see §36.1. One freeze
-  toggle freezes every unsold slot until the next round start; a manual refresh rerolls everything (new slots stay
-  frozen). Unfrozen slots are cleared at combat start. Slot positions are stable (frozen slots keep their index).
-* **Pool**: copies 12/14/18/16/8/5 (缪尔赛思 4); a normal piece holds 1 copy, an elite 3; displays never reserve copies;
-  selling, temp resolution and elimination return exactly what a piece holds (`left + held = cap` always).
-* **自选编队 (0.2.0, `player/diy.js`; research 0.2.0 §2, the owner's decisions of 2026-10-05)**: a human's `seat.diy`
-  picks (room.diy, checked again against the match's data and kits) are fixed for the match; bots field none [ASSUMED].
-  The player's `ps.gd` is then a view of the match's GameData whose `chess(id)` of a slotted slot (normal and elite) is
-  the composed 自选 record (shared/diy.js `diyRecord`): every rule that reads a record through `ps.gd` — bonds
-  (bondsMeta: BOARD / BOARD_AND_DECK distinct pieces, 煌's 炎 + 维多利亚, 绝技 elites), 特质 / meta effects (`makeCtx`
-  hands handlers the player's view), placement and summon ranges, the AI 托管 evaluation (bot.js), names in toasts and
-  tickers — sees the operator; a player without picks keeps the match's GameData itself. Each slotted piece has its own
-  stock (`ps.diyStock`: `poolCopies` of the slot's tier, 8 / 5 [ASSUMED], doubled in co-op by `coopPoolMultiplier` like
-  the shared pool — 16 / 10, GitHub #650, DESIGN §32.14.31; none — `diyBanned` — when every bond of it is off this
-  match; `initDiyStock` once the bans are drawn); `poolOf(baseId)` routes its copy accounting (buy, reward
-  picks, merges, promotions, sells, temp, elimination; `invariants.js` checks `left + held = cap` per player). The
-  shop's chess slots roll it with the shared pool (`pool.roll({ extra: diyRollEntries() })`, copy-weighted like any
-  chess of its tier) once the 调度中心 reaches the slot's `shopLevel` (5 / 6). The promotion reward's temporary refresh
-  (`pushRewardOffer` with no explicit ids) draws the same stock through `diyStockEntries()` under the reward tier
-  `min(shopLevel + 1, 6)`, so a tier-5 自选 piece can appear when the 调度中心 reaches 4 and a tier-6 piece when it
-  reaches 5 — one shop level before the ordinary shop, and not guaranteed. 卫戍协议/帮助 干员晋升 names one refresh one
-  tier above the 调度中心 and no separate pool; the owner decided on 2026-10-12 that the refresh includes 自选 of that
-  tier (0.2.0 had [ASSUMED] the shop-level gate for the reward too, DESIGN §25; §30.23 reverses it). An effect, reward
-  pool or 机变 card that grants the player a random operator draws its stock too
-  (effectsMeta `rollChess` / `rollPool`, the 驰援 fallback in choices.js: `ps.diyStockEntries()` — the roll's own tier
-  rules, no 调度中心 gate, bonds through the player's view; 「自选干员放入后模拟中的补给池随机范围也将被相应扩大」, 0.2.0), and
-  信标 never sends one to a teammate [ASSUMED]. `battleInput` carries `diy` (the pick); `m.private.diy` / `diyBanned`; `prepFieldMeta` and
-  `m.result` lineups carry the pick (`diy`) so other players' cards compose the operator.
-* **Hand**: 10 slots filled right→left, plus an expandable temp queue for passive overflow (merge results, grants, returned equipment); only its first 5 slots are displayed, with later pieces queued in arrival order;
-  a full hand refuses every buy and reward pick — also one whose copy would complete a merge at once (PRTS
-  卫戍协议/帮助 §手牌区 "例如招募/购入等通常情况下会增加手牌的操作"; GitHub #82) — and withdrawals unless the withdrawn
-  summoner's own summon stack frees a slot (a deployed summon withdrawn with no stack of its own left to join is a new
-  card: `HAND_FULL`, never temp). A free hand slot pulls the temp pieces in at once ("常规手牌区出现空位时自动移入"):
-  `PlayerState._fillHandFromTemp` at every recompute, the temp row right → left (the order it fills, [ASSUMED]) into the
-  hand's free slots right → left — after a sale, a deployment, a merge that consumed hand copies, an item equipped /
-  destroyed / used, a summon stack removed with its owner; so temp holds pieces only while the hand is full
-  (`invariants.js`). When the queue exceeds five pieces, recompute compacts the visible window and refills it from the hidden tail without changing per-piece deadlines (§32.14.21). Private views include the entire queue; own and scouted fields render only five temp pieces. Temp blocks Ready. A temp piece is resolved (chess sold back to the pool, items destroyed, a summon stack
-  removed — it comes back at the next round start, see Summons) at the deadline of the first prep in which its player could act on it (`PlayerState.tempDue` vs
-  `prepsEnded`, recorded by `_putTemp`, user playtest #3): arrived during a prep before Ready → that prep's end; after
-  Ready, during onPrepEnd, or outside PREP (COMBAT, 联防, SETTLE, ROUND_START, 机变) → the end of the NEXT prep, so it
-  is shown and usable first; `setReady(false)` makes what arrived while ready due at the current prep. The round
-  start never wipes temp (DESIGN §6.2).
-* **Merge**: 3 normal copies (风丸 2) anywhere (board/hand/temp) → 1 elite (the incoming copy, then temp, hand, board
-  copies are consumed). Where it goes (PRTS 卫戍协议/帮助 "发送1名【精锐】状态的该干员至手牌区（若消耗已部署至作战区的干员，
-  则发送至作战区对应位置）", the user's playtest #6 follow-up): when a consumed copy stood on the board, onto that copy's
-  tile with its facing — of several, the one that deploys first (col asc, then row desc; `board.js mergeTile`,
-  [ASSUMED]); a 突变细胞 carrier is destroyed before its gain, so its freed tile is no copy's (`transformChess`, DESIGN
-  §21.1); a tile the elite may not use (a stale terrain change) is skipped. It replaces a deployed copy, so the deploy count never
-  grows (no BOARD_FULL), and as a deployment its manually deployable summons join the hand (`grantTokensFor`, the
-  player's loadout). Otherwise the elite goes to the hand, overflowing into temp. Equipment returns to the hand (overflowing into
-  the expandable temp queue; all returned equipment is retained); summons of
-  consumed copies are removed; a reward offer of 3
-  **different** free chess of tier min(level+1, 6) (copy-weighted from the shared pool, already-drawn ones excluded; a
-  short tier tops up from the tier below — user playtest #6 item 19; pick 1, expires at prep end; queued when several
-  merges or special refreshes happen — `shop.rewardOffer.queued` counts the ones behind the shown offer). The same rule holds for every way a merge completes — buy, reward pick, effect / band / choice grants
-  (`acquireChess`), transformations — and in every phase: a merge completed after the prep (SETTLE / Final Assault
-  effects such as 突变细胞) keeps its offer for the next prep; its elite takes the deployed copy's tile at once, or goes to
-  the hand / temp (kept through the next prep, see Hand). In a boss round's prep the tile is read on the player's half of
-  the boss field (board coordinates unchanged). `onMerge` carries `area` ('board' | 'hand' | 'temp').
-* **Board**: rows 9–12 × cols 2–10, legality from `stages[id].tiles` + devices (board.js); deploy cap 8 (+effects);
-  summons don't use slots; legal chess board↔hand swaps in either direction reuse the occupied slots, even with a full
-  hand and at the deploy cap. This applies to all four official versions. **INTENTIONAL DEVIATION (有意偏差):**
-  after reviewing [official news 5114](https://ak.hypergryph.com/news/5114), the maintainer decided on 2026-10-25
-  that 第一期上／下半 also allow this swap; the official first period did not, and the second period added it
-  ([§36.2](history/0.3.3.md)). Other phase/ready, terrain, summon,
-  purchase, reward and actual-addition limits still apply. The legend's `buildable` is the effective deploy type: the
-  深水区 (`tile_deepsea`, 战场#08's pool — level buildableType ALL) refuses deployment (PRTS 深水区 地形信息
-  "拒绝部署（待补充）"; a 特制水上平台 device makes its tile deployable for any unit; player report #3 after 0.1.0). A
-  terrain change (terrain 机变 cards such as 模拟战场演变·模式二 "阻隔工事变为射击台", content `setDeviceActive` /
-  `setTileOverride`) is checked at the next `recompute()` (at the latest when the battle input is built): a piece left
-  on a tile it may no longer occupy — a melee operator on a new 射击台 — is withdrawn to the hand (overflow temp:
-  re-placed during the prep; its summons leave with it), a summon back onto its stack, with a toast
-  (`PlayerState._evictIllegal`).
-* **Summons** (PRTS 卫戍协议/帮助 §战斗部署, user playtest #6): an operator placed on the board sends its manually deployable
-  summons (tokens.json `placeable`: 赫默 S2 医疗探机, 巫恋 S2 诅咒娃娃, 凯瑟琳 爬行号·防护单元, 浊心斯卡蒂 海嗣, 伺夜 狼群,
-  缪尔赛思 流形 — only those its equipped skill / module makes, `gamedata.placeableTokens(chessId, loadout)`) to the hand as
-  one stack of deploy-limit copies (凯瑟琳 2 of her 3 devices); each copy is placed and turned like any piece (no deploy
-  slot — the PRTS token pages give 部署占用数 0), only while its owner is on the board. Withdrawing / selling / merging the
-  owner removes its summons; moving it to another tile (a move, a swap, or a summon dragged onto it — that summon stays
-  where it was dropped) sends its placed summons back onto their stack ("移动干员时，其所属召唤物全部退场并重置至手牌区";
-  `PlayerState._liftTokensOf`). A stack that overflowed into temp and was removed at a prep deadline comes back at the
-  next round start (§手牌区 "干员所属召唤物会于下一回合返还": `PlayerState.startRound` tops every board owner's summons up
-  to the deploy limit, `grantTokensFor`). A summon whose text reads "只能部署在召唤者攻击范围内" (tokens.json `ownerRange`:
-  the tacticians' 援军, 伺夜 狼群 / 缪尔赛思 流形 — choosing the tactical point; player report #9 after 0.1.0) only goes on
-  a tile of its owner's attack range: the owner's loadout grid (`attackRangeGrid`) rotated by its facing around its tile
-  (`PlayerState._legal` / `summonRange`, `board.js ownerRangeKeys`; a summon dragged onto its own owner is checked from
-  the owner's new tile, an operator dragged onto the summon from the summon's new tile); Mon3tr's 重构体 likewise (her
-  talent), while 凯尔希·思衡托's 战术锚点 (`ownerRangeOutside` / `rangedTilesOnly`) goes only on a 高台 outside that range
-  (`summonExcluded`, board.js class `high`). When the owner is re-oriented in
-  place (or promoted) a summon its new range leaves out goes back onto its stack with a toast (`_liftOutOfRange` in
-  `recompute`) — one still inside stays [ASSUMED]. A re-orientation that would leave such a summon with no stack and no
-  free hand / temp slot is refused (HAND_FULL, like withdrawing a summon into a full hand); in the other cases (a
-  promotion, an owner moved while hand and temp are full) the summon leaves the board and its stack waits in the expandable temp queue (`_returnToken`), so no out-of-range placement reaches the battle. The client lights and accepts
-  the same tiles (`ui/gameLogic.js summonRange`), the bot plans inside them. Battle side: SIM.md §1.1 token pieces.
-* **Bonds**: bondsMeta.js (BOARD distinct, BOARD_AND_DECK, 绝技 elites, 调和 +1 — the state and the views mark it
-  `harmony: 1`, DESIGN §21.26 —, 独行 downward, 助力 upper tiers, 变形同构体 grants). Σ activated layers for the hidden
-  core = Σ layers of active bonds at the boss round's prep end.
-  **变形同构体** (变形者集群 "与特定装备一同装备时装备者将视为特定盟约成员", 缪尔赛思's 特质 hands it out): its wearer
-  with a bond item (`giveBondId`, the 14 pairings of the item's official talent) is a member of that bond — counted like
-  any member (on the board only: the 14 bonds are BOARD; one member per operator, normal and elite copies alike), and
-  so in the battle input / battle, the views, and on the client: the bond popup lists it among the members (tagged
-  同构, `gameLogic.bondMembers` / `grantedBonds`, the same rule as `pieceBonds`) and its card shows the granted bond
-  chip; a teammate's units carry their item ids for that (UnitInfo `items`, `Match.prepFieldMeta`, SIM.md §9), and a
-  card without an own piece (a teammate's unit, the card a 同构 row opens) lists those items read-only under 装备. The
-  item's card lists the 14 pairings of its 天赋栏 from the same `giveBondId` (`gameLogic.morphPairings`, 本局禁用 marked),
-  the wearer's card highlights the pairing it wears, and a bond item's card names the bond it gives (DESIGN §21.26).
-  Not covered [ASSUMED]: operator talents that test "【拉特兰】/【卡西米尔】/… 干员" in the kits read the record's bonds.
-  **Layer cap** (research 11 §1; the client's `MAX_GARRISON_STACK` / `AddBondCount` = min(L + n, 999)): each bond's
-  layers stop at `BOND_LAYER_CAP` = 999 (shared/constants.js; 0 / Infinity = off). Every writer clamps with
-  `layerGainRoom` — `PlayerState.addLayers` (all prep-side gains: 特质, items, bands, 机变 cards, bonds; `ctx.addLayers`),
-  the SETTLE of the in-battle gains and the battle's own live copy (`Battle.addLayers`, SIM.md §6); a gain at the cap
-  adds 0 and dispatches no onLayers. The client-result check bounds a reported gain by the room left from the bond's
-  starting layers and by 60 + 4·round plus what the player's IN_BATTLE layer 特质 can add to that bond (their per-battle
-  caps; an uncapped trait leaves only the room — `fields.js layerAllowanceOf`, DESIGN §21.26) (`validateClientResult`,
-  'layer bound'); `invariants.js` flags a bond above the cap. The
-  bond strip, its popup, the effect text and the detail card show the server's capped count. The dev tools' direct
-  writes (`tools/matchrun.mjs --layers N`, `tools/balance.mjs applyBoard`) stop at the cap too.
-* **Waves**: waves.js header (stage/factions/boss per match, faction replacement per round with `k` copies, scaling by
-  `enemyScale[r]` × the tuning layer §3.1, bounties, boss templates, 联防 routing). Bounties with battles left (every one
-  that lasts more than one battle; an official multi-round card lasts two, §1.2) also spawn in the Final Assault /
-  Hidden Core, on the owner's half of the boss field (a route ending at its goal); the boss battle then uses up one of
-  the bounty's battles and its kill coins go to pending funds — with, for every perfect-payout card (战术特训), its coins
-  as after a normal battle ("若各自行动阶段就达成完美作战，获得N资金"): once per player, when the team won (the first end the
-  server registered: the leader's pool empty), the result is a real one (not the stand-in of a field that never
-  reported) and the player's own field let no counted enemy through [ASSUMED: the text has no boss-battle exception, and
-  the card's enemies do come in the boss battle] — and, for a field a client reported (the boss path never re-simulates
-  it), the result agrees with what its authority reported while it fought: LP it asked the team to pay must have been
-  split in `b.progress.leaksBy` (per player, the enemy leaks; the rest is the leader's own "扣除目标生命" effects), and a
-  player's leaked list must show at least its reported leak LP (`Match._bossLeaksAgree`), so a result cannot hide a charged
-  leak or hand it to the other seat; a server-run field is the truth itself. They are spent in the Hidden Core's prep like
-  the kill coins.
-* **Combat time limit**: data `combatTimeLimit` (the level's `maxPlayTime`) counts REAL seconds of the forced 2×
-  battle; the Battle / 联防 limit is `gd.combatTimeLimit(r)` = 2 × that in game seconds (`config.combatTimeScale`,
-  default 2). Read as game seconds the rounds' own spawn schedules would not fit (R2's last flyer spawns at 43 s of
-  45 s, R3's at 62 s of 55 s); × 2 every limit ≈ last spawn + one flyer crossing. docs/BALANCE.md §2.1.
-* **SETTLE**: LP −min(counted leaks, 10) (after 联防: survivors attributed to their source, same cap); IN_BATTLE layer
-  gains applied, each bond up to `BOND_LAYER_CAP` (999, `layerGainRoom`, as `PlayerState.addLayers`); kill-bounty coins (paid by the Battle to the killer — a 联防 helper included; a death no operator caused pays the card's owner, in 联防 the helper whose half it fell on: `Battle._bountyPayee`) and perfect-bounty coins
-  (own phase perfect) go to pending funds; bounty rounds decrement; LP ≤ 0 ⇒ eliminated (all copies back to the pool).
-* **Final Assault / Hidden Core**: finalAssault.js header. Boards are passed in board coordinates; the sim maps board
-  rows 9–12 onto boss rows 2–5 (`BOSS_ROW_OFFSET` −7, matching every stage's boss rows) and mirrors the right side.
-  Pairing uses a separate seeded shuffle before Final Assault prep (salt `boss-pairs`) and a new one before Hidden Core
-  prep (salt `boss-pairs:15`, `finalAssault.js bossPairSalt`: pairs and sides drawn anew, GitHub #845, DESIGN §35.27);
-  within a round a departure preserves intact pairs and joins the remaining single players. The published
-  `m.public.bossPairs` follows the preparation plan; camera, placement and green team frames use it, never new draws.
-  Pool (`finalAssault.js bossPoolHp` → `GameData.bossPoolShare` → `gamedata.js bossPoolShareOf`, DESIGN §20.10,
-  §25.13.4): one pool shared by every boss field (official tip "最终攻势中，所有人将一起对敌方领袖造成伤害"; notice 5114's
-  "敌方领袖的总生命值不变" is about the mirrored copies of a pair field sharing it) = `bloodPoint[difficulty]` × the players
-  alive when the fight starts (bots and AI 托管 seats count, eliminated and departed seats do not; solo × 1) — the owner's
-  decision of 2026-10-06, adopting PR #209 by @qingjingshenghuo (players' observation: bloodPoint is one player's share),
-  which replaces the fixed pool of 「保持固定血量」 (config `bossHpScale.perPlayer: false` with `solo: 0.25` restores it;
-  its optional × alive / 4, `aliveScaling`, stays off); leaders are never scaled by `enemyScale`, their parts and escorts
-  keep their own HP. The merged team LP loses leaks (`lpr`), the overtime drain
-  (the boss level's 120 real-second countdown for all-human teams; `bossTurnHpReduceTime` 150 real seconds only with
-  a non-departed AI teammate at fight start. The first deduction follows one complete real second after that threshold;
-  `gd.bossOvertimeDue` receives the fight's frozen threshold — DESIGN §29.1)
-  and leader "扣除目标生命" effects (the sim's `lpLoss` hook: boss_7 Doom, 斥退 …); after every change it is written back
-  to the alive players as shares of the LP each brought in (`lpAtFinal`, largest remainder), so `lp` in m.public /
-  m.private / m.result is what is left (Σ = team LP).
-  Client-side combat (DESIGN §14): a boss field's reports are plausibility-bounded on the SERVER's field clock — the
-  credited pool damage of one field ≤ the whole pool per `BOSS_MIN_CLEAR_GS` (5) game s (20 %/s; the balance model's
-  fastest mean kills run ≈ 5 %/s per field), its LP cost ≤ 10 + 1 per game s; reports are cumulative, so what exceeds
-  the budget is credited later (the boss clock re-applies the latest report), never lost. A boss field's `b.result` ends
-  it only when the pool is empty or after the match's `b.end`; a 'cleared' result whose report covers what the pool
-  holds waits for the budget instead (`f.heldResult`: no takeover — 999-layer kills take 2–4 game s, DESIGN §20.14);
-  any other (a 'forced' result at t = 0, 'cleared' while the pool holds more than the report covers, a result failing
-  validation) hands the field to the partner's replica or the server, and the sender is never its authority again
-  (`f.demoted`). Every boss field run by the server (takeover, or nobody connected at the
-  start) publishes its own damage as `b.pool.acked[fieldId]` (its CreditPool total), so the display replica of a
-  reconnecting / watching human stays in sync.
-  End and verdict (user playtest #6 item 5): the pool never holds less than 1 HP (`sim/constants.js BOSS_POOL_MIN_HP`:
-  the hit — or the per-player credit of a report — that would leave less takes the rest; the browser's `LocalBossPool`
-  reads anything below 1 as 0), so a pool shown at 0 is a dead leader on every field and the round ends at once. Before,
-  crediting a report per player could leave float dust (3.6e-12) that no browser hit could remove and the leader fought
-  on until the overtime drain. The first end condition the server registers decides (`Match._finalEnding`): pool 0 →
-  victory, team LP 0 → defeat (PRTS 卫戍协议：盟约 下半 "…使目标生命值扣除至0，则无视倒计时直接失败"); after a forced end
-  no report (an in-flight `b.progress`, the final `b.result` with its rounded per-player damage) credits the pool.
-  **限伤** (research 11 §2; client `AutoChessStepModeManager._OnBossEnemyTakeDamage`): in both boss rounds a single hit
-  on a leader with ceil(damage) ≥ `BOSS_HIT_LIMIT` = 300000 (shared/constants.js; 0 / Infinity = off) is cancelled in the
-  sim (`sim/attack/health.js leaderHitCancelled`, SIM.md §4) — it deals 0 and nothing reaches the shared pool, the per-player
-  boss damage or the BOSS_HIT tickers; minions, parts, normal rounds and 联防 are unaffected. 胄's drone link (2 % of the
-  pool when a drone dies) is a share, no hit, and passes the limit (`Battle.loseHp noHitLimit`; with the per-player pool
-  a hidden 胄 终极 drone is 432 000 / 576 000 at 3 / 4 players [ASSUMED], §25.13.4). The server's own runs, the browsers'
-  runs and the server's verification share the rule, so digests agree.
+* **Kinh tế (Economy)**: thu nhập `config.economy.income[r]` (`= min(3+r, 12)`); tiền truy nã / quỹ chờ được cộng vào đầu vòng tiếp theo; quỹ thừa bị mất khi kết thúc giai đoạn chuẩn bị trừ `leftoverFundsKeptByBands`. Giá quân cờ theo bậc (`2/3/3/3/4/4`), vật phẩm theo `price`, làm mới tốn 1 (lượt làm mới miễn phí dùng trước), bán được +1 (tinh nhuệ cũng vậy; vật phẩm không thể bán, chỉ có thể hủy).
+* **Cửa hàng (Shop)**: `shopSlots[level]` ô quân cờ + (các) ô vật phẩm, quay có trọng số bản sao trên số bản sao còn lại trong kho của các quân cờ chưa bị cấm, hiển thị được và có bậc ≤ `level`; ô vật phẩm: bậc theo cùng tỷ lệ đó, vật phẩm phân phối đều trong bậc. Giá nâng cấp = giá gốc theo chế độ, −1 mỗi đầu vòng (sàn 0), đặt lại về giá gốc kế tiếp sau khi nâng cấp; một lần nâng cấp mở các ô thêm của cấp mới ngay lập tức, ở trạng thái trống (các thẻ đang hiện giữ nguyên; các ô trống được lấp đầy ở lần quay kế tiếp); `MAX_LEVEL` là 6. `shop.layout: { chess, item }` của khung nhìn riêng tư giữ lại các vị trí trang bị trống: `第一期` mở ô trang bị đầu tiên ở cấp 5, `第二期` ở cấp 1 (mọi độ khó trong sảnh). Một ô chưa mở không phải là đã bán hết; xem §36.1. Một nút đóng băng sẽ đóng băng mọi ô chưa bán cho tới đầu vòng kế tiếp; làm mới thủ công sẽ quay lại toàn bộ (các ô mới vẫn giữ trạng thái đóng băng). Các ô không đóng băng bị xóa khi bắt đầu tác chiến. Vị trí ô ổn định (các ô đóng băng giữ nguyên chỉ số của chúng).
+* **Kho chung (Pool)**: số bản sao `12/14/18/16/8/5` (`缪尔赛思` 4); một quân thường giữ 1 bản sao, một tinh nhuệ giữ 3; hiển thị không bao giờ giữ chỗ bản sao; việc bán, giải quyết hàng tạm và bị loại trả về đúng số lượng mà quân đó giữ (`left + held = cap` luôn đúng).
+* **Tự chọn đội hình (`自选编队`, 0.2.0, `player/diy.js`; nghiên cứu 0.2.0 §2, các quyết định của chủ dự án ngày 2026-10-05)**: các lựa chọn `seat.diy` của một người thật (`room.diy`, được kiểm tra lại với dữ liệu và bộ kỹ năng của trận) được cố định cho cả trận; bot không mang quân tự chọn nào [ASSUMED]. `ps.gd` của người chơi đó khi ấy là một khung nhìn lên `GameData` của trận đấu mà `chess(id)` của một ô đã lắp (thường và tinh nhuệ) là bản ghi tự chọn được tổng hợp (`shared/diy.js diyRecord`): mọi quy tắc đọc bản ghi qua `ps.gd` — Minh Ước (`bondsMeta`: quân phân biệt `BOARD` / `BOARD_AND_DECK`, `炎 + 维多利亚` của `煌`, tinh nhuệ `绝技`), `特质` / hiệu ứng meta (`makeCtx` trao cho handler khung nhìn của người chơi), vị trí đặt và tầm triệu hồi, đánh giá `AI 托管` (`bot.js`), tên trong thông báo toast và ticker — đều nhìn thấy cán viên đó; người chơi không chọn vẫn dùng trực tiếp `GameData` của trận đấu. Mỗi quân đã lắp có kho riêng (`ps.diyStock`: `poolCopies` của bậc ô đó, `8 / 5` [ASSUMED], nhân đôi trong Đồng minh bởi `coopPoolMultiplier` giống kho chung — `16 / 10`, GitHub #650, DESIGN §32.14.31; bằng 0 — `diyBanned` — khi mọi Minh Ước của nó bị tắt ở trận này; `initDiyStock` chạy ngay khi bốc xong danh sách cấm); `poolOf(baseId)` điều hướng việc hạch toán bản sao của nó (mua, chọn thưởng, hợp nhất, thăng cấp, bán, hàng tạm, bị loại; `invariants.js` kiểm tra `left + held = cap` cho từng người chơi). Các ô quân cờ của cửa hàng quay nó chung với kho chung (`pool.roll({ extra: diyRollEntries() })`, có trọng số bản sao như mọi quân cờ cùng bậc) một khi `调度中心` đạt `shopLevel` của ô đó (`5 / 6`). Lượt làm mới tạm thời của phần thưởng thăng cấp (`pushRewardOffer` không truyền `ids` tường minh) bốc cùng kho đó thông qua `diyStockEntries()` dưới bậc phần thưởng `min(shopLevel + 1, 6)`, nên một quân tự chọn bậc 5 có thể xuất hiện khi `调度中心` đạt 4 và một quân bậc 6 khi đạt 5 — sớm hơn cửa hàng thường một cấp, và không được đảm bảo. `卫戍协议/帮助` `干员晋升` nêu một lượt làm mới cao hơn `调度中心` một bậc và không có kho riêng; chủ dự án quyết định ngày 2026-10-12 rằng lượt làm mới đó bao gồm cả quân tự chọn của bậc đó (0.2.0 từng [ASSUMED] cổng cấp cửa hàng cho cả phần thưởng, DESIGN §25; §30.23 đảo ngược lại). Một hiệu ứng, bể phần thưởng hoặc thẻ Cơ biến trao cho người chơi một cán viên ngẫu nhiên cũng bốc từ kho của nó (`effectsMeta rollChess` / `rollPool`, nhánh dự phòng `驰援` trong `choices.js`: `ps.diyStockEntries()` — quy tắc bậc riêng của lần quay, không có cổng `调度中心`, Minh Ước qua khung nhìn của người chơi; `「自选干员放入后模拟中的补给池随机范围也将被相应扩大」`, 0.2.0), và `信标` không bao giờ gửi một quân tự chọn cho đồng đội [ASSUMED]. `battleInput` mang `diy` (các lựa chọn); `m.private.diy` / `diyBanned`; `prepFieldMeta` và đội hình `m.result` mang các lựa chọn (`diy`) để thẻ của người chơi khác ghép đúng cán viên.
+* **Tay (Hand)**: 10 ô điền từ phải→trái, cộng thêm một hàng đợi tạm có thể mở rộng cho phần tràn thụ động (kết quả hợp nhất, trao tặng, trang bị trả về); chỉ 5 ô đầu tiên của nó được hiển thị, các quân sau xếp hàng theo thứ tự tới; một bàn tay đầy từ chối mọi lần mua và chọn phần thưởng — kể cả quân có bản sao giúp hoàn tất hợp nhất ngay lập tức (PRTS `卫戍协议/帮助` §手牌区 `"例如招募/购入等通常情况下会增加手牌的操作"`; GitHub #82) — và các lần rút về trừ khi chồng vật triệu hồi của chính người triệu hồi đang rút về giải phóng một ô (một vật triệu hồi đang triển khai được rút về khi không còn chồng nào của riêng nó để nhập vào sẽ thành một thẻ mới: `HAND_FULL`, không bao giờ vào hàng tạm). Một ô trống trên tay lập tức kéo các quân tạm vào (`"常规手牌区出现空位时自动移入"`): `PlayerState._fillHandFromTemp` ở mỗi lần tính lại (`recompute`), hàng tạm từ phải → trái (theo thứ tự điền của nó, [ASSUMED]) vào các ô trống của tay từ phải → trái — sau khi bán, triển khai, hợp nhất tiêu thụ bản sao trên tay, trang bị / hủy / dùng vật phẩm, hoặc xóa chồng vật triệu hồi cùng chủ sở hữu; vì vậy hàng tạm chỉ giữ quân khi tay đang đầy (`invariants.js`). Khi hàng đợi vượt quá năm quân, `recompute` nén cửa sổ hiển thị và nạp lại nó từ phần đuôi ẩn mà không đổi hạn chót của từng quân (§32.14.21). Khung nhìn riêng tư bao gồm toàn bộ hàng đợi; sân nhà và sân do thám chỉ kết xuất năm quân tạm. Hàng tạm chặn Sẵn sàng (`Ready`). Một quân tạm được xử lý (quân cờ bán trả về kho, vật phẩm bị hủy, chồng vật triệu hồi bị xóa — nó quay lại vào đầu vòng sau, xem Vật triệu hồi) tại hạn chót của giai đoạn chuẩn bị đầu tiên mà người chơi có thể thao tác trên nó (`PlayerState.tempDue` so với `prepsEnded`, được ghi bởi `_putTemp`, user playtest #3): tới trong giai đoạn chuẩn bị trước khi Sẵn sàng → kết thúc của giai đoạn chuẩn bị đó; tới sau khi Sẵn sàng, trong `onPrepEnd`, hoặc ngoài `PREP` (`COMBAT`, `联防`, `SETTLE`, `ROUND_START`, `机变`) → kết thúc của giai đoạn chuẩn bị KẾ TIẾP, để nó được hiện ra và sử dụng trước; `setReady(false)` làm cho những gì tới trong lúc sẵn sàng trở thành đến hạn ở giai đoạn chuẩn bị hiện tại. Đầu vòng mới không bao giờ xóa sạch hàng tạm (DESIGN §6.2).
+* **Hợp nhất (Merge)**: 3 bản sao thường (`风丸` 2) ở bất kỳ đâu (bàn cờ/tay/hàng tạm) → 1 tinh nhuệ (bản sao vừa vào, rồi tới bản sao ở hàng tạm, tay, bàn cờ bị tiêu thụ). Vị trí nó đi tới (PRTS `卫戍协议/帮助` `"发送1名【精锐】状态的该干员至手牌区（若消耗已部署至作战区的干员，则发送至作战区对应位置）"`, phần tiếp theo của user playtest #6): nếu có một bản sao bị tiêu thụ từng đứng trên bàn cờ, nó đi lên ô của bản sao đó với hướng quay của bản sao đó — nếu có nhiều bản sao trên bàn, lấy bản sao triển khai đầu tiên (cột tăng dần, rồi hàng giảm dần; `board.js mergeTile`, [ASSUMED]); một quân mang `突变细胞` bị hủy trước khi nhận quân mới, nên ô được giải phóng của nó không phải của bản sao nào (`transformChess`, DESIGN §21.1); một ô mà tinh nhuệ không được phép đứng (từ một thay đổi địa hình cũ) sẽ bị bỏ qua. Nó thay thế một bản sao đang triển khai, nên số lượng triển khai không bao giờ tăng (không có `BOARD_FULL`), và như một lần triển khai, các vật triệu hồi triển khai thủ công của nó gia nhập vào tay (`grantTokensFor`, bộ trang bị/kỹ năng của người chơi). Ngược lại, tinh nhuệ đi vào tay, tràn sang hàng tạm. Trang bị quay về tay (tràn vào hàng đợi tạm có thể mở rộng; mọi trang bị trả về đều được giữ lại); vật triệu hồi của các bản sao bị tiêu thụ bị xóa; một đề xuất phần thưởng gồm 3 quân cờ miễn phí **khác nhau** bậc `min(level+1, 6)` (có trọng số bản sao từ kho chung, loại trừ các quân đã bốc; một bậc thiếu quân được bù từ bậc ngay dưới — user playtest #6 mục 19; chọn 1, hết hạn khi kết thúc chuẩn bị; xếp hàng đợi khi có nhiều lần hợp nhất hoặc làm mới đặc biệt xảy ra — `shop.rewardOffer.queued` đếm các đề xuất đứng sau đề xuất đang hiện). Cùng quy tắc này áp dụng cho mọi cách một lần hợp nhất hoàn tất — mua, chọn phần thưởng, trao tặng từ hiệu ứng / chiến lược / lựa chọn (`acquireChess`), biến đổi — và ở mọi giai đoạn: một lần hợp nhất hoàn tất sau giai đoạn chuẩn bị (hiệu ứng `SETTLE` / Đợt tấn công cuối như `突变细胞`) giữ đề xuất của nó cho giai đoạn chuẩn bị kế tiếp; tinh nhuệ của nó chiếm ngay ô của bản sao đang triển khai, hoặc đi vào tay / hàng tạm (được giữ qua giai đoạn chuẩn bị kế tiếp, xem Tay). Trong giai đoạn chuẩn bị của vòng boss, ô được đọc trên nửa sân boss của người chơi (tọa độ bàn cờ không đổi). `onMerge` mang `area` (`'board' | 'hand' | 'temp'`).
+* **Bàn cờ (Board)**: hàng 9–12 × cột 2–10, tính hợp lệ lấy từ `stages[id].tiles` + các thiết bị (`board.js`); giới hạn triển khai 8 (+hiệu ứng); vật triệu hồi không tốn ô triển khai; hoán đổi quân cờ hợp lệ bàn cờ↔tay theo bất kỳ chiều nào đều tái sử dụng các ô đang chiếm, kể cả khi đầy tay và đã chạm trần triển khai. Điều này áp dụng cho cả bốn phiên bản chính thức. **SAI LỆCH CÓ CHỦ ĐÍCH (INTENTIONAL DEVIATION):** sau khi xem xét [tin chính thức 5114](https://ak.hypergryph.com/news/5114), người bảo trì quyết định vào ngày 2026-10-25 rằng `第一期上／下半` cũng cho phép hoán đổi này; bản `第一期` chính thức không cho phép, còn `第二期` đã bổ sung nó ([§36.2](history/0.3.3.md)). Các giới hạn khác về giai đoạn/sẵn sàng, địa hình, vật triệu hồi, mua sắm, phần thưởng và cộng thêm thực tế vẫn áp dụng. `buildable` của chú giải bản đồ (legend) là loại triển khai hiệu lực: `深水区` (`tile_deepsea`, hồ nước của `战场#08` — màn có `buildableType` `ALL`) từ chối triển khai (PRTS `深水区` `地形信息` `"拒绝部署（待补充）"`; thiết bị `特制水上平台` biến ô của nó thành triển khai được cho mọi đơn vị; báo cáo người chơi #3 sau 0.1.0). Một thay đổi địa hình (thẻ địa hình Cơ biến như `模拟战场演变·模式二` `"阻隔工事变为射击台"`, nội dung `setDeviceActive` / `setTileOverride`) được kiểm tra ở lần `recompute()` tiếp theo (muộn nhất là khi dựng đầu vào trận đấu): một quân bị kẹt trên ô nó không còn được phép đứng — một cán viên cận chiến trên một `射击台` mới — bị rút về tay (tràn hàng tạm: có thể đặt lại trong giai đoạn chuẩn bị; các vật triệu hồi của nó rời đi cùng nó), một vật triệu hồi quay về chồng của nó, kèm một thông báo toast (`PlayerState._evictIllegal`).
+* **Vật triệu hồi (Summons)** (PRTS `卫戍协议/帮助` §战斗部署, user playtest #6): một cán viên đặt lên bàn cờ sẽ gửi các vật triệu hồi triển khai thủ công của mình (`tokens.json` `placeable`: `赫默` S2 `医疗探机`, `巫恋` S2 `诅咒娃娃`, `凯瑟琳` `爬行号·防护单元`, `浊心斯卡蒂` `海嗣`, `伺夜` `狼群`, `缪尔赛思` `流形` — chỉ những cái mà kỹ năng / mô-đun đang trang bị của người đó tạo ra, `gamedata.placeableTokens(chessId, loadout)`) vào tay thành một chồng gồm số bản sao bằng giới hạn triển khai (`凯瑟琳` 2 trong 3 thiết bị của bà); mỗi bản sao được đặt và xoay hướng như mọi quân cờ (không tốn chỗ triển khai — các trang token của PRTS ghi `部署占用数` 0), chỉ tồn tại khi chủ sở hữu ở trên bàn cờ. Rút về / bán / hợp nhất chủ sở hữu sẽ xóa các vật triệu hồi của nó; di chuyển nó sang ô khác (di chuyển, hoán đổi, hoặc một vật triệu hồi bị kéo đè lên nó — vật triệu hồi đó vẫn ở nguyên chỗ vừa thả) sẽ đẩy các vật triệu hồi đã đặt của nó quay lại chồng của chúng (`"移动干员时，其所属召唤物全部退场并重置至手牌区"`; `PlayerState._liftTokensOf`). Một chồng bị tràn sang hàng tạm và bị xóa ở hạn chót giai đoạn chuẩn bị sẽ quay trở lại vào đầu vòng kế tiếp (§手牌区 `"干员所属召唤物会于下一回合返还"`: `PlayerState.startRound` bổ sung đầy các vật triệu hồi của mọi chủ sở hữu trên bàn cờ lên tới giới hạn triển khai, `grantTokensFor`). Một vật triệu hồi có văn bản ghi `"只能部署在召唤者攻击范围内"` (`tokens.json` `ownerRange`: `援军` của các chiến thuật gia, `伺夜` `狼群` / `缪尔赛思` `流形` — chọn điểm chiến thuật; báo cáo người chơi #9 sau 0.1.0) chỉ đặt được lên một ô thuộc tầm đánh của chủ sở hữu: lưới trang bị của chủ sở hữu (`attackRangeGrid`) xoay theo hướng quay quanh ô của người đó (`PlayerState._legal` / `summonRange`, `board.js ownerRangeKeys`; vật triệu hồi kéo đè lên chính chủ sở hữu được kiểm tra từ ô mới của chủ sở hữu, cán viên kéo đè lên vật triệu hồi được kiểm tra từ ô mới của vật triệu hồi); `重构体` của `Mon3tr` cũng tương tự (thiên phú của cô), trong khi `战术锚点` của `凯尔希·思衡托` (`ownerRangeOutside` / `rangedTilesOnly`) chỉ đi lên một `高台` nằm ngoài tầm đó (`summonExcluded`, `board.js` loại `high`). Khi chủ sở hữu được đổi hướng tại chỗ (hoặc thăng cấp), vật triệu hồi bị tầm mới bỏ lại bên ngoài sẽ quay về chồng kèm thông báo toast (`_liftOutOfRange` trong `recompute`) — những cái vẫn nằm trong tầm thì ở lại [ASSUMED]. Một lần xoay hướng khiến một vật triệu hồi như vậy không còn chồng và không còn ô trống ở tay / hàng tạm sẽ bị từ chối (`HAND_FULL`, giống việc rút một vật triệu hồi vào bàn tay đầy); trong các trường hợp khác (thăng cấp, di chuyển chủ sở hữu khi tay và hàng tạm đều đầy) vật triệu hồi rời khỏi bàn cờ và chồng của nó chờ trong hàng đợi tạm có thể mở rộng (`_returnToken`), để không bao giờ có vị trí ngoài tầm nào lọt vào trận đấu. Phía client chiếu sáng và chấp nhận chính các ô đó (`ui/gameLogic.js summonRange`), bot lập kế hoạch bên trong chúng. Phía trận đấu: `SIM.md` §1.1 quân token.
+* **Minh Ước (Bonds)**: `bondsMeta.js` (`BOARD` phân biệt, `BOARD_AND_DECK`, tinh nhuệ `绝技`, `调和` +1 — trạng thái và các khung nhìn đánh dấu nó `harmony: 1`, DESIGN §21.26 —, `独行` hướng xuống, `助力` các bậc trên, trao tặng từ `变形同构体`). Tổng các tầng kích hoạt cho Lõi Bí Ẩn = tổng tầng của các Minh Ước đang kích hoạt lúc kết thúc giai đoạn chuẩn bị của vòng boss.
+  **`变形同构体`** (`变形者集群` `"与特定装备一同装备时装备者将视为特定盟约成员"`, `特质` của `缪尔赛思` phát vật phẩm này): người đeo nó cùng với một vật phẩm Minh Ước (`giveBondId`, 14 cặp ghép trong thiên phú chính thức của vật phẩm) được tính là một thành viên của Minh Ước đó — được đếm như bất kỳ thành viên nào (chỉ trên bàn cờ: 14 Minh Ước đều là `BOARD`; một thành viên cho mỗi cán viên, bản thường và tinh nhuệ như nhau), và cả trong đầu vào trận đấu / trận đấu, các khung nhìn và trên client: cửa sổ Minh Ước liệt kê người đó vào danh sách thành viên (gắn thẻ `同构`, `gameLogic.bondMembers` / `grantedBonds`, cùng quy tắc với `pieceBonds`) và thẻ chi tiết của người đó hiện chip Minh Ước được trao; các đơn vị của đồng đội mang theo các id vật phẩm của chúng cho việc này (`UnitInfo items`, `Match.prepFieldMeta`, `SIM.md` §9), và một thẻ không thuộc quân của mình (đơn vị của đồng đội, thẻ được mở từ một hàng `同构`) liệt kê các vật phẩm đó ở dạng chỉ-đọc dưới mục `装备`. Thẻ của vật phẩm liệt kê 14 cặp ghép trong mục `天赋栏` từ chính `giveBondId` đó (`gameLogic.morphPairings`, đánh dấu `本局禁用`), thẻ của người đeo làm nổi bật cặp mà người đó đang đeo, và thẻ của một vật phẩm Minh Ước nêu tên Minh Ước mà nó trao (DESIGN §21.26).
+  Không bao gồm [ASSUMED]: các thiên phú cán viên kiểm tra `"【拉特兰】/【卡西米尔】/… 干员"` trong bộ kỹ năng vẫn đọc các Minh Ước gốc trong bản ghi.
+  **Trần tầng (Layer cap)** (nghiên cứu 11 §1; `MAX_GARRISON_STACK` / `AddBondCount` của client = `min(L + n, 999)`): số tầng của mỗi Minh Ước dừng ở `BOND_LAYER_CAP` = 999 (`shared/constants.js`; 0 / Infinity = tắt). Mọi nơi ghi đều kẹp giá trị bằng `layerGainRoom` — `PlayerState.addLayers` (mọi mức tăng phía chuẩn bị: `特质`, vật phẩm, chiến lược, thẻ Cơ biến, Minh Ước; `ctx.addLayers`), bước `SETTLE` của các mức tăng trong trận và bản sao trực tiếp của chính trận đấu (`Battle.addLayers`, `SIM.md` §6); cộng thêm khi đã chạm trần sẽ cộng 0 và không điều phối `onLayers`. Bước kiểm tra kết quả từ client giới hạn mức tăng được báo cáo theo khoảng trống còn lại từ số tầng khởi đầu của Minh Ước và theo `60 + 4·round` cộng với những gì `特质` `IN_BATTLE` của người chơi có thể cộng cho Minh Ước đó (giới hạn theo từng trận của chúng; một đặc tính không trần chỉ để lại phần khoảng trống — `fields.js layerAllowanceOf`, DESIGN §21.26) (`validateClientResult`, `'layer bound'`); `invariants.js` gắn cờ bất kỳ Minh Ước nào vượt trần. Thanh Minh Ước, cửa sổ bật lên của nó, văn bản hiệu ứng và thẻ chi tiết đều hiển thị số đã kẹp của máy chủ. Các lệnh ghi trực tiếp của công cụ dev (`tools/matchrun.mjs --layers N`, `tools/balance.mjs applyBoard`) cũng dừng ở trần này.
+* **Sóng quái (Waves)**: phần đầu `waves.js` (màn chơi/phe phái/boss mỗi trận, thay thế phe phái mỗi vòng với `k` bản sao, nhân hệ số theo `enemyScale[r]` × lớp cân bằng §3.1, truy nã, mẫu boss, điều hướng Liên phòng). Các thẻ truy nã còn số trận (mọi thẻ kéo dài hơn một trận; một thẻ nhiều vòng chính thức kéo dài hai trận, §1.2) cũng sinh quân trong Đợt tấn công cuối / Lõi Bí Ẩn, trên nửa sân boss của chủ sở hữu (tuyến đường kết thúc tại đích của nửa đó); trận boss khi đó tiêu tốn một trận của thẻ truy nã và xu hạ gục của nó đi vào quỹ chờ — kèm theo, cho mọi thẻ trả thưởng hoàn hảo (`战术特训`), số xu của nó giống như sau một trận thường (`"若各自行动阶段就达成完美作战，获得N资金"`): một lần cho mỗi người chơi, khi cả đội thắng (kết cục đầu tiên mà máy chủ ghi nhận: bể máu thủ lĩnh cạn), kết quả là kết quả thật (không phải giá trị thế chỗ của một sân không bao giờ báo cáo) và sân riêng của người chơi không để lọt kẻ địch được tính nào ([ASSUMED]: văn bản không có ngoại lệ cho trận boss, và kẻ địch của thẻ thực sự có xuất hiện trong trận boss) — và, đối với một chiến trường do client báo cáo (đường dẫn boss không bao giờ mô phỏng lại nó), kết quả phải khớp với những gì bên có thẩm quyền đã báo cáo trong lúc chiến đấu: LP mà nó yêu cầu đội trả phải được tách rõ trong `b.progress.leaksBy` (theo từng người chơi, các lần lọt cổng của kẻ địch; phần còn lại là các hiệu ứng `"扣除目标生命"` của riêng thủ lĩnh), và danh sách lọt cổng của người chơi phải hiển thị ít nhất số LP lọt cổng đã báo cáo (`Match._bossLeaksAgree`), để một kết quả không thể giấu đi một lần lọt cổng đã tính phí hay đẩy nó sang vị trí kia; một chiến trường chạy bởi máy chủ tự nó là chân lý. Số xu đó được tiêu trong giai đoạn chuẩn bị của Lõi Bí Ẩn giống xu hạ gục.
+* **Giới hạn thời gian tác chiến**: `combatTimeLimit` trong dữ liệu (`maxPlayTime` của màn) đếm bằng GIÂY THỰC ở tốc độ 2× bắt buộc; giới hạn của `Battle` / Liên phòng là `gd.combatTimeLimit(r)` = 2 × con số đó theo giây trong game (`config.combatTimeScale`, mặc định 2). Nếu đọc là giây trong game thì lịch sinh quân của chính các vòng sẽ không chứa vừa (quân bay cuối của R2 sinh ở 43 s trên 45 s, R3 ở 62 s trên 55 s); nhân 2 lên thì mọi giới hạn ≈ thời điểm sinh quân cuối + một lượt bay ngang sân. `docs/BALANCE.md` §2.1.
+* **SETTLE**: LP `−min(số lọt cổng được tính, 10)` (sau Liên phòng: kẻ sống sót quy về người chơi nguồn của nó, cùng mức trần); áp dụng mức tăng tầng `IN_BATTLE`, mỗi Minh Ước tối đa tới `BOND_LAYER_CAP` (999, `layerGainRoom`, như `PlayerState.addLayers`); xu hạ gục truy nã (do `Battle` trả cho người hạ gục — bao gồm người hỗ trợ Liên phòng; một cái chết không do cán viên nào gây ra sẽ trả cho chủ thẻ, trong Liên phòng trả cho người hỗ trợ có nửa sân nơi nó ngã xuống: `Battle._bountyPayee`) và xu truy nã hoàn hảo (giai đoạn riêng hoàn hảo) đi vào quỹ chờ; số vòng truy nã giảm 1; LP ≤ 0 ⇒ bị loại (mọi bản sao trả về kho).
+* **Đợt tấn công cuối / Lõi Bí Ẩn (`最终攻势` / `隐秘核心`)**: phần đầu `finalAssault.js`. Bàn cờ được truyền vào theo tọa độ bàn cờ; sim ánh xạ các hàng bàn cờ 9–12 lên các hàng boss 2–5 (`BOSS_ROW_OFFSET` −7, khớp mọi hàng boss của các màn) và lật đối xứng bên phải.
+  Việc ghép cặp dùng một lượt xáo trộn có hạt giống riêng trước giai đoạn chuẩn bị Đợt tấn công cuối (salt `boss-pairs`) và một lượt mới trước giai đoạn chuẩn bị Lõi Bí Ẩn (salt `boss-pairs:15`, `finalAssault.js bossPairSalt`: cặp và bên được bốc lại mới hoàn toàn, GitHub #845, DESIGN §35.27); trong cùng một vòng, một người rời trận vẫn giữ nguyên các cặp còn nguyên vẹn và ghép các người chơi lẻ còn lại với nhau. `m.public.bossPairs` được công bố tuân theo kế hoạch chuẩn bị; camera, vị trí đặt và khung đội màu xanh lá dùng nó, không bao giờ bốc lại mới.
+  Bể máu (`finalAssault.js bossPoolHp` → `GameData.bossPoolShare` → `gamedata.js bossPoolShareOf`, DESIGN §20.10, §25.13.4): một bể máu dùng chung bởi mọi sân boss (mẹo chính thức `"最终攻势中，所有人将一起对敌方领袖造成伤害"`; thông báo 5114 `"敌方领袖的总生命值不变"` nói về các bản sao đối xứng của một sân ghép cặp dùng chung nó) = `bloodPoint[difficulty] × số người chơi còn sống khi trận bắt đầu` (bot và vị trí `AI 托管` được tính, vị trí đã bị loại và đã rời trận thì không; Độc lập × 1) — quyết định của chủ dự án ngày 2026-10-06, tiếp nhận PR #209 của @qingjingshenghuo (quan sát của người chơi: `bloodPoint` là phần chia của một người chơi), thay thế bể máu cố định của `「保持固定血量」` (cấu hình `bossHpScale.perPlayer: false` với `solo: 0.25` sẽ khôi phục nó; tùy chọn `× alive / 4`, `aliveScaling`, vẫn tắt); các thủ lĩnh không bao giờ bị nhân bởi `enemyScale`, các bộ phận và lính hộ tống của chúng giữ HP riêng. LP đội đã gộp bị trừ bởi lọt cổng (`lpr`), rút máu bù giờ (đếm ngược 120 giây thực của màn boss đối với đội toàn người thật; `bossTurnHpReduceTime` 150 giây thực chỉ khi có đồng đội AI chưa rời trận lúc bắt đầu trận. Lần trừ đầu tiên diễn ra sau đúng một giây thực trọn vẹn kể từ ngưỡng đó; `gd.bossOvertimeDue` nhận ngưỡng đã chốt của trận — DESIGN §29.1) và các hiệu ứng `"扣除目标生命"` của thủ lĩnh (hook `lpLoss` của sim: `boss_7` Doom, `斥退` …); sau mỗi thay đổi, nó được ghi lại cho các người chơi còn sống theo tỷ lệ LP mà mỗi người đã mang vào (`lpAtFinal`, phương pháp số dư lớn nhất), nên `lp` trong `m.public` / `m.private` / `m.result` là phần còn lại (`Σ = LP đội`).
+  Tác chiến phía client (DESIGN §14): các báo cáo của một sân boss bị giới hạn tính hợp lý trên đồng hồ chiến trường của MÁY CHỦ — sát thương lên bể máu được ghi nhận của một sân ≤ toàn bộ bể máu mỗi `BOSS_MIN_CLEAR_GS` (5) giây trong game (`20 %/s`; những pha hạ gục trung bình nhanh nhất trong mô hình cân bằng chạy ≈ `5 %/s` mỗi sân), chi phí LP của nó ≤ `10 + 1` mỗi giây trong game; báo cáo mang tính cộng dồn, nên phần vượt quá ngân sách sẽ được ghi nhận sau đó (đồng hồ boss áp dụng lại báo cáo mới nhất), không bao giờ bị mất. `b.result` của một sân boss chỉ kết thúc nó khi bể máu cạn hoặc sau `b.end` của trận; một kết quả `'cleared'` mà báo cáo của nó bao phủ hết lượng máu bể đang giữ sẽ chờ ngân sách đó thay vì kết thúc vội (`f.heldResult`: không tiếp quản — những pha hạ gục ở 999 tầng chỉ mất 2–4 giây trong game, DESIGN §20.14); bất kỳ trường hợp nào khác (một kết quả `'forced'` ở `t = 0`, `'cleared'` khi bể máu còn nhiều hơn mức báo cáo ghi, một kết quả trượt kiểm tra hợp lệ) sẽ giao sân đó cho bản sao của đồng đội hoặc máy chủ, và người gửi sẽ không bao giờ làm bên có thẩm quyền của sân đó nữa (`f.demoted`). Mọi sân boss do máy chủ chạy (tiếp quản, hoặc không có ai kết nối lúc bắt đầu) công bố sát thương của chính nó qua `b.pool.acked[fieldId]` (tổng `CreditPool` của nó), để bản sao hiển thị của người thật kết nối lại / đang quan chiến luôn đồng bộ.
+  Kết thúc và phán quyết (user playtest #6 mục 5): bể máu không bao giờ giữ ít hơn 1 HP (`sim/constants.js BOSS_POOL_MIN_HP`: đòn đánh — hoặc phần ghi nhận theo người chơi của một báo cáo — mà sẽ để lại ít hơn 1 sẽ lấy nốt phần còn lại; `LocalBossPool` của trình duyệt coi bất kỳ giá trị nào dưới 1 là 0), nên một bể máu hiển thị ở 0 đồng nghĩa thủ lĩnh đã chết trên mọi sân và vòng đấu kết thúc ngay lập tức. Trước kia, việc cộng báo cáo theo từng người chơi có thể để lại bụi số thực (`3.6e-12`) mà không đòn đánh nào của trình duyệt xóa được khiến thủ lĩnh đánh tiếp tới khi rút máu bù giờ. Điều kiện kết thúc đầu tiên mà máy chủ ghi nhận sẽ quyết định (`Match._finalEnding`): bể máu 0 → thắng, LP đội 0 → thua (PRTS `卫戍协议：盟约 下半` `"…使目标生命值扣除至0，则无视倒计时直接失败"`); sau khi kết thúc cưỡng bức, không có báo cáo nào (`b.progress` đang bay trên đường truyền, `b.result` cuối cùng với sát thương theo người chơi đã làm tròn) được cộng vào bể máu nữa.
+  **Giới hạn sát thương (`限伤`)** (nghiên cứu 11 §2; client `AutoChessStepModeManager._OnBossEnemyTakeDamage`): ở cả hai vòng boss, một đòn đơn lẻ lên thủ lĩnh có `ceil(damage) ≥ BOSS_HIT_LIMIT = 300000` (`shared/constants.js`; 0 / Infinity = tắt) bị hủy bỏ trong sim (`sim/attack/health.js leaderHitCancelled`, `SIM.md` §4) — nó gây 0 sát thương và không có gì đi tới bể máu chung, sát thương boss của từng người chơi hay các ticker `BOSS_HIT`; lính thường, các bộ phận, vòng thường và Liên phòng không bị ảnh hưởng. Liên kết drone của `胄` (`2 %` bể máu khi một drone chết) là một phần chia tỷ lệ, không phải một đòn đánh, và đi xuyên qua giới hạn này (`Battle.loseHp noHitLimit`; với bể máu theo đầu người, một drone `胄` `终极` ở vòng ẩn là `432 000 / 576 000` ở 3 / 4 người chơi [ASSUMED], §25.13.4). Lượt chạy của chính máy chủ, lượt chạy của các trình duyệt và lượt xác minh của máy chủ dùng chung quy tắc này, nên các digest khớp nhau.
 
-### 3.1 Balance layer (data/tuning.json)
-`data/config.json` is generated and stays research-faithful. There is **no custom balance** any more (DESIGN §14
-corrections, research 08 §6): enemy numbers are the official ones (the PRTS `enemyScale` table, the leader table
-`bloodPoint` — × the players alive by the owner's decision of 2026-10-06, §25.13.4). `data/tuning.json` (hand-maintained, loaded as `data.tuning`, layered on the config by gamedata.js only)
-keeps just the result-title rules:
+### 3.1 Lớp cân bằng (`data/tuning.json`)
+`data/config.json` được sinh tự động và giữ nguyên đúng số liệu nghiên cứu. Không còn **cân bằng tùy chỉnh** nữa (các hiệu chỉnh DESIGN §14, nghiên cứu 08 §6): thông số kẻ địch là thông số chính thức (bảng `enemyScale` trên PRTS, bảng thủ lĩnh `bloodPoint` — × số người chơi còn sống theo quyết định của chủ dự án ngày 2026-10-06, §25.13.4). `data/tuning.json` (bảo trì thủ công, nạp thành `data.tuning`, chỉ được `gamedata.js` phủ lên config) chỉ giữ các quy tắc danh hiệu tổng kết:
 
 ```jsonc
 { "titles": { "comment_3": { "stat": "lpLost", "rule": "min" } } }   // merged over config.titles
 ```
-The former `enemyHpMul` / `enemyAtkMul` / `enemySpeedMul` / `bossHpMul` / `flyPlaceholders` knobs were removed; a
-tuning file that still carries them is ignored (`gd.bossHpMul()` always returns 1). `tools/balance.mjs --tuning off`
-drops the file (titles only, so the numbers are the same). Titles: `rule: 'min'` ranks the players still alive by the
-smallest stat (坚若磐石 "目标生命值损失最少" = least `lpLost`). docs/BALANCE.md has the balance measurements.
+Các núm chỉnh trước đây `enemyHpMul` / `enemyAtkMul` / `enemySpeedMul` / `bossHpMul` / `flyPlaceholders` đã bị xóa; một tệp tuning còn giữ chúng sẽ bị bỏ qua (`gd.bossHpMul()` luôn trả về 1). `tools/balance.mjs --tuning off` bỏ qua tệp này (chỉ có danh hiệu, nên các con số là như nhau). Danh hiệu: `rule: 'min'` xếp hạng những người chơi còn sống theo chỉ số nhỏ nhất (`坚若磐石` `"目标生命值损失最少"` = `lpLost` ít nhất). `docs/BALANCE.md` chứa các phép đo cân bằng.
 
 ---
 
-## 4. 联防 (Unite)
+## 4. Liên phòng (`联防` / Unite)
 
-HP/SP restoration is completed after deployment and all `battleStart` effects. Living carry ratios remain exact,
-including below 1% or fractional HP under a smaller new maximum. As approved for the reported Egir bug, opening
-devour rebuilds attributes/mark chains without repeating HP loss or death/revive effects on a carried survivor.
-Forced-down carry still participates in attribute chains and stays down without using a revive slot. Fresh units
-without carry and other battle kinds retain normal devour damage; later redeploys do not reuse the old carry.
-Planned after the normal combats, at the end of the COMBAT_END pause from the players still in (`Match._afterCombat`, so a
-player who quit during the last field or the pause is neither a helper nor a leaker whose enemies re-enter; unite.js):
-helpers = `unite.js helperOrder` (research 08 §5, PRTS 卫戍协议/帮助 §联防阶段): ≤ `unite.maxHelpers` (2) perfect players
-chosen by most units on the field (downed included) > an active bond > most standing units > seat; the pair ordered by
-units > active bond > Σ active layers > standing > seat (LP plays no part), the first one on the right-hand field
-(colOffset +8, where escaped_multi enters), the other colOffset 0; the escaped template of that size routes the leaked
-enemies by slot class on the round's battlefield — the match stage opened to both halves (`GEO.UNITE_RECT`, cols 0–20),
-its terrain, crates, water, devices, runes and band map characters included, as in 0.1.x (the owner's decision of
-2026-10-07, 「官服保留地形」; 0.2.0 fought it on the escaped levels' own map, the placeholder road every wave template
-carries — GitHub #41, withdrawn), each helper's pieces on their prep tiles; helpers' operators carry
-`{ hpPct, sp }` from `unitsEnd` ("阵地以其当前状态": the HP ratio and the 技力 only — a skill running at the end enters
-switched off; summon pieces `{ sp }`, "召唤物仅修改技力"); an operator knocked out at the end of the helper's own
-combat carries `{ down: true }` (PRTS 卫戍协议/帮助: "部署完成后…上一阶段为退场状态的干员强制退场"): deployed, then forced out
-at once, it lies on its tile with the redeploy ring and redeploys like after any knock-out (docs/SIM.md §1.1; user
-playtest #5 item 2 — it used to stay out and vanish); its timer is its full redeploy time (the official setup carries
-only hp / tech per operator; confirmed by the user), with the redeploy-time effects that start with the battle (机变 征召).
-A reached 阿戈尔 revive tier instead spends one slot to revive that member on the battle-start scan (BV1auHq67Eoi); summons are
-fielded as the board has them (their SP carried); `flags.layerGainsEnabled = false`; time limit = the round's combat limit.
-Every enemy still alive at the end (leaked again, or never spawned before the limit) costs its **source** player 1 LP.
-**Only what the escaped wave sent in is billable** (player report, 2026-10-16): an enemy that appears while the field runs
-— a split child (磨砻's 木制瑞印, 沉沙's 断刃), a summon — never crossed the leaker's own goal, so the field tags it
-`uniteRuntime` (sim/battle/spawns.js) and it is neither billed nor shown in the live counter. That tag is about billing
-only: `counted` reads as on any field, so a helper's knock-out of such an enemy still counts in the match's `stats.kills`
-and in its `killed`. A client-run 联防 result may still bill a survivor only to a leaker who sent that enemy in, and only
-for what the wave itself sent. A leak marked `uniteRuntime` is accepted only by spending the offspring budget the
-parents' data allows (official `levels/enemydata/enemy_database.json` talent blackboards `DeadSpawn.enemy_key` /
-`DeadSpawn.cnt`: 磨砻 2, 烹泉 4 …; fields.js offspringPerParent / `takeDerived`); otherwise the result is refused
-(`unite runtime`) and the server re-simulates. The flag is copied only after that take, and only when the spec is a
-联防 — a forged flag on a normal field is dropped, not stored. [ASSUMED] This budget cannot prove origin: a key that
-is both a scheduled body and another enemy's child (27 such keys in the current tables) can still be flagged within
-that offspring cap; only `SP_VERIFY=all` closes that.
-**Live counter** (user playtest #6 item 7; PRTS 卫戍协议/帮助 "防卫失败的玩家可通过上方信息栏确认自身所属敌人的剩余数量"):
-while the 联防 runs, each leaker's `m.public players[].uniteLeft` = its enemies still standing on the field (not spawned
-yet, alive, or through again) + its leaks that could not re-enter — what settlement would charge before the cap —
-and `pendingLp` = min(`lpCapPerRound`, uniteLeft) (`Match._uniteLeft`). Sources: the authority's `b.progress.left`
-(`{ [leakerId]: n }`, server/sim/spec.js `uniteLeft` / `battleProgress`), the server-run field's timeline samples
-(`fields.js timelineSample`: `[gt, killed, total, left]`) read on the field clock, or the streamed battle itself
-(legacy mode; `_uniteTick` republishes about once a game second); exact from the field's result once it is done
-(`uniteSurvivors`). Live values are clamped to what the escaped wave sent that leaker (`fields.js uniteBillBounds`:
-`keySourceCounts` only — the same set settlement bills). It only ever falls, as the helpers strike the sent-in enemies
-down — a split or a summon adds nothing (spawns.js tags a runtime spawn `uniteRuntime`); every client that has the
-联防 field on screen shows its local replica's counts while it runs — the
-leaker's own capsule / row (`ui/hud.js uniteRemaining`) and the leakers' team rows (`ui/teamPanel.js rowLp`
-`uniteLocal`, the battle runner's `state().uniteLeft`) — else this value. The settled loss stays min(10, survivors).
+Việc khôi phục HP/SP được hoàn tất sau khi triển khai và chạy hết các hiệu ứng `battleStart`. Tỷ lệ HP còn sống được giữ chính xác, kể cả dưới 1% hoặc HP lẻ dưới một mức tối đa mới nhỏ hơn. Theo phê duyệt cho lỗi Egir đã báo cáo, cơ chế nuốt chửng đầu trận dựng lại các thuộc tính/chuỗi đánh dấu mà không lặp lại mất máu hoặc hiệu ứng chết/hồi sinh trên một người sống sót mang sang. Quân bị ép hạ gục mang sang vẫn tham gia vào chuỗi thuộc tính và nằm yên dưới sân mà không tiêu tốn lượt hồi sinh. Đơn vị mới không có trạng thái mang sang và các loại trận đấu khác vẫn giữ sát thương nuốt chửng bình thường; các lần tái triển khai sau đó không dùng lại trạng thái mang sang cũ.
+Được lên kế hoạch sau các trận tác chiến thường, vào cuối khoảng dừng `COMBAT_END` từ những người chơi vẫn còn trong trận (`Match._afterCombat`, để một người chơi thoát trong chiến trường cuối hoặc trong lúc dừng sẽ không làm người hỗ trợ cũng không làm người lọt cổng có kẻ địch quay lại; `unite.js`):
+người hỗ trợ = `unite.js helperOrder` (nghiên cứu 08 §5, PRTS `卫戍协议/帮助` §联防阶段): ≤ `unite.maxHelpers` (2) người chơi hoàn hảo được chọn theo nhiều đơn vị trên sân nhất (tính cả quân đang gục) > có Minh Ước kích hoạt > nhiều đơn vị đang đứng nhất > vị trí; cặp này được sắp xếp theo đơn vị > Minh Ước kích hoạt > tổng tầng kích hoạt > đang đứng > vị trí (LP không đóng vai trò gì), người đầu tiên đứng ở sân bên phải (`colOffset +8`, nơi `escaped_multi` đi vào), người kia `colOffset 0`; mẫu `escaped` có kích thước tương ứng điều hướng các kẻ địch lọt cổng theo lớp ô trên chiến trường của vòng — màn chơi của trận được mở ra cả hai nửa (`GEO.UNITE_RECT`, cột 0–20), bao gồm địa hình, thùng, nước, thiết bị, rune và các nhân vật bản đồ chiến lược như trong 0.1.x (quyết định của chủ dự án ngày 2026-10-07, `「官服保留地形」`; 0.2.0 từng đánh trên bản đồ riêng của các màn `escaped`, con đường giữ chỗ mà mọi mẫu đợt quái mang theo — GitHub #41, đã rút lại), quân cờ của mỗi người hỗ trợ đứng trên các ô chuẩn bị của họ; cán viên của người hỗ trợ mang `{ hpPct, sp }` từ `unitsEnd` (`"阵地以其当前状态"`: chỉ tỷ lệ HP và `技力` — một kỹ năng đang bật lúc kết thúc sẽ vào sân ở trạng thái tắt; quân triệu hồi mang `{ sp }`, `"召唤物仅修改技力"`); một cán viên bị hạ gục lúc kết thúc trận tác chiến riêng của người hỗ trợ mang `{ down: true }` (PRTS `卫戍协议/帮助`: `"部署完成后…上一阶段为退场状态的干员强制退场"`): được triển khai, rồi bị ép rút khỏi sân ngay lập tức, nó nằm trên ô của mình với vòng tái triển khai và tái triển khai giống như sau bất kỳ lần bị hạ gục nào (`docs/SIM.md` §1.1; user playtest #5 mục 2 — trước kia nó ở ngoài luôn và biến mất); bộ đếm giờ của nó là toàn bộ thời gian tái triển khai (cơ chế chính thức chỉ mang theo hp / kỹ lực cho từng cán viên; đã được người dùng xác nhận), kèm các hiệu ứng thời gian tái triển khai bắt đầu cùng trận đấu (`机变` `征召`). Một bậc hồi sinh `阿戈尔` đã đạt được sẽ thay vào đó tiêu tốn một lượt để hồi sinh thành viên đó ngay ở lượt quét đầu trận (`BV1auHq67Eoi`); các vật triệu hồi được đưa ra sân đúng như bàn cờ đang có (SP của chúng được mang theo); `flags.layerGainsEnabled = false`; giới hạn thời gian = giới hạn tác chiến của vòng.
+Mỗi kẻ địch vẫn còn sống ở cuối trận (lọt cổng lần nữa, hoặc chưa kịp sinh trước khi hết giờ) khiến người chơi **nguồn** của nó mất 1 LP.
+**Chỉ những gì đợt `escaped` đưa vào mới bị tính phí** (báo cáo người chơi, 2026-10-16): một kẻ địch xuất hiện trong lúc chiến trường đang chạy — một phân thân tách ra (`木制瑞印` của `磨砻`, `断刃` của `沉沙`), một vật triệu hồi — chưa từng vượt qua đích riêng của người lọt cổng, nên chiến trường gắn thẻ nó là `uniteRuntime` (`sim/battle/spawns.js`) và nó không bị tính phí cũng như không hiện trong bộ đếm trực tiếp. Thẻ đó chỉ phục vụ việc tính phí: `counted` vẫn đọc như trên bất kỳ sân nào, nên việc người hỗ trợ hạ gục một kẻ địch như vậy vẫn được tính vào `stats.kills` của trận và vào `killed` của sân đó. Một kết quả Liên phòng chạy ở client vẫn chỉ được tính phí một kẻ sống sót cho người lọt cổng nào đã gửi kẻ địch đó vào, và chỉ cho số lượng mà chính đợt quái đã gửi. Một lần lọt cổng được đánh dấu `uniteRuntime` chỉ được chấp nhận bằng cách tiêu tốn ngân sách con cháu mà dữ liệu của bố mẹ nó cho phép (blackboard thiên phú trong `levels/enemydata/enemy_database.json` chính thức `DeadSpawn.enemy_key` / `DeadSpawn.cnt`: `磨砻` 2, `烹泉` 4 …; `fields.js offspringPerParent` / `takeDerived`); nếu không kết quả bị từ chối (`unite runtime`) và máy chủ tự mô phỏng lại. Cờ này chỉ được sao chép sau lần lấy ngân sách đó, và chỉ khi đặc tả là Liên phòng — một cờ giả mạo trên chiến trường thường bị vứt bỏ, không được lưu. [ASSUMED] Ngân sách này không chứng minh được nguồn gốc: một khóa vừa là thực thể theo lịch vừa là con của một kẻ địch khác (27 khóa như vậy trong các bảng hiện tại) vẫn có thể bị gắn cờ trong phạm vi trần con cháu đó; chỉ có `SP_VERIFY=all` mới khóa chặt điều đó.
+**Bộ đếm trực tiếp (Live counter)** (user playtest #6 mục 7; PRTS `卫戍协议/帮助` `"防卫失败的玩家可通过上方信息栏确认自身所属敌人的剩余数量"`): trong khi Liên phòng đang chạy, `m.public players[].uniteLeft` của mỗi người lọt cổng = số kẻ địch của người đó vẫn còn đứng trên sân (chưa sinh ra, còn sống, hoặc đã lọt qua lần nữa) + số lọt cổng của người đó không thể vào lại sân — chính là con số mà bước tổng kết sẽ trừ trước mức trần — và `pendingLp = min(lpCapPerRound, uniteLeft)` (`Match._uniteLeft`). Nguồn dữ liệu: `b.progress.left` của bên có thẩm quyền (`{ [leakerId]: n }`, `server/sim/spec.js uniteLeft` / `battleProgress`), các mẫu dòng thời gian của chiến trường do máy chủ chạy (`fields.js timelineSample`: `[gt, killed, total, left]`) đọc theo đồng hồ chiến trường, hoặc chính trận đấu được stream (chế độ cũ; `_uniteTick` công bố lại khoảng mỗi giây trong game một lần); chính xác từ kết quả chiến trường sau khi xong (`uniteSurvivors`). Các giá trị trực tiếp được kẹp tối đa theo những gì đợt `escaped` đã gửi cho người lọt cổng đó (`fields.js uniteBillBounds`: chỉ `keySourceCounts` — cùng tập hợp mà bước tổng kết tính phí). Nó chỉ có thể giảm dần, khi các người hỗ trợ đánh hạ các kẻ địch được gửi vào — một lần tách thân hoặc triệu hồi không cộng thêm gì (`spawns.js` gắn thẻ một lần sinh lúc chạy là `uniteRuntime`); mọi client đang mở màn hình chiến trường Liên phòng đều hiển thị các số đếm từ bản sao cục bộ của chính nó trong khi chạy — viên thuốc / hàng riêng của người lọt cổng (`ui/hud.js uniteRemaining`) và hàng đội của những người lọt cổng (`ui/teamPanel.js rowLp uniteLocal`, `state().uniteLeft` của battle runner) — nếu không thì dùng giá trị này. Tổn thất tổng kết cuối vẫn là `min(10, survivors)`.
 
 ---
 
-## 5. Views (DESIGN §8.2 / §8.3) and deviations
+## 5. Khung nhìn (DESIGN §8.2 / §8.3) và các sai lệch
 
-The client's stored loadout and `m.private.loadout` / `ops` must agree after a successful sync. In `public/js/ui/loadoutSync.js`, edits and `welcome` invalidate preparation still awaiting game data, so an older payload cannot overwrite a newer reset on the session or seat, or enter the next match (DESIGN §16, DESIGN §30.17). Request reply ordering, debounce, close flush and retry/lock handling remain unchanged.
+Bộ trang bị/kỹ năng lưu ở client và `m.private.loadout` / `ops` phải khớp nhau sau một lần đồng bộ thành công. Trong `public/js/ui/loadoutSync.js`, các chỉnh sửa và `welcome` vô hiệu hóa quá trình chuẩn bị vẫn đang chờ dữ liệu game, để một payload cũ hơn không thể ghi đè lên một lần đặt lại mới hơn trên phiên hoặc vị trí, hoặc đi vào trận tiếp theo (DESIGN §16, DESIGN §30.17). Thứ tự trả lời yêu cầu, debounce, xả hàng đợi khi đóng và xử lý thử lại/khóa vẫn không đổi.
 
-`m.public` (throttled ≤ 10/s, only sent when it changed) carries the DESIGN fields plus: `drawnDisabledBonds` (the 3+4
-drawn set; `disabledBonds` = drawn ∪ the mode's static list), `hiddenBossId`, `bossRound`, `hiddenRound`, `spRound`,
-`combatMode` (`'client'` | `'server'`), `fields[].progress { killed, total, done }` (teammates' progress UI), `paused`
-(solo pause, §1.3a),
-`players[].autoplay`, `players[].uniteLeft` (UNITE, leakers only: their enemies still standing, uncapped — §4),
-`players[].bonds` = `ps.alive ? bondList(gd, ps.bondsView(), { off: offBondCounts(gd, ps) }) : []` — every bond with members, layers or an active tier
-(and, last, every bond the mode never activates that the player has members of: `{ bondId, count, active: false, tier: 0, layers, off: true }`,
-the strip's grey 本局禁用 disc — bondsMeta.offBondCounts, never in the battle input), the same list
-and order as the player's own `m.private bonds` minus `thresholds` / `countsHand` (the client reads those from
-bonds.json; an entry whose count holds 调和's +1 carries `harmony: 1` in both lists — the bond popup's 调和 row, DESIGN
-§21.26): a teammate watching the player shows it in the bond strip (DESIGN §20.15); `[]` once the player is
-eliminated (nobody can watch them; the result screen reads `m.result`'s own bonds), and per phase: `draft { order, turn, picks, skipsLeft, turnDeadline, turnSeconds, untimed }` (BAND_DRAFT),
-`sp { family, name, desc, eventId, cards:[{ idx, kind:'bounty'|'item'|'tactic', id, name, desc, tier, descRaw?, coin?,
-payout?, rounds?, enemyKey?, count?, price?, team?, tacticKind? }], order, turn, picks:{pid: idx}, taken:{idx: pid}, untimed }`
-(SP_DRAFT), `teamLp` / `bossHp {hp,max}` (Final Assault on), `overtimeAt` (最终攻势 / 隐秘核心: ms epoch when the
-overtime drain starts; `deadline` = the level's 120 s countdown), `unite { helpers, leakers }` (UNITE).
-`players[].status`: INFO_CHECK ready/deciding · drafts ready (picked) / deciding (their turn) / acting (waiting) ·
-PREP ready/acting · COMBAT/boss combat/done · UNITE helping/done · others done · `left` / `dead` override.
+`m.public` (điều tiết ≤ 10/s, chỉ gửi khi thay đổi) mang các trường DESIGN cộng thêm: `drawnDisabledBonds` (tập `3+4` đã bốc; `disabledBonds` = tập đã bốc ∪ danh sách tĩnh của chế độ), `hiddenBossId`, `bossRound`, `hiddenRound`, `spRound`, `combatMode` (`'client'` | `'server'`), `fields[].progress { killed, total, done }` (UI tiến độ của đồng đội), `paused` (tạm dừng Độc lập, §1.3a),
+`players[].autoplay`, `players[].uniteLeft` (`UNITE`, chỉ người lọt cổng: số kẻ địch của họ vẫn còn đứng, chưa kẹp trần — §4),
+`players[].bonds` = `ps.alive ? bondList(gd, ps.bondsView(), { off: offBondCounts(gd, ps) }) : []` — mọi Minh Ước có thành viên, có tầng hoặc có bậc kích hoạt (và, cuối cùng, mọi Minh Ước mà chế độ không bao giờ kích hoạt nhưng người chơi có thành viên của nó: `{ bondId, count, active: false, tier: 0, layers, off: true }`, đĩa tròn xám `本局禁用` trên thanh — `bondsMeta.offBondCounts`, không bao giờ nằm trong đầu vào trận đấu), cùng danh sách và thứ tự với `m.private bonds` của chính người chơi trừ đi `thresholds` / `countsHand` (client đọc các phần đó từ `bonds.json`; một mục có số đếm chứa +1 của `调和` sẽ mang `harmony: 1` trong cả hai danh sách — hàng `调和` của cửa sổ Minh Ước, DESIGN §21.26): một đồng đội khi xem người chơi đó sẽ hiện nó trên thanh Minh Ước (DESIGN §20.15); là `[]` ngay khi người chơi bị loại (không ai xem họ được nữa; màn hình tổng kết đọc Minh Ước riêng của `m.result`), và theo từng giai đoạn: `draft { order, turn, picks, skipsLeft, turnDeadline, turnSeconds, untimed }` (`BAND_DRAFT`),
+`sp { family, name, desc, eventId, cards:[{ idx, kind:'bounty'|'item'|'tactic', id, name, desc, tier, descRaw?, coin?, payout?, rounds?, enemyKey?, count?, price?, team?, tacticKind? }], order, turn, picks:{pid: idx}, taken:{idx: pid}, untimed }` (`SP_DRAFT`), `teamLp` / `bossHp {hp,max}` (khi Đợt tấn công cuối bật), `overtimeAt` (`最终攻势` / `隐秘核心`: ms epoch lúc rút máu bù giờ bắt đầu; `deadline` = đếm ngược 120 s của màn), `unite { helpers, leakers }` (`UNITE`).
+`players[].status`: `INFO_CHECK` `ready`/`deciding` · các lượt chọn `ready` (đã chọn) / `deciding` (lượt của họ) / `acting` (đang chờ) · `PREP` `ready`/`acting` · `COMBAT`/boss `combat`/`done` · `UNITE` `helping`/`done` · khác `done` · `left` / `dead` ghi đè lên tất cả.
 
-`m.private` = DESIGN §8.3 exactly (sent per player whenever it changed). `nextEnemies` = the current round's wave
-(+ the player's bounty enemies, tag `bounty`; boss rounds: the player's boss field, tag `boss` — the leader's entry with its
-spawn tile `start`, where the boss-field prep shows it —, + its bounties).
+`m.private` = đúng theo DESIGN §8.3 (gửi theo từng người chơi mỗi khi thay đổi). `nextEnemies` = đợt của vòng hiện tại (+ kẻ địch truy nã của người chơi, thẻ `bounty`; các vòng boss: sân boss của người chơi, thẻ `boss` — mục của thủ lĩnh kèm ô xuất phát `start`, nơi giai đoạn chuẩn bị sân boss hiển thị nó —, + các truy nã của người chơi).
 
-Bond layers in the views (DESIGN §20.15): from the end of COMBAT (`_finishCombat`, every normal result in) until SETTLE,
-`m.private bonds` and `m.public players[].bonds` add the finished battle's IN_BATTLE gains (`PlayerState.pendingLayerGains`
-= the result's `layerGains`; `bondsMeta.bondsWithGains`: floored, at most up to `BOND_LAYER_CAP`, like the settlement), so
-the strip keeps the layers the battle reached through the COMBAT_END pause and the 联防. The 联防 field fights with the
-same counts (its input's `bonds` come from `bondsView()`, PlayerState.battleInput `reached`; since 0.1.3). `ps.bonds` /
-`ps.layers` (rules, `activatedLayers`) are untouched; SETTLE clears the pending gains as it adds them to `ps.layers`
-(once); the next round start clears them too.
+Các tầng Minh Ước trong khung nhìn (DESIGN §20.15): từ cuối `COMBAT` (`_finishCombat`, khi mọi kết quả thường đã về) cho đến `SETTLE`, `m.private bonds` và `m.public players[].bonds` cộng thêm mức tăng tầng `IN_BATTLE` của trận vừa kết thúc (`PlayerState.pendingLayerGains` = `layerGains` của kết quả; `bondsMeta.bondsWithGains`: làm tròn xuống, tối đa tới `BOND_LAYER_CAP`, giống bước tổng kết), để thanh Minh Ước giữ nguyên số tầng mà trận đấu vừa đạt được xuyên suốt khoảng dừng `COMBAT_END` và giai đoạn Liên phòng. Chiến trường Liên phòng cũng đánh với chính các số đếm đó (`bonds` trong đầu vào của nó lấy từ `bondsView()`, `PlayerState.battleInput reached`; từ 0.1.3). `ps.bonds` / `ps.layers` (quy tắc, `activatedLayers`) không bị đụng tới; `SETTLE` xóa phần tăng chờ khi cộng chúng vào `ps.layers` (một lần); đầu vòng kế tiếp cũng xóa chúng.
 
-`m.field` = `{ fieldId, kind, rect, stageId, units, live }`; during prep `g.watch 'n:<pid>'` returns that board
-with `prep: true` and sends it again when the board changes (GitHub #87).
+`m.field` = `{ fieldId, kind, rect, stageId, units, live }`; trong giai đoạn chuẩn bị, `g.watch 'n:<pid>'` trả về bàn cờ đó với `prep: true` và gửi lại khi bàn cờ thay đổi (GitHub #87).
 
-**`b.snap` / `b.ev` game time**: every frame is `{ t: '<type>', … }`, so the snapshot's game time (DESIGN `b.snap.t`)
-is sent as **`gt`** (game seconds); `b.ev` carries the same `gt`. The client reads `gt` (`render/interp.js frameTime`,
-used by `normalizeSnapshot`). Legacy server-run mode only: client-side combat sends no `b.snap` / `b.ev`.
+**Thời gian trong game của `b.snap` / `b.ev`**: mỗi khung hình đều là `{ t: '<type>', … }`, nên thời gian trong game của ảnh chụp (DESIGN `b.snap.t`) được gửi dưới tên **`gt`** (giây trong game); `b.ev` mang cùng `gt` đó. Phía client đọc `gt` (`render/interp.js frameTime`, dùng bởi `normalizeSnapshot`). Chỉ áp dụng cho chế độ chạy máy chủ cũ: tác chiến phía client không gửi `b.snap` / `b.ev`.
 
-`m.result` (unicast to every human, `playerId` = the recipient) = `{ victory, roundsPassed, hiddenReached,
-hiddenCleared, reason: 'victory'|'defeat'|'eliminated'|'abandoned'|'error', teamLp (merged Final Assault LP, null before
-it; players[].lp are the alive players' shares), modeId, difficulty, stageId, bossId,
-hiddenBossId, seed, durationMs, players:[{ playerId, seat, name, isBot, left, alive, victory (the team won AND this
-player was still in at the end), roundsPassed,
-eliminatedRound, creditedKills, lp, bandId, lineup:[{ id, golden, tier, row, col, items }], bonds, stats:{ dmgDealt, kills, leaks, gold,
-refreshes, merges, itemsEquipped, bossDamage, activatedLayers, lpLost, perfectRounds }, title:{ id, name, picId, text }|null,
-trophies, reward }] }`. Trophies and 卫戍认证 follow each row's OWN rounds passed (research 06 §6 / §10.4): the
-Hidden-Core trophy row only for the players still in when it was cleared — a teammate eliminated or departed earlier
-gets the table value of its own rounds. `onEnd(summary)` receives the same object (without `t`, plus `errors`).
+`m.result` (gửi riêng cho từng người thật, `playerId` = người nhận) = `{ victory, roundsPassed, hiddenReached, hiddenCleared, reason: 'victory'|'defeat'|'eliminated'|'abandoned'|'error', teamLp (LP gộp của Đợt tấn công cuối, null trước đó; players[].lp là phần chia của các người chơi còn sống), modeId, difficulty, stageId, bossId, hiddenBossId, seed, durationMs, players:[{ playerId, seat, name, isBot, left, alive, victory (đội thắng VÀ người chơi này vẫn còn trong trận tới cuối), roundsPassed, eliminatedRound, creditedKills, lp, bandId, lineup:[{ id, golden, tier, row, col, items }], bonds, stats:{ dmgDealt, kills, leaks, gold, refreshes, merges, itemsEquipped, bossDamage, activatedLayers, lpLost, perfectRounds }, title:{ id, name, picId, text }|null, trophies, reward }] }`. Cúp và `卫戍认证` đi theo số vòng đã qua CỦA RIÊNG từng hàng (nghiên cứu 06 §6 / §10.4): hàng cúp Lõi Bí Ẩn chỉ cấp cho những người chơi vẫn còn ở lại khi nó được phá — một đồng đội bị loại hoặc rời trận sớm hơn sẽ nhận giá trị bảng tương ứng với số vòng của riêng họ. `onEnd(summary)` nhận cùng đối tượng đó (không có `t`, cộng thêm `errors`).
 
-`m.chat { p, x }` / `g.chat { x }`: the fork's match chat, DESIGN "Match chat" (docs/design/network.md), `server/match/chatWallet.js`.
-The text rules, the line cap and the spam limits are shared with room chat: DESIGN "Chat text", "Chat line", "Chat limits" (`shared/text.js`, `server/match/chatLimit.js`).
+`m.chat { p, x }` / `g.chat { x }`: chat trong trận của bản fork, DESIGN `"Match chat"` (`docs/design/network.md`), `server/match/chatWallet.js`. Các quy tắc văn bản, giới hạn dòng và giới hạn spam được dùng chung với chat phòng: DESIGN `"Chat text"`, `"Chat line"`, `"Chat limits"` (`shared/text.js`, `server/match/chatLimit.js`).
 
-`room.chat { x }` → `room.chat { id, n, x }` · `room.emote { id }` → `room.emote { id, e }` · `room.chatPause { ms }` · `room.chatLog { lines }`: the fork's room chat in the room screen, DESIGN "Room chat", `server/lobby.js` `roomChat`.
+`room.chat { x }` → `room.chat { id, n, x }` · `room.emote { id }` → `room.emote { id, e }` · `room.chatPause { ms }` · `room.chatLog { lines }`: chat phòng trong màn hình phòng của bản fork, DESIGN `"Room chat"`, `server/lobby.js roomChat`.
 
-`m.emote { playerId, id }`: `id` must be one of `shared/constants.js EMOTES` (`BAD_MSG` otherwise, also when `handle()`
-is called without protocol validation); 1 per second per player (`RATE`).
+`m.emote { playerId, id }`: `id` phải là một trong `shared/constants.js EMOTES` (`BAD_MSG` nếu không, kể cả khi gọi `handle()` mà không qua xác thực giao thức); 1 lần mỗi giây cho mỗi người chơi (`RATE`).
 
-Tickers (`m.ticker { text, id, type, priority, playerId, arg0Bot? }`; `arg0Bot`: `args[0]` is an AI seat's name, which each client shows in its language) from `config.broadcasts`: SHOP_LEVEL, GOLDEN_CHAR,
-CHAR_DAMAGE (per board unit per battle, highest threshold; summons created in battle once per unit type — a client
-result may only name the unit types its lineup can field, fields.js validateClientResult), BOSS_HIT (20/50/80 % of the
-current leader per player, each threshold once per boss round: the player's damage to that round's shared pool,
-`SharedBossPool.byPlayer`, over its size — the Final Assault and the Hidden Core count apart, while `stats.bossDamage`,
-the result's 领袖伤害, adds both up; the browser's strip, which plays its queue 5.2 s per line, drops a BOSS_HIT line
-once the round it came in is over, and a player's newer BOSS_HIT line of the round replaces their older one, queued or
-on screen — public/js/ui/ticker.js `tickerLineLive`, `tickerSupersedes`), CHAR_GIFT (to the receiver only), plus
-CUSTOM texts (eliminations, 联防, hidden core — the match-flow notices at `FLOW_TICKER_PRIORITY` 25 [ASSUMED], content
-`ticker()` lines at 0). The strip queues by `priority`, highest first and first in first out among equals (research 06
-§9.2 "The highest priority wins": BOSS_HIT 30 > CHAR_DAMAGE 20 > SHOP_LEVEL 11 > GOLDEN_CHAR 2 > CHAR_GIFT 1;
-`enqueueTickerLines`); the line on screen is never cut short, and past 4 queued lines the lowest priority's oldest goes.
-Until 0.1.1 the queue was first in, first out: the boss prep's shop-level lines held a Final Assault milestone until its
-round was over. The official 1 s `broadcastBeginDelay` is not modelled.
+Tickers (`m.ticker { text, id, type, priority, playerId, arg0Bot? }`; `arg0Bot`: `args[0]` là tên của một vị trí AI, được mỗi client hiển thị theo ngôn ngữ của mình) từ `config.broadcasts`: `SHOP_LEVEL`, `GOLDEN_CHAR`, `CHAR_DAMAGE` (theo từng đơn vị trên bàn cờ mỗi trận, ngưỡng cao nhất; vật triệu hồi tạo ra trong trận một lần cho mỗi loại đơn vị — một kết quả phía client chỉ được nêu tên các loại đơn vị mà đội hình của nó có thể đưa ra sân, `fields.js validateClientResult`), `BOSS_HIT` (20/50/80 % của thủ lĩnh hiện tại cho từng người chơi, mỗi ngưỡng một lần mỗi vòng boss: sát thương của người chơi lên bể máu chung của vòng đó, `SharedBossPool.byPlayer`, trên kích thước của nó — Đợt tấn công cuối và Lõi Bí Ẩn tính tách biệt, trong khi `stats.bossDamage`, tức `领袖伤害` ở tổng kết, cộng cả hai lại; dải chạy trên trình duyệt, vốn phát hàng đợi 5.2 s mỗi dòng, sẽ bỏ một dòng `BOSS_HIT` ngay khi vòng mà nó xuất hiện kết thúc, và dòng `BOSS_HIT` mới hơn của một người chơi trong vòng sẽ thay thế dòng cũ của họ, dù đang trong hàng đợi hay đang trên màn hình — `public/js/ui/ticker.js tickerLineLive`, `tickerSupersedes`), `CHAR_GIFT` (chỉ gửi cho người nhận), cộng thêm các văn bản `CUSTOM` (bị loại, Liên phòng, lõi bí ẩn — các thông báo luồng trận đấu ở `FLOW_TICKER_PRIORITY` 25 [ASSUMED], các dòng `ticker()` của nội dung ở 0). Dải chạy xếp hàng theo `priority`, cao nhất trước và vào trước ra trước giữa các dòng ngang mức (nghiên cứu 06 §9.2 `"The highest priority wins"`: `BOSS_HIT` 30 > `CHAR_DAMAGE` 20 > `SHOP_LEVEL` 11 > `GOLDEN_CHAR` 2 > `CHAR_GIFT` 1; `enqueueTickerLines`); dòng đang trên màn hình không bao giờ bị cắt ngang, và quá 4 dòng trong hàng đợi thì dòng cũ nhất thuộc mức ưu tiên thấp nhất sẽ bị đẩy ra.
+Cho tới bản 0.1.1 hàng đợi hoạt động kiểu vào trước ra trước: các dòng nâng cấp cửa hàng của giai đoạn chuẩn bị boss từng giữ chân một cột mốc Đợt tấn công cuối cho tới hết vòng. Khoảng trễ `broadcastBeginDelay` 1 s chính thức không được mô phỏng.
 
 ---
 
-### Read-only strategy progress (#794)
+### Hiển thị tiến độ chiến lược chỉ-đọc (#794)
 
-Strategy effect entries may carry `progress: {current,total}` and `roundProgress: {current,total}`. Chiave derives these from existing refresh and lazy round counters; views never advance or reset them. `battleInput.bandProgress` captures the preparation values for a watched battlefield.
+Các mục hiệu ứng chiến lược có thể mang `progress: {current,total}` và `roundProgress: {current,total}`. `Chiave` suy ra các giá trị này từ các bộ đếm làm mới và vòng trễ sẵn có; các khung nhìn không bao giờ tăng hoặc đặt lại chúng. `battleInput.bandProgress` ghi lại các giá trị chuẩn bị cho một chiến trường đang được quan chiến.
 
-## 6. Testing & tools
+## 6. Kiểm thử & công cụ
 
-`opts.botStrategy` / `SP_BOT_STRATEGY` select the registered AI per match, default `legacy`;
-`opts.botStrategySeats` / `SP_BOT_STRATEGY_SEATS` override single seats.
-`ioleta` supplies Russell procurement through the shared prep pipeline; its state is
-`player.botStrategyState.ioleta.plan`. The HTTP server rejects unknown environment IDs at startup.
-Journal replay persists the registered ID and reconstructs the plan through deterministic prep inputs.
-`matchrun` and `botbench` accept `--bot`; botbench's solo `--band` replaces the picker while retaining band metadata.
-See [BOT_STRATEGIES](BOT_STRATEGIES.md) for composition and lifecycle details.
+`opts.botStrategy` / `SP_BOT_STRATEGY` chọn AI đã đăng ký cho mỗi trận, mặc định `legacy`; `opts.botStrategySeats` / `SP_BOT_STRATEGY_SEATS` ghi đè từng vị trí riêng lẻ.
+`ioleta` cung cấp chiến lược mua sắm Russell thông qua quy trình chuẩn bị dùng chung; trạng thái của nó nằm ở `player.botStrategyState.ioleta.plan`. Máy chủ HTTP từ chối các ID biến môi trường không xác định ngay lúc khởi động.
+Việc phát lại nhật ký bảo toàn ID đã đăng ký và dựng lại kế hoạch thông qua các đầu vào chuẩn bị tất định.
+`matchrun` và `botbench` chấp nhận `--bot`; `--band` chế độ Độc lập của `botbench` thay thế bộ chọn trong khi vẫn giữ nguyên siêu dữ liệu chiến lược.
+Xem [BOT_STRATEGIES](BOT_STRATEGIES.md) để biết chi tiết về kết hợp và vòng đời.
 
-* `test/match/lobby-integration.test.js` 的联机轮选使用固定种子 `69`，覆盖 AI 先选走默认策略的情况（GitHub #144）。模拟玩家从当前公开选牌结果中选择未被占用的策略，并断言请求成功；不依赖拒绝后的超时分配。单人和联机用例均通过 `b.start` 确认战斗开始，避免瞬间结束的模拟战斗被公开状态节流而漏掉 `COMBAT` 阶段。
+* Lượt chọn luân phiên trực tuyến của `test/match/lobby-integration.test.js` dùng hạt giống cố định `69`, bao phủ trường hợp AI chọn mất chiến lược mặc định trước (GitHub #144). Người chơi mô phỏng chọn từ kết quả chọn thẻ công khai hiện tại một chiến lược chưa bị chiếm chỗ và khẳng định yêu cầu thành công; không phụ thuộc vào việc phân bổ khi hết giờ sau khi bị từ chối. Cả hai trường hợp Độc lập và trực tuyến đều xác nhận bắt đầu tác chiến thông qua `b.start`, tránh việc các trận tác chiến mô phỏng kết thúc tức thì bị cơ chế điều tiết trạng thái công khai bỏ sót mất giai đoạn `COMBAT`.
 
-* `test/match/fakeBattle.js` — scriptable DESIGN §5.1 Battle (`FakeBattle.script = (battle) => plan`); inject with
-  `new Match({ …, BattleClass: FakeBattle })`.
-* `test/match/harness.js` — `makeMatch(opts)` (virtual scheduler, captured frames, `drive()` for human decisions,
-  `toPrep(r)`, `checkInvariants(m)`, `give()/giveItem()` scenario helpers).
-* `VirtualScheduler({ instantCombat })`: `advance(ms)`, `runNext()`, `runUntil(pred)`, `runAll()`; with
-  `instantCombat` (default) battles run synchronously, so a full match takes milliseconds of wall time.
-* Suites: pool, board, economy, merge, bonds, draft, combat (FakeBattle), finalAssault, connection, meta, waves,
-  results, fullmatch (fullmatch*.test.js, parallel files, runner fullmatchRun.js — REAL sim: solo × 4 difficulties, co-op
-  2/3/4 incl. AI, 20 seeds each; `MATCH_SEEDS=n` to change),
-  fuzz (random valid-shaped intents + connection churn), lobby-integration (real server + sockets), realtime (the real
-  server + lobby + Match with RealScheduler and the REAL sim: 2 scripted websocket humans + 2 AI from the room to the
-  prep of round 4 — drafts, 机变, buying/placing, combat snapshots `gt`, watching, 联防, throttled m.public), bot (field
-  model, layout planner, rehearsal side-effect freedom, economy/bench regression).
+* `test/match/fakeBattle.js` — `Battle` theo DESIGN §5.1 có thể viết kịch bản (`FakeBattle.script = (battle) => plan`); tiêm vào bằng `new Match({ …, BattleClass: FakeBattle })`.
+* `test/match/harness.js` — `makeMatch(opts)` (bộ lập lịch ảo, các khung hình thu lại, `drive()` cho quyết định người thật, `toPrep(r)`, `checkInvariants(m)`, các hàm trợ giúp kịch bản `give()/giveItem()`).
+* `VirtualScheduler({ instantCombat })`: `advance(ms)`, `runNext()`, `runUntil(pred)`, `runAll()`; với `instantCombat` (mặc định), các trận đấu chạy đồng bộ, nên cả một trận chỉ mất vài mili-giây thời gian thực.
+* Các bộ kiểm thử (Suites): `pool`, `board`, `economy`, `merge`, `bonds`, `draft`, `combat` (`FakeBattle`), `finalAssault`, `connection`, `meta`, `waves`, `results`, `fullmatch` (`fullmatch*.test.js`, các tệp song song, runner `fullmatchRun.js` — sim THẬT: Độc lập × 4 độ khó, Đồng minh 2/3/4 gồm cả AI, mỗi loại 20 hạt giống; `MATCH_SEEDS=n` để đổi),
+  `fuzz` (các intent đúng khuôn dạng ngẫu nhiên + dao động kết nối), `lobby-integration` (máy chủ thật + socket), `realtime` (máy chủ thật + sảnh + `Match` với `RealScheduler` và sim THẬT: 2 người thật websocket viết kịch bản + 2 AI từ phòng tới giai đoạn chuẩn bị vòng 4 — chọn thẻ, Cơ biến, mua/xếp quân, ảnh chụp tác chiến `gt`, quan chiến, Liên phòng, `m.public` có điều tiết), `bot` (mô hình chiến trường, bộ lập kế hoạch bố cục, tính không-tác-dụng-phụ khi diễn tập, hồi quy kinh tế/hàng dự bị).
   `node --test test/match/*.test.js`
-* `test/match/fuzz.test.js` reports the failing seed, FakeBattle / real-simulation choice and match configuration,
-  followed by a single-seed replay command (POSIX shell). `MATCH_FUZZ_SEED=N` overrides each suite's seed range;
-  the printed `--test-name-pattern` selects the original suite. With no override, the corpus and successful output
-  remain unchanged. Replay against the same code, data and runtime environment; a seed does not freeze them.
-* `node tools/matchrun.mjs --mode coop --difficulty HARD --players 4 --seeds 20` — per-round balancing summary / aggregate
-  (`--check` audit, `--errors` per-source error table, `--lp N` / `--layers N` to reach late rounds — the boost stops at
-  999 per bond —, `--rehearsal N`).
-* `node tools/botbench.mjs --configs solo:HARD,coop4:HARD --seeds 40 --jobs 4 --json new.json` — the AI player's
-  outcomes (wins, rounds passed, LP left, leaks per round, bounties taken / leaked and the kill-chance calibration,
-  merges, board value, bond tiers, layers, elites) and its decision time per prep (wall clock and CPU, p50 / p95, the
-  layout rehearsal apart); `--compare old.json new.json` prints the A/B tables (the same seeds on two builds).
-  `--layers` adds `layerTrace` to each JSON match: clamped per-bond gains with nested trait/band/item/card sources,
-  acquisition/merge identity, purchase/refresh/level spending, sales, selected cards, and per-seat prep/settlement
-  snapshots. `beforeEndPrep` is before `PlayerState.endPrep`, **after** the match's `onPrepEnd` effects; both prep
-  snapshots therefore include those gains. Combat gains are recorded only when banked at settlement, never from
-  rehearsal. The legacy trade label inspects the Node call site (`tradeOnce`) for diagnostics only. Timings with
-  tracing include its overhead. See history §37.24 for the 40-seed layer audit and withdrawn procurement trials.
-* `node tools/balance.mjs --mode multi --difficulty NORMAL` — the competent-board difficulty model (docs/BALANCE.md):
-  per round leaks / LP after 联防 / clear time of representative boards against the real waves, boss damage by 150 s
-  and kill time; `--tuning off` (research numbers), `--legacy-time`, `--profile weak|strong`, `--bots N`, `--json`.
-  Tests: `test/match/balance.test.js` (tuning layer, model), `test/match/followups.test.js`.
+* `test/match/fuzz.test.js` báo cáo hạt giống thất bại, lựa chọn `FakeBattle` / mô phỏng thật và cấu hình trận đấu, theo sau là một lệnh chạy lại một hạt giống (shell POSIX). `MATCH_FUZZ_SEED=N` ghi đè dải hạt giống của mỗi bộ; `--test-name-pattern` được in ra chọn đúng bộ kiểm thử gốc. Khi không ghi đè, tập kiểm thử và đầu ra thành công giữ nguyên không đổi. Việc phát lại yêu cầu cùng mã nguồn, dữ liệu và môi trường chạy; một hạt giống không đóng băng các yếu tố đó.
+* `node tools/matchrun.mjs --mode coop --difficulty HARD --players 4 --seeds 20` — tóm tắt / tổng hợp cân bằng theo từng vòng (`--check` kiểm tra, `--errors` bảng lỗi theo nguồn, `--lp N` / `--layers N` để tới các vòng muộn — mức tăng dừng ở 999 mỗi Minh Ước —, `--rehearsal N`).
+* `node tools/botbench.mjs --configs solo:HARD,coop4:HARD --seeds 40 --jobs 4 --json new.json` — kết quả của người chơi AI (thắng, số vòng qua, LP còn lại, số lọt cổng mỗi vòng, truy nã đã lấy / lọt cổng và hiệu chỉnh xác suất hạ gục, hợp nhất, giá trị bàn cờ, bậc Minh Ước, tầng, tinh nhuệ) và thời gian ra quyết định mỗi giai đoạn chuẩn bị (đồng hồ thực và CPU, p50 / p95, tách riêng phần diễn tập bố cục); `--compare old.json new.json` in ra các bảng A/B (cùng các hạt giống trên hai bản dựng).
+  `--layers` thêm `layerTrace` vào mỗi trận JSON: mức tăng theo từng Minh Ước đã kẹp trần kèm nguồn lồng nhau `trait`/`band`/`item`/`card`, danh tính nhận/hợp nhất, chi tiêu mua/làm mới/nâng cấp, lượt bán, thẻ đã chọn, và ảnh chụp giai đoạn chuẩn bị/tổng kết theo từng vị trí. `beforeEndPrep` nằm trước `PlayerState.endPrep`, **sau** các hiệu ứng `onPrepEnd` của trận; do đó cả hai ảnh chụp chuẩn bị đều bao gồm các mức tăng đó. Mức tăng từ tác chiến chỉ được ghi nhận khi đưa vào ngân hàng ở bước tổng kết, không bao giờ từ diễn tập. Nhãn giao dịch cũ kiểm tra vị trí gọi Node (`tradeOnce`) chỉ để phục vụ chẩn đoán. Thời gian đo khi bật truy vết bao gồm cả phụ phí của nó. Xem lịch sử §37.24 để biết đợt kiểm tra tầng trên 40 hạt giống và các thử nghiệm mua sắm đã rút lại.
+* `node tools/balance.mjs --mode multi --difficulty NORMAL` — mô hình độ khó với bàn cờ thành thạo (`docs/BALANCE.md`): số lọt cổng mỗi vòng / LP sau Liên phòng / thời gian dọn quái của các bàn cờ đại diện trước các đợt quái thật, sát thương boss tới mốc 150 s và thời gian hạ gục; `--tuning off` (con số nghiên cứu), `--legacy-time`, `--profile weak|strong`, `--bots N`, `--json`.
+  Kiểm thử: `test/match/balance.test.js` (lớp cân bằng, mô hình), `test/match/followups.test.js`.
 
-## 7. Assumptions (all documented in module headers)
-* Unite helper choice: `unite.js helperOrder` (§4; selection units > active bond > standing units > seat, the pair
-  units > active bond > Σ active layers > standing > seat; the ranks marked 存疑 in PRTS). Unite enemies re-enter with
-  their original stats on the official 联防 spawn timing (waves.js `buildUniteWave`, DATA.md §15 #22).
-* A manual refresh while frozen keeps the new slots frozen until the next round start.
-* A level-up opens the new level's extra slots at once — empty, with no card drawn into them (official footage, GitHub
-  #332: bilibili BV1AXwuzdEys 1:39, a 1→2 upgrade with the new slot visible and empty; the official texts only ever say
-  「升级后将出现更多的商品栏位」/「增加刷新栏位」) — and keeps the cards shown. The empty slots fill on the next roll (a manual
-  refresh or the round start), like every unfrozen slot; the shop draws an empty slot as a bare frame, never 已招募. 0.2.0
-  drew a card into each new slot (community report item 19, one uncorroborated remark): reverted in 0.2.2.
-* Buying a second copy of an equipped normal item merges into the golden item in the hand (not equipped).
-* Promotions by effects (升华, 博士投影) keep the equipment; merges return it; 突变细胞's transformation returns it (the
-  cell included) before its new operator is gained into the 整备区 — the carrier's tile is left empty (official footage,
-  DESIGN §21.1).
-* An elite merged in a round is a new piece: its per-piece round counters start at 0 (`pieceRoundCount`), so an elite
-  拉普兰德 fires +8 on its own first manual refresh of the round even when its copies already fired (GitHub #169; the
-  owner's decision of 2026-10-06 — a newly merged elite counts as a new 拉普兰德; until 0.2.0 it kept the highest count of
-  its copies). A 拉普兰德 bought after selling one in the same round is a new copy and fires on its own first refresh
-  ("获得该干员后"; each such +4 costs 3 + 1 refresh − 1 refund and needs her in the shop).
-* Chess granted by effects need a free pool copy unless `requirePool: false` (then they hold 0 copies).
-* Boss-round `local` pack spawns (boss parts) all spawn; content scripts (bosses.js) decide their behaviour.
-* The Final Assault ends as a defeat when every field finished with the boss pool above 0 (boss escaped).
-* The 999 layer cap holds for every prep-side gain too (the client only shows the in-battle clamp; the scene server's
-  code is not in the client — research 11 §1.2). A 限伤-cancelled hit shows no number; a part's damage passed on to its
-  leader (Battle.loseHp) meets the limit like a hit (research 11 §2.3).
-* Combat limits are real seconds (× 2 in game seconds) — see §3; research 00-INDEX §8 #10 assumed game seconds.
-* Emotes faster than 1/s answer `RATE`.
-* 中途退出 = elimination at once (research); a quitter's operators already fighting in a shared field (联防, boss
-  field) finish that battle, its LP already merged into the team LP stays there.
-* After the LP merge (Final Assault) the per-player LP shown is a share of the team LP ∝ the LP each player brought in.
-* A 联防 helper's operator knocked out at the end of its own combat is deployed and forced out at once (PRTS 强制退场,
-  §4) with HP 0, and redeploys after its full redeploy time: no timer carry (the official setup carries only hp / tech
-  per operator), forced out before `battleStart` (its timer re-read after it, so 征召's −50 % applies; 征召's row check
-  does not count it), no knock-out hooks (`kill`, 'killed' deaths) a second time. A reached 阿戈尔 revive tier then
-  revives that member on the same scan as the devour's knock-outs, spending one slot of this battle.
-* A merge completed after the prep (SETTLE effects) keeps its reward offer for the next prep; its elite goes where a prep
-  merge's would — onto the tile of a consumed deployed copy (PRTS 卫戍协议/帮助 "若消耗已部署至作战区的干员，则发送至作战区
-  对应位置"), else to the hand, overflowing into temp (temp pieces that arrive after the prep wait through the next prep).
+## 7. Các giả định (đều được ghi chú ở phần đầu các module)
+* Lựa chọn người hỗ trợ Liên phòng: `unite.js helperOrder` (§4; lựa chọn theo `đơn vị > Minh Ước kích hoạt > đơn vị đang đứng > vị trí`, cặp theo `đơn vị > Minh Ước kích hoạt > tổng tầng kích hoạt > đang đứng > vị trí`; các thứ hạng từng được đánh dấu `存疑` trên PRTS). Kẻ địch Liên phòng quay lại sân với chỉ số gốc theo đúng thời gian sinh quân Liên phòng chính thức (`waves.js buildUniteWave`, `DATA.md` §15 #22).
+* Làm mới thủ công khi đang đóng băng vẫn giữ các ô mới ở trạng thái đóng băng tới đầu vòng tiếp theo.
+* Nâng cấp cửa hàng mở các ô thêm của cấp mới ngay lập tức — ở trạng thái trống, không bốc thẻ vào đó (video chính thức, GitHub #332: bilibili BV1AXwuzdEys 1:39, một lần nâng cấp 1→2 thấy ô mới hiện ra và trống; các văn bản chính thức chỉ nói `「升级后将出现更多的商品栏位」`/`「增加刷新栏位」`) — và giữ nguyên các thẻ đang hiện. Các ô trống được điền vào lần quay kế tiếp (làm mới thủ công hoặc đầu vòng), giống mọi ô chưa đóng băng; cửa hàng vẽ ô trống dưới dạng khung trần, không bao giờ hiện `已招募`. Phiên bản 0.2.0 từng bốc một thẻ vào mỗi ô mới (báo cáo cộng đồng mục 19, một nhận xét đơn lẻ chưa kiểm chứng): đã hoàn nguyên ở 0.2.2.
+* Mua bản sao thứ hai của một trang bị thường đang đeo sẽ hợp nhất thành trang bị vàng trên tay (không còn đang đeo).
+* Thăng cấp bởi hiệu ứng (`升华`, `博士投影`) giữ nguyên trang bị; hợp nhất trả lại trang bị; biến đổi của `突变细胞` trả lại trang bị (bao gồm cả tế bào) trước khi cán viên mới được nhận vào `整备区` — ô của quân mang cũ bị bỏ trống (video chính thức, DESIGN §21.1).
+* Một tinh nhuệ được hợp nhất trong vòng là một quân mới: các bộ đếm vòng theo từng quân của nó bắt đầu từ 0 (`pieceRoundCount`), nên một `拉普兰德` tinh nhuệ kích hoạt +8 ở lần làm mới thủ công đầu tiên của riêng nó trong vòng ngay cả khi các bản sao trước của nó đã kích hoạt rồi (GitHub #169; quyết định của chủ dự án ngày 2026-10-06 — một tinh nhuệ mới hợp nhất tính như một `拉普兰德` mới; trước 0.2.0 nó giữ số đếm cao nhất trong các bản sao). Một `拉普兰德` mua sau khi bán một con trong cùng vòng là một bản sao mới và kích hoạt ở lần làm mới đầu tiên của riêng nó (`"获得该干员后"`; mỗi lần +4 như vậy tốn `3 + 1 làm mới − 1 hoàn trả` và đòi hỏi có cô ấy trong cửa hàng).
+* Quân cờ được trao tặng bởi hiệu ứng cần còn bản sao trống trong kho trừ khi `requirePool: false` (khi đó chúng giữ 0 bản sao).
+* Toàn bộ các lượt sinh quân gói `local` ở vòng boss (các bộ phận của boss) đều sinh ra; kịch bản nội dung (`bosses.js`) quyết định hành vi của chúng.
+* Đợt tấn công cuối kết thúc với kết quả thua khi mọi chiến trường kết thúc mà bể máu boss vẫn trên 0 (boss trốn thoát).
+* Trần 999 tầng cũng áp dụng cho mọi mức tăng phía chuẩn bị (client chỉ hiện phần kẹp trong trận; mã máy chủ màn chơi không nằm trong client — nghiên cứu 11 §1.2). Một đòn đánh bị `限伤` hủy bỏ không hiển thị con số nào; sát thương của một bộ phận chuyển sang thủ lĩnh (`Battle.loseHp`) cũng chịu giới hạn giống một đòn đánh (nghiên cứu 11 §2.3).
+* Giới hạn thời gian tác chiến tính theo giây thực (× 2 sang giây trong game) — xem §3; nghiên cứu 00-INDEX §8 #10 từng giả định là giây trong game.
+* Biểu cảm (Emote) gửi nhanh hơn 1/s trả về `RATE`.
+* `中途退出` = bị loại ngay lập tức (nghiên cứu); các cán viên của người bỏ trận đang chiến đấu trên một sân dùng chung (Liên phòng, sân boss) vẫn đánh hết trận đó, LP của người đó đã gộp vào LP đội vẫn ở lại đó.
+* Sau khi gộp LP (Đợt tấn công cuối), LP theo từng người chơi hiển thị là phần chia của LP đội `∝` LP mà mỗi người chơi đã mang vào.
+* Cán viên của người hỗ trợ Liên phòng bị hạ gục lúc kết thúc trận riêng của mình được triển khai và bị ép rút khỏi sân ngay lập tức (PRTS `强制退场`, §4) với HP 0, và tái triển khai sau toàn bộ thời gian tái triển khai của mình: không mang theo bộ đếm (cơ chế chính thức chỉ mang theo hp / kỹ lực cho từng cán viên), bị ép rút trước `battleStart` (bộ đếm của nó được đọc lại sau đó, nên mức giảm `−50 %` của `征召` có áp dụng; kiểm tra hàng của `征召` không đếm nó), không kích hoạt các hook hạ gục (`kill`, tử vong `'killed'`) thêm lần thứ hai. Một bậc hồi sinh `阿戈尔` đã đạt được sau đó sẽ hồi sinh thành viên đó trong cùng lượt quét với các lần bị hạ gục do nuốt chửng, tiêu tốn một lượt của trận này.
+* Một lần hợp nhất hoàn tất sau giai đoạn chuẩn bị (hiệu ứng `SETTLE`) giữ đề xuất phần thưởng của nó cho giai đoạn chuẩn bị tiếp theo; tinh nhuệ của nó đi vào đúng nơi của một lần hợp nhất trong giai đoạn chuẩn bị — lên ô của một bản sao đang triển khai bị tiêu thụ (PRTS `卫戍协议/帮助` `"若消耗已部署至作战区的干员，则发送至作战区对应位置"`), nếu không thì vào tay, tràn sang hàng tạm (các quân tạm tới sau giai đoạn chuẩn bị sẽ chờ qua giai đoạn chuẩn bị kế tiếp).
 
-## Opening rerolls and bot reactions (0.2.3)
+## Bỏ phiếu đổi lại mở màn và phản ứng của bot (0.2.3)
 
-`match/setupVote.js` owns the INFO_CHECK vote and transactional opening replacement; `Lobby.rerollSetup` accepts
-`room.rerollSetup {setupRevision}` and `room.cancelReroll {voteId}` from any seated player and refuses spectators.
-Participants send `g.rerollVote {voteId, agree}`; `g.infoReady {setupRevision?}` accepts an omitted revision only before
-the first reroll. Each seat may start one vote per 30 s (`ERR.RATE`): a completed reroll clears that cooldown (a new
-opening is a new window), a cancelled vote does not, and leaving the seat drops it. (fork, 2026-11-13) The INFO_CHECK
-countdown runs on through a vote; at zero `enterBandDraft` drops the vote and plays the current opening, so no vote can
-delay the start.
-`m.public` includes `setupRevision` and `rerollVote` (null or `{id, proposerId, voters, agreed}`). Old vote/revision
-requests cannot affect a new opening. See DESIGN §28.21 for cancellation and timer behavior.
-(fork, 2026-11-13) A room strangers could join has no reroll: `Lobby.rerollLock` passes `rerollLock` to the match —
-`'public'` for an unlocked Grand Alliance, `'matchmade'` for a room that ever searched (Find Teammates), took players
-from the solo queue, or seats a matched player (a merge or a cross-server move), even if it was made private again
-before the start (`room.wentPublic`, never cleared). `requestSetupReroll` then refuses (`WRONG_PHASE`, detail
-`setup reroll off: <why>`) and `m.public.rerollOff` carries the reason; the briefing shows the button disabled with it.
+`match/setupVote.js` sở hữu cuộc bỏ phiếu `INFO_CHECK` và việc thay thế mở màn mang tính giao dịch (transactional); `Lobby.rerollSetup` chấp nhận `room.rerollSetup {setupRevision}` và `room.cancelReroll {voteId}` từ bất kỳ người chơi đang ngồi ghế nào và từ chối khán giả.
+Người tham gia gửi `g.rerollVote {voteId, agree}`; `g.infoReady {setupRevision?}` chỉ chấp nhận việc bỏ trống `revision` trước lần đổi lại đầu tiên. Mỗi vị trí được phép khởi xướng một cuộc bỏ phiếu mỗi 30 s (`ERR.RATE`): một lần đổi lại hoàn tất sẽ xóa thời gian hồi đó (mở màn mới là cửa sổ mới), một cuộc bỏ phiếu bị hủy thì không, và việc rời ghế sẽ bỏ nó. (fork, 2026-11-13) Bộ đếm ngược `INFO_CHECK` vẫn tiếp tục chạy xuyên qua một cuộc bỏ phiếu; khi về 0, `enterBandDraft` hủy bỏ cuộc bỏ phiếu và chơi mở màn hiện tại, nên không cuộc bỏ phiếu nào có thể làm trễ lúc bắt đầu.
+`m.public` bao gồm `setupRevision` và `rerollVote` (`null` hoặc `{id, proposerId, voters, agreed}`). Các yêu cầu bỏ phiếu/phiên bản cũ không thể tác động tới mở màn mới. Xem DESIGN §28.21 để biết hành vi hủy và bộ đếm giờ.
+(fork, 2026-11-13) Một phòng mà người lạ có thể vào sẽ không có đổi lại: `Lobby.rerollLock` truyền `rerollLock` sang trận đấu — `'public'` cho một Liên Minh lớn đang mở khóa, `'matchmade'` cho một phòng từng tìm người (`Find Teammates`), nhận người chơi từ hàng chờ Độc lập, hoặc có một người chơi được ghép trận (gộp phòng hoặc chuyển liên máy chủ), kể cả khi nó đã được chuyển lại thành riêng tư trước khi bắt đầu (`room.wentPublic`, không bao giờ bị xóa). `requestSetupReroll` khi đó từ chối (`WRONG_PHASE`, chi tiết `setup reroll off: <why>`) và `m.public.rerollOff` mang theo lý do; màn hình thông báo trận hiển thị nút bị vô hiệu hóa kèm lý do đó.
 
-`botEmotes.js` is isolated from bot decisions and RNG. It sends the existing `m.emote` only in mixed matches, under
-normal cooldown/whitelist rules; `SP_BOT_EMOTES=0` disables it. The cooperation score in `bot.js` and these cosmetic
-choices are explicitly [ASSUMED]; DESIGN §28.15–16 records the source and validation.
+`botEmotes.js` tách biệt khỏi quyết định và RNG của bot. Nó chỉ gửi `m.emote` sẵn có trong các trận hỗn hợp, tuân theo quy tắc hồi chiêu/danh sách cho phép thông thường; `SP_BOT_EMOTES=0` tắt tính năng này. Điểm hợp tác trong `bot.js` và các lựa chọn mang tính trang trí này được đánh dấu [ASSUMED] tường minh; DESIGN §28.15–16 ghi lại nguồn và phần xác thực.
 
-### Actual kills in single-match records
+### Số hạ gục thực tế trong hồ sơ từng trận
 
-`players[].creditedKills` in `m.result` is the player's actual enemy kill total for the whole match: normal combat,
-联防, the Final Assault and Hidden Core add their credits. The sim's `BattleResult.perPlayer[].creditedKills` sums
-operator / summon kill counters before truncating unitStats. It is independent of wave-owned `killed` / existing
-`stats.kills`; neither the old counters nor gameplay change. Enemy kills before elimination are included. Enemy
-revives, leaks and deaths without an attributable allied killer add no credit.
+`players[].creditedKills` trong `m.result` là tổng số kẻ địch bị hạ gục thực tế của người chơi cho toàn bộ trận đấu: tác chiến thường, Liên phòng, Đợt tấn công cuối và Lõi Bí Ẩn đều cộng công trạng của chúng vào đây. `BattleResult.perPlayer[].creditedKills` của sim cộng tổng bộ đếm hạ gục của cán viên / vật triệu hồi trước khi cắt bớt `unitStats`. Nó độc lập với `killed` thuộc về đợt quái / `stats.kills` hiện có; cả các bộ đếm cũ lẫn lối chơi đều không thay đổi. Các pha hạ gục kẻ địch trước khi bị loại vẫn được tính. Kẻ địch hồi sinh, lọt cổng và các cái chết không quy được cho kẻ hạ gục phe đồng minh nào không cộng công trạng.
 
-### Community follow-up contracts (DESIGN §29)
+### Giao ước tiếp nối từ cộng đồng (DESIGN §29)
 
-- `triggerGarrisons` includes `source.copiedFrom` for copied effects. Only Ptilopsis copying Yu/Gladiia at SERVER_PREP_START skips the three-in-row prerequisite, as confirmed by the original-game recording; Saria and other copies keep existing conditions.
-- Jessica's placeable shield uses `shared/summonPlacement.js` for the four orthogonal neighbors, independent of her selected skill, facing or module. Client preview and server moves/swaps use the same grid.
-- Client result statistics resolve DIY and stand-in names from the authoritative BattleSpec. A client cannot replace those names.
+- `triggerGarrisons` bao gồm `source.copiedFrom` cho các hiệu ứng được sao chép. Chỉ `Ptilopsis` sao chép `Yu`/`Gladiia` ở `SERVER_PREP_START` mới bỏ qua điều kiện tiên quyết xếp ba-trong-một-hàng, đúng như xác nhận từ video bản gốc; `Saria` và các bản sao khác giữ nguyên điều kiện hiện có.
+- Khiên đặt được của `Jessica` sử dụng `shared/summonPlacement.js` cho bốn ô kề trực giao, độc lập với kỹ năng, hướng quay hoặc mô-đun mà cô đang chọn. Bản xem trước phía client và các lệnh di chuyển/hoán đổi phía máy chủ dùng cùng lưới ô đó.
+- Thống kê kết quả phía client phân giải tên tự chọn (DIY) và quân thế chỗ từ `BattleSpec` có thẩm quyền. Client không thể thay thế các tên đó.
 
-### Shared inventory after 0.2.3 (DESIGN §29.8)
+### Kho đồ dùng chung sau 0.2.3 (DESIGN §29.8)
 
-`SharedItemPool` derives equipment availability from current ownership across all players: ordinary 1, upgraded 2.
-Equips, merges and returns cannot lose reservations. Consumptions/destruction release ownership [ASSUMED removal
-interpretation]. Shop and reward displays reserve nothing. An equipment card already on screen (a shop slot, or a
-reward offer such as 定向投放 / 见者有份) stays purchasable after `left` hits 0 and records `debt` for the copies that
-did not fit (#624, the maintainer's decision of 2026-10-14; `acquireItem(..., { displayed: true })`). `left` stays
-clamped at 0, so later rolls and `canGain` still skip an empty item until the debt is repaid and a copy is free.
-Destroying, consuming, a temp wipe and elimination repay that debt first. Selling a carrier returns equipment to the
-hand and does not repay. 整备 upgrades the purchased item only when `left` still has the golden's second copy;
-otherwise the item stays normal and the charge remains. A random grant is still refused.
-`m.public.sp.cards[].soldOut` disables a 机变 item card when a preceding choice used the final copy; timer/bot choices
-use the same availability. Those cards are not already-shown shop or reward cards, so they stay stock-limited.
-Non-shop effect-only equipment is unlimited.
+`SharedItemPool` suy ra tính khả dụng của trang bị từ quyền sở hữu hiện tại trên tất cả người chơi: bản thường 1, bản nâng cấp 2.
+Trang bị, hợp nhất và hoàn trả không thể làm mất lượt giữ chỗ. Tiêu thụ/phá hủy sẽ giải phóng quyền sở hữu [ASSUMED cách diễn giải loại bỏ]. Hiển thị cửa hàng và phần thưởng không giữ chỗ gì. Một thẻ trang bị đã hiện sẵn trên màn hình (một ô cửa hàng, hoặc một đề xuất phần thưởng như `定向投放` / `见者有份`) vẫn mua được sau khi `left` chạm 0 và ghi nhận `debt` cho các bản sao không đủ chỗ (#624, quyết định của người bảo trì ngày 2026-10-14; `acquireItem(..., { displayed: true })`). `left` giữ kẹp ở 0, nên các lần quay sau và `canGain` vẫn bỏ qua một vật phẩm đã cạn cho tới khi khoản nợ được trả hết và có bản sao trống.
+Phá hủy, tiêu thụ, quét sạch hàng tạm và bị loại sẽ trả khoản nợ đó trước. Bán một quân mang chỉ trả trang bị về tay chứ không trả nợ. `整备` chỉ nâng cấp vật phẩm đã mua khi `left` vẫn còn bản sao thứ hai của bản vàng; nếu không vật phẩm giữ nguyên bản thường và lượt hiệu lực vẫn còn. Một lần trao tặng ngẫu nhiên vẫn bị từ chối.
+`m.public.sp.cards[].soldOut` vô hiệu hóa một thẻ vật phẩm Cơ biến khi một lựa chọn trước đó vừa dùng hết bản sao cuối cùng; lựa chọn do hết giờ/bot cũng dùng chung tính khả dụng đó. Các thẻ đó không phải thẻ cửa hàng hay phần thưởng đã hiện sẵn từ trước, nên chúng vẫn bị giới hạn bởi tồn kho.
+Trang bị chỉ-hiệu-ứng không bán trong cửa hàng là không giới hạn.
 
-Operator capacities use measured single-player exceptions and twice those counts in co-op; DIY remains private.
-`take(..., { overdraw: true })` records full occupation, including authorized acquisitions beyond capacity.
-Already displayed operator shop offers remain purchasable after exhaustion (路标月报#2 2:50–2:57, #498);
-operator reward offers follow the same rule by the owner's 2026-10-11 decision. Future rolls still use available stock.
-Negative internal balance is a deficit, never negative available stock; selling first repays the deficit.
+Sức chứa cán viên dùng các ngoại lệ đo được cho một người chơi và gấp đôi các con số đó trong Đồng minh; quân tự chọn (DIY) vẫn mang tính riêng tư.
+`take(..., { overdraw: true })` ghi lại toàn bộ mức chiếm dụng, bao gồm cả các lần sở hữu được phép vượt quá sức chứa.
+Các đề xuất cán viên trong cửa hàng đã hiển thị sẵn vẫn mua được sau khi cạn kho (`路标月报#2` 2:50–2:57, #498); các đề xuất phần thưởng cán viên tuân theo cùng quy tắc theo quyết định ngày 2026-10-11 của chủ dự án. Các lần quay trong tương lai vẫn dùng tồn kho khả dụng.
+Số dư nội bộ âm là một khoản thâm hụt, không bao giờ là tồn kho khả dụng âm; việc bán sẽ trả hết thâm hụt trước tiên.
 
-Fixed equipment gifts from `SERVER_GAIN_EQUIP` (卡涅利安、蜜蜡、缪尔赛思、耶拉、诗怀雅) may exceed the pool,
-including the same families awarded by 变形者. They still occupy ordinary/advanced 1/2 copies and can leave availability
-at zero after a removal, without a `debt` entry. Ordinary grants, 整备 and 机变 item cards retain their limits.
-`requirePool:false` is not a universal equipment bypass. Rockrock/Flametail's measured weighted subsets remain subject
-to shared availability (§30.2). 凯瑟琳's `pool_equip_kathe` is every shop-eligible item plus 突变细胞 (`also`), uniform
-[ASSUMED], at any 调度中心 level (#631); the shop item slot does not read `also`.
-After a successful cell pick from a `band:band_cathy` offer, `ps.counters['band:cathy:cellTaken']` remains 1 for the
-match and later Cathy offers skip it (#677, DESIGN §34.22; maintainer decision 2026-10-17 (official play memory)).
-[ASSUMED] Showing or declining a cell does not count; 昆图斯's R3 grant is independent. [ASSUMED] Queued Cathy offers
-lose their cell too, retaining other choices without rerolling and dropping an offer if it becomes empty. Bots,
-reconnect and test-console/replay paths all retain the same player counter.
-Inherited `effectRef` strategies use `bandEffectId` to identify Cathy (§32.5), retaining their concrete parameters but
-tagging offers with the same `band:band_cathy` source and sharing her allowance. [ASSUMED] After that allowance is used,
-fresh offers sample eligible items without replacement until the requested count or candidate exhaustion, applying
-the cell exclusion before any random draw. `rollPool(poolId, { exclude })` forwards item exclusions to `rollItemId`;
-shared stock, explicit weights and `also` membership still apply. The official `aceffect_band_26` specifies three
-choices and one pick; it exposes neither cell limits nor the sampling algorithm. Unfiltered offers retain their
-existing draw sequence.
+Các món quà trang bị cố định từ `SERVER_GAIN_EQUIP` (`卡涅利安`、`蜜蜡`、`缪尔赛思`、`耶拉`、`诗怀雅`) được phép vượt quá kho, bao gồm cả cùng các nhóm được trao bởi `变形者`. Chúng vẫn chiếm `1/2` bản sao thường/cao cấp và có thể để mức khả dụng ở số 0 sau khi gỡ bỏ, mà không tạo mục `debt`. Các lần trao tặng thông thường, `整备` và thẻ vật phẩm Cơ biến vẫn giữ các giới hạn của chúng.
+`requirePool:false` không phải là đường vòng vạn năng cho mọi trang bị. Các tập con có trọng số đo được của `Rockrock`/`Flametail` vẫn chịu ràng buộc của kho khả dụng chung (§30.2). `pool_equip_kathe` của `凯瑟琳` gồm mọi vật phẩm hợp lệ bán ở cửa hàng cộng thêm `突变细胞` (`also`), phân phối đều [ASSUMED], ở mọi cấp `调度中心` (#631); ô vật phẩm trong cửa hàng không đọc `also`.
+Sau khi chọn thành công một tế bào từ một đề xuất của `band:band_cathy`, `ps.counters['band:cathy:cellTaken']` giữ giá trị 1 suốt trận và các đề xuất `Cathy` sau đó bỏ qua nó (#677, DESIGN §34.22; quyết định của người bảo trì 2026-10-17 (trí nhớ chơi bản chính thức)).
+[ASSUMED] Việc chỉ hiện ra hoặc từ chối một tế bào không bị tính; phần trao tặng ở R3 của `昆图斯` là độc lập. [ASSUMED] Các đề xuất `Cathy` đang nằm trong hàng đợi cũng mất tế bào của chúng, giữ nguyên các lựa chọn khác mà không quay lại và hủy bỏ đề xuất nếu nó trở thành rỗng. Bot, kết nối lại và các đường dẫn bảng điều khiển kiểm thử/phát lại đều giữ nguyên bộ đếm người chơi đó.
+Các chiến lược kế thừa `effectRef` dùng `bandEffectId` để nhận diện `Cathy` (§32.5), giữ các tham số cụ thể của chúng nhưng gắn thẻ các đề xuất với cùng nguồn `band:band_cathy` và dùng chung hạn mức của bà. [ASSUMED] Sau khi hạn mức đó đã dùng hết, các đề xuất mới lấy mẫu các vật phẩm hợp lệ không hoàn lại cho tới khi đủ số lượng yêu cầu hoặc cạn ứng viên, áp dụng phần loại trừ tế bào trước bất kỳ lượt quay ngẫu nhiên nào. `rollPool(poolId, { exclude })` chuyển tiếp các loại trừ vật phẩm tới `rollItemId`; tồn kho chung, trọng số tường minh và thành phần `also` vẫn áp dụng. `aceffect_band_26` chính thức chỉ định ba lựa chọn và một lượt lấy; nó không để lộ giới hạn tế bào hay thuật toán lấy mẫu. Các đề xuất không lọc giữ nguyên chuỗi quay hiện có.
 
-## Host test matches (DESIGN §34.8)
+## Các trận kiểm thử của chủ phòng (DESIGN §34.8)
 
-`server/testMode.js` gates immutable test rooms. `shared/testMode.js` validates the bounded command catalogue; `server/match/match/testCommands.js` invokes normal match/player primitives for the current host. Normal matches reject every `g.test` and omit all test metadata. Test rooms require join/watch acknowledgement, suppress awards and local records, and expose their audit tail. `server/match/testTrace.js` writes init/call/timer inputs to the server logger; `server/match/testReplay.js` re-simulates a complete journal with identical build/content. See [deployment](DEPLOY.md) and [playing](PLAYING.md) for controls and assumptions.
+`server/testMode.js` kiểm soát các phòng kiểm thử bất biến. `shared/testMode.js` xác thực danh mục lệnh có giới hạn; `server/match/match/testCommands.js` gọi các hàm gốc của trận đấu/người chơi cho chủ phòng hiện tại. Các trận bình thường từ chối mọi `g.test` và lược bỏ toàn bộ siêu dữ liệu kiểm thử. Phòng kiểm thử yêu cầu xác nhận tham gia/quan chiến, tắt phần thưởng và hồ sơ cục bộ, đồng thời phơi bày phần đuôi nhật ký kiểm toán (audit tail). `server/match/testTrace.js` ghi các đầu vào `init`/`call`/`timer` ra trình ghi log máy chủ; `server/match/testReplay.js` mô phỏng lại một nhật ký hoàn chỉnh với cùng bản dựng/nội dung. Xem [deployment](DEPLOY.md) và [playing](PLAYING.md) để biết các điều khiển và giả định.
 
 
-### Plugin bond records (0.3.1)
+### Bản ghi Minh Ước của plugin (0.3.1)
 
-Namespaced plugin bonds use `GameData` and `computeBonds` unchanged: BOARD / BOARD_AND_DECK / BOARD_ALL_CHESS,
-core/extra classification and persistent capped layers. `data.dsl` prep specs can guard funds/layers/gainItem on
-`bondActive`; the match host installs these through the existing MetaRegistry grants. A descriptive bond record
-alone registers no handler [ASSUMED]. See PLUGINS.md and DESIGN §34.16.
-Content-plugin rule switches (0.3.1, DESIGN §34.15) are held in Match.rules from the room's verified content set.
-PlayerEconomy computes active bonds at the item roll for shopBias=bondBias; SharedPool filters within the sampled
-tier after stock checks, with an official same-tier fallback. Match.setLoadout additionally accepts PREP before
-ready with prepLoadout=prep, merging named entries (named defaults reset) and ops [ASSUMED]. The existing INFO_CHECK
-replacement gate ignores ready. PlayerItems.unequip under unequip=allow uses the ordinary prep gate, returns the
-same object to the rightmost free hand slot or visible temp, refuses HAND_FULL atomically, and emits no content hook.
-The shared morph pairing/slot policies drive item attachment, bots, invariants and prep effects as well as combat.
-Rules-only plugins are gameplay; absent rules adds no match/spec field. [PLUGINS.md](PLUGINS.md#rule-switches) lists
-all assumptions and the workshop-defined limits.
+Các Minh Ước plugin có namespace sử dụng `GameData` và `computeBonds` không đổi: `BOARD` / `BOARD_AND_DECK` / `BOARD_ALL_CHESS`, phân loại cốt lõi/bổ sung (`core`/`extra`) và các tầng bền vững có trần. Đặc tả chuẩn bị `data.dsl` có thể đặt điều kiện cho quỹ/tầng/`gainItem` trên `bondActive`; máy chủ trận đấu cài đặt chúng thông qua các hàm cấp quyền `MetaRegistry` hiện có. Chỉ riêng một bản ghi Minh Ước mô tả sẽ không đăng ký handler nào [ASSUMED]. Xem `PLUGINS.md` và DESIGN §34.16.
+Các công tắc quy tắc của plugin nội dung (0.3.1, DESIGN §34.15) được giữ trong `Match.rules` từ bộ nội dung đã xác minh của phòng.
+`PlayerEconomy` tính các Minh Ước đang kích hoạt lúc quay vật phẩm cho `shopBias=bondBias`; `SharedPool` lọc bên trong bậc đã lấy mẫu sau khi kiểm tra tồn kho, kèm dự phòng chính thức cùng bậc. `Match.setLoadout` chấp nhận thêm `PREP` trước khi sẵn sàng với `prepLoadout=prep`, gộp các mục có tên (các mặc định có tên được đặt lại) và `ops` [ASSUMED]. Cổng thay thế `INFO_CHECK` hiện có bỏ qua trạng thái sẵn sàng. `PlayerItems.unequip` dưới `unequip=allow` dùng cổng chuẩn bị thông thường, trả đúng đối tượng đó về ô tay trống bên phải nhất hoặc hàng tạm hiển thị, từ chối `HAND_FULL` một cách nguyên tử, và không phát hook nội dung nào.
+Các chính sách cặp ghép/ô dùng chung của morph chi phối việc gắn trang bị, bot, bất biến và các hiệu ứng chuẩn bị cũng như tác chiến.
+Plugin chỉ có quy tắc vẫn là lối chơi; vắng mặt `rules` sẽ không thêm trường trận đấu/đặc tả nào. [PLUGINS.md](PLUGINS.md#rule-switches) liệt kê tất cả các giả định và giới hạn do workshop định nghĩa.
 
-Validated PREP loadout changes reconcile affected owners' summons in board/hand/temp against the new skill/module
-stock, then recompute owner ranges and refill the hand. [ASSUMED] Valid board cards survive in reading order before
-hand/temp index order; obsolete/excess copies are removed (including temp deadlines), missing copies use the ordinary
-overflow queue. Unchanged loadouts and other owners never replenish spent cards. Failed validation is atomic.
+Các thay đổi trang bị/kỹ năng (loadout) ở `PREP` đã xác thực sẽ đối chiếu vật triệu hồi của các chủ sở hữu bị ảnh hưởng trên bàn cờ/tay/hàng tạm với tồn kho kỹ năng/mô-đun mới, sau đó tính lại tầm của chủ sở hữu và điền lại vào tay. [ASSUMED] Các thẻ trên bàn cờ hợp lệ sống sót theo thứ tự đọc trước thứ tự chỉ số tay/hàng tạm; các bản sao lỗi thời/dư thừa bị xóa (bao gồm hạn chót hàng tạm), các bản sao còn thiếu dùng hàng đợi tràn thông thường. Bộ trang bị/kỹ năng không đổi và các chủ sở hữu khác không bao giờ được bổ sung lại các thẻ đã tiêu. Xác thực thất bại mang tính nguyên tử (không thay đổi gì).
 
-### Declarative operator traits (0.3.1, #671)
+### Đặc tính cán viên khai báo (`Declarative operator traits`, 0.3.1, #671)
 
-`server/match/operatorTraits.js` compiles operator-owned `meta.on` through the existing prep DSL and dispatches through the existing context helpers. It requires no registry key. [ASSUMED] Gain is per acquired copy, deploy is hand/temp-to-board, and other hooks run once per still-owned character for that player (elite preferred, bench/temp included). Self-sale uses the removed piece and sold form once even for its final copy. SERVER_GAIN discovery/forced dispatch exposes custom gain separately, preserving the forced investor multiplier without another acquisition. The acquisition primitive covers bots, rewards, DIY and test grants; merge output does not acquire another copy. See [PLUGIN-DSL §10](PLUGIN-DSL.md#10-干员特质031671) for events, item bounds and explicit official-trait replacement.
-### Plugin offer hooks (0.3.1)
+`server/match/operatorTraits.js` biên dịch `meta.on` thuộc sở hữu cán viên qua DSL chuẩn bị hiện có và điều phối qua các hàm trợ giúp ngữ cảnh hiện có. Nó không cần khóa registry nào. [ASSUMED] `Gain` tính theo từng bản sao nhận được, `deploy` là từ tay/hàng tạm lên bàn cờ, và các hook khác chạy một lần cho mỗi nhân vật vẫn đang sở hữu của người chơi đó (ưu tiên tinh nhuệ, tính cả hàng dự bị/hàng tạm). Tự bán sử dụng quân bị xóa và dạng đã bán một lần ngay cả đối với bản sao cuối cùng. Khám phá/điều phối cưỡng bức `SERVER_GAIN` phơi bày mức tăng tùy chỉnh tách biệt, bảo toàn hệ số nhân `投资人` cưỡng bức mà không cần một lần nhận quân khác. Hàm gốc nhận quân bao phủ bot, phần thưởng, quân tự chọn (DIY) và trao tặng kiểm thử; đầu ra hợp nhất không nhận thêm bản sao nào nữa. Xem [PLUGIN-DSL §10](PLUGIN-DSL.md#10-干员特质031671) để biết các sự kiện, giới hạn vật phẩm và việc thay thế đặc tính chính thức tường minh.
+### Các hook đề xuất của plugin (`Plugin offer hooks`, 0.3.1)
 
-Optional `Match({offers})` is a checked content snapshot. `battleCheck` gates each named round's start; `prep` gates
-prep after the official income/shop draw and 机变 draft. No offers means the original timing. `windowSec:0` creates
-no state. Hidden-round `g.test round` LP initialization follows the actual round-start continuation, including a
-blocking `battleCheck` window. Failed grants leave the seat unpicked; auto/bot fallback tries available slots in order
-and skips when none grants [ASSUMED]. Native `g.offer`/`g.offerRefresh` use plugin id, local window id, sequence and slot; `m.public.offers` is a
-reconnectable, spectator-readable snapshot. Bots resolve immediately. Sources, bounds and [ASSUMED] defaults are
-[PLUGINS §10b](PLUGINS.md#10b-offers--interaction-windows); test journals carry declarations and intents.
+`Match({offers})` tùy chọn là một ảnh chụp nội dung đã kiểm tra. `battleCheck` chặn đầu mỗi vòng được chỉ định; `prep` chặn giai đoạn chuẩn bị sau lượt thu nhập/quay cửa hàng chính thức và lượt chọn Cơ biến. Không có `offers` đồng nghĩa giữ thời điểm gốc. `windowSec:0` không tạo trạng thái nào. Khởi tạo LP cho `g.test round` ở vòng ẩn đi theo phần tiếp tục đầu vòng thực tế, kể cả một cửa sổ `battleCheck` đang chặn. Các lần trao tặng thất bại để lại vị trí ở trạng thái chưa chọn; dự phòng tự động/bot thử các ô khả dụng theo thứ tự và bỏ qua nếu không ô nào trao được [ASSUMED]. `g.offer`/`g.offerRefresh` gốc sử dụng id plugin, id cửa sổ cục bộ, số thứ tự và ô; `m.public.offers` là một ảnh chụp có thể kết nối lại, khán giả đọc được. Bot giải quyết ngay lập tức. Nguồn, giới hạn và các mặc định [ASSUMED] nằm ở [PLUGINS §10b](PLUGINS.md#10b-offers--interaction-windows); nhật ký kiểm thử mang theo các khai báo và intent.
 
-### Optional adaptive AI search
+### Tìm kiếm AI thích ứng tùy chọn
 
-`adaptive` registers the same five hooks as legacy/ioleta with legacy band picking and procurement, and adds
-map-independent formation candidates; `ioleta-adaptive` pairs that placement with Russell procurement. The same
-Match strategy handles AI and autoplay players. The fixed-three contact prefix extends to at most eight candidates
-when completed results still leak, under six strict tick caps. Full policy and inherited lifecycle:
-[BOT_STRATEGIES](BOT_STRATEGIES.md). Production LP and unite rules are unchanged.
+`adaptive` đăng ký năm hook giống `legacy`/`ioleta` với cách chọn chiến lược và mua sắm của `legacy`, và bổ sung các ứng viên đội hình độc lập với bản đồ; `ioleta-adaptive` ghép cách xếp quân đó với mua sắm của Russell. Cùng một chiến lược `Match` xử lý cả AI và người chơi `autoplay`. Phần tiền tố điểm chạm cố định ba ứng viên mở rộng tối đa tới tám ứng viên khi các kết quả đã hoàn thành vẫn bị lọt cổng, dưới sáu ngưỡng giới hạn tick nghiêm ngặt. Chính sách đầy đủ và vòng đời kế thừa: [BOT_STRATEGIES](BOT_STRATEGIES.md). Các quy tắc LP chính thức và Liên phòng không thay đổi.
 
-Optional server rehearsal pool (#756, §35.86): only default-version vanilla matches receive the pool.
-SP_WORKERS is unset by default. Host/process options never contain the pool object. Jobs carry BattleSpecs, the
-Final Assault cap and optional adaptive limits; failure resumes those same local candidates. Prep ending cancels
-pending work. The normal combat loop and authoritative results retain their existing execution path.
+Bể diễn tập máy chủ tùy chọn (#756, §35.86): chỉ các trận thuần (vanilla) phiên bản mặc định mới nhận bể này. `SP_WORKERS` mặc định không được đặt. Các tùy chọn host/tiến trình không bao giờ chứa đối tượng bể. Các tác vụ mang `BattleSpec`, giới hạn Đợt tấn công cuối và các giới hạn thích ứng tùy chọn; thất bại sẽ tiếp tục chạy lại chính các ứng viên đó cục bộ. Kết thúc giai đoạn chuẩn bị sẽ hủy công việc đang chờ. Vòng lặp tác chiến thông thường và các kết quả có thẩm quyền vẫn giữ nguyên đường dẫn thực thi hiện có.
 
-State transport (§35.89): negotiated m.state frames reconstruct ordinary m.public before UI listeners run.
-Room changes reset both endpoints; a sequence gap requests one rate-limited state.resync. Plain clients, m.private
-and replay records keep full frames.
+Truyền tải trạng thái (§35.89): các khung `m.state` đã thỏa thuận tái dựng lại `m.public` thông thường trước khi các listener UI chạy. Thay đổi phòng sẽ đặt lại cả hai đầu; một khoảng trống số thứ tự yêu cầu một lần `state.resync` có giới hạn tần suất. Các client thuần, `m.private` và bản ghi phát lại vẫn giữ các khung hình đầy đủ.
 
-### Optional spectator AI handover (§35.100, PR #691)
+### Bàn giao AI cho khán giả tùy chọn (§35.100, PR #691)
 
-The host’s pre-match `room.setAiTakeover {on}` opts a co-op room in; default off. Only default-version vanilla PREP supports requests. Online, non-autoplay humans throughout the room vote by strict majority; if none qualify, the online host decides. The 30-second request is bound to match/round/electorate and is cancelled on membership/eligibility/phase changes. A successful handover preserves the AI seat’s resources and rebinds the spectator token, cancels that seat’s old rehearsal, and resynchronizes its unchanged delta capability. Inherited records retain `aiTakeoverRound` and previous AI metrics but grant no personal aggregates, titles, trophies or reward. These are maintainer-approved remake-only rules [ASSUMED]; see [network](design/network.md) and [handover revision](history/0.3.2/ai-handover.md).
+Lệnh `room.setAiTakeover {on}` trước trận của chủ phòng bật tính năng này cho một phòng Đồng minh; mặc định tắt. Chỉ `PREP` thuần (vanilla) phiên bản mặc định mới hỗ trợ yêu cầu. Những người thật đang trực tuyến, không bật `autoplay` trong toàn phòng bỏ phiếu theo đa số quá bán; nếu không có ai đủ điều kiện, chủ phòng trực tuyến quyết định. Yêu cầu 30 giây gắn chặt với trận/vòng/cử tri và bị hủy khi thành viên/tư cách/giai đoạn thay đổi. Một lần bàn giao thành công bảo toàn tài nguyên của vị trí AI và gắn lại token khán giả, hủy buổi diễn tập cũ của vị trí đó, và đồng bộ lại khả năng delta không đổi của nó. Hồ sơ kế thừa giữ lại `aiTakeoverRound` và các chỉ số AI trước đó nhưng không trao tổng hợp cá nhân, danh hiệu, cúp hoặc phần thưởng. Đây là các quy tắc chỉ-có-ở-bản-làm-lại đã được người bảo trì phê duyệt [ASSUMED]; xem [network](design/network.md) và [handover revision](history/0.3.2/ai-handover.md).
 
 
-### Read-only progress display (#794)
+### Hiển thị tiến độ chỉ-đọc (#794)
 
-Piece items may carry `progress: {current,total}`. Scouted units and battle inputs may carry `itemProgress: [{uid,id,current,total}]` for equipped items. Commercial Packaging reads the existing `pack:<uid>` counter and the concrete item threshold; display metadata does not enter simulation snapshot tuples or alter rewards.
+Vật phẩm của quân cờ có thể mang `progress: {current,total}`. Các đơn vị được do thám và đầu vào trận đấu có thể mang `itemProgress: [{uid,id,current,total}]` cho các trang bị đang đeo. `Commercial Packaging` (`商业包装方案`) đọc bộ đếm `pack:<uid>` sẵn có và ngưỡng cụ thể của vật phẩm; siêu dữ liệu hiển thị không đi vào tuple ảnh chụp mô phỏng hay làm thay đổi phần thưởng.
 
-Commercial Packaging includes both `sell_char_count_gain_equip_owner_bond` (second period) and
-`sell_char_count_gain_equip_owner_original` (first period), using the same `pack:<uid>` counter and each record's
-`params.count`. The watched field's effects feed both the sidebar and 本局信息 during prep and combat; fields with
-multiple owners carry no inferred strategy progress. See [0.3.4 §37.13](history/0.3.4.md).
+`Commercial Packaging` bao gồm cả `sell_char_count_gain_equip_owner_bond` (kỳ hai) và `sell_char_count_gain_equip_owner_original` (kỳ một), sử dụng cùng bộ đếm `pack:<uid>` và `params.count` của từng bản ghi. Các hiệu ứng của chiến trường đang quan chiến cung cấp dữ liệu cho cả thanh bên và `本局信息` trong giai đoạn chuẩn bị và tác chiến; các chiến trường có nhiều chủ sở hữu không mang tiến độ chiến lược suy diễn. Xem [0.3.4 §37.13](history/0.3.4.md).

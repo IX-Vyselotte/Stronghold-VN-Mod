@@ -1,1240 +1,476 @@
-# SIM.md — battle simulation engine reference (server/sim)
+# SIM.md — Tài liệu tham chiếu engine mô phỏng chiến đấu (`server/sim`)
 
-Audience: **content authors** (kits, bonds, garrisons, items, bands, enemies, bosses, devices, choices) and the
-**match owner** who drives `Battle`. The normative contract is DESIGN.md §5 ([design/engine.md](design/engine.md));
-this file documents the concrete implementation, every hook and helper, the SkillSpec schema with worked examples,
-the profession defaults and the test harness. Everything here is deterministic: the only randomness is `battle.rng()`,
-and the only floating-point functions are correctly rounded ones (`detmath.js` below), so a battle gives the same bits in
-every browser and on the server.
+Đối tượng: **tác giả nội dung** (bộ kit, minh ước, đặc chất, trang bị, chiến lược, địch, thủ lĩnh, thiết bị, lựa chọn) và
+**chủ sở hữu trận đấu** điều khiển `Battle`. Hợp đồng quy phạm là DESIGN.md §5 ([design/engine.md](design/engine.md));
+tệp này ghi lại chi tiết cài đặt cụ thể, mọi hook và hàm hỗ trợ, lược đồ `SkillSpec` kèm ví dụ thực tế,
+các mặc định theo nghề và bộ công cụ kiểm thử. Mọi thứ ở đây đều tất định: nguồn ngẫu nhiên duy nhất là `battle.rng()`,
+và các hàm dấu phẩy động duy nhất được phép là các hàm làm tròn chính xác (`detmath.js` bên dưới), nhờ vậy một trận đấu cho ra cùng từng bit trên
+mọi trình duyệt và trên máy chủ.
 
-A match test room (DESIGN §34.8) does not change this engine. `g.test` is a match input applied before a battle
-starts or between battles; shared boss HP/team LP and phase timers can also change during boss battles. Operator HP, SP and positions inside a running battle are sim state and are not test
-commands. `server/match/testReplay.js` replays test-only `[test-input ROOM]` JSON entries (init options, platform calls, actual timer order, and the step count of a sliced callback) with the same data/build and optional registry. Replay stops a sliced callback at that count and does not read the wall clock again. A journal that hit the 4096-line cap is not replayable. No journal is loaded through the network. Test results have no awards or local records. The studio battle sandbox builds one BattleSpec and runs it here; it does not write server match state.
+Phòng kiểm thử trận đấu (DESIGN §34.8) không làm thay đổi engine này. `g.test` là một đầu vào của trận đấu được áp dụng trước khi một trận chiến
+bắt đầu hoặc giữa các trận chiến; HP bể thủ lĩnh / LP đội dùng chung và các bộ đếm giờ giai đoạn cũng có thể thay đổi trong trận đấu thủ lĩnh. HP, SP và vị trí của Cán viên bên trong một trận chiến đang chạy thuộc trạng thái sim và không phải lệnh kiểm thử. `server/match/testReplay.js` phát lại các mục JSON chỉ dành cho kiểm thử `[test-input ROOM]` (tùy chọn init, lệnh gọi nền tảng, thứ tự timer thực tế và số bước của một callback bị cắt lát) với cùng dữ liệu/bản dựng và bảng đăng ký tùy chọn. Trình phát lại dừng một callback bị cắt lát tại đúng số bước đó và không đọc lại đồng hồ thực. Một nhật ký đã chạm trần 4096 dòng sẽ không thể phát lại. Không có nhật ký nào được nạp qua mạng. Kết quả kiểm thử không trao phần thưởng hay ghi vào kỷ lục cục bộ. Hộp cát chiến đấu của xưởng dựng một `BattleSpec` và chạy nó tại đây; nó không ghi vào trạng thái trận đấu của máy chủ.
 
 ```
 server/sim/
-  Battle.js        one field (normal / unite / boss / hidden) — the class: constructor, method install, public API
-  battle/          Battle's methods by concern: players, lifecycle (start / step / end), hooks (bus, timers, callback
-                   isolation), spawns, deploy, blocking, status (buffs, statuses), combat, queries (+ ranges), summons,
+  Battle.js        một sân đấu (normal / unite / boss / hidden) — lớp chính: constructor, cài đặt phương thức, API công khai
+  battle/          các phương thức của Battle chia theo nhóm chức năng: players, lifecycle (start / step / end), hooks (bus, timers,
+                   cô lập callback), spawns, deploy, blocking, status (buffs, statuses), combat, queries (+ ranges), summons,
                    tiles (relocation, bodies, tactical points), displacement, economy (DP, layers, coins), events
-  constants.js     TICK, MOVE_SCALE, ATTACK_PAUSE, element numbers, tuning knobs
+  constants.js     TICK, MOVE_SCALE, ATTACK_PAUSE, hằng số nguyên tố, các tham số tinh chỉnh
   rng.js           mulberry32 PRNG (+ int/range/chance/pick/shuffle/weighted)
-  detmath.js       hypot / powi / sin / cos / atan2 with the same bits on every engine — the sim never calls the
-                   implementation-approximated Math functions (hypot, sin, cos, atan2, pow, ** …; lint + test enforce it)
-  grid.js          stage grid, tile semantics, 8-dir A* (no corner cutting), obstacles
-  units.js         Unit model + stat aggregation
-  buffs.js         Buff model, mod keys, status catalogue
-  attack.js        public settlement operations and helpers
-  attack/          damage calculation, ordered injury effects, HP, gauges and healing
-  targeting.js     range grids (rotated by the unit direction), target filters, priorities
-  body.js          where a unit can be hit: huge units' hit rectangles — the helper of every range test on enemies
-  dir.js           the 4 deploy directions: vectors, rotation, mirror (shared with server/match and browsers)
-  projectiles.js   projectile flight & impact
-  skills.js        SkillRuntime (SP, charges, triggers, kinds, SkillSpec)
-  ai.js            operator attack loop, enemy route following / blocking / attacks
-  fear.js          恐惧 movement of enemies: reachable-tile fan away from the source, random checkpoints, self-fear flutter
-  professions.js   default behaviour per subProfessionId
-  snapshot.js      wire format (UnitInfo, snapshot tuples, flags, anim codes)
-  rehearsal.js     shared AI-layout scoring (DESIGN §14): fewest counted leaks, then most leader damage, then kills,
-                   then the earlier candidate (a boss field: leader damage less a leak's cost first, no early stop —
-                   §37.61); the same early stop and tick cap on both sides
-  simdata.js       data access + normalisation (data/*.json, research fallback)
+  detmath.js       hypot / powi / sin / cos / atan2 cho cùng từng bit trên mọi engine — sim không bao giờ gọi
+                   các hàm Math xấp xỉ theo trình duyệt (hypot, sin, cos, atan2, pow, ** …; lint + test kiểm soát)
+  grid.js          lưới chiến trường, ngữ nghĩa ô, A* 8 hướng (không cắt góc), vật cản
+  units.js         mô hình Unit + tổng hợp chỉ số
+  buffs.js         mô hình Buff, các khóa mod, danh mục trạng thái
+  attack.js        các phép toán thanh toán công khai và hàm hỗ trợ
+  attack/          tính toán sát thương, hiệu ứng thương tổn có thứ tự, HP, thanh đo và hồi máu
+  targeting.js     lưới tầm đánh (xoay theo hướng đơn vị), bộ lọc mục tiêu, độ ưu tiên
+  body.js          nơi đơn vị có thể bị đánh trúng: hình chữ nhật nhận đòn của đơn vị khổng lồ — hàm hỗ trợ của mọi phép kiểm tra tầm lên địch
+  dir.js           4 hướng triển khai: vector, phép xoay, phép lật gương (dùng chung với server/match và trình duyệt)
+  projectiles.js   đường bay & va chạm của đạn đạo
+  skills.js        SkillRuntime (SP, nạp tích trữ, trigger, các loại kỹ năng, SkillSpec)
+  ai.js            vòng lặp tấn công của cán viên, bám tuyến / bị chặn / tấn công của địch
+  fear.js          di chuyển Hoảng sợ (恐惧) của địch: quạt ô đi được hướng ra xa nguồn, điểm mốc ngẫu nhiên, tự hoảng sợ run tại chỗ
+  professions.js   hành vi mặc định theo subProfessionId
+  snapshot.js      định dạng truyền tải (UnitInfo, các tuple snapshot, cờ, mã hoạt ảnh)
+  rehearsal.js     chấm điểm bố trận AI dùng chung (DESIGN §14): ít lọt được tính nhất, rồi sát thương thủ lĩnh cao nhất, rồi số hạ gục,
+                   rồi ứng viên đến trước (sân thủ lĩnh: sát thương thủ lĩnh trừ chi phí một lần lọt trước, không dừng sớm —
+                   §37.61); cùng ngưỡng dừng sớm và trần tick ở cả hai phía
+  simdata.js       truy cập dữ liệu + chuẩn hóa (data/*.json, dự phòng research)
   content/index.js installContent / setupUnitKit / registerAllMeta
-  content/enemies/ helpers.js, archetypes.js, one kit file per special type + leaders.js (content/enemies.js builds KITS)
-  content/generic.js  generic kit from skill blackboards
-  content/kits/index.js + kits/ops/*.js (one operator kit per file) + kits/shared/*.js,
-  content/{tokens,bonds,garrisons,items,bands,enemies,bosses,devices,choices}.js  (content phase)
+  content/enemies/ helpers.js, archetypes.js, mỗi loại đặc biệt một tệp kit + leaders.js (content/enemies.js dựng KITS)
+  content/generic.js  kit chung suy từ blackboard kỹ năng
+  content/kits/index.js + kits/ops/*.js (mỗi cán viên một tệp kit) + kits/shared/*.js,
+  content/{tokens,bonds,garrisons,items,bands,enemies,bosses,devices,choices}.js  (giai đoạn content)
 ```
 
 ---
 
-## 1. Driving a battle (match owner)
+## 1. Điều khiển trận đấu (chủ sở hữu trận đấu)
 
 ```js
 import { Battle } from './sim/Battle.js';
 const b = new Battle({
   seed, kind: 'normal' | 'unite' | 'boss' | 'hidden', modeId, round,
-  stageId | stage,              // data/stages.json id or entry
-  rect,                         // optional; defaults: normal rows 9–12 × cols 0–10, unite cols 0–20, boss rows 0–5 × cols 0–20
-  timeLimit,                    // game seconds (the match passes 2 × the round's combatTimeLimit, which data gives in
-                                // real seconds of the forced-2× battle — DESIGN §4); boss/hidden default Infinity (match force-ends)
+  stageId | stage,              // id hoặc bản ghi của data/stages.json
+  rect,                         // tùy chọn; mặc định: normal hàng 9–12 × cột 0–10, unite cột 0–20, boss hàng 0–5 × cột 0–20
+  timeLimit,                    // giây trong game (match truyền 2 × combatTimeLimit của vòng, vốn dữ liệu cho bằng
+                                // giây thực của trận đấu ép 2× — DESIGN §4); boss/hidden mặc định Infinity (match ép kết thúc)
   players: [PlayerBattleInput], // DESIGN §5.1
   spawns: [SpawnSpec], routes: [RouteSpec],
-  sharedBoss,                   // { hp, maxHp, damage(playerId, amount) } or null
+  sharedBoss,                   // { hp, maxHp, damage(playerId, amount) } hoặc null
   flags: { layerGainsEnabled, dpInit: 10, dpPerSec: 1, dpMax: 99 },
-  fieldId,                      // echoed in snapshots
-  enemyOverrides,               // waves.json `overrides` ({ [enemyKey]: { stats: {…partial} } })
-  // optional: data (DataSource or raw maps), content ('full'|'generic'|'none'), kits ({baseId: kitFn}),
-  // extraContent ([{install(battle)}]), setup(battle) (runs after content install, before deployment),
-  // recordEvents (default true), autoFinish (default true), logger, quiet, verbose, devices (false = no stage crates)
+  fieldId,                      // lặp lại trong snapshot
+  enemyOverrides,               // `overrides` của waves.json ({ [enemyKey]: { stats: {…partial} } })
+  // tùy chọn: data (DataSource hoặc map thô), content ('full'|'generic'|'none'), kits ({baseId: kitFn}),
+  // extraContent ([{install(battle)}]), setup(battle) (chạy sau khi cài content, trước khi triển khai),
+  // recordEvents (mặc định true), autoFinish (mặc định true), logger, quiet, verbose, devices (false = không có thùng gỗ màn chơi)
 });
-while (!b.finished) b.step();      // 1 TICK = 1/30 game s; live battles run at the forced 2× = 60 ticks per real second
-b.snapshot();  b.drainEvents();   // every 3 ticks for watchers (§8.2 wire format)
-b.result();                        // BattleResult (DESIGN §5.1) — see §1.3
-b.forceEnd('forced' | 'timeout'); // 'timeout' converts remaining enemies to leaks
-b.fieldMeta();                     // { fieldId, kind, rect, stageId, units: UnitInfo[] } for m.field
+while (!b.finished) b.step();      // 1 TICK = 1/30 s trong game; trận trực tiếp chạy ở tốc độ ép 2× = 60 tick mỗi giây thực
+b.snapshot();  b.drainEvents();   // mỗi 3 tick cho người xem (định dạng truyền tải §8.2)
+b.result();                        // BattleResult (DESIGN §5.1) — xem §1.3
+b.forceEnd('forced' | 'timeout'); // 'timeout' chuyển các địch còn lại thành lọt cổng
+b.fieldMeta();                     // { fieldId, kind, rect, stageId, units: UnitInfo[] } cho m.field
 ```
 
-Construction creates every ally unit (not yet deployed) and installs content (kits, then domain modules). The first
-`step()` (or `b.start()`) spawns stage crates, deploys all board units for free — per player the **operators by column, the
-left column first, top to bottom within a column** (right boss side: from its own left, the highest field column),
-**then the summon pieces** the same way (PRTS 卫戍协议/帮助 "按从上到下>从左到右的顺序部署。优先部署干员，随后为召唤物", a
-scan down each column — the 阿戈尔 devour's "更靠左和靠上"; row-major until 0.1.3; a skill's summon — 赫默's 医疗探机, 巫恋's
-诅咒娃娃 — included, once, free: content/tokens.js `dockSkillSummons` / `releaseSkillSummon`, user playtest #6) — except a
-summon piece content flags `deferDeploy` (one its owner's loadout does not make, e.g. 赫默 on S1; with
-`SKILL_SUMMON_START_DEPLOY` off also a skill's summon, which then waits on its reserved tile until the skill gives
-one) — firing `deploy {initial:true}` for
-each, forces out the operators that enter knocked out (`carryState.down`, 联防 — §1.1), then fires `battleStart`. Every
-summon that came in during the initial deployment (also one an operator's deploy brought along) then ranks after all
-the operators in the aggro order (`unit.aggroSeq`, §1.2). On a shared field (联防, the boss field)
-the players' fields deploy side by side: the i-th operators of all players come in together (in `players` order), then
-the summons the same way, and the summons rank after the operators of all players **[ASSUMED]** (PRTS describes one
-field — units deploy one after another with a fixed delay from the battle start — and "两处阵地将前后拼接为一处阵地").
+Hàm khởi tạo tạo mọi đơn vị đồng minh (chưa triển khai) và cài đặt nội dung (các bộ kit, rồi các module miền). Lần gọi
+`step()` đầu tiên (hoặc `b.start()`) sinh ra các thùng gỗ của màn chơi, triển khai miễn phí toàn bộ quân trên bàn — với mỗi người chơi là **các cán viên theo từng cột, cột bên trái trước, từ trên xuống dưới trong cùng một cột** (nửa phải sân thủ lĩnh: từ bên trái của chính nó, tức cột cao nhất của sân), **rồi tới các quân bài vật triệu hồi** theo đúng thứ tự đó (PRTS 卫戍协议/帮助 "按从上到下>从左到右的顺序部署。优先部署干员，随后为召唤物", quét dọc từng cột — thứ tự "更靠左和靠上" của nuốt chửng Aegir; trước 0.1.3 là theo hàng; vật triệu hồi từ kỹ năng — Thiết bị dò y tế của Silence, Búp bê nguyền rủa của Shamare — cũng được tính một lần, miễn phí: `content/tokens.js dockSkillSummons / releaseSkillSummon`, user playtest #6) — ngoại trừ quân bài vật triệu hồi được content gắn cờ `deferDeploy` (vật triệu hồi mà trang bị kỹ năng của chủ sở hữu không tạo ra, ví dụ Silence dùng S1; khi tắt `SKILL_SUMMON_START_DEPLOY` cũng gồm vật triệu hồi của kỹ năng, khi đó nó chờ trên ô đã giữ chỗ tới khi kỹ năng tạo một con) — phát `deploy {initial:true}` cho từng đơn vị, cưỡng chế rút lui các cán viên vào sân ở trạng thái gục ngã (`carryState.down`, Liên phòng — §1.1), rồi phát `battleStart`. Mọi vật triệu hồi vào sân trong đợt triển khai ban đầu (kể cả vật triệu hồi đi kèm khi triển khai một cán viên) sau đó đều xếp sau tất cả các cán viên trong thứ tự hút thù (`unit.aggroSeq`, §1.2). Trên sân dùng chung (Liên phòng, sân thủ lĩnh), sân của các người chơi được triển khai song song cạnh nhau: các cán viên thứ i của mọi người chơi vào cùng lúc (theo thứ tự `players`), rồi các vật triệu hồi cũng theo cách đó, và các vật triệu hồi xếp sau cán viên của tất cả người chơi **[ASSUMED]** (PRTS mô tả một sân — các đơn vị triển khai lần lượt với độ trễ cố định từ lúc bắt đầu trận — và "两处阵地将前后拼接为一处阵地").
 
-外勤医疗's prepared slot is a preparation view record, not a combat `Unit`. The `battleStart` handler creates either
-预备干员-医疗 or Touch after counting deployed elites. [ASSUMED] Its effective targeting order precedes ordinary
-initial deployments (`preBattleAggroSeq`); its actual `deploySeq` still identifies the later runtime spawn. Prepared
-slots on a shared field follow player order [ASSUMED]. A later `spawnMapChar` without this option keeps its ordinary
-summon order (§30.22).
+Ô chuẩn bị sẵn của Cán Viên Y Tế Dã Chiến là một bản ghi góc nhìn chuẩn bị, không phải một `Unit` chiến đấu. Trình xử lý `battleStart` tạo ra Cán Viên Dự Bị - Y Tế hoặc Touch sau khi đếm số tinh anh đã triển khai. [ASSUMED] Thứ tự hút mục tiêu hiệu lực của nó đứng trước các đợt triển khai ban đầu thông thường (`preBattleAggroSeq`); `deploySeq` thực tế của nó vẫn định danh lần sinh ra lúc chạy sau đó. Các ô chuẩn bị sẵn trên sân dùng chung tuân theo thứ tự người chơi [ASSUMED]. Một lệnh `spawnMapChar` sau đó không kèm tùy chọn này vẫn giữ thứ tự vật triệu hồi thông thường (§30.22).
 
-Register hooks before the first step (e.g. `opts.setup(battle)` or right after `new Battle`).
+Đăng ký hook trước bước đầu tiên (ví dụ trong `opts.setup(battle)` hoặc ngay sau `new Battle`).
 
-**Tick order:** scheduled callbacks → spawns → DP → buffs (+HP regen) → enemies (attack, move, block) →
-enemy tile index → allies (skill tick, attack) → rates (a changed attack interval → rate, display only)  → projectiles → notes (`notes.js`) → auto-redeploys → boss pool sync → `tick` hook →
-release hooks/timers of units removed this tick (§1.4) → `time += TICK` → end checks.
+**Thứ tự tick:** các callback hẹn giờ → sinh quái (`spawns`) → DP → buff (+hồi HP `regen`) → địch (tấn công, di chuyển, chặn) →
+chỉ mục ô địch → đồng minh (tick kỹ năng, tấn công) → tốc độ đánh `rates` (chu kỳ đánh đổi → tốc độ, chỉ để hiển thị) → đạn đạo → nốt nhạc (`notes.js`) → tự động tái triển khai → đồng bộ bể thủ lĩnh → hook `tick` → giải phóng hook/timer của các đơn vị bị xóa trong tick này (§1.4) → `time += TICK` → kiểm tra kết thúc.
 
-**Knocked-out operators** (PRTS 卫戍协议/帮助 §作战阶段 单位部署; player report F5 after 0.1.0): "干员退场后…原地留下一个
-“倒地干员”…满足再部署条件时，移除场上的该倒地干员并自动部署至该位置" — an operator knocked out (`isDown`) lies on the tile it
-fell on (`unit.body`, `Battle._layBody`; b.snap `down` carries it) and its redeploy — the timed one (`_checkRedeploys`:
-timer done, tile free, DP ≥ cost), 不屈's, 阿戈尔's — comes back there (`restTile`); "若干员被击倒的位置为其他干员或召唤物的
-初始位置，则在被击倒后，尝试返回其自身的初始位置": one that fell on another board piece's home (a 突袭 member after its jump,
-乌尔比安 off his anchor; the piece on the field or not — a summon leaves its home free only once it has expired or been
-killed) lies on its own home instead when that is free (else it stays [ASSUMED: one attempt]); x / y / tileR / tileC keep
-where it fell for the `kill` / `death` handlers. One deliberate deviation, the owner's decision of 2026-10-07 (community
-report 28): 乌尔比安 knocked out while his S3 has moved him lies on his deployment tile (his home) wherever he fell, when it
-is free (`Unit.downAtHome`, set by his kit for that 【移动】, cleared by the return and by every deployment; DESIGN §25.17.3). "倒地干员所在地块视为可部署，但所有我方单位在此处的部署
-行为将被阻止": `downOn(r, c)` — `_deploy` (redeploys, the 突袭 landing, summons), `spawnDevice` and `relocate` refuse that
-tile and `isReservedTile` reports it, so every automatic picker skips it. The rule covers every 退场 (GitHub #60): an
-operator forced out by its own effects (`retreat` reason `'retreat'`: 史尔特尔's 余烬, 耀骑士临光 S2, 骑士戒律 + 竞技旗,
-伊内丝 S3; `'merchant'`: a 商人 that cannot pay) lies down and comes back the same way — still no kill (its death reason is
-not `'killed'`: no 被击倒 effects, 阿戈尔 or knock-down count — except Touch's 超脱 on a `dying` exit, a knock-out put off
-by the operator's own effect that plays its death animation: 史尔特尔's 余烬, 骑士戒律 + 竞技旗; PRTS Touch(卫戍协议) 备注
-"部分有死亡动画的强制撤退（如史尔特尔的天赋效果）也能触发这一天赋"), but 不屈 rolls on it (PRTS 盟约记录 不屈 修正 "被击倒、撤退、
-切换<替身>与<本体>时": a hit redeploys it at once, free, where it lies; addon/battle.js); only the 突袭 retreat (`'raid'`,
-redeployed at once on its landing tile — no 不屈 roll) and permanent removals leave nothing.
+**Cán viên bị hạ gục (gục ngã)** (PRTS 卫戍协议/帮助 §作战阶段 单位部署; báo cáo người chơi F5 sau 0.1.0): "干员退场后…原地留下一个“倒地干员”…满足再部署条件时，移除场上的该倒地干员并自动部署至该位置" — một cán viên bị hạ (`isDown`) nằm trên chính ô nó ngã xuống (`unit.body`, `Battle._layBody`; `b.snap down` mang nó) và lượt tái triển khai của nó — loại tính giờ (`_checkRedeploys`: hết giờ, ô trống, đủ DP ≥ cost), của Bất Khuất (不屈), của Aegir — quay trở lại ngay tại đó (`restTile`); "若干员被击倒的位置为其他干员或召唤物的初始位置，则在被击倒后，尝试返回其自身的初始位置": cán viên nào ngã lên vị trí ban đầu của một quân cờ bàn khác (thành viên Đột Kích sau cú nhảy, Ulpianus rời khỏi mỏ neo của mình; bất kể quân kia đang trên sân hay không — vật triệu hồi chỉ nhả vị trí gốc sau khi hết hạn hoặc bị tiêu diệt) sẽ nằm về vị trí ban đầu của chính nó nếu ô đó còn trống (nếu không thì nằm nguyên tại chỗ [ASSUMED: thử một lần]); `x / y / tileR / tileC` vẫn giữ nơi nó ngã cho các trình xử lý `kill` / `death`. Một sai lệch có chủ đích, theo quyết định ngày 2026-10-07 của chủ sở hữu (báo cáo cộng đồng 28): Ulpianus bị hạ trong khi S3 đã di chuyển anh ta sẽ nằm trên ô triển khai (vị trí gốc của anh) bất kể ngã ở đâu, miễn ô đó trống (`Unit.downAtHome`, do bộ kit của anh đặt cho lần 【移动】 đó, xóa khi quay về và ở mỗi lần triển khai; DESIGN §25.17.3). "倒地干员所在地块视为可部署，但所有我方单位在此处的部署行为将被阻止": `downOn(r, c)` — `_deploy` (tái triển khai, điểm đáp Đột Kích, vật triệu hồi), `spawnDevice` và `relocate` từ chối ô đó và `isReservedTile` báo nó bận, nên mọi bộ chọn tự động đều né nó. Quy tắc này áp dụng cho mọi trường hợp rút lui 退场 (GitHub #60): một cán viên bị ép rời sân bởi hiệu ứng của chính mình (`retreat` lý do `'retreat'`: Dư Tẫn của Surtr, Nearl the Radiant Knight S2, Kỷ Luật Hiệp Sĩ + Cờ Thi Đấu, Ines S3; `'merchant'`: Thương Nhân không trả nổi DP) nằm xuống và quay lại theo đúng cách đó — vẫn không tính là bị giết (lý do rời sân không phải `'killed'`: không kích hoạt hiệu ứng bị hạ gục, Aegir hay đếm số lần gục — ngoại trừ Siêu Thoát của Touch trên một lần thoát `dying`, tức pha gục bị hiệu ứng của chính cán viên trì hoãn và có phát hoạt ảnh tử trận: Dư Tẫn của Surtr, Kỷ Luật Hiệp Sĩ + Cờ Thi Đấu; PRTS Touch(卫戍协议) 备注 "部分有死亡动画的强制撤退（如史尔特尔的天赋效果）也能触发这一天赋"), nhưng Bất Khuất vẫn quay xác suất cho nó (PRTS 盟约记录 不屈 修正 "被击倒、撤退、切换<替身>与<本体>时": trúng xác suất sẽ tái triển khai ngay lập tức, miễn phí, ngay tại chỗ nó nằm; `addon/battle.js`); chỉ có rút lui của Đột Kích (`'raid'`, tái triển khai ngay trên ô đáp — không quay Bất Khuất) và xóa vĩnh viễn là không để lại gì.
 
-### 1.1 Coordinates (PlayerBattleInput units)
+### 1.1 Tọa độ (đơn vị `PlayerBattleInput`)
 
-`units[].row/col` are **board coordinates** (rows 9–12, cols 2–10) unless `abs: true` (or player
-`coords: 'field'`). Mapping:
+`units[].row/col` là **tọa độ bàn cờ** (hàng 9–12, cột 2–10) trừ khi `abs: true` (hoặc `coords: 'field'` của người chơi). Ánh xạ:
 
-| field | row | col | direction |
+| sân | hàng (`row`) | cột (`col`) | hướng (`direction`) |
 |---|---|---|---|
-| normal | row | col + colOffset (0) | unit `dir` (default RIGHT) |
-| unite | row | col + colOffset (0 or 8) | unit `dir` |
-| boss/hidden, side L | row − 7 when row ≥ 7 (board 9–12 → boss 2–5) | col + colOffset | unit `dir` |
-| boss/hidden, side R | same | **20 − col** (mirrored; colOffset ignored) | **mirrored**: RIGHT ↔ LEFT, UP / DOWN unchanged (`battle.mapDir`) |
+| thường | row | col + colOffset (0) | `dir` của đơn vị (mặc định RIGHT) |
+| liên phòng (`unite`) | row | col + colOffset (0 hoặc 8) | `dir` của đơn vị |
+| thủ lĩnh/ẩn, bên L | row − 7 khi row ≥ 7 (bàn cờ 9–12 → thủ lĩnh 2–5) | col + colOffset | `dir` của đơn vị |
+| thủ lĩnh/ẩn, bên R | như trên | **20 − col** (lật gương; bỏ qua colOffset) | **lật gương**: RIGHT ↔ LEFT, UP / DOWN giữ nguyên (`battle.mapDir`) |
 
-`rowOffset` on the player overrides the boss row mapping. Unit input `dir` ∈ `'UP'|'RIGHT'|'DOWN'|'LEFT'` (the board
-piece's facing, research 09 §1.2; absent/junk ⇒ RIGHT; with `abs` / `coords:'field'` it is a field direction as given).
-A merge's elite is an ordinary board piece to the sim: when the merge consumed a deployed copy it stands on that copy's
-tile with its facing (PRTS 卫戍协议/帮助 "若消耗已部署至作战区的干员，则发送至作战区对应位置"; `PlayerState._mergeChess`), with
-its loadout's `skillIndex` / `moduleId` and no equipment (the copies' items went back to the hand).
-Token pieces: `{ kind:'token', tokenId, ownerUid, row, col, dir? }` — the manually deployable summons the player placed
-(data `placeable`, PRTS 卫戍协议/帮助 §战斗部署; user playtest #6). A piece marks the tile its summon deploys on: a talent
-summon the owner holds from the start (狼群, 海嗣, 流形, 凯瑟琳's 爬行号·防护单元 — facing the operator it shields) deploys
-with the board (望's 棋子 too, each one occupying her stock while it stands and going back into it as it leaves — the
-owner's decision of 2026-10-06, kits/ops/op-wang.js); a skill's summon (赫默 S2 医疗探机, 巫恋 S2 诅咒娃娃, "获得一个…") deploys once at the battle start, free
-and regardless of the holding (PRTS §作战阶段 "所有手动部署的召唤物，无视所属干员的持有状态…作战开始时立即部署一次"), then
-waits on its tile and takes the field there each time the skill gives one (stock ≤ 1, after the token's redeploy time
-once it left, free; never while its owner is off the field [ASSUMED] — a stocked one deploys as soon as the owner is
-back; the doll also leaves when 巫恋 leaves, the drone stays when 赫默 leaves: PRTS token 备注). The countdown summons —
-those that "不会受到攻击" and leave after a fixed time (医疗探机, 诅咒娃娃, 海嗣; 自选: 工程蓄水炮, 沙地兽, “打字机”, 本能的召唤;
-content/tokens.js `COUNTDOWN_SUMMONS`) — hold 无敌 + 禁疗 from each deployment (`startCountdown`) and their snapshot hp is
-maxHp × the share of their life left (`unit.countdown`; community report of 2026-10-06, 0.2.0). A skill's summon, a
-device or 海嗣 that was not placed never appears (the hidden 待部署区 deploys nothing by itself); the tacticians' 狼群 /
-流形 still come as their 援军 on a tactical point without a piece (content/tokens.js `tacticalPoint`). Their piece stands
-inside the tactician's attack range — the prep enforces "只能部署在召唤者攻击范围内" (tokens.json `ownerRange`, player
-report #9 after 0.1.0) — and the kits re-use the piece's tile for a re-summoned pack only while it is a free, standable
-tile of her initial range (kits/shared/tier3.js `tacticalPoint`, tokens.js `ensureReinforcement`). A 狼群 whose last 狼影
-falls (or that is retreated) is not re-summoned: it stays its tile's piece in its 战术点形态 — off the fight, the tile
-reserved — for the 狼影 interval and comes back there with one 狼影 (tokens.js `installWolfTacticalPoint`, the piece and
-the 伺夜 kit's own pack alike; 伺夜 S1 ① ends the form at once, 伺夜 leaving ends it without a return). The start deploy
-is the user's call after playtest #6 (DESIGN §20); `shared/constants.js SKILL_SUMMON_START_DEPLOY = false` would bring
-back the playtest #4 reading (only with the skill) in the sim and the summon card's hint (docs/PLAYING.md §4 and this
-passage must follow; test/ui/playtest6_summons.test.js checks).
+`rowOffset` trên người chơi ghi đè ánh xạ hàng của sân thủ lĩnh. Đầu vào đơn vị `dir` ∈ `'UP'|'RIGHT'|'DOWN'|'LEFT'` (hướng quay mặt của quân cờ, research 09 §1.2; vắng/rác ⇒ RIGHT; với `abs` / `coords:'field'` nó là hướng trên sân đúng như đã truyền).
+Quân tinh anh sau hợp nhất là một quân cờ bàn thông thường đối với sim: khi hợp nhất tiêu thụ một bản sao đã triển khai, nó đứng ngay trên ô của bản sao đó với đúng hướng quay mặt của bản sao ấy (PRTS 卫戍协议/帮助 "若消耗已部署至作战区的干员，则发送至作战区对应位置"; `PlayerState._mergeChess`), mang `skillIndex` / `moduleId` từ trang bị của nó và không mang vật phẩm nào (trang bị của các bản sao đã trả về bài tay).
+Quân bài token: `{ kind:'token', tokenId, ownerUid, row, col, dir? }` — vật triệu hồi triển khai thủ công do người chơi đặt (dữ liệu `placeable`, PRTS 卫戍协议/帮助 §战斗部署; user playtest #6). Quân bài đánh dấu ô mà vật triệu hồi của nó triển khai lên: vật triệu hồi thiên phú mà chủ sở hữu nắm giữ ngay từ đầu (Bầy Sói, Sea Terror, Hình Thể Dòng Chảy, Đơn Vị Phòng Hộ · Crawler của Catherine — quay mặt về cán viên nó bảo vệ) triển khai cùng bàn cờ (Quân Cờ của Wang cũng vậy, mỗi quân chiếm một suất dự trữ của anh khi đứng trên sân và trả lại vào kho khi rời sân — quyết định ngày 2026-10-06 của chủ sở hữu, `kits/ops/op-wang.js`); vật triệu hồi kỹ năng (Thiết Bị Dò Y Tế của Silence S2, Búp Bê Nguyền Rủa của Shamare S2, "获得一个…") triển khai một lần lúc bắt đầu trận, miễn phí và bất kể trạng thái sở hữu (PRTS §作战阶段 "所有手动部署的召唤物，无视所属干员的持有状态…作战开始时立即部署一次"), sau đó chờ trên ô của mình và ra sân tại đó mỗi khi kỹ năng cấp một con (dự trữ ≤ 1, sau thời gian tái triển khai của token kể từ khi nó rời sân, miễn phí; không bao giờ ra sân khi chủ sở hữu đang rời sân [ASSUMED] — con đang dự trữ triển khai ngay khi chủ sở hữu quay lại; búp bê cũng rời đi khi Shamare rời đi, thiết bị dò ở lại khi Silence rời đi: PRTS token 备注). Các vật triệu hồi đếm ngược — loại "不会受到攻击" và rời đi sau thời gian cố định (Thiết Bị Dò Y Tế, Búp Bê Nguyền Rủa, Sea Terror; Tự chọn: Pháo Tích Nước Công Trình, Thú Cát, “Máy Đánh Chữ”, Triệu Hồi Bản Năng; `content/tokens.js COUNTDOWN_SUMMONS`) — giữ Bất Khả Xâm Phạm + Cấm Hồi Máu ở mỗi lần triển khai (`startCountdown`) và HP trong snapshot của chúng bằng `maxHp × tỷ lệ thời gian sống còn lại` (`unit.countdown`; báo cáo cộng đồng ngày 2026-10-06, 0.2.0). Vật triệu hồi của kỹ năng, thiết bị hoặc Sea Terror nếu không được đặt xuống bàn thì không bao giờ xuất hiện (Khu Chờ Triển Khai ẩn tự nó không triển khai gì); Bầy Sói / Hình Thể Dòng Chảy của Tactician vẫn xuất hiện như Viện Quân tại một điểm chiến thuật khi không có quân bài đặt tay (`content/tokens.js tacticalPoint`). Quân bài của chúng nằm trong tầm đánh của Tactician — giai đoạn chuẩn bị ép buộc "只能部署在召唤者攻击范围内" (`tokens.json ownerRange`, báo cáo người chơi #9 sau 0.1.0) — và bộ kit tái sử dụng ô của quân bài cho bầy mới được triệu hồi lại chỉ khi ô đó còn trống, đứng được và thuộc tầm ban đầu của cô (`kits/shared/tier3.js tacticalPoint`, `tokens.js ensureReinforcement`). Một Bầy Sói có Ảnh Sói cuối cùng ngã xuống (hoặc bị rút lui) không được triệu hồi lại ngay: nó ở lại làm quân bài của ô đó ở Hình Thái Điểm Chiến Thuật — ngoài giao tranh, ô được giữ chỗ — trong khoảng thời gian hồi Ảnh Sói rồi quay lại đó với một Ảnh Sói (`tokens.js installWolfTacticalPoint`, áp dụng như nhau cho quân bài và bầy riêng trong bộ kit của Vigil; Vigil S1 ① kết thúc hình thái này ngay lập tức, Vigil rời sân kết thúc nó mà không quay lại). Triển khai lúc khai cuộc là quyết định của người dùng sau playtest #6 (DESIGN §20); đặt `shared/constants.js SKILL_SUMMON_START_DEPLOY = false` sẽ đưa cách hiểu của playtest #4 (chỉ ra khi có kỹ năng) quay lại cả trong sim lẫn gợi ý thẻ triệu hồi (docs/PLAYING.md §4 và đoạn này phải đi cùng; `test/ui/playtest6_summons.test.js` kiểm tra điều này).
 
-**Facing (DESIGN §3, `sim/dir.js`).** Every ally has `unit.dir`; `unit.fwd` = its forward vector `[dRow, dCol]` (UP
-`[1,0]`, RIGHT `[0,1]`, DOWN `[−1,0]`, LEFT `[0,−1]`; row 0 is the bottom). Range grids and every relative offset
-`[dRow, dCol]` are authored facing RIGHT and rotated: RIGHT `(dr,dc)`, UP `(dc,−dr)`, LEFT `(−dr,−dc)`, DOWN `(−dc,dr)`
-(`rotateOffset`; the inverse `toLocal` turns an absolute delta into the unit's frame); `rangeExtend` adds tiles along
-+dCol **before** rotating. `unit.facing` (±1) survives only as the derived horizontal sign for sprite flipping (a legacy
-`facing = ±1` assignment sets RIGHT / LEFT). Content rules: "身前 k 格" = `frontOf(r, c, dir, k)` (`support.frontTile`);
-"左右两格" = `offsetTile(r, c, ±1, 0, dir)` (`support.sideTiles`); kit pushes / pulls use `unit.fwd`; blowers compare
-directions (same ⇒ `equal`, reverse ⇒ `opposite`, perpendicular ⇒ `vertical`); board-position rules ("更靠左", "最右边",
-"同一行最右边") stay board positions in the player's own frame (mirrored FA side: counted from the field's other end),
-independent of the units' directions. Enemies keep their own horizontal facing logic (content/enemies/archetypes.js frontGuard).
-"First tile" tie-breaks relative to a unit (tactical points `findTacticalPoint`, summon tiles `findSummonTile`, the 突袭
-landing tile) compare offsets in the unit's facing-RIGHT frame (`localOrder` / `localBefore`; for a RIGHT unit exactly
-the old tile-key order), so a rotated layout plays the same (test/sim/facing-invariance.test.js: every chess × 4
-directions on an open field). 余 S3's fire wall runs through his tile perpendicular to his direction (his column facing
-RIGHT / LEFT, his row facing UP / DOWN; fx `firewall.axis` = `'col'|'row'`).
-`carryState: { hpPct, sp }` restores unite helpers' operators (HP ratio, and the SP = the official 技力, stored charges
-included: `unitsEnd` reports `skill.spTotal`; after all initial deployments and `battleStart` hooks, HP is restored
-against the new maximum and `skill.setSpTotal` restores the charges — PRTS "部署完成后…技力修改至与上一阶段结束时相同",
-so 独行 / 黄沙罗盘's opening SP does not add to it. Positive ratios are not raised to 1% or 1 HP;
-later redeploys keep those gifts); `carryState: { sp }` a board summon
-piece's SP only (PRTS "召唤物仅修改技力"). Nothing else is carried: a skill running at the end of the own combat enters
-switched off with the SP it had left — spent at its activation, 0 for a one-charge skill (`unitsEnd.skillActive` is
-reported, never carried; community report #34 — it used to restart for free).
-Timed deployment skills (`activateOnDeploy`) trigger once from the new deployment, consuming their deployment charge;
-they do not resume the previous skill state.
-The approved Egir carry policy rebuilds opening devour attributes while skipping its repeated HP loss on a living
-carry target; this prevents artificial knock-outs and revival-slot consumption before restoration. A fresh target
-without a previous state still takes that opening damage. Later combat, HP loss and redeploys follow the normal rules.
-`carryState: { down: true }` = an operator knocked out at the end of the helper's own combat (PRTS 卫戍协议/帮助 "上一阶段为
-退场状态的干员强制退场", user playtest #5 item 2): `start()` deploys it with everyone (initial `deploy` fires), then — before
-`battleStart` — withdraws it with reason `FORCED_EXIT` (constants.js `'forcedExit'`) and HP 0 (the end-of-phase HP ratio, as after
-`kill`): it is down on its tile (`isDown`, b.snap `down`) with its full redeploy timer and redeploys by the normal rule; no `kill` hook, no `'killed'` death (knock-out
-effects such as 深海 / 不屈 revives or 崇高牺牲 layers fired in its own combat), no `deaths` count. A reached 阿戈尔 revive tier is the exception: after every player's devour pass, a down member joins `egirReviveScan` and the bond's free redeploy brings it back (full HP, `deploy {initial:false}`, fx `revive` / `bond:egirShip`), spending one `max_free_respawn_cnt` of this battle. With no slot left the operator stays down on the full timer. [ASSUMED] the carried-down state is this battle's first knock-out (BV1auHq67Eoi 21:25–21:40). Right after `battleStart`
-its timer is re-read (`deathAt + respawnTime × persist.redeployMul × s.redeployMul`), so a redeploy-time effect switched on
-by a `battleStart` handler covers it like a later knock-out (机变 征召 −50 %; 征召's row check does not count it [ASSUMED]).
+**Hướng quay mặt (DESIGN §3, `sim/dir.js`).** Mọi đồng minh đều có `unit.dir`; `unit.fwd` = vector tiến tới `[dRow, dCol]` của nó (UP `[1,0]`, RIGHT `[0,1]`, DOWN `[−1,0]`, LEFT `[0,−1]`; hàng 0 là dưới cùng). Lưới tầm đánh và mọi độ lệch tương đối `[dRow, dCol]` đều được soạn theo hướng quay sang RIGHT rồi xoay: RIGHT `(dr,dc)`, UP `(dc,−dr)`, LEFT `(−dr,−dc)`, DOWN `(−dc,dr)` (`rotateOffset`; hàm nghịch đảo `toLocal` chuyển delta tuyệt đối về hệ quy chiếu của đơn vị); `rangeExtend` cộng thêm ô dọc theo +dCol **trước** khi xoay. `unit.facing` (±1) chỉ còn tồn tại như dấu ngang suy xuất để lật sprite (phép gán `facing = ±1` kiểu cũ sẽ đặt RIGHT / LEFT). Quy tắc nội dung: "身前 k 格" = `frontOf(r, c, dir, k)` (`support.frontTile`); "左右两格" = `offsetTile(r, c, ±1, 0, dir)` (`support.sideTiles`); đẩy / kéo của kit dùng `unit.fwd`; quạt thổi so sánh hướng (cùng ⇒ `equal`, ngược ⇒ `opposite`, vuông góc ⇒ `vertical`); quy tắc vị trí bàn cờ ("更靠左", "最右边", "同一行最右边") giữ nguyên vị trí bàn cờ theo khung nhìn của chính người chơi (bên FA lật gương: đếm từ đầu kia của sân), độc lập với hướng quay của các đơn vị. Địch giữ logic hướng ngang riêng (`content/enemies/archetypes.js frontGuard`).
+Phép phân xử hòa "ô đầu tiên" tương đối theo một đơn vị (điểm chiến thuật `findTacticalPoint`, ô triệu hồi `findSummonTile`, ô đáp Đột Kích) so sánh độ lệch trong hệ quy chiếu quay sang RIGHT của đơn vị (`localOrder` / `localBefore`; với đơn vị quay sang RIGHT thì giống hệt thứ tự tile-key cũ), nhờ vậy một đội hình xoay hướng sẽ chơi giống hệt nhau (`test/sim/facing-invariance.test.js`: mọi quân cờ × 4 hướng trên sân trống). Tường lửa của Yu S3 chạy xuyên qua ô của cậu và vuông góc với hướng quay của cậu (cột của cậu khi quay RIGHT / LEFT, hàng của cậu khi quay UP / DOWN; fx `firewall.axis` = `'col'|'row'`).
+`carryState: { hpPct, sp }` khôi phục cán viên của người hỗ trợ Liên phòng (tỷ lệ HP, và SP = 技力 chính thức, gồm cả số lần nạp tích trữ: `unitsEnd` báo cáo `skill.spTotal`; sau toàn bộ đợt triển khai ban đầu và các hook `battleStart`, HP được khôi phục theo giới hạn tối đa mới và `skill.setSpTotal` khôi phục các lần nạp — PRTS "部署完成后…技力修改至与上一阶段结束时相同", nhờ vậy SP mở màn của Độc Hành / La Bàn Cát Vàng không cộng thêm vào đó. Các tỷ lệ dương không bị nâng lên 1% hay 1 HP; các lần tái triển khai sau vẫn giữ các món quà SP mở màn đó); `carryState: { sp }` chỉ khôi phục SP cho quân bài vật triệu hồi bàn cờ (PRTS "召唤物仅修改技力"). Không mang theo bất cứ thứ gì khác: một kỹ năng đang bật lúc kết thúc trận của chính người đó sẽ vào trận với trạng thái tắt cùng lượng SP còn lại — đã tiêu lúc kích hoạt, bằng 0 với kỹ năng một lần nạp (`unitsEnd.skillActive` được báo cáo, không bao giờ mang sang; báo cáo cộng đồng #34 — trước kia nó tự bật lại miễn phí).
+Các kỹ năng kích hoạt khi triển khai tính giờ (`activateOnDeploy`) kích hoạt một lần từ lần triển khai mới và tiêu thụ suất triển khai của chúng; chúng không tiếp tục trạng thái kỹ năng trước đó.
+Chính sách kế thừa Aegir đã duyệt dựng lại thuộc tính nuốt chửng mở màn trong khi bỏ qua sát thương mất HP lặp lại lên mục tiêu mang trạng thái còn sống; điều này ngăn việc gục ngã giả tạo và tiêu tốn suất hồi sinh trước khi khôi phục. Mục tiêu mới chưa có trạng thái trước đó vẫn chịu sát thương mở màn này. Giao tranh về sau, mất HP và tái triển khai tuân theo quy tắc bình thường.
+`carryState: { down: true }` = cán viên đang bị hạ gục lúc kết thúc trận của chính người hỗ trợ (PRTS 卫戍协议/帮助 "上一阶段为退场状态的干员强制退场", user playtest #5 mục 2): `start()` triển khai nó cùng mọi người (`deploy` ban đầu vẫn phát), rồi — trước `battleStart` — rút nó lui với lý do `FORCED_EXIT` (`constants.js 'forcedExit'`) và HP 0 (tỷ lệ HP cuối giai đoạn, như sau `kill`): nó nằm gục trên ô của mình (`isDown`, `b.snap down`) với toàn bộ bộ đếm tái triển khai và tái triển khai theo quy tắc bình thường; không có hook `kill`, không có cái chết `'killed'` (các hiệu ứng gục như hồi sinh Biển Sâu / Bất Khuất hoặc lớp Hy Sinh Cao Cả đã nổ ở trận của chính nó rồi), không tăng bộ đếm `deaths`. Bậc hồi sinh Aegir đã đạt là ngoại lệ: sau lượt nuốt chửng của mọi người chơi, thành viên đang gục gia nhập `egirReviveScan` và lượt tái triển khai miễn phí của minh ước đưa nó trở lại (đầy HP, `deploy {initial:false}`, fx `revive` / `bond:egirShip`), tiêu tốn một `max_free_respawn_cnt` của trận này. Khi không còn suất, cán viên tiếp tục nằm chờ hết bộ đếm đầy đủ. [ASSUMED] trạng thái gục mang sang là lần gục đầu tiên của trận chiến này (BV1auHq67Eoi 21:25–21:40). Ngay sau `battleStart`, bộ đếm của nó được đọc lại (`deathAt + respawnTime × persist.redeployMul × s.redeployMul`), nên hiệu ứng giảm thời gian tái triển khai bật lên bởi trình xử lý `battleStart` vẫn bao phủ nó như một lần gục về sau (Cơ biến Chinh Chiêu −50%; kiểm tra hàng của Chinh Chiêu không đếm nó [ASSUMED]).
 
-### 1.2 Enemies, routes, ownership
+### 1.2 Địch, tuyến đường, quyền sở hữu
 
-`SpawnSpec = { time, enemyKey, routeIndex, count=1, interval=0, mods:{hpMul,atkMul,defMul,resMul,speedMul}, sourcePlayerId?,
-bounty?:{coins, ownerPlayerId}, tag?:'boss'|'part'|'escort'|'bounty', ownerPlayerId?, pos?:[r,c], route?:RouteSpec, countInTotal? }`.
-A spec entry the battle queues (`_queueSpawn`) is `inTotal` when it counts (`countInTotal`, `tag`, data `notCountInTotal`):
-that is the HUD capsule's own set (§1.3); everything content spawns at runtime (a split, a summon — a boss's included —,
-a part) is not, even when it counts for LP (`counted`).
-`RouteSpec` accepts data/waves.json routes (`{motion, start, end, checkpoints:[[r,c]…], steps:[{t:'move',p},{t:'wait',s},{t:'disappear'},{t:'appear',p}]}`)
-and research routes (`{m, s, e, cp:[['MOVE',r,c]…]}`). `spawnsFromTemplate(waveEntry, {mods})` (simdata.js) converts a
-template into `{ routes, spawns, maxPlayTime, overrides, extraRoutes }` (non-spawn `action` entries are skipped; `unharmful`
-and `tag:'part'` spawns don't count in `total`). The boss templates' 传送门 reads as "reappear on the far side" (GitHub
-#336, PR #337): four official routes write the crossing as `disappear → wait → move` to the exit with no `appear` (their
-twins spell the `appear` out), so normalizeRoute re-inserts the exit `appear` ahead of that move — otherwise the enemy
-walks the rest of its route hidden and leaks unseen (test/sim/portal-appear.test.js). A route that ENDS on an entrance
-(`tile_telin`; the boss / Hidden Core circuits end on [1,3] / [1,17]) does not leak there: the enemy vanishes, comes
-out of the far exit (`tile_telout`; both entrances feed [5,10], the pairing of every explicit `disappear`/`appear` pair
-of the data) after 3 s hidden inside — the wait of the explicit crossings (85 of 95) — and walks on to the blue door
-on the entrance's side, where it leaks (ai.js portalPickup; [ASSUMED] the pairing and the 3 s).
+`SpawnSpec = { time, enemyKey, routeIndex, count=1, interval=0, mods:{hpMul,atkMul,defMul,resMul,speedMul}, sourcePlayerId?, bounty?:{coins, ownerPlayerId}, tag?:'boss'|'part'|'escort'|'bounty', ownerPlayerId?, pos?:[r,c], route?:RouteSpec, countInTotal? }`.
+Một mục spec mà trận đấu xếp vào hàng đợi (`_queueSpawn`) mang `inTotal` khi nó được tính (`countInTotal`, `tag`, dữ liệu `notCountInTotal`):
+đó là tập riêng của viên nang HUD (§1.3); mọi thứ content sinh ra lúc chạy (một pha phân tách, một vật triệu hồi — kể cả của thủ lĩnh —,
+một bộ phận) thì không, ngay cả khi nó có tính vào LP (`counted`).
+`RouteSpec` chấp nhận các tuyến của `data/waves.json` (`{motion, start, end, checkpoints:[[r,c]…], steps:[{t:'move',p},{t:'wait',s},{t:'disappear'},{t:'appear',p}]}`)
+và tuyến của research (`{m, s, e, cp:[['MOVE',r,c]…]}`). `spawnsFromTemplate(waveEntry, {mods})` (simdata.js) chuyển đổi một
+mẫu thành `{ routes, spawns, maxPlayTime, overrides, extraRoutes }` (các mục `action` không phải spawn bị bỏ qua; các spawn `unharmful`
+và `tag:'part'` không tính vào `total`). Cổng dịch chuyển của các mẫu thủ lĩnh được hiểu là "hiện lại ở phía bên kia" (GitHub
+#336, PR #337): bốn tuyến chính thức viết chặng băng qua là `disappear → wait → move` tới lối ra mà không có `appear` (các bản song sinh của chúng
+viết tường minh `appear`), nên `normalizeRoute` chèn lại `appear` tại lối ra trước bước di chuyển đó — nếu không địch sẽ đi phần còn lại của tuyến trong trạng thái ẩn và lọt cổng vô hình (`test/sim/portal-appear.test.js`). Một tuyến KẾT THÚC tại một lối vào (`tile_telin`; các vòng của thủ lĩnh / Lõi Bí Ẩn kết thúc ở [1,3] / [1,17]) không lọt cổng tại đó: địch biến mất, đi ra từ lối ra phía xa (`tile_telout`; cả hai lối vào đều đổ về [5,10], ghép cặp của mọi cặp `disappear`/`appear` tường minh trong dữ liệu) sau 3 s ẩn bên trong — thời gian chờ của các chặng băng qua tường minh (85 trên 95) — rồi đi tiếp tới cửa xanh ở phía của lối vào, nơi nó lọt cổng (`ai.js portalPickup`; [ASSUMED] sự ghép cặp và thời gian 3 s).
 
-A `bounty` pays `coins` once, when the enemy really dies (not a knock-out it survives; a leak pays nothing), to
-`Battle._bountyPayee`: the player of the operator or summon that dealt the blow, if that player is in the battle; any
-other death (无来源 damage such as 活性源石, its own HP loss, another enemy, an ownerless unit) pays `ownerPlayerId` when
-that player is in the battle, else — 联防, where it is the leaker — the helper whose half the enemy fell on (0.2.0).
+Một `bounty` trả `coins` một lần, khi địch thực sự chết (không phải pha hạ gục mà nó sống sót qua; lọt cổng không trả gì), cho
+`Battle._bountyPayee`: người chơi sở hữu cán viên hoặc vật triệu hồi kết liễu, nếu người chơi đó có trong trận; mọi cái chết khác
+(sát thương vô nguồn như Nguyên Thạch Hoạt Tính, tự mất HP, địch khác, đơn vị vô chủ) trả cho `ownerPlayerId` nếu người chơi đó có trong trận, nếu không — trong Liên phòng, nơi đó là kẻ lọt cổng — trả cho người hỗ trợ có nửa sân nơi địch ngã xuống (0.2.0).
 
-Leader parts (`tag:'part'`) pass damage to their leader with `loseHp(leader, share, { source, from, sourceless: true })`
-(无来源, credited to the attacker's `bossDamage`): `PART_TRANSFER` 1 for 斩胄之剑 / 破胄之锤 (`BLADE_TRANSFER`, the same
-constant) and 碎铳之簧 (PRTS "受到伤害时令假想敌：胄/铳受到等量的无来源生命流失"; DESIGN §20.10, §20.13). Content may replace a part mid-battle: every 剑/锤 sortie (content/bosses.js `kitBlade`)
-ends by spawning a new 初始模式 copy on its level branch route (`left_hand_origin` / `right_hand_origin`) with the old
-HP, then `kill(old, null)` — uncounted, no bounty; the client sees a `die` and a `spawn`. The Hidden Core 铳's 【末日布道】
-puts every 碎铳之簧 into 追逐模式 for its whole 5 s gain (`dog_duration`; invulnerable, no ordinary attacks): the spring
-keeps following the casting gun after reaching it (PR #347; until 0.2.1 arrival or 1 tile ended the chase), and each
-gun casts on its own data timer (20 s after it spawns, then every 45 s), so on a pair field the later call retargets
-every spring to that gun for a new 5 s (PRTS: 「持续召唤场上所有“碎铳之簧”向自身移动」). The pair's guns take turns: the
-`boss_battle_multi_player` 铳 starts with the battle (0.1 s, right half) and the leader after its 10 s preDelay (left
-half) [src: official level_act1autochess_h08_02.json], `content/bosses.js branchAtStart` (§37.109). A spring's damage
-goes to that one gun only, never to the other springs [src: official buff_template_holder actrpa_passive]. A gun's
-damage ×`4.damage_scale` (未尽的告解) holds while a unit it marked lives: 0.03 s after it appears it marks every other gun
-and spring then on the field, once [src: official enm_pfb_28.ab enemy_9017_achunt CommonAbilities/Ability0
-achunt_passive], so the 0.1 s gun of a pair marks the springs only and the leader the springs and that gun (§37.109).
+Các bộ phận thủ lĩnh (`tag:'part'`) truyền sát thương sang thủ lĩnh của chúng bằng `loseHp(leader, share, { source, from, sourceless: true })`
+(Vô nguồn, ghi công `bossDamage` cho kẻ tấn công): `PART_TRANSFER` 1 cho Kiếm Trảm Trụ / Chùy Phá Trụ (`BLADE_TRANSFER`, cùng hằng số) và Lò Xo Toái Súng (PRTS "受到伤害时令假想敌：胄/铳受到等量的无来源生命流失"; DESIGN §20.10, §20.13). Content có thể thay thế một bộ phận giữa trận: mỗi đợt xuất kích của Kiếm/Chùy (`content/bosses.js kitBlade`) kết thúc bằng cách sinh một bản sao Hình Thái Khởi Đầu mới trên tuyến nhánh màn của nó (`left_hand_origin` / `right_hand_origin`) với lượng HP cũ, rồi `kill(old, null)` — không đếm vào tổng, không tiền thưởng; client thấy một `die` và một `spawn`. Chiêu 【末日布道】 của Súng Lõi Bí Ẩn đưa mọi Lò Xo Toái Súng vào Hình Thái Truy Đuổi suốt toàn bộ hiệu ứng 5 s (`dog_duration`; bất khả xâm phạm, không đánh thường): lò xo tiếp tục bám theo khẩu súng thi triển ngay cả sau khi chạm tới nó (PR #347; trước 0.2.1 việc tới nơi hoặc cách 1 ô làm dừng truy đuổi), và mỗi khẩu súng thi triển theo bộ đếm dữ liệu riêng (20 s sau khi xuất hiện, rồi mỗi 45 s), nên trên sân cặp, lượt gọi sau sẽ đổi mục tiêu của mọi lò xo sang khẩu súng đó thêm 5 s mới (PRTS: 「持续召唤场上所有“碎铳之簧”向自身移动」). Hai khẩu súng của sân cặp luân phiên nhau: khẩu Súng `boss_battle_multi_player` bắt đầu cùng trận đấu (0.1 s, nửa phải) còn thủ lĩnh xuất hiện sau 10 s `preDelay` (nửa trái) [src: `level_act1autochess_h08_02.json` chính thức], `content/bosses.js branchAtStart` (§37.109). Sát thương của một lò xo chỉ truyền vào duy nhất khẩu súng đó, không bao giờ truyền sang các lò xo khác [src: `buff_template_holder actrpa_passive` chính thức]. Hệ số sát thương ×`4.damage_scale` của một khẩu súng (未尽的告解) duy trì khi một đơn vị nó đã đánh dấu còn sống: 0.03 s sau khi xuất hiện nó đánh dấu mọi khẩu súng và lò xo khác đang có trên sân, một lần [src: `enm_pfb_28.ab enemy_9017_achunt CommonAbilities/Ability0 achunt_passive` chính thức], nên khẩu súng 0.1 s của cặp chỉ đánh dấu các lò xo, còn thủ lĩnh đánh dấu cả các lò xo lẫn khẩu súng kia (§37.109).
 
-WALK legs pathfind on the stage grid inside the rect with the official flow field (grid.js: 4-direction SPFA from the
-destination, crates cost 1000, then Bresenham line-of-sight smoothing — research 08 §3.4). The official route stays
-unless 0.1.0's road-over-floor preference route (the fewest non-blockable tiles among equal-length chains, a line of
-sight that never covers floor — diagonal-step corners included — its grid route does not walk; user playtest #2 item 2)
-crosses strictly fewer non-blockable tiles (floor / gate lanes) and no more 深水区 (GitHub #375: on 战场#08(下半) the
-patrolling 铳 / 卢西恩 waded through two water tiles to dodge one floor tile; the official upper road crosses one);
-"crosses" = passes through the tile's interior, a
-corner touch does not count (`grid.js` `segmentTiles`; community report D5 after 0.1.0: 战场#04's lower-gate enemies cut
-diagonally from row 9 into row 10 as officially), and on equal counts the official route stays.
-test/sim/pathing-official.test.js lists the 21 of 154 stage routes that still differ from the official ones (战场#01's
-col-8 road, the boss exits of 战场#01 / #02 …, and 7 on the inactive 战场#05(上半), whose 深水区 counts as non-blockable
-since it refuses deployment — the sim does not model the canoes over it); test/sim/pathing-blockable.test.js audits the floor crossed. Enemies
-re-path whenever
-an obstacle changes (`grid.version`), after a displacement and when 诱导 / 恐惧 ends (the 恐惧 and 诱导 walks likewise
-re-plan from where the enemy stands after an obstacle change or when something else moved it — a push, or for 诱导 an
-outranking 恐惧); the smoothed chain is only line-of-sight
-clear from a tile centre, so an enemy re-planning off-centre first steps back to its tile centre when the straight line
-to its first waypoint would cut a tile it cannot walk or a crate (a pushed enemy never clips a fence corner or breaks
-the decorative crate on it — act1 m03 (11,5); test/sim/pathing.test.js). If crates cut every path the enemy walks through them, gets blocked by the crate
-and destroys it. FLY legs fly straight between checkpoints. `disappear` hides
-the enemy (untargetable, not in snapshots), `wait` pauses, `appear` teleports.
+Chặng WALK tìm đường trên lưới chiến trường bên trong `rect` bằng trường dòng chảy chính thức (`grid.js`: SPFA 4 hướng từ đích, thùng gỗ tốn 1000, rồi làm mượt đường ngắm Bresenham — research 08 §3.4). Tuyến chính thức được giữ nguyên trừ khi tuyến ưu tiên đường-hơn-sàn của bản 0.1.0 (ít ô không thể chặn nhất trong các chuỗi cùng độ dài, đường ngắm không bao giờ đè lên sàn — kể cả góc bước chéo — mà tuyến lưới của nó không đi qua; user playtest #2 mục 2) đi qua ít hơn hẳn số ô không thể chặn (làn sàn / cổng) và không qua nhiều Vùng Nước Sâu hơn (GitHub #375: trên Chiến trường#08 (Nửa sau), Súng tuần tra / Lucien đã lội qua hai ô nước để né một ô sàn; đường trên chính thức đi qua một ô); "đi qua" = xuyên qua phần bên trong ô, chạm góc không tính (`grid.js segmentTiles`; báo cáo cộng đồng D5 sau 0.1.0: địch cổng dưới Chiến trường#04 cắt chéo từ hàng 9 sang hàng 10 như bản chính thức), và nếu số lượng bằng nhau thì giữ tuyến chính thức. `test/sim/pathing-official.test.js` liệt kê 21 trên 154 tuyến chiến trường vẫn khác bản chính thức (đường cột 8 của Chiến trường#01, các lối ra thủ lĩnh của Chiến trường#01 / #02 …, và 7 tuyến trên Chiến trường#05 (Nửa đầu) không hoạt động, nơi Vùng Nước Sâu tính là không thể chặn vì nó từ chối triển khai — sim không mô hình hóa các chiếc thuyền bắc qua nó); `test/sim/pathing-blockable.test.js` kiểm tra số sàn đã đi qua. Địch tìm đường lại mỗi khi vật cản thay đổi (`grid.version`), sau một lần dịch chuyển và khi Dẫn dụ / Hoảng sợ kết thúc (bước đi Hoảng sợ và Dẫn dụ cũng lập kế hoạch lại từ nơi địch đang đứng sau khi vật cản đổi hoặc khi có thứ khác đẩy nó — một cú đẩy, hoặc với Dẫn dụ là một Hoảng sợ có bậc cao hơn); chuỗi đã làm mượt chỉ thoáng đường ngắm từ tâm ô, nên một địch lập kế hoạch lại khi đang lệch tâm ô sẽ bước về tâm ô của mình trước nếu đường thẳng tới điểm mốc đầu tiên cắt qua ô nó không đi được hoặc cắt qua thùng gỗ (địch bị đẩy không bao giờ cắt góc hàng rào hay đập vỡ thùng gỗ trang trí trên đó — act1 m03 (11,5); `test/sim/pathing.test.js`). Nếu thùng gỗ chặn mọi đường đi, địch đi thẳng xuyên qua chúng, bị thùng gỗ chặn lại và phá hủy nó. Chặng FLY bay thẳng giữa các điểm mốc. `disappear` ẩn địch đi (không thể chọn làm mục tiêu, không có trong snapshot), `wait` tạm dừng, `appear` dịch chuyển tức thời.
 
-**恐惧 movement** (`fear.js`, user playtest #6; PRTS 诱发移动 §恐惧): a feared enemy leaves its route. Each application
-(`Battle.applyStatus` stamps it on the buff) lists the 恐惧可达地块 — tile centres within 10 of where it was hit, inside the
-±45° fan pointing away from the source, passable for its motion (obstacles or not), able to reach its goal, not the
-objective. The enemy moves (own speed) to a random one of them, offset at random inside a 0.5-side square, then picks
-again; a pick more than 5 path steps away (or on an obstacle tile, which has no path) is dropped for good and its own
-tile is used instead. No source, the unit itself as source (自惧: the “萨科塔” enemies' SelfFear) or a source on the hit
-point ⇒ no tile ⇒ it flutters inside its own tile. Ground units walk the flow-field waypoints to the checkpoint (back to
-their tile centre first when an off-centre straight line would clip a wall, as route legs); pushed / pulled or after an
-obstacle change, that walk re-plans from where the unit stands — to the same checkpoint while it stays reachable, else
-to a new pick. A `wait` leg keeps counting; when the fear ends the route re-plans from where it stands. 恐惧 outranks 诱导.
+**Di chuyển Hoảng sợ (恐惧)** (`fear.js`, user playtest #6; PRTS 诱发移动 §恐惧): địch bị hoảng sợ rời khỏi tuyến đường của mình. Mỗi lần áp dụng (`Battle.applyStatus` đóng dấu lên buff) liệt kê Các Ô Đến Được Khi Hoảng Sợ — tâm ô trong bán kính 10 từ nơi nó bị trúng đòn, nằm trong hình quạt ±45° hướng ra xa nguồn, đi qua được theo kiểu di chuyển của nó (bất kể vật cản hay không), có thể đi tới đích của nó, và không phải ô mục tiêu. Địch di chuyển (bằng tốc độ riêng) tới một ô ngẫu nhiên trong số đó, lệch ngẫu nhiên bên trong hình vuông cạnh 0.5, rồi chọn tiếp; một lựa chọn cách xa quá 5 bước đường đi (hoặc nằm trên ô vật cản vốn không có đường đi) bị loại bỏ hẳn và dùng ô của chính nó thay thế. Không có nguồn, tự bản thân đơn vị là nguồn (Tự sợ: SelfFear của các địch “Sankta”) hoặc nguồn nằm trùng điểm trúng đòn ⇒ không có ô nào ⇒ nó run rẩy qua lại bên trong ô của chính mình. Đơn vị mặt đất đi theo các điểm mốc trường dòng chảy tới điểm kiểm tra (quay về tâm ô của nó trước nếu đường thẳng từ vị trí lệch tâm sẽ cắt tường, giống chặng tuyến đường); khi bị đẩy / kéo hoặc sau khi vật cản thay đổi, bước đi đó lập kế hoạch lại từ nơi đơn vị đang đứng — hướng tới cùng điểm kiểm tra nếu vẫn tới được, ngược lại chọn mới. Chặng `wait` vẫn tiếp tục đếm; khi hoảng sợ kết thúc, tuyến đường lập kế hoạch lại từ nơi nó đang đứng. Hoảng sợ đè cấp cao hơn Dẫn dụ.
 
-**Blocking** (`Battle._checkBlock`, official contact rule — PRTS 游戏数据基础 §阻挡半径, 作战机制 "中点判定 … 案例: 阻挡";
-user playtest #5 item 4): an unblocked, blockable enemy is blocked by an ally (or device) whose centre is within its
-block radius of the enemy's position — `constants.js BLOCK_RADIUS`: ground 0.7071 (compared as d² < 0.49999037, the
-tile's circumscribed circle), air 0.8944 × the blocker's 阻挡半径倍率 (blockFly units against flyers; an airborne 起飞
-unit — flag `liftoff` — blocks flyers only, PRTS 术语释义 起飞 "阻挡模式变为空中阻挡"; mod `blockRadiusScale` = 倍率 − 1,
-PRTS 游戏数据基础 "飞行阻挡半径 = 0.8944 × 阻挡半径倍率": 凯尔希·思衡托's 遗尘守望 and S1, +0.23 — ground blocking ignores it),
-devices 0.4472 — while that blocker has free
-capacity for the enemy's `blockWeight` (data `blockCnt`). A unit standing on a tile ground units cannot pass — the
-fenced 围墙 / 围栏 tiles (`b`: low, deployable, flyers only; the only low tiles of that kind on the stages) — blocks no
-ground enemy (PRTS 围墙 / 围栏 地形机制 "部署在其中的单位，若当前阻挡类型为'地面阻挡'则无法阻挡敌人";
-`Battle._blockerFor`). Nothing walks onto those tiles, but a push or pull stops an enemy at the fence edge, 0.5 from the
-unit; it walks on from there (found while checking community report F4 after 0.1.0, 深巡 on a fenced tile: 薄绿 S2 held
-the enemies she dragged against the fence; test/sim/feedback1f-fence.test.js). Air blocking (blockFly against flyers)
-stays [ASSUMED: PRTS restricts the rule to 地面阻挡], and a unit on a fenced tile still attacks whatever stands on its
-range tiles. Never blocked: an enemy holding 不可阻挡 (PRTS 异常效果 BLOCK_FREE 「无法阻挡/被阻挡，自动解除阻挡」) —
-the `unblockable` flag (恐惧, 诱导 and many enemy abilities carry it), 浮空, and 沉睡 (SLEEPING = 无法行动+无敌+不可阻挡: an
-enemy falling asleep is released at once, its slot freeing for the next enemy, and stays where it is; once awake it is
-blocked again only by a blocker with room, else it walks on — DESIGN §24.9). It is checked every tick for every
-unblocked enemy, moving or not: an enemy that overlaps an operator when its blocker dies / is withdrawn / is stunned, or when the operator's
-blocked enemy dies, is taken over at once; an enemy that finds no room walks on (pass-through). A stunned or frozen
-enemy is checked too — 晕眩 / 冻结 hold no 不可阻挡 (PRTS 异常效果: the STUN / FROZEN state machines stop its moves and
-attacks) —, so an operator redeployed beside a held enemy blocks it where it stands and lifts its 隐匿; one held short of
-contact is blocked once it walks in after the status (GitHub #232; until 0.2.0 the check waited for the status to end).
-Several blockers in contact → the nearest [ASSUMED]. A head-on enemy therefore stops at contact, ~0.71 tile from the blocker's centre, on the
-tile in front of it (PRTS 作战机制: a blocked enemy's collider does not enter the blocker's tile; the official few
-hundredths of a tile of deceleration are not modelled), and **every blocker** — melee units (要塞 / 领主 / 哨戒铁卫
-included), summons (流形's melee copy) and a ranged operator standing on a melee tile alike — may always target the
-enemies it blocks, in range or not, whatever its facing, and targets them first ("可以选择且优先选择阻挡单位", PRTS 选择器;
-the user's rule after playtest #6, "阻挡了就一定要能打到", where the enemy stands — `Battle.blockedTargets`, used by `ai.js acquireTargets` and the skills' DEFAULT trigger, and
-`sortEnemyTargets`; one exception, the owner's decision of 2026-10-08 (GitHub #220): the 速射手 air priority —
-priority 'fly', trait 优先攻击空中单位 — comes before its own blocked enemy, so a 速狙 on a melee tile shoots a flyer in its
-range first, PRTS 索敌的概念 「阻挡（近战限定）→特殊优先级→…」; every other priority keeps the blocked enemy first; "自身这格内" rules name the blocked enemies separately — 瑕光 S2, PRTS 备注). A kit that picks its own
-targets from the range (`beforeAttack`) adds `battle.blockedTargets` to its candidates (深靛, 迷迭香 S3, 荒芜拉普兰德 S2,
-佩佩 S2, 灵知 S3, 远牙 S3); only skill texts that exclude targets keep their rule (普罗旺斯 S2: none above 80 % HP; 寒檀
-S2: icicles on random tiles of her range). This replaces the
-playtest #5 QA's melee-only reading (PRTS 索敌的概念 "我方索敌优先级：阻挡（近战限定）"; "远程位干员…无法攻击到这个敌人");
-DESIGN §20 keeps the one-line flip (`Battle.blockedTargets` / `sortEnemyTargets` gated on a melee position again).
-The parasite 假想敌：淤困 is an exception to the ordinary contact position: when it attaches, it blinks from the contact
-point to its blocker's tile centre and holds 自缚 (`selfBound` / `noMove`) until that block ends (PRTS 假想敌：淤困).
-Its route is recalculated from the new position when movement resumes. The `teleport` fx with `kind: 'parasite'`
-carries the enemy id and origin so the client snaps only this short attachment move instead of interpolating it as a walk.
+**Chặn địch (Blocking)** (`Battle._checkBlock`, quy tắc tiếp xúc chính thức — PRTS 游戏数据基础 §阻挡半径, 作战机制 "中点判定 … 案例: 阻挡";
+user playtest #5 mục 4): một địch chưa bị chặn và có thể bị chặn sẽ bị chặn bởi một đồng minh (hoặc thiết bị) có tâm nằm trong bán kính chặn tính từ vị trí của địch — `constants.js BLOCK_RADIUS`: mặt đất 0.7071 (so sánh dạng d² < 0.49999037, đường tròn ngoại tiếp của ô), trên không 0.8944 × Hệ số bán kính chặn của người chặn (đơn vị `blockFly` chống lại đơn vị bay; đơn vị đang cất cánh 起飞 — cờ `liftoff` — chỉ chặn đơn vị bay, PRTS 术语释义 起飞 "阻挡模式变为空中阻挡"; mod `blockRadiusScale` = Hệ số − 1, PRTS 游戏数据基础 "飞行阻挡半径 = 0.8944 × 阻挡半径倍率": Di Trần Thủ Vọng và S1 của Kal'tsit Tư Hành Thác, +0.23 — chặn mặt đất bỏ qua nó), thiết bị 0.4472 — miễn là người chặn còn dư sức chứa cho `blockWeight` (`blockCnt` trong dữ liệu) của địch. Đơn vị đứng trên ô mà địch mặt đất không thể đi qua — các ô hàng rào 围墙 / 围栏 (`b`: thấp, triển khai được, chỉ cho đơn vị bay qua; loại ô thấp duy nhất thuộc dạng này trên các chiến trường) — không chặn được địch mặt đất (PRTS 围墙 / 围栏 地形机制 "部署在其中的单位，若当前阻挡类型为'地面阻挡'则无法阻挡敌人"; `Battle._blockerFor`). Không thứ gì đi bộ được lên các ô đó, nhưng đẩy hoặc kéo làm địch dừng ở mép hàng rào, cách đơn vị 0.5; nó đi tiếp từ đó (phát hiện khi kiểm tra báo cáo cộng đồng F4 sau 0.1.0, Deepcolor trên ô hàng rào: Mint S2 giữ các địch cô kéo áp vào hàng rào; `test/sim/feedback1f-fence.test.js`). Chặn trên không (`blockFly` chống đơn vị bay) vẫn giữ nguyên [ASSUMED: PRTS giới hạn quy tắc cho 地面阻挡], và đơn vị trên ô hàng rào vẫn tấn công bất cứ thứ gì đứng trên các ô tầm đánh của mình. Không bao giờ bị chặn: địch mang Không Thể Bị Chặn (PRTS 异常效果 BLOCK_FREE 「无法阻挡/被阻挡，自动解除阻挡」) — cờ `unblockable` (Hoảng sợ, Dẫn dụ và nhiều năng lực địch mang cờ này), Lơ lửng (浮空) và Ngủ (沉睡, SLEEPING = 无法行动+无敌+不可阻挡: địch chìm vào giấc ngủ được nhả chặn ngay lập tức, trả lại suất chặn cho địch tiếp theo, và đứng yên tại chỗ; khi tỉnh lại chỉ bị chặn lại bởi người chặn còn chỗ trống, ngược lại nó đi tiếp — DESIGN §24.9). Việc chặn được kiểm tra ở mọi tick cho mọi địch chưa bị chặn, dù đang di chuyển hay không: địch chồng lên một cán viên khi người chặn của nó chết / rút lui / bị choáng, hoặc khi địch đang bị cán viên đó chặn chết đi, sẽ bị tiếp quản ngay lập tức; địch không tìm thấy chỗ trống sẽ đi xuyên qua (pass-through). Địch bị choáng hoặc đóng băng vẫn được kiểm tra chặn — Choáng / Đóng băng không mang Không Thể Bị Chặn (PRTS 异常效果: các máy trạng thái STUN / FROZEN làm dừng di chuyển và tấn công của nó) —, nên một cán viên tái triển khai cạnh một địch đang bị giữ chân sẽ chặn nó ngay tại chỗ đứng và gỡ Ẩn thân của nó; một địch bị giữ trước khi chạm tầm sẽ bị chặn ngay khi nó bước vào sau khi hết trạng thái (GitHub #232; trước 0.2.0 phép kiểm tra đợi hết trạng thái mới chạy). Nhiều người chặn cùng tiếp xúc → người gần nhất [ASSUMED]. Do đó một địch lao thẳng vào sẽ dừng lại khi tiếp xúc, cách tâm người chặn ~0.71 ô, trên ô ngay phía trước người chặn (PRTS 作战机制: hộp va chạm của địch bị chặn không đi vào ô của người chặn; vài phần trăm ô giảm tốc của bản chính thức không được mô hình hóa), và **mọi người chặn** — đơn vị cận chiến (kể cả Pháo Đài / Lĩnh Chủ / Thiết Vệ Cảnh Giới), vật triệu hồi (bản sao cận chiến của Hình Thể Dòng Chảy) và cán viên tầm xa đứng trên ô cận chiến đều như nhau — luôn có thể chọn mục tiêu là các địch mà nó đang chặn, bất kể có trong tầm đánh hay không, bất kể hướng quay mặt nào, và nhắm vào chúng trước tiên ("可以选择且优先选择阻挡单位", PRTS 选择器; quy tắc của người dùng sau playtest #6, "阻挡了就一定要能打到", tại đúng chỗ địch đang đứng — `Battle.blockedTargets`, được `ai.js acquireTargets`, trigger DEFAULT của kỹ năng và `sortEnemyTargets` sử dụng; một ngoại lệ, quyết định ngày 2026-10-08 của chủ sở hữu (GitHub #220): ưu tiên đối không của Xạ Thủ Tốc Độ — `priority 'fly'`, đặc tính 优先攻击空中单位 — đứng trước địch đang bị chính nó chặn, nên một Xạ Thủ Tốc Độ đứng ở ô cận chiến sẽ bắn đơn vị bay trong tầm trước, PRTS 索敌的概念 「阻挡（近战限定）→特殊优先级→…」; mọi ưu tiên khác vẫn giữ địch bị chặn ở đầu; các quy tắc "自身这格内" nêu tên các địch bị chặn tách riêng — Blemishine S2, PRTS 备注). Bộ kit tự chọn mục tiêu trong tầm (`beforeAttack`) sẽ bổ sung `battle.blockedTargets` vào danh sách ứng viên của mình (Indigo, Rosmontis S3, Lappland the Decadenza S2, Pepe S2, Gnosis S3, Fartooth S3); chỉ văn bản kỹ năng có điều kiện loại trừ mục tiêu mới giữ quy tắc riêng (Provence S2: không đánh mục tiêu trên 80% HP; Santalla S2: cột băng trên các ô ngẫu nhiên trong tầm). Quy tắc này thay thế cách hiểu chỉ áp dụng cho cận chiến của QA playtest #5 (PRTS 索敌的概念 "我方索敌优先级：阻挡（近战限定）"; "远程位干员…无法攻击到这个敌人"); DESIGN §20 vẫn giữ công tắc bật lại một dòng (`Battle.blockedTargets` / `sortEnemyTargets` khóa lại theo vị trí cận chiến).
+Ký sinh trùng Giả Tưởng Địch: Ứ Khốn (`enemy` 假想敌：淤困) là một ngoại lệ của vị trí tiếp xúc thông thường: khi bám vào, nó dịch chuyển tức thời từ điểm tiếp xúc vào tâm ô của người chặn và mang Tự Trói (`selfBound` / `noMove`) cho tới khi pha chặn đó kết thúc (PRTS 假想敌：淤困).
+Tuyến đường của nó được tính lại từ vị trí mới khi bắt đầu di chuyển lại. Hiệu ứng `teleport` với `kind: 'parasite'` mang id địch và điểm gốc để client chỉ cắt nhanh bước bám ngắn này thay vì nội suy nó như bước đi bộ.
 
-The every-blocker rule is for units whose attack hits enemies (咒愈师 included: "攻击造成法术伤害"). A healer — dmgType
-`heal` (医师 / 群愈师 / 疗养师 / 链愈师 / 行医, the map characters 预备干员-医疗 / Touch) or a skill attack turned into a
-heal (古米 S1 / S2, 塞雷娅 S1, 波登可 S1) — selects injured allies only and keeps healing while it blocks; it never targets
-the enemy it blocks (PRTS 卫戍协议/帮助 "对于医疗干员（咒愈师分支除外），攻击目标为需要治疗的单位"; PRTS 仇恨
-HP_RATIO_NOT_FULL_ASC; PRTS 选择器 adds only the blocked units the selector's side can pick): `ai.js acquireTargets`
-returns its heal targets before the blocked targets, and the heal skills' DEFAULT trigger looks at injured allies
-(test/sim/feedback1e-healers.test.js).
+Quy tắc mọi-người-chặn áp dụng cho các đơn vị có đòn đánh trúng địch (kể cả Chú Dũ Sư: "攻击造成法术伤害"). Một người hồi máu — `dmgType` `heal` (Y Sư / Quần Dũ Sư / Liệu Dưỡng Sư / Liên Dũ Sư / Hành Y, các nhân vật bản đồ Cán Viên Dự Bị - Y Tế / Touch) hoặc kỹ năng chuyển đòn đánh thành hồi máu (Gummy S1 / S2, Saria S1, Podenco S1) — chỉ chọn đồng minh bị thương và tiếp tục hồi máu trong khi đang chặn; nó không bao giờ nhắm vào địch mà nó đang chặn (PRTS 卫戍协议/帮助 "对于医疗干员（咒愈师分支除外），攻击目标为需要治疗的单位"; PRTS 仇恨 HP_RATIO_NOT_FULL_ASC; PRTS 选择器 chỉ thêm các đơn vị bị chặn mà phe của bộ chọn được phép nhắm): `ai.js acquireTargets` trả về mục tiêu hồi máu trước `blockedTargets`, và trigger DEFAULT của kỹ năng hồi máu nhìn vào đồng minh bị thương (`test/sim/feedback1e-healers.test.js`).
 
-**Enemy attacks:** blocked melee enemies hit their blocker; enemies with `rangeRadius > 0` **and `applyWay` ≠ `MELEE`**
-attack allies whose collider touches their range circle — centre distance ≤ `rangeRadius` + `ALLY_COLLIDER_RADIUS` 0.25
-(PRTS 作战机制 §碰撞体积与位置识别: "我方干员碰撞体积基本均为以0.25格为半径的圆形", 索敌 uses the colliders; user playtest #6
-follow-up: 萨卡兹枯朽战车's 2.2 reaches 2.45; enemy skills / zones of content keep their own point radius [ASSUMED]) (a
-MELEE enemy only ever hits its blocker — data/enemies.json already zeroes their `rangeRadius`, the engine enforces it
-for any source; content may set `enemy.profile.melee = false`). Target order
-(targeting.js `sortAllyTargets`, PRTS 作战机制 索敌 "阻挡→特殊优先级→仇恨值（更容易被攻击→…→最后部署的目标→不容易被攻击）"):
-its blocker → highest taunt level → latest deployed (`aggroSeq` = the deploy order: a redeploy or a mid-battle summon is the
-latest) — except an enemy whose 索敌不受阻挡影响 (`enemy.profile.blockFree`: 自制投石机), which selects among the allies in
-reach as if unblocked, no blocker first (DESIGN §25.18). `enemy.profile.canTarget(ally)` (content: 萨卡兹枯朽战车 "只攻击位于低地的我方单位，且不会攻击飞行单位", 掠海漂移体 / “萨科塔之眼” 不会攻击飞行单位 …) filters the candidates before the order;
-a special priority (假想敌：铳 / 昆图斯 highest DEF, 假想敌：胄 highest / lowest ATK, “自在” nearest …) sorts by its key and
-breaks ties by taunt, then latest deployed (`aggroCmp`); `untargetable` / sleeping allies and devices are never targets;
-an airborne ally (起飞, flag `liftoff`: 蒂比's skills) never for a ground enemy (对地规避 — `targeting.js evadesGround`,
-PRTS 术语释义 起飞 "无法被不同阵营行动方式为地面的单位选中"; flyers, 近地悬浮 and 浮空 enemies still pick it; the enemy
-area selections skip it too (below); not selections, so they still reach it (`ignoreSelect`): abilities PRTS marks
-"无视无法选择 / 无视(目标)可选性" (【污染秽蚀】, 假想敌：铳's 【盲信之誓】, 萨卡兹悖谬暴虐兵长's 暴击 splash, 假想敌：淤困's
-burst spread), direct picks (碎铳之簧's 法术护盾 counter and 重装侦察兵's 暴露 on their attacker — PRTS 异常效果
-"'直接选中'的能力…不受这些仅在选择时生效的异常效果制约"), the blasts of flying units credited to the ground 胄 (刺胄之弹,
-斩胄之剑 / 破胄之锤 — whose 掷剑 / 掷锤 pick "（无视无法选择）") and the ticks of a debuff a ground enemy put on it before it
-took off (出血, 沙狱, burning DoTs, 淤困, 【自然涌动】 — a tick selects nobody); the buff auras of ground enemies and the
-sourceless 毒雾 of 假想敌：蚀裂 still reach it [ASSUMED]; a ground enemy's area skill whose cast depends on allies nearby counts only the targets of its trigger
-selection — 卢西恩's 【aoe】 ("需要目标"), 锏's CircleAttack (`targetsNear`, PRTS 选择器 "所有触发选择器通常不无视迷彩");
-a stealthed ally (隐匿, 排气格栅) only for the enemy it blocks — our operators keep 隐匿 while blocking (PRTS 作战机制
-§隐匿; 索敌的概念: a blocked enemy "强行无视对方可选性" attacks its blocker) — except an enemy whose 索敌不受阻挡影响
-(profile `blockFree`: 自制投石机 — it selects as if unblocked, by 仇恨值, so a 隐匿 blocker is no target; DESIGN §25.18); a camouflaged one (迷彩, flag `camou`: ba.camou
-"不阻挡时不成为敌方普通攻击的目标") likewise (PRTS 异常效果: neither anomaly is "阻挡时解除") — for every target selection
-(attacks, skill picks, cast conditions, a normal attack on every operator in range — 斩胄之剑 / 破胄之锤's hover attack,
-“灵幛”). **Enemy area effects** — splash, death and self blasts, area skills and statuses, pulses, the zones an enemy
-leaves, chain / bounce jumps, 周围四格 additions, whole-column / whole-field skills — select with `targeting.js
-areaSelectable` (`content/enemies/helpers.js areaAllies` / `areaAlliesInTiles` / `fieldAllies`; PRTS 作战机制 §AOE伤害判定
-"AOE的判定是对攻击范围内的每个可以被选中的敌人进行判定"; PRTS 异常效果 §无法选择: 隐匿, 不可选中, 无敌 and 对地规避 make
-"常见的、来自不同阵营的“选择”行为" skip a unit unless the ability "无视可选性"): no 隐匿 ally, the one blocking that enemy included
-(GitHub #97, owner 2026-10-04; the 0.1.2 [ASSUMED] that the blocker's area also hit is withdrawn — the blocked enemy's attack still lands), no untargetable or sleeping one, no
-airborne 起飞 one for a ground enemy; an invulnerable one still [ASSUMED, as for attacks — §21.22]. 迷彩 is not checked:
-splash-type damage, 中点判定 / 格子判定 effects and auras ignore it (ba.camou "无法躲避溅射类攻击"; PRTS 异常效果 迷彩
-"所有光环类能力、以及涉及中点判定/格子判定的效果均不受迷彩制约") or the enemy's PRTS page says "无视迷彩" — the few sites
-with none of these hit it [ASSUMED] (DESIGN §22.12). A target the ability locked beforehand (an attack's target, 死亡之眼's
-channel, a C4, an 爆炸箭) is a direct pick — a 隐匿 it gained meanwhile does not save it (PRTS 异常效果 "'直接选中'的能力
-…不受这些仅在选择时生效的异常效果制约"); only the units around it are an area selection (`targetAndArea`). An enemy's
-buff aura (深池伙友卫队's field, 扎罗's 远古威慑) takes the allies `targeting.js auraSelectable` accepts — 隐匿 kept out, the blocker included,
-(PRTS 作战机制 §隐匿与Buff的关系 "隐匿状态下的单位一般无法被敌方的索敌机制和Buff选择器选中为目标"), an airborne 起飞 ally
-not [ASSUMED, §21.22]. Until 0.1.2 they took every ally in the area (GitHub issue #32 item 6; DESIGN §22.12). Still on
-every ally there: the "无视无法选择 / 无视可选性" abilities above (and 远眺's death 暴露, 圆仔's facing count), 寒霜's aura
-(PRTS names its 攻速下降 Debuff among the effects that "无视隐匿状态起作用") and map / tile / terrain effects (“墓碑”'s
-halving — PRTS: a map effect —, 【国度】, a chimera's 源石污染区 aura [ASSUMED for the last two])
-and, unblocked, stand for each attack's clip — `attackStand`: data/enemies.json `attackAnim`, through its wind-up
-(cooldown ≤ the strike frame, a target in range) and the rest of the clip after the strike, shortened when the attacks
-come quicker than the clip; `ATTACK_PAUSE` (0.35 s) after the strike when no clip is known; an `attackMoves`
-(「不停止移动」) enemy never stops; a stun or a displacement (失衡, 0.2.0) ends the stand; only the walking waits — a route WAIT keeps running and
-DISAPPEAR / APPEAR legs still happen, hiding ends the stand; GitHub #58 — then walk on. A channel (持续施法 — 狂欢式演奏,
-死亡之眼) stands the enemy still for the whole channel, through the `ab:channel` buff rather than `noMove`: like an attack
-clip's stand it holds only the walking — a route WAIT (and a 传送门's wait) keeps running, DISAPPEAR / APPEAR legs still
-happen, the leak still counts and a 恐惧 runs at once (失衡 holds the walking under 恐惧 / 诱导 too); a running 诱导 is
-held, as under an attack clip [ASSUMED]. The buff's end — its own duration, or an interrupt: 沉默, a stun / 冻结 / 沉睡 /
-浮空 (they all set `stun`, units.js) or the locked target's fall — resumes the route, and the skill's cooldown restarts
-there (PRTS 「同一技能的冷却时间于该技能结束时开始计时」), so 狂欢式演奏's 10 s follows its 10.5 s channel and 死亡之眼's
-24 s follows its 8 s one: it walks between casts. The attack-clip stand above never covers a channel, a channel having no
-normal attack, so until 0.3.4 it walked its route while casting (an in-game observation of 2026-10-29, [ASSUMED] — no table
-states the immobility, nor the 恐惧 / route-wait side of it; DESIGN §37.56). Any enemy whose block ends after
-its strike — its blocker stunned by that strike (流泪小子), knocked out or retreated — stands for the rest of that clip
-before it walks on (PRTS 状态机: an enemy's ATTACK / COMBAT state "攻击结束后回退到MOVE状态"; only a character's COMBAT
-drops when its blocker is gone; 0.2.0 — until then it walked on at once). Every normal attack strikes at its clip's damage frame (`attackWindup`: `attackAnim.hit`, shortened like the clip; 0 with no clip known — the strike as the swing starts): the cooldown runs down to the frame and the swing (`enemy.swing`) starts when it reaches the wind-up with a target in reach — the whole wind-up from that tick when the cooldown ran out before (it walked ready, its swing was cut); a stun / freeze / sleep / 浮空, hiding, 缴械, 恐惧, 战栗 while blocked or losing every target before the frame cuts the swing — no strike, the next one starts from its wind-up (PRTS 状态机 ATTACK / COMBAT "每帧检查异常状态", 异常效果 STUNNED / DISARMED "正在进行的普通攻击将被中断"; GitHub #187 / #170, 0.2.0) —, a strike already made stays made (its shot lands); the targets are taken at the frame [ASSUMED]; an attack-class content skill (`atk`: 盐风主教昆图斯's 大潮 / 崩坍; since §35.29 also 卢西恩 / 不祥幻影's aoe, 假想敌：胄's 灭顶之灾, 阿利斯泰尔's 王权号令 (SP full) and 斥退 — and 假想敌：管 / 弦's 裂管之奏 / 断弦之奏 and “萨米的意志”'s 自然涌动 / Doom in their kits' own attack loops, `enemies.js attackTurnSkill`; since §35.52 the bounty
-leaders' and normal enemies' attack-class skills, `enemies/helpers.js ENEMY_ATTACK_SKILL_CLIP`) ready at the frame (not checked at the swing's start [ASSUMED]) is cast instead of the strike and the cooldown restarts as after one — several ready: the highest data priority, equal ones at random (`b.rng`); a skill whose kit gives its clip (`clip`) is ready again its cooldown after the clip's end, the clip kept at its length under an attack-speed cut like the attack clip [ASSUMED] (so 昆图斯's third-form tide takes every turn once the interval passes 5.167 s: 寒冷 plus any further cut) (PRTS 「大多数技能自动触发会占用攻击间隔」, 「同一技能的冷却时间于该技能结束时开始计时」; `content/enemies.js attackSlotSkill` / `castNow`, DESIGN §35.19); a skill with a trigger selector of its own (`own`: 卢西恩 /
-不祥幻影's radius-2 aoe, most of §35.52's) also takes the turn of an attack that is ready with no swing started — no attack
-target, e.g. an unblocked melee enemy — the effect at once and the cooldown restarting as after a strike (`enemies.js`
-onTick, DESIGN §35.29 / §35.52). Since §35.54, both paths restart the attack cooldown at
-max(attack interval, skill clip), so the next strike cannot land inside a longer clip [ASSUMED: the clip occupies the
-unit]; 管 / 弦 and “萨米的意志”'s custom attack loops keep the same clip deadline. “自在”'s two 破桎而出 need a swing (no selector of their own). Since §35.55 昆图斯's 断裂生殖 / 物种爆发 also take
-the attack's turn, with `own` (`_allowNoTarget` 1), and compete with its other skills by priority. `attackTurnSkill`
-returns the cast ability, or null. `fear`/`disarm` stop attacks; `dmgType 'none'` enemies
-never attack — unless content arms them through `enemy.profile` (`noAttack: false`, `melee`, `dmgType`, `maxTargets`:
-转译基底·α's 寻仇者 / 特战术师 forms, which then attack like any enemy); `dmgType 'heal'` enemies heal the lowest-HP% enemy in their radius instead. A `noMove` enemy stands (not `moving`, drawn idle). Content can take over an
-enemy's attack: `enemy.profile.deferHit` = the engine makes the attack (target, timing, the `'atk'` event) but deals no
-damage — the content's `attack` handler resolves it (帝国炮火先兆者's shells landing 3 s later, `content/enemies/fly.js
-kitShell`); `enemy.profile.shot` = the `'atk'` event's projectile kind (`'mortar'`: no projectile drawn). 暴鸰 (`kitBombd`,
-no normal attack) drops its one bomb as a projectile: the cast (trigger: an ally within its range 2; the drone hovers
-through it) releases it `BOMBD_RELEASE` (8 ticks, the Attack clip's OnAttack on frame 8) later — `'atk'` kind
-`'droneBomb'` and setForm `'bombed'` (fx `'phase'` {kind, form `'bombed'`}; `unit.form` → `UnitInfo.form`; the model flies on without it) — and
-it hits on arrival (target 100 % ATK, the other allies of the 8 tiles around its landing tile 100 % splash, camouflage
-ignored; a target gone mid-flight: it lands where it was). The cast ends once the bomb has landed and at least
-`BOMBD_POST_DELAY` (0.667 s) after the release: the drone's speed ×2, and it moves again. A stun / freeze / sleep
-before the release interrupts the cast: nothing leaves the drone and the skill re-arms with its 1 s cooldown (feedback
-D4 after 0.1.0: the damage used to land in the trigger tick with the bomb still on the drone).
+**Đòn đánh của địch:** địch cận chiến đang bị chặn đánh người chặn nó; địch có `rangeRadius > 0` **và `applyWay` ≠ `MELEE`** tấn công đồng minh có hộp va chạm chạm vào vòng tròn tầm đánh của nó — khoảng cách tâm ≤ `rangeRadius` + `ALLY_COLLIDER_RADIUS` 0.25 (PRTS 作战机制 §碰撞体积与位置识别: "我方干员碰撞体积基本均为以0.25格为半径的圆形", thuật toán chọn mục tiêu sử dụng các hộp va chạm; phần bổ sung sau user playtest #6: bán kính 2.2 của Sarkaz Khô Hủ Chiến Xa với tới 2.45; kỹ năng / vùng của địch thuộc content giữ nguyên bán kính điểm của chúng [ASSUMED]) (địch MELEE chỉ bao giờ đánh người chặn nó — `data/enemies.json` đã đưa `rangeRadius` của chúng về 0, engine ép buộc điều này với mọi nguồn; content có thể đặt `enemy.profile.melee = false`). Thứ tự chọn mục tiêu (`targeting.js sortAllyTargets`, PRTS 作战机制 索敌 "阻挡→特殊优先级→仇恨值（更容易被攻击→…→最后部署的目标→不容易被攻击）"):
+người chặn nó → mức khiêu khích cao nhất → triển khai muộn nhất (`aggroSeq` = thứ tự triển khai: tái triển khai hoặc triệu hồi giữa trận là muộn nhất) — ngoại trừ địch có cơ chế chọn mục tiêu không bị chặn chi phối (`enemy.profile.blockFree`: Máy Bắn Đá Tự Chế), vốn chọn trong các đồng minh trong tầm như thể chưa bị chặn, không ưu tiên người chặn trước (DESIGN §25.18). `enemy.profile.canTarget(ally)` (content: Sarkaz Khô Hủ Chiến Xa "只攻击位于低地的我方单位，且不会攻击飞行单位", Lược Hải Phiêu Di Thể / “Mắt Sankta” không tấn công đơn vị bay …) lọc các ứng viên trước khi xếp thứ tự;
+một ưu tiên đặc biệt (Giả Tưởng Địch: Súng / Quintus DEF cao nhất, Giả Tưởng Địch: Trụ ATK cao nhất / thấp nhất, “Tự Tại” gần nhất …) sắp xếp theo khóa của nó và phân xử hòa bằng khiêu khích, rồi triển khai muộn nhất (`aggroCmp`); đồng minh `untargetable` / đang ngủ và thiết bị không bao giờ là mục tiêu;
+một đồng minh đang trên không (Cất cánh, cờ `liftoff`: kỹ năng của Contrail) không bao giờ là mục tiêu của địch mặt đất (Né đòn mặt đất — `targeting.js evadesGround`, PRTS 术语释义 起飞 "无法被不同阵营行动方式为地面的单位选中"; địch bay, Huyền Phù Gần Đất và Lơ Lửng vẫn chọn được nó; các vùng chọn diện rộng của địch cũng bỏ qua nó (bên dưới); các hiệu ứng không phải phép chọn thì vẫn chạm tới nó (`ignoreSelect`): các năng lực được PRTS đánh dấu "无视无法选择 / 无视(目标)可选性" (【污染秽蚀】, 【盲信之誓】 của Giả Tưởng Địch: Súng, nổ lan chí mạng của Sarkaz Bội Nghịch Bạo Ngược Binh Trưởng, nổ lan của Giả Tưởng Địch: Ứ Khốn), chọn trực tiếp (phản đòn Khiên Phép của Lò Xo Toái Súng và Phơi Bày của Trọng Trang Trinh Sát Binh lên kẻ tấn công chúng — PRTS 异常效果 "'直接选中'的能力…不受这些仅在选择时生效的异常效果制约"), vụ nổ của các đơn vị bay được quy công cho Trụ mặt đất (Đạn Thích Trụ, Kiếm Trảm Trụ / Chùy Phá Trụ — mà chiêu Ném Kiếm / Ném Chùy chọn mục tiêu "（无视无法选择）") và từng tick của một debuff mà địch mặt đất đã đặt lên nó trước khi nó cất cánh (Xuất Huyết, Ngục Cát, DoT thiêu đốt, Ứ Khốn, 【自然涌动】 — một tick không thực hiện phép chọn); các hào quang buff của địch mặt đất và sương độc vô nguồn của Giả Tưởng Địch: Thực Liệt vẫn chạm tới nó [ASSUMED]; kỹ năng diện rộng của địch mặt đất mà việc tung chiêu phụ thuộc vào đồng minh gần kề chỉ đếm các mục tiêu thuộc phép chọn kích hoạt của nó — 【aoe】 của Lucien ("需要目标"), CircleAttack của Degenbrecher (`targetsNear`, PRTS 选择器 "所有触发选择器通常不无视迷彩");
+đồng minh đang ẩn thân (Ẩn thân, Lưới Thoát Khí) chỉ bị nhắm bởi địch mà nó đang chặn — cán viên của ta vẫn giữ Ẩn thân khi đang chặn (PRTS 作战机制 §隐匿; 索敌的概念: địch bị chặn "强行无视对方可选性" tấn công người chặn nó) — ngoại trừ địch chọn mục tiêu không bị ảnh hưởng bởi chặn (profile `blockFree`: Máy Bắn Đá Tự Chế — nó chọn như chưa bị chặn, theo độ hút thù, nên người chặn đang Ẩn thân không phải mục tiêu; DESIGN §25.18); đồng minh đang ngụy trang (Ngụy trang, cờ `camou`: `ba.camou` "不阻挡时不成为敌方普通攻击的目标") cũng tương tự (PRTS 异常效果: cả hai trạng thái bất thường đều không phải "阻挡时解除") — áp dụng cho mọi phép chọn mục tiêu (đòn đánh, chọn kỹ năng, điều kiện tung chiêu, đòn đánh thường lên mọi cán viên trong tầm — đòn đánh lượn của Kiếm Trảm Trụ / Chùy Phá Trụ, “Linh Chương”). **Hiệu ứng diện rộng của địch** — nổ lan, nổ khi chết và tự nổ, kỹ năng và trạng thái diện rộng, xung chấn, các vùng do địch để lại, nhảy chuỗi / nảy, hiệu ứng cộng thêm 4 ô xung quanh, kỹ năng toàn cột / toàn sân — chọn mục tiêu bằng `targeting.js areaSelectable` (`content/enemies/helpers.js areaAllies` / `areaAlliesInTiles` / `fieldAllies`; PRTS 作战机制 §AOE伤害判定 "AOE的判定是对攻击范围内的每个可以被选中的敌人进行判定"; PRTS 异常效果 §无法选择: Ẩn thân, Không thể chọn, Bất khả xâm phạm và Né đòn mặt đất khiến "常见的、来自不同阵营的“选择”行为" bỏ qua đơn vị trừ khi năng lực ghi "无视可选性"): không lấy đồng minh đang Ẩn thân, kể cả người đang chặn chính địch đó (GitHub #97, chủ sở hữu 2026-10-04; giả định [ASSUMED] ở 0.1.2 rằng vùng của người chặn vẫn trúng đã bị rút lại — đòn đánh của địch bị chặn vẫn giáng trúng), không lấy đơn vị `untargetable` hay đang ngủ, không lấy đơn vị đang Cất cánh với địch mặt đất; đơn vị đang Bất khả xâm phạm vẫn lấy [ASSUMED, như đối với đòn đánh — §21.22]. Ngụy trang không bị kiểm tra: sát thương dạng nổ lan, các hiệu ứng Phán Định Trung Điểm / Phán Định Ô và hào quang bỏ qua nó (`ba.camou` "无法躲避溅射类攻击"; PRTS 异常效果 迷彩 "所有光环类能力、以及涉及中点判定/格子判定的效果均不受迷彩制约") hoặc trang PRTS của địch ghi "无视迷彩" — số ít điểm không nêu rõ các điều này vẫn đánh trúng nó [ASSUMED] (DESIGN §22.12). Một mục tiêu mà năng lực đã khóa trước (mục tiêu một đòn đánh, pha niệm của Mắt Tử Thần, một quả C4, một Tên Nổ) là phép chọn trực tiếp — Ẩn thân mà nó nhận được trong lúc đó không cứu được nó (PRTS 异常效果 "'直接选中'的能力…不受这些仅在选择时生效的异常效果制约"); chỉ các đơn vị xung quanh nó mới là phép chọn diện rộng (`targetAndArea`). Hào quang buff của địch (sân của Vệ Đội Hỏa Hữu Thâm Trì, Uy Nhiếp Viễn Cổ của Zaaro) lấy các đồng minh được `targeting.js auraSelectable` chấp nhận — loại Ẩn thân ra, kể cả người chặn (PRTS 作战机制 §隐匿与Buff的关系 "隐匿状态下的单位一般无法被敌方的索敌机制和Buff选择器选中为目标"), loại đồng minh Cất cánh [ASSUMED, §21.22]. Trước 0.1.2 chúng lấy mọi đồng minh trong vùng (GitHub issue #32 mục 6; DESIGN §22.12). Vẫn tác động lên mọi đồng minh ở đó: các năng lực "无视无法选择 / 无视可选性" ở trên (cùng Phơi Bày khi chết của Viễn Thiếu, đếm hướng quay của Viên Tử), hào quang của Hàn Sương (PRTS liệt kê Debuff giảm tốc đánh của nó vào các hiệu ứng "无视隐匿状态起作用") và hiệu ứng bản đồ / ô / địa hình (cắt nửa HP của “Mộ Bia” — PRTS: một hiệu ứng bản đồ —, 【国度】, hào quang Vùng Ô Nhiễm Nguyên Thạch của Chimera [ASSUMED cho hai cái cuối])
+và, khi không bị chặn, địch đứng yên trong suốt clip của mỗi đòn đánh — `attackStand`: `data/enemies.json attackAnim`, xuyên suốt pha vung tay (`cooldown ≤ khung ra đòn`, có mục tiêu trong tầm) và phần còn lại của clip sau khi đánh, được rút ngắn khi các đòn đánh đến nhanh hơn clip; `ATTACK_PAUSE` (0.35 s) sau cú đánh nếu không rõ clip; địch `attackMoves` (「不停止移动」) không bao giờ dừng; choáng hoặc dịch chuyển (Mất cân bằng, 0.2.0) kết thúc việc đứng yên; chỉ bước đi bộ bị giữ — bước WAIT trên tuyến vẫn chạy và các chặng DISAPPEAR / APPEAR vẫn xảy ra, ẩn mình kết thúc việc đứng yên; GitHub #58 — rồi đi tiếp. Một pha vận chiêu liên tục (持续施法 — Diễn Tấu Cuồng Hoan, Mắt Tử Thần) giữ địch đứng yên trong suốt pha vận chiêu thông qua buff `ab:channel` chứ không phải `noMove`: giống như đứng yên của clip đánh, nó chỉ giữ bước đi bộ — bước WAIT trên tuyến (và thời gian chờ của Cổng dịch chuyển) vẫn chạy, các chặng DISAPPEAR / APPEAR vẫn xảy ra, lọt cổng vẫn tính và Hoảng sợ chạy ngay lập tức (Mất cân bằng giữ bước đi bộ cả dưới Hoảng sợ / Dẫn dụ); Dẫn dụ đang chạy cũng bị giữ lại giống như dưới clip đánh [ASSUMED]. Khi buff kết thúc — hết thời lượng riêng, hoặc bị ngắt: Câm lặng, choáng / đóng băng / ngủ / lơ lửng (tất cả đều đặt `stun`, `units.js`) hoặc mục tiêu đã khóa ngã xuống — địch đi tiếp theo tuyến, và hồi chiêu kỹ năng bắt đầu đếm lại tại đó (PRTS 「同一技能的冷却时间于该技能结束时开始计时」), nên 10 s của Diễn Tấu Cuồng Hoan nối tiếp sau 10.5 s vận chiêu và 24 s của Mắt Tử Thần nối tiếp sau 8 s vận chiêu: nó đi bộ giữa các lần tung chiêu. Cơ chế đứng yên theo clip đánh ở trên không bao giờ phủ lên pha vận chiêu vì pha vận chiêu không có đánh thường, nên trước 0.3.4 nó vừa đi theo tuyến vừa niệm chiêu (quan sát trong game ngày 2026-10-29, [ASSUMED] — không có bảng nào nêu việc đứng yên, cũng như khía cạnh Hoảng sợ / wait tuyến của nó; DESIGN §37.56). Mọi địch mà trạng thái bị chặn kết thúc sau cú đánh — người chặn bị chính cú đánh đó làm choáng (Crying Boy / 流泪小子), bị hạ hoặc rút lui — vẫn đứng yên hết phần còn lại của clip đó trước khi đi tiếp (PRTS 状态机: trạng thái ATTACK / COMBAT của địch "攻击结束后回退到MOVE状态"; chỉ COMBAT của nhân vật mới ngắt ngay khi mất người chặn; 0.2.0 — trước đó nó đi tiếp ngay lập tức). Mọi đòn đánh thường giáng xuống tại khung sát thương của clip (`attackWindup`: `attackAnim.hit`, rút ngắn giống clip; bằng 0 nếu không rõ clip — giáng xuống ngay lúc bắt đầu vung tay): hồi chiêu chạy về đến khung đó và cú vung tay (`enemy.swing`) bắt đầu khi chạm ngưỡng wind-up với một mục tiêu trong tầm — toàn bộ wind-up tính từ tick đó nếu hồi chiêu đã hết từ trước (nó đi bộ trong trạng thái sẵn sàng, cú vung tay của nó bị cắt); choáng / đóng băng / ngủ / lơ lửng, ẩn mình, giải giáp, hoảng sợ, run rẩy khi bị chặn hoặc mất toàn bộ mục tiêu trước khung ra đòn sẽ cắt cú vung tay — không giáng đòn, lần tới bắt đầu lại từ wind-up của nó (PRTS 状态机 ATTACK / COMBAT "每帧检查异常状态", 异常效果 STUNNED / DISARMED "正在进行的普通攻击将被中断"; GitHub #187 / #170, 0.2.0) —, cú đánh đã giáng xuống thì vẫn tính (phát bắn của nó vẫn bay tới); các mục tiêu được lấy tại khung ra đòn [ASSUMED]; kỹ năng content thuộc lớp đòn đánh (`atk`: Đại Triều / Băng Tháp của Giám Mục Gió Muối Quintus; từ §35.29 còn có aoe của Lucien / Ảo Ảnh Bất Tường, Diệt Đỉnh Chi Tai của Giả Tưởng Địch: Trụ, Vương Quyền Hiệu Lệnh (đầy SP) và Xích Thoái của Alastair — cùng Liệt Quản Chi Tấu / Đoạn Huyền Chi Tấu của Giả Tưởng Địch: Quản / Huyền và Tự Nhiên Dũng Động / Doom của “Ý Chí của Sami” trong vòng lặp tấn công riêng của bộ kit chúng, `enemies.js attackTurnSkill`; từ §35.52 là các kỹ năng lớp đòn đánh của thủ lĩnh treo thưởng và địch thường, `enemies/helpers.js ENEMY_ATTACK_SKILL_CLIP`) đã sẵn sàng tại khung ra đòn (không kiểm tra lúc bắt đầu vung tay [ASSUMED]) sẽ được thi triển thay cho cú đánh và hồi chiêu khởi động lại như sau một cú đánh — nhiều kỹ năng cùng sẵn sàng: mức `priority` dữ liệu cao nhất, bằng nhau thì chọn ngẫu nhiên (`b.rng`); một kỹ năng được bộ kit cấp clip (`clip`) sẽ sẵn sàng lại sau khi hết clip một khoảng bằng hồi chiêu của nó, clip giữ nguyên độ dài dưới hiệu ứng giảm tốc đánh giống như clip đánh [ASSUMED] (nhờ vậy đại triều dạng thứ ba của Quintus chiếm mọi lượt đánh một khi chu kỳ vượt quá 5.167 s: Lạnh cộng thêm bất kỳ hiệu ứng giảm tốc nào khác) (PRTS 「大多数技能自动触发会占用攻击间隔」, 「同一技能的冷却时间于该技能结束时开始计时」; `content/enemies.js attackSlotSkill / castNow`, DESIGN §35.19); một kỹ năng có bộ chọn kích hoạt riêng (`own`: aoe bán kính 2 của Lucien / Ảo Ảnh Bất Tường, đa số các kỹ năng của §35.52) cũng chiếm lượt của một đòn đánh đã sẵn sàng khi chưa bắt đầu vung tay — không có mục tiêu đánh, ví dụ địch cận chiến chưa bị chặn — hiệu ứng nổ ngay lập tức và hồi chiêu khởi động lại như sau một cú đánh (`enemies.js onTick`, DESIGN §35.29 / §35.52). Từ §35.54, cả hai luồng đều khởi động lại hồi chiêu đánh ở `max(attack interval, skill clip)`, nên cú đánh kế tiếp không thể giáng xuống bên trong một clip dài hơn [ASSUMED: clip chiếm dụng đơn vị]; vòng lặp đánh tùy biến của Quản / Huyền và “Ý Chí của Sami” giữ cùng hạn chót clip đó. Hai chiêu Phá Trất Nhi Xuất của “Tự Tại” vẫn cần một cú vung tay (không có bộ chọn riêng). Từ §35.55 Phân Liệt Sinh Thực / Vật Chủng Bộc Phát của Quintus cũng chiếm lượt của đòn đánh, với `own` (`_allowNoTarget` 1), và cạnh tranh với các kỹ năng khác của hắn theo độ ưu tiên. `attackTurnSkill` trả về năng lực đã thi triển, hoặc null. `fear`/`disarm` làm dừng tấn công; địch có `dmgType 'none'` không bao giờ tấn công — trừ khi content trang bị vũ khí cho chúng qua `enemy.profile` (`noAttack: false`, `melee`, `dmgType`, `maxTargets`: các dạng Tầm Cừu Giả / Đặc Chiến Thuật Sư của Chuyển Dịch Cơ Đế · α, khi đó đánh như mọi địch); địch có `dmgType 'heal'` hồi máu cho địch có %HP thấp nhất trong bán kính của mình. Địch `noMove` đứng yên (không `moving`, vẽ ở trạng thái idle). Content có thể tiếp quản đòn đánh của địch: `enemy.profile.deferHit` = engine thực hiện đòn đánh (mục tiêu, nhịp đánh, sự kiện `'atk'`) nhưng không gây sát thương — trình xử lý `attack` của content tự giải quyết nó (đạn pháo của Đế Quốc Pháo Hỏa Tiên Triệu Giả rơi xuống sau 3 s, `content/enemies/fly.js kitShell`); `enemy.profile.shot` = loại đạn đạo của sự kiện `'atk'` (`'mortar'`: không vẽ đạn đạo). Bộc Linh (`kitBombd`, không đánh thường) thả quả bom duy nhất của nó như một đạn đạo: khi thi triển (trigger: có đồng minh trong tầm 2 của nó; drone bay xuyên qua trên không) thả bom sau `BOMBD_RELEASE` (8 tick, sự kiện OnAttack ở frame 8 của clip Attack) — `'atk'` loại `'droneBomb'` và `setForm 'bombed'` (fx `'phase'` `{kind, form: 'bombed'}`; `unit.form` → `UnitInfo.form`; mô hình bay tiếp không mang bom) — và bom nổ khi chạm đích (mục tiêu 100% ATK, các đồng minh khác trên 8 ô xung quanh ô đáp 100% nổ lan, bỏ qua Ngụy trang; mục tiêu biến mất giữa đường bay: bom rơi xuống vị trí cũ của nó). Pha thi triển kết thúc khi bom đã đáp xuống và tối thiểu `BOMBD_POST_DELAY` (0.667 s) sau lúc thả: tốc độ drone ×2 và nó di chuyển lại. Choáng / đóng băng / ngủ trước lúc thả làm ngắt pha thi triển: không có gì rời khỏi drone và kỹ năng nạp lại với hồi chiêu 1 s của nó (phản hồi D4 sau 0.1.0: trước đây sát thương giáng xuống ngay trong tick kích hoạt khi bom vẫn nằm trên drone).
 
-枯朽之种 (`enemy_1269_nhfly`)
-locks a target within its data range of 2, then becomes a 10 tiles/s enemy projectile (PRTS 枯朽之种): its model follows
-the projectile, cannot be targeted or damaged, and self-destructs on impact. A pre-launch 失衡 delays the launch, while
-the already launched projectile continues flying. 逻各斯 S3 slows it as an enemy bullet and can clear it; if its locked
-target leaves, it bursts at the last known position without damage [ASSUMED].
+Hạt Giống Khô Héo (`enemy_1269_nhfly`) khóa một mục tiêu trong tầm dữ liệu 2 của nó, rồi biến thành một đạn đạo địch tốc độ 10 ô/s (PRTS 枯朽之种): mô hình của nó đi theo đạn đạo, không thể bị chọn mục tiêu hay nhận sát thương, và tự hủy khi va chạm. Mất cân bằng trước khi phóng làm trì hoãn lúc phóng, trong khi đạn đạo đã phóng tiếp tục bay. Logos S3 làm chậm nó như một viên đạn địch và có thể xóa bỏ nó; nếu mục tiêu đã khóa rời sân, nó nổ tại vị trí cuối cùng được biết mà không gây sát thương [ASSUMED].
 
-Crates (stage devices with
-role `crate`, 100 HP) are ground obstacles; an enemy forced through one is blocked by it and destroys it. A device is
-present when data/stages.json says `active: true` (this wins over the level file's `hidden`: act1 m02's crates);
-research stages without `active` use `!hidden`. Active platforms/mounds (射击台, act1 m03) [ASSUMED, DATA §15.11] are
-ground obstacles, and an operator standing on one is elevated (`unit.ground = false`: never blocks).
+Thùng gỗ (thiết bị màn chơi có `role: 'crate'`, 100 HP) là vật cản mặt đất; địch bị ép đi xuyên qua sẽ bị nó chặn lại và phá hủy nó. Thiết bị có mặt khi `data/stages.json` ghi `active: true` (điều này thắng `hidden` trong tệp màn chơi: các thùng gỗ ở act1 m02); các màn chơi research không có `active` dùng `!hidden`. Các bệ/ụ đất đang hoạt động (Bệ Bắn / 射击台, act1 m03) [ASSUMED, DATA §15.11] là vật cản mặt đất, và cán viên đứng trên đó được nâng cao (`unit.ground = false`: không bao giờ chặn địch).
 
-**Enemy damage zones** (`content/enemies/helpers.js zone`, `archetypes.js dmgZone` / `pollution`): a zone ticks on the allies inside it
-that it selects — an enemy's zone through its area selection (`areaAllies`, above; the sourceless 毒雾 with no selecting
-enemy: 隐匿 kept out, 起飞 not), 【污染秽蚀】 on every ally inside (flyers, stealthed and untargetable ones included;
-`alliesInRadius`) — through `dealDamage`, so shields absorb a damage
-tick, damage-taken modifiers scale it and it counts for 受击回复 SP and TAKE_DAMAGE skills like any hit (§4; element fills
-excepted). 【污染秽蚀】 (萨卡兹枯朽战车's 秽蚀轰击,
-萨卡兹枯朽战士 / 组长's death — none when either dies while silenced. The owner's official-play recall of 2026-10-12 is that a silenced death creates no fog, which contradicts the PRTS / in-game text 「不可沉默」; only `enemy_1267_nhpbr` and `enemy_1267_nhpbr_2` share this PollutedDie ability, DESIGN §30.23) is **true** damage, 50 / 25 per second on low / high ground (PRTS "每秒受到50/25点真实普通伤害 …
-同名效果不叠加", user playtest #6): a unit covered by several zones takes one tick per second (`unit.mem.pollutedAt`), so
-a crowd of dying 萨卡兹枯朽战士 totals 50 / s, not 50 × n. It is "可对空，无视无法选择": it also burns an airborne 起飞 ally
-(`ignoreSelect`), at the low-ground rate on a low tile. The other zones are no exception to 对地规避: a ground enemy's
-燃烧区域 (集团军重型火炮, PRTS "碰撞不受迷彩制约，不可对空" — 迷彩 only) skips an airborne 起飞 ally and a 隐匿
-one; the sourceless 毒雾 of 假想敌：蚀裂 skips a 隐匿 one but still reaches an airborne one (PRTS 作战机制's "可以受到无来源的
-毒雾伤害" is the stage hazard; until 0.1.2 the cloud took everyone inside). An activated 孽罪奇美拉's aura (`kitChimera`, PRTS "自身半径1.2
-范围内的所有单位持续视为受到源石污染区影响，技力自然回复速度倍率-80%，每0.5秒受到50真实持续伤害（同类效果取最高）") is the same
-kind of damage — 无来源 true (like the terrain it stands for [ASSUMED]), the chimera credited — not a 流失 (player report
-D1 audit): radius 1.2, a tick every 0.5 s, one tick per unit per 0.5 s however many chimeras reach it (`mem.chimeraAt`).
-Every enemy effect PRTS marks "不可对空" skips a flying ally (the 炎佑 dragon, `isFlying`): the 死亡爆炸 of 高能源石虫 / 冰爆源石虫 /
-卷心籽 (archetypes.js `deathBoom`, `noAir` by default), 水遁忍者's 漩涡形态, 鼎沸's pulses, “萨科塔昂首”'s 祈祷邀约, the attack of
-“斩胄之剑” / “破胄之锤”, the splash and blast of 烹泉 / 沏虹, 庞贝's blast and 集团军重型火炮's shell and 燃烧区域 (the first six
-reached it until 0.2.1 — a community report).
+**Vùng sát thương của địch** (`content/enemies/helpers.js zone`, `archetypes.js dmgZone` / `pollution`): một vùng nhảy sát thương lên các đồng minh bên trong mà nó chọn được — vùng của một địch dùng phép chọn diện rộng (`areaAllies`, ở trên; sương độc vô nguồn không có địch chọn: loại Ẩn thân ra, Cất cánh thì không), 【污染秽蚀】 lên mọi đồng minh bên trong (kể cả đơn vị bay, ẩn thân và không thể chọn; `alliesInRadius`) — đi qua `dealDamage`, nên khiên hấp thụ từng tick sát thương, hệ số nhận sát thương điều chỉnh nó và nó tính vào SP hồi khi bị đánh cùng các kỹ năng TAKE_DAMAGE như mọi đòn trúng đích (§4; trừ phần nạp nguyên tố). 【污染秽蚀】 (Oanh Kích Ô Uế của Sarkaz Khô Hủ Chiến Xa, cái chết của Sarkaz Khô Hủ Chiến Sĩ / Tổ Trưởng — không tạo ra khi chúng chết trong trạng thái Câm lặng. Ký ức chơi bản chính thức ngày 2026-10-12 của chủ sở hữu là chết khi bị câm lặng không sinh sương độc, điều này mâu thuẫn với văn bản PRTS / trong game 「不可沉默」; chỉ `enemy_1267_nhpbr` và `enemy_1267_nhpbr_2` dùng chung năng lực PollutedDie này, DESIGN §30.23) là sát thương **chuẩn (true)**, 50 / 25 mỗi giây trên ô thấp / cao (PRTS "每秒受到50/25点真实普通伤害 … 同名效果不叠加", user playtest #6): một đơn vị nằm trong nhiều vùng chỉ nhận một tick mỗi giây (`unit.mem.pollutedAt`), nên cả đám Sarkaz Khô Hủ Chiến Sĩ chết chồng lên nhau cũng chỉ tổng cộng 50 / s chứ không phải 50 × n. Nó mang "可对空，无视无法选择": nên nó cũng đốt cả đồng minh đang Cất cánh (`ignoreSelect`), theo mức ô thấp trên ô thấp. Các vùng khác không có ngoại lệ cho Né đòn mặt đất: Vùng Thiêu Đốt của địch mặt đất (Pháo Binh Trọng Trang Tập Đoàn Quân, PRTS "碰撞不受迷彩制约，不可对空" — chỉ bỏ qua Ngụy trang) bỏ qua đồng minh Cất cánh và đồng minh Ẩn thân; sương độc vô nguồn của Giả Tưởng Địch: Thực Liệt bỏ qua đồng minh Ẩn thân nhưng vẫn chạm đồng minh Cất cánh ("可以受到无来源的毒雾伤害" trong PRTS 作战机制 là mối nguy hiểm của màn chơi; trước 0.1.2 đám mây đánh trúng mọi người bên trong). Hào quang của Nghiệt Tội Chimera đã kích hoạt (`kitChimera`, PRTS "自身半径1.2范围内的所有单位持续视为受到源石污染区影响，技力自然回复速度倍率-80%，每0.5秒受到50真实持续伤害（同类效果取最高）") là cùng loại sát thương đó — chuẩn vô nguồn (như địa hình mà nó đại diện [ASSUMED]), ghi công cho Chimera — không phải mất máu 流失 (kiểm tra báo cáo người chơi D1): bán kính 1.2, mỗi 0.5 s một tick, mỗi đơn vị một tick mỗi 0.5 s bất kể bao nhiêu Chimera chạm tới nó (`mem.chimeraAt`). Mọi hiệu ứng địch được PRTS đánh dấu "不可对空" đều bỏ qua đồng minh đang bay (con rồng Viêm Hựu, `isFlying`): vụ nổ khi chết của Bọ Nguyên Thạch Năng Lượng Cao / Nổ Băng / Quyển Tâm Tử (`archetypes.js deathBoom`, mặc định `noAir`), Hình Thái Xoáy Nước của Thủy Độn Ninja, xung chấn của Đỉnh Phí, Lời Mời Cầu Nguyện của “Sankta Ngẩng Đầu”, đòn đánh của “Kiếm Trảm Trụ” / “Chùy Phá Trụ”, nổ lan và vụ nổ của Phanh Tuyền / Thế Hồng, vụ nổ của Pompeii và đạn pháo cùng Vùng Thiêu Đốt của Pháo Binh Trọng Trang Tập Đoàn Quân (sáu cái đầu từng đánh trúng nó trước 0.2.1 — một báo cáo cộng đồng).
 
-**Knock-outs that are not deaths** (`content/enemies/archetypes.js`; player reports after 0.1.0): a `killed` ability that keeps the
-enemy alive hides the knock-out from every later `kill` handler, the kill count, kill credit and the bounty — they all
-wait for the real death, the only one with a `die` event. Every 重生 (`reborn()`, `husk()`, `statue()`) clears what
-operators put on the enemy — the buffs with an ally source and source-less catalogue statuses (PRTS 特殊机制 §重生
-"清空自身身上除白名单外所有Buff"; `rebirthCleanse`), restarts its skills from their initial cooldown when the 重生 ends
-("重生结束时，重置自身的通用技能与当前形态的技能冷却为初始冷却"; `rebirthCooldowns`, since 0.1.1) — and keeps [ASSUMED: the
-whitelist] its `persist` talents, what it or
-another enemy gave it (锏's self-applied 抵抗, enemy auras) and source-less field state (on-tile terrain, airflow, element
-burst locks). 活性源石's lasting effect (`terrain:infection`, a timed buff that outlives the tile) is no field state: the
-重生 clears it (PRTS 特殊机制 非首次标记 "如无特殊说明，也默认同常规Buff一样可被重生清除"), and contact gives it again on the
-tile [ASSUMED] — kept, its ticks broke a 逐火 ember's hits (DESIGN §22.4). A 逐火 knocked out while feared is no
-unblockable ember — nor one feared by the knocking-out hit itself (the 重生's 无敌 + 无法选中 refuses it,
-`Battle.applyStatus`). 重生 / form changes: `reborn()` (first knock-out → second
-form; fx forms 'reborn' → 'form2'), `statue()` (守墓石像: melee only while blocked; first knock-out → 10 s unblockable,
-immobile statue → a flyer with ranged arts attacks that skip flyers; forms 'stone' → 'fly'), `husk()` (talent
-Revive[Trigger], every knock-out: 1 s 重生 — 无敌, 无法阻挡, immobile — then a hit-count husk that
-walks its route on: the 深池逐火 余烬 / 火灰 are 隐匿 and disarmed, so only a blocked one — or one within 3 s of a block's
-end, the warrior's own block that the knock-out releases included (§22.8 [ASSUMED] order) — can be targeted or struck by
-operators (radius area damage too: `Battle.foesInRadius`, PRTS 作战机制 §AOE伤害判定 — until 0.1.1 it reached an unblocked
-one); 假想敌：再生's 傀儡 is unblockable and, as it begins, shields the other enemies within 1.8; a husk
-still standing after `Revive[Trigger].interval` s stands up again with full HP),
-转译基底·α (its original form cancels every damage instance, and an HP loss stops at 1 HP; the 4th physical / arts
-instance or a block starts a 2 s change). Each form change goes through `setForm(b, e, form, fxKind, params)`: the
-unit keeps it (`e.form`, published as UnitInfo `form`, so a view built mid-battle from `fieldMeta()` — a watched
-teammate's field, 联防 observers, a reconnect — starts in it: `render/app/info.js renderInfo` hands it to the view) and the
-fx announces it as its `form`: a 'phase' fx (crawl, translator_*, a prisoner's 'warning' — also its `kind`), 'ember'
-('husk'), 'revive' ('revived' / 'form2' / 'fly'), 'telegraph' ('reborn'), 'stone' ('stone') or 'liberate' (a prisoner's
-'liberty') — render/units.js FORMS. 假想敌：镜膜 (#481, PR #613): `refraction(res, hpPct)` latches `hpLost` on its first
-silence and sets the form 'stopped' (its B_* clips: the fan stops for good); later 折射 buffs bring back the RES only —
-max HP never regains the bonus, current HP keeps its ratio (PRTS 天赋 「最大生命值+100%（受沉默影响后失效，无法恢复）」). An operator has one
-form too: a 傀儡师's <替身> (`professions.js installDollkeeper`: `u.form` 'doll' from the switch to it — fx 'substitute'
-`{ form: 'doll', dur }` — until the switch back, fx 'swap' `{ form: null }`, or its knock-out, fx 'dollEnd' `{ form: null }`
-after the 'die' event). Barrier / charge
-'phase' kinds carry no `form` and are no forms. A form is state, not decoration (b.snap tuples carry none): the client
-keeps every fx with a `form` (`shared/protocol.js fxForm`) where it drops other events — the runner's catch-up frames
-and its hidden-tab backlog (`battle/runner.js keepsState`; a backlog past `HELD_MAX` drops only superseded status /
-skill toggles, and a battle that ended while hidden delivers it when the tab is shown), the game screen's events
-buffered before a field is entered (`screens/game/early.js keepEarly`, also while a re-sent field meta re-enters the field on
-screen) and the render engine's event queue (`render/interp.js isCosmeticEvent`: a form fx is never dropped as stale,
-more than 1.5 game s behind the render clock, nor shed from a full queue; one handed out late switches the model
-without its telegraph or a change clip that would already have ended); dropping them was report #5's look again after a stall or a background tab.
+**Những lần bị hạ gục không phải cái chết** (`content/enemies/archetypes.js`; báo cáo người chơi sau 0.1.0): một năng lực `killed` giữ địch sống tiếp sẽ giấu pha hạ gục đó khỏi mọi trình xử lý `kill` về sau, bộ đếm hạ gục, công trạng hạ gục và tiền thưởng — tất cả đều chờ cái chết thực sự, cái duy nhất phát sự kiện `die`. Mọi lần Trùng Sinh (`reborn()`, `husk()`, `statue()`) đều xóa sạch những gì cán viên đặt lên địch — các buff có nguồn từ đồng minh và các trạng thái danh mục vô nguồn (PRTS 特殊机制 §重生 "清空自身身上除白名单外所有Buff"; `rebirthCleanse`), khởi động lại kỹ năng của nó từ hồi chiêu ban đầu khi Trùng Sinh kết thúc ("重生结束时，重置自身的通用技能与当前形态的技能冷却为初始冷却"; `rebirthCooldowns`, từ 0.1.1) — và giữ lại [ASSUMED: danh sách trắng] các thiên phú `persist` của nó, những gì chính nó hoặc địch khác cấp cho nó (Kháng cự tự áp dụng của Degenbrecher, hào quang địch) và trạng thái sân vô nguồn (địa hình trên ô, luồng khí, khóa bùng nổ nguyên tố). Hiệu ứng kéo dài của Nguyên Thạch Hoạt Tính (`terrain:infection`, buff tính giờ sống dai hơn ô đất) không phải trạng thái sân: Trùng Sinh xóa nó (PRTS 特殊机制 非首次标记 "如无特殊说明，也默认同常规Buff一样可被重生清除"), và tiếp xúc trên ô cấp lại nó [ASSUMED] — nếu giữ lại, các tick của nó từng phá hỏng số đòn lên tàn dư Trục Hỏa (DESIGN §22.4). Một Trục Hỏa bị hạ gục trong lúc Hoảng sợ không trở thành tàn dư không thể bị chặn — và cũng không bị hoảng sợ bởi chính đòn kết liễu đó (Bất khả xâm phạm + Không thể chọn của trạng thái Trùng Sinh từ chối nó, `Battle.applyStatus`). Trùng Sinh / đổi dạng: `reborn()` (lần hạ đầu tiên → hình thái thứ hai; fx forms `'reborn'` → `'form2'`), `statue()` (Tượng Đá Thủ Mộ: chỉ đánh cận chiến khi bị chặn; lần hạ đầu tiên → tượng đá 10 s không thể chặn, bất động → đơn vị bay đánh phép tầm xa bỏ qua đơn vị bay; forms `'stone'` → `'fly'`), `husk()` (thiên phú `Revive[Trigger]`, mỗi lần bị hạ: 1 s Trùng Sinh — Bất khả xâm phạm, Không thể chặn, bất động — rồi một xác đếm đòn tiếp tục đi trên tuyến: Dư Tẫn / Hỏa Hôi của Trục Hỏa Thâm Trì mang Ẩn thân và Giải giáp, nên chỉ khi bị chặn — hoặc trong vòng 3 s sau khi kết thúc chặn, kể cả chính pha chặn của chiến sĩ vừa bị pha hạ gục nhả ra (§22.8 thứ tự [ASSUMED]) — mới có thể bị cán viên nhắm hay đánh trúng (sát thương diện rộng theo bán kính cũng vậy: `Battle.foesInRadius`, PRTS 作战机制 §AOE伤害判定 — trước 0.1.1 nó vẫn đánh trúng con chưa bị chặn); Con Rối của Giả Tưởng Địch: Tái Sinh không thể bị chặn và khi bắt đầu sẽ tạo khiên cho các địch khác trong bán kính 1.8; một xác vẫn đứng vững sau `Revive[Trigger].interval` s sẽ đứng dậy lại với đầy HP), Chuyển Dịch Cơ Đế · α (dạng gốc của nó triệt tiêu mọi thực thể sát thương, và mất HP dừng ở 1 HP; thực thể vật lý / phép thứ 4 hoặc một lần bị chặn bắt đầu pha biến hình 2 s). Mỗi lần đổi dạng đi qua `setForm(b, e, form, fxKind, params)`: đơn vị lưu giữ nó (`e.form`, công bố qua `UnitInfo form`, nhờ đó góc nhìn dựng giữa trận từ `fieldMeta()` — xem sân đồng đội, khán giả Liên phòng, kết nối lại — bắt đầu đúng ở dạng đó: `render/app/info.js renderInfo` trao nó cho view) và fx thông báo nó qua trường `form`: fx `'phase'` (`crawl`, `translator_*`, `'warning'` của tù nhân — cũng là `kind` của nó), `'ember'` (`'husk'`), `'revive'` (`'revived'` / `'form2'` / `'fly'`), `'telegraph'` (`'reborn'`), `'stone'` (`'stone'`) hoặc `'liberate'` (`'liberty'` của tù nhân) — `render/units.js FORMS`. Giả Tưởng Địch: Kính Màng (#481, PR #613): `refraction(res, hpPct)` chốt `hpLost` ở lần bị câm lặng đầu tiên và đặt dạng `'stopped'` (các clip `B_*` của nó: cái quạt dừng hẳn); các buff Khúc Xạ về sau chỉ mang lại phần RES — HP tối đa không bao giờ lấy lại phần thưởng thêm, HP hiện tại giữ nguyên tỷ lệ của nó (PRTS 天赋 「最大生命值+100%（受沉默影响后失效，无法恢复）」). Cán viên cũng có một dạng: <Thế Thân> của Dollkeeper (`professions.js installDollkeeper`: `u.form` `'doll'` từ lúc chuyển sang nó — fx `'substitute'` `{ form: 'doll', dur }` — cho tới lúc chuyển lại, fx `'swap'` `{ form: null }`, hoặc bị hạ gục, fx `'dollEnd'` `{ form: null }` sau sự kiện `'die'`). Các kind `'phase'` của lá chắn / tích trữ không mang `form` và không phải dạng. Một dạng là trạng thái chứ không phải trang trí (các tuple `b.snap` không mang nó): client giữ lại mọi fx có `form` (`shared/protocol.js fxForm`) ở những chỗ nó bỏ qua sự kiện khác — các khung hình bắt kịp của runner và hàng đợi khi tab bị ẩn (`battle/runner.js keepsState`; hàng đợi vượt quá `HELD_MAX` chỉ bỏ qua các trạng thái / bật tắt kỹ năng bị thay thế, và trận đấu kết thúc khi tab ẩn sẽ giao nộp nó khi tab hiện lại), các sự kiện của màn hình game được đệm trước khi vào sân (`screens/game/early.js keepEarly`, kể cả khi một `fieldMeta` gửi lại tái nhập sân trên màn hình) và hàng đợi sự kiện của engine kết xuất (`render/interp.js isCosmeticEvent`: một fx dạng không bao giờ bị loại vì quá hạn — trễ hơn 1.5 s trong game so với đồng hồ render — hay bị xả khỏi hàng đợi đầy; một fx giao muộn sẽ chuyển thẳng mô hình mà không chạy báo hiệu hay clip biến hình vốn lẽ ra đã kết thúc); việc từng làm rơi chúng là nguyên nhân khiến báo cáo #5 nhìn lại thấy sai dạng sau khi bị giật lag hoặc chuyển tab.
 
-**Ownership** (`enemy.ownerId`, used for `killed/total` and leak attribution): `ownerPlayerId` if given, else the
-player whose half contains the spawn tile (cols ≥ 11 = right half / player with colOffset 8 or side R). A leak is
-recorded for the player whose half contains the goal it reached, with `sourcePlayerId` preserved for unite LP.
+**Quyền sở hữu** (`enemy.ownerId`, dùng cho `killed/total` và quy kết lọt cổng): `ownerPlayerId` nếu được cấp, ngược lại là người chơi có nửa sân chứa ô xuất phát (cột ≥ 11 = nửa phải / người chơi có `colOffset` 8 hoặc bên R). Lần lọt cổng được ghi nhận cho người chơi có nửa sân chứa đích mà địch chạm tới, kèm `sourcePlayerId` được bảo toàn cho LP Liên phòng.
 
-### 1.3 BattleResult
+### 1.3 `BattleResult`
 
 ```js
 { time, reason: 'cleared'|'timeout'|'forced', killed, total, resolved, errors, unspawned?: [{enemyKey,time,tag}], bossHpLeft?,
   perPlayer: { [playerId]: { killed, total, resolved, killedInTotal, leakedInTotal, perfect,
       leaked: [{ enemyKey, mods, lpr, sourcePlayerId, tag, counted, uniteRuntime?, boss?, spawned }],
       layerGains: {bondId: n}, coins, damageDealt, bossDamage, healingDone, deaths,
-      unitsEnd: [{ uid, id, defId, hpPct, sp, skillActive, alive }],   // operators + board summon pieces; sp = skill.spTotal
+      unitsEnd: [{ uid, id, defId, hpPct, sp, skillActive, alive }],   // cán viên + quân bài vật triệu hồi bàn cờ; sp = skill.spTotal
       unitStats: [{ id, uid, defId, name, kind, dmg, kills, heal, taken, attacks }],
-      fever? } } }                                                      // the Fever gauge at the end (a field with one: fever.js)
+      fever? } } }                                                      // thanh Fever lúc cuối trận (sân có thanh này: fever.js)
 ```
-- **Two sets of counters, and they never cross.** `counted` drives the official LP / 完美作战 / `killed` reading (master's,
-  untouched): every counted enemy — a runtime split child, a summon, a boss's summon included — is in it, on every field. A
-  联防 field puts **`uniteRuntime`** on top of such a spawn (`spawns.js`; player report 2026-10-16: only what the escaped
-  wave sent in is billable — META §4 / unite.js) — a billing-only flag that `counted` and the capsule never read. `inTotal` (the
-  new flag, `spawns.js`) is the HUD capsule's own set (DESIGN §14 顶栏胶囊): only the enemies the field itself scheduled
-  (`_queueSpawn`, and only those that `counted` — `countInTotal: false`, `tag: 'boss'` / `'part'`, data `notCountInTotal`
-  stay out) are `inTotal`. Everything a runtime `spawnEnemy` makes defaults to `inTotal: false` (an explicit
-  `inTotal: true` is the content back door); a 变身 / 重生 (`setForm`, a revive) is the same enemy and keeps its flag.
-- `total` counts the `inTotal` enemies (the capsule's denominator), `killedInTotal` / `leakedInTotal` (battle level and per
-  player) count those that were knocked down or leaked, and `resolved = min(total, killedInTotal + leakedInTotal)` is the
-  capsule's numerator (official: 开局 0/3 → 漏一个 1/3 → 打死一个 2/3 → 打死会分裂的 3/3). A leaked split child or summon
-  moves none of them, while on a normal field `leakedCount` / `leaked[]` still charge its LP and break 完美作战 (a 联防
-  field tags runtime enemies `uniteRuntime`, so there they charge nothing — `uniteSurvivors` filters exactly that — while `counted`, the `killed` credit and the capsule read as on any field). The per-player numbers are
-  attributed like their `counted` twins — a knock-out to the enemy's owner (as `total`), a leak to the player whose half it
-  reached (`_recordLeak`) — so in a two-half field (the 联防 lane, col 18 → col 2; the boss pair's crossing routes) an enemy
-  that spawns on one half and leaks on the other is in one player's `total` and in the other's `leakedInTotal`, and each
-  player's own `resolved` clamps it away (0 and 0 for an enemy the field resolved). Only the battle-level numbers are exact:
-  the match never sums the per-player `resolved` — `validateClientResult` keeps the result's own and `m.public` publishes
-  it (design/network.md 顶栏胶囊).
-- `killed` therefore may **exceed** `total` (it counts runtime children, they do not): 4 磨砻 killed plus one of their 8
-  木制瑞印 reads `killed` 5 with `total` 4 and a capsule of 4/4. `spec.js compactResult` and the match's validation bound
-  `killed` by the spec's content-spawn allowance (`4·spawns + 100`) instead of by `total`.
-- `cleared`: no spawns pending and no enemy alive (or the shared boss pool reached 0 — a pool never holds less than
-  `BOSS_POOL_MIN_HP` (1): the hit that would leave less takes the rest and the browser's `LocalBossPool` reads less as
-  0, so float dust of the pool sync can never keep a leader alive; user playtest #6). A boss/hidden battle **with a
-  `sharedBoss`** ends only when the pool reaches 0 or on `forceEnd` (DESIGN §5.5) — an emptied field keeps running
-  (the h07_04 pair leader has no wait step and can walk into the objective: the leak costs its `lpr`, then the field
-  idles while another field may still empty the pool or the match's overtime drain — team LP, from 120 real s for all-human teams / 150 with an AI teammate — ends it); without a pool
-  (sandboxes, tools) it still ends `cleared` when empty. `timeout`: `time ≥ timeLimit` —
-  every living non-boss enemy becomes a leak; spawns that never happened are dropped from `total` and listed in `unspawned`.
-- `leaked[].counted = false` for `notCountInTotal`/`unharmful`/boss parts (LP rules: normal rounds count only `counted`
-  leaks, cap 10; boss rounds use `lpr`). `perfect = no counted leak`.
-- `battleEnd {result}` fires before the result is frozen: handlers may still call `addLayers`/`addCoins`.
-- `layerGains` holds what `addLayers` actually added — never more than a bond's room under `BOND_LAYER_CAP` (999) from
-  its starting layers; `bossDamage` / `damageDealt` never include a leader hit cancelled by 限伤 (§4).
-- `damageDealt` and `unitStats[].dmg` count only HP removed from the other side: a unit's own drain or 流失 (源石溶剂,
-  史尔特尔 S3 …) and friendly damage (the drain on 炎佑) count as the target's `taken`, never as damage dealt; the kill
-  credit is unchanged (`attack/health.js applyHpDecrease`).
+- **Hai bộ đếm và chúng không bao giờ giao nhau.** `counted` điều khiển thông số LP / Tác Chiến Hoàn Hảo / `killed` chính thức (của bản gốc, giữ nguyên): mọi địch được đếm — con phân tách lúc chạy, vật triệu hồi, kể cả vật triệu hồi của thủ lĩnh — đều nằm trong đó, trên mọi sân. Một sân Liên phòng gắn thêm **`uniteRuntime`** lên một đợt sinh ra lúc chạy như vậy (`spawns.js`; báo cáo người chơi ngày 2026-10-16: chỉ những gì đợt quái thoát được gửi vào mới bị tính tiền — META §4 / `unite.js`) — một cờ chỉ dùng để tính phí mà `counted` và viên nang không bao giờ đọc. `inTotal` (cờ mới, `spawns.js`) là tập riêng của viên nang HUD (DESIGN §14 顶栏胶囊): chỉ các địch mà bản thân sân đấu đã lên lịch (`_queueSpawn`, và chỉ những địch có `counted` — `countInTotal: false`, `tag: 'boss'` / `'part'`, dữ liệu `notCountInTotal` nằm ngoài) mới là `inTotal`. Mọi thứ mà `spawnEnemy` lúc chạy tạo ra mặc định có `inTotal: false` (`inTotal: true` tường minh là cửa sau cho content); một lần Biến Hình / Trùng Sinh (`setForm`, hồi sinh) vẫn là cùng một địch và giữ nguyên cờ của nó.
+- `total` đếm các địch `inTotal` (mẫu số của viên nang), `killedInTotal` / `leakedInTotal` (ở cấp trận đấu và từng người chơi) đếm những con đã bị hạ hoặc lọt cổng, và `resolved = min(total, killedInTotal + leakedInTotal)` là tử số của viên nang (chính thức: khai cuộc 0/3 → lọt một con 1/3 → đánh chết một con 2/3 → đánh chết con biết phân tách 3/3). Một con phân tách hoặc vật triệu hồi bị lọt không làm dịch chuyển bất kỳ con số nào trong đó, trong khi trên sân thường `leakedCount` / `leaked[]` vẫn trừ LP của nó và làm hỏng Tác Chiến Hoàn Hảo (sân Liên phòng gắn thẻ `uniteRuntime` cho địch lúc chạy nên ở đó chúng không trừ LP — `uniteSurvivors` lọc đúng trường đó — còn `counted`, công `killed` và viên nang vẫn đọc như trên mọi sân). Các con số theo từng người chơi được quy kết giống anh em `counted` của chúng — hạ gục cho chủ sở hữu của địch (như `total`), lọt cổng cho người chơi có nửa sân mà nó chạm tới (`_recordLeak`) — nên trên sân hai nửa (làn Liên phòng, cột 18 → cột 2; các tuyến đi chéo của cặp thủ lĩnh), một địch xuất phát ở nửa bên này và lọt ở nửa bên kia nằm trong `total` của người này và `leakedInTotal` của người kia, và `resolved` riêng của từng người chơi kẹp nó đi (0 và 0 cho một địch mà sân đã giải quyết). Chỉ các con số ở cấp trận đấu mới chính xác: match không bao giờ cộng dồn `resolved` theo từng người chơi — `validateClientResult` giữ nguyên kết quả của chính nó và `m.public` công bố nó (`design/network.md` 顶栏胶囊).
+- Do đó `killed` có thể **vượt quá** `total` (nó đếm các con sinh ra lúc chạy, `total` thì không): 4 Ma Lung bị giết cộng với một trong 8 Mộc Chế Thụy Ấn của chúng cho `killed` bằng 5 với `total` bằng 4 và viên nang là 4/4. `spec.js compactResult` và khâu xác thực của match chặn trên `killed` bằng ngưỡng cho phép sinh bởi content của spec (`4·spawns + 100`) thay vì bằng `total`.
+- `cleared`: không còn đợt sinh quái chờ nào và không còn địch nào sống (hoặc bể thủ lĩnh dùng chung chạm 0 — một bể không bao giờ giữ ít hơn `BOSS_POOL_MIN_HP` (1): đòn đánh sẽ làm nó còn ít hơn mức đó lấy nốt phần còn lại và `LocalBossPool` của trình duyệt coi mức nhỏ hơn là 0, nên bụi dấu phẩy động khi đồng bộ bể không bao giờ giữ một thủ lĩnh sống sót; user playtest #6). Một trận thủ lĩnh/ẩn **có `sharedBoss`** chỉ kết thúc khi bể chạm 0 hoặc khi gọi `forceEnd` (DESIGN §5.5) — một sân đã dọn sạch quái vẫn tiếp tục chạy (thủ lĩnh cặp `h07_04` không có bước `wait` và có thể đi thẳng vào điểm mục tiêu: pha lọt cổng tốn `lpr` của nó, rồi sân chạy không trong khi sân khác vẫn có thể rút cạn bể hoặc cơ chế rút máu quá giờ của match — LP đội, từ 120 giây thực cho đội toàn người / 150 giây khi có đồng đội AI — kết thúc trận); khi không có bể (hộp cát, công cụ) nó vẫn kết thúc `cleared` khi sân trống. `timeout`: `time ≥ timeLimit` — mọi địch không phải thủ lĩnh đang sống trở thành lọt cổng; các đợt xuất hiện chưa từng xảy ra bị loại khỏi `total` và liệt kê trong `unspawned`.
+- `leaked[].counted = false` cho `notCountInTotal`/`unharmful`/bộ phận thủ lĩnh (quy tắc LP: vòng thường chỉ đếm các ca lọt `counted`, trần 10; vòng thủ lĩnh dùng `lpr`). `perfect = không có ca lọt counted`.
+- `battleEnd {result}` phát trước khi kết quả bị đóng băng: các trình xử lý vẫn có thể gọi `addLayers`/`addCoins`.
+- `layerGains` chứa những gì `addLayers` thực sự đã cộng thêm — không bao giờ nhiều hơn khoảng trống còn lại dưới `BOND_LAYER_CAP` (999) tính từ số lớp ban đầu của minh ước; `bossDamage` / `damageDealt` không bao giờ tính đòn đánh thủ lĩnh bị hủy bởi giới hạn sát thương (§4).
+- `damageDealt` và `unitStats[].dmg` chỉ đếm phần HP bị lấy đi từ phe đối phương: phần tự rút hay mất máu của chính đơn vị (Dung Môi Nguyên Thạch, Surtr S3 …) và sát thương đồng đội (phần rút máu lên Viêm Hựu) tính vào `taken` của mục tiêu, không bao giờ tính là sát thương gây ra; công hạ gục giữ nguyên (`attack/health.js applyHpDecrease`).
 
-### 1.4 Robustness
+### 1.4 Độ bền vững (Robustness)
 
-Every content callback (hooks, buffs, timers, kits, projectiles, skill callbacks) runs inside try/catch: the error is
-logged once per (label, unit, message) into `battle.errors` and the battle continues. Engine-phase errors
-(`internal:*`) are counted separately; after 200 of them the battle force-ends as a timeout. `step()` never throws.
+Mọi callback của content (hook, buff, bộ đếm giờ, bộ kit, đạn đạo, callback kỹ năng) đều chạy trong `try/catch`: lỗi được ghi một lần cho mỗi `(label, unit, message)` vào `battle.errors` và trận đấu tiếp tục chạy. Lỗi ở pha của engine (`internal:*`) được đếm riêng; sau 200 lỗi như vậy, trận đấu ép kết thúc như quá giờ. `step()` không bao giờ ném ngoại lệ.
 
-Guarantees content can rely on (pinned by `test/sim/robustness.test.js`):
-- **Re-entrancy.** `forceEnd()` called while a step runs (from any hook/callback) is deferred to the end of the current
-  phase: the remaining phases are skipped, `time` does not advance and the result is built once (never mutated later).
-  Enemies/units created by hooks during the enemy loop or the buff pass start acting next tick. A skill `onEnd` that runs
-  because its unit is dying cannot redeploy it (use the `death` hook). `gainSp` / `dealDamage` re-read cost and stats
-  after their `spGain` / `hit` hooks.
-- **Recursion.** Hook emits and content callbacks share one nesting counter; deeper than `MAX_HOOK_DEPTH` (32) the
-  handler/callback is skipped and a `hookDepth:*` content error is logged (deterministic — no stack overflow). Its message
-  lists the open frames (`chain: hit(enemy_x→chess_y) > damaged(chess_y) > …`) so the looping pair is named; see the
-  re-entrancy rule in §5. A tripped guard is always a content bug, never a limit to raise.
-- **Bad numbers.** Helpers sanitize their inputs: DP flags and non-boss `timeLimit` (0/NaN ⇒ 60 s) fall back to defaults;
-  unit rows/cols are coerced to integers (junk ⇒ unit skipped); `spawnEnemy` mods must be finite ≥ 0 (else ×1), the spawn
-  point is clamped into the rect; `spawnDevice`/`spawnToken`/`relocate` accept only integer in-rect free tiles
-  (`spawnToken` returns null and leaves nothing behind when the tile is busy, `relocate` only moves living deployed allies,
-  `redeploy {tile}` refuses a non-integer / out-of-rect / occupied tile — or one a knocked-out operator lies on —
-  without falling back to the home tile);
-  non-finite `hp`/`stats`/`duration`/`extend`/`addAmmo`/`addCharge`/`addLayers`/`addCoins`/`spCostMul` values are ignored;
-  aggregated stats that overflow (stacked `*Mul`) fall back to base values; a revive written by a `kill` handler is
-  clamped to max HP (NaN/≤ 0 ⇒ the unit dies with hp 0); projectiles with non-finite coordinates are re-aimed at their
-  origin; a NaN shared-boss pool shows the boss at full HP and counts 0 damage.
-- **Runaway content.** At most `MAX_ALIVE_ENEMIES` (600) living enemies per field (`spawnEnemy` returns **null** beyond —
-  content must handle it); a SpawnSpec `count` is capped the same way and `time: Infinity` spawns are never scheduled.
-- **Movement.** Route legs outside the rect are clamped onto it (h07_01's extra fly route runs along row 6, outside the
-  boss rect: without the clamp the flyer hovered at the border forever). An enemy that gains `unblockable`/`levitate`/`sleep`
-  through a plain buff is released by its blocker on its next update.
-- **Listener hygiene.** When a unit is removed for good (enemy killed/leaked, token expired or dead, device destroyed,
-  permanent retreat) its hooks and periodic `every` timers registered with `{ owner: unit }` are dropped at the end of
-  that step — after its own `death`/`enemyLeak` handlers ran; one-shot `after` callbacks still run. Register global
-  handlers without an owner (or with a longer-lived owner) if they must outlive the unit.
+Các đảm bảo mà content có thể tin cậy (được ghim bởi `test/sim/robustness.test.js`):
+- **Tái nhập (Re-entrancy).** `forceEnd()` được gọi trong khi một bước đang chạy (từ bất kỳ hook/callback nào) sẽ được hoãn tới cuối pha hiện tại: các pha còn lại bị bỏ qua, `time` không tăng và kết quả được tạo một lần (không bao giờ bị sửa đổi về sau). Địch/đơn vị do hook tạo ra trong vòng lặp địch hoặc lượt buff sẽ bắt đầu hành động ở tick tiếp theo. Một `onEnd` của kỹ năng chạy vì đơn vị đang chết không thể tái triển khai nó (hãy dùng hook `death`). `gainSp` / `dealDamage` đọc lại chi phí và chỉ số sau các hook `spGain` / `hit` của chúng.
+- **Đệ quy (Recursion).** Lệnh phát hook và callback của content dùng chung một bộ đếm lồng nhau; sâu hơn `MAX_HOOK_DEPTH` (32), trình xử lý/callback bị bỏ qua và một lỗi content `hookDepth:*` được ghi lại (tất định — không tràn ngăn xếp). Thông điệp của nó liệt kê các khung đang mở (`chain: hit(enemy_x→chess_y) > damaged(chess_y) > …`) để chỉ rõ cặp đang lặp vô hạn; xem quy tắc tái nhập ở §5. Ngưỡng bảo vệ bị kích hoạt luôn là lỗi của content, không bao giờ là giới hạn cần nâng lên.
+- **Số liệu xấu.** Các hàm hỗ trợ làm sạch đầu vào: cờ DP và `timeLimit` không phải thủ lĩnh (`0`/`NaN` ⇒ 60 s) lùi về mặc định; hàng/cột của đơn vị bị ép về số nguyên (rác ⇒ bỏ qua đơn vị); `mods` của `spawnEnemy` phải hữu hạn ≥ 0 (nếu không ⇒ ×1), điểm xuất hiện được kẹp vào trong `rect`; `spawnDevice`/`spawnToken`/`relocate` chỉ chấp nhận ô nguyên trống nằm trong `rect` (`spawnToken` trả về null và không để lại gì khi ô bận, `relocate` chỉ di chuyển đồng minh đang sống và đã triển khai, `redeploy {tile}` từ chối ô không nguyên / ngoài `rect` / có người đứng — hoặc ô có cán viên gục ngã đang nằm — mà không lùi về ô gốc);
+  các giá trị không hữu hạn cho `hp`/`stats`/`duration`/`extend`/`addAmmo`/`addCharge`/`addLayers`/`addCoins`/`spCostMul` đều bị bỏ qua;
+  chỉ số tổng hợp bị tràn số (do xếp chồng `*Mul`) lùi về giá trị gốc; hồi sinh do trình xử lý `kill` ghi được kẹp tối đa bằng HP tối đa (`NaN`/≤ 0 ⇒ đơn vị chết với hp 0); đạn đạo có tọa độ không hữu hạn bị nhắm lại vào điểm gốc của nó; bể thủ lĩnh dùng chung bị `NaN` hiển thị thủ lĩnh đầy HP và tính 0 sát thương.
+- **Content mất kiểm soát.** Tối đa `MAX_ALIVE_ENEMIES` (600) địch còn sống mỗi sân (`spawnEnemy` trả về **null** khi vượt quá — content phải xử lý tình huống này); `count` của `SpawnSpec` bị kẹp tương tự và các đợt xuất hiện có `time: Infinity` không bao giờ được lên lịch.
+- **Di chuyển.** Chặng tuyến nằm ngoài `rect` được kẹp vào biên của nó (tuyến bay phụ của `h07_01` chạy dọc hàng 6, bên ngoài `rect` của sân thủ lĩnh: nếu không kẹp, đơn vị bay đã lơ lửng ngoài biên mãi mãi). Địch nhận `unblockable`/`levitate`/`sleep` thông qua một buff thường sẽ được người chặn nhả ra ở lần cập nhật tiếp theo.
+- **Vệ sinh listener.** Khi một đơn vị bị xóa vĩnh viễn (địch chết/lọt cổng, vật triệu hồi hết hạn hoặc chết, thiết bị bị phá hủy, rút lui vĩnh viễn), các hook và bộ đếm chu kỳ `every` của nó được đăng ký với `{ owner: unit }` sẽ bị gỡ vào cuối bước đó — sau khi các trình xử lý `death`/`enemyLeak` của chính nó đã chạy xong; các callback một lần `after` vẫn chạy. Hãy đăng ký các trình xử lý toàn cục không có chủ sở hữu (hoặc với chủ sở hữu sống lâu hơn) nếu chúng phải sống dai hơn đơn vị.
 
 ---
 
-Content-plugin morph pairing (0.3.1, DESIGN §34.15): Battle / BattleSpec accepts optional `morphPairing: "plus"`,
-written by the match from its content set. It is copied onto battle players, so support.unitBonds uses the shared
-`grantedBondsByMorph` helper and grants only the leftmost valid partner bond. Official specs omit the field.
-The same option is used for normal, unite, boss/hidden and rehearsal construction. Equip-slot arithmetic remains
-on the match/client side; `morphSlotPolicy` permits a third carried item only when the morph occupies zero slots.
+Ghép cặp Biến Hình trong plugin nội dung (0.3.1, DESIGN §34.15): `Battle / BattleSpec` chấp nhận tùy chọn `morphPairing: "plus"`,
+do match ghi từ tổ hợp nội dung của nó. Nó được sao chép lên người chơi của trận đấu, nhờ đó `support.unitBonds` dùng hàm hỗ trợ
+`grantedBondsByMorph` dùng chung và chỉ cấp minh ước đối tác hợp lệ ngoài cùng bên trái. Các spec chính thức bỏ qua trường này.
+Cùng tùy chọn này được dùng khi khởi tạo sân thường, liên phòng, thủ lĩnh/ẩn và thử nghiệm đội hình. Phép tính ô trang bị vẫn nằm
+ở phía match/client; `morphSlotPolicy` chỉ cho phép mang món đồ thứ ba khi quân Biến Hình chiếm 0 ô.
 
-## 2. Units
+## 2. Đơn vị (Units)
 
-`Unit` fields: `id, side ('ally'|'enemy'), kind ('op'|'token'|'enemy'|'device'), defId, def (normalised), name, ownerId
-(playerId), uid (board piece), ownerUnit (tokens), skin (the owner's skinId, display only — stored and published, never read by a rule; absent from `Battle.result()`, docs/SKINS.md), x, y (floats; x = col, y = row), tileR, tileC (allies), homeR, homeC
-(board tile: a retreated operator's redeploys land there; a knocked-out one's on its `body` tile, §1), dir ('UP'|'RIGHT'|'DOWN'|'LEFT'; getters `fwd` = forward vector, `facing` =
-horizontal sign ±1 for sprites only), hp, alive, deployed, removed, hidden, base {…}, buffs[],
-rangeKeys / rangeKeySet (current range, absolute tile keys `r × 21 + c`), baseRangeKeys (initial range, §7.1),
-liveRangeGrid (the 攻击范围 the detail card shows, through `shared/protocol.js unitStatsEntry` `range`: the relative grid
-behind rangeKeys — a running skill's range, rangeExtend grown on (`extendedGrid`, shared/loadoutRecord.js, re-exported
-by targeting.js; the grid itself when nothing extends it), no extra keys — or the unit's own range while a skill's grid
-only selects targets, `targeting.showOwnRange`; at deployment it equals the record's `attackRangeGrid`, the range the
-board overlay / deploy wheel preview),
-extraRangeKeys (content extra targets, `battle.setExtraRange`), blocking[] (allies), blockedBy (enemies), motion
-('WALK'|'FLY' enemies), profile, skill (SkillRuntime), kit, items (itemIds), lpr/mods/tag/bounty/sourcePlayerId (enemies),
-stats {dmg,kills,heal,taken,attacks}, mem {} and trait {} (free scratch space), persist {redeployMul, …}.`
-Getters: `s` (aggregated stats), `maxHp`, `atk`, `hpRatio`, `sp`, `spMax`, `canAct`, `isFlying`, `statusFlags` (UF bits),
-`dmgType`, `weight`. `isFlying` = an **air unit** for every targeting / ground-only rule: `motion` FLY, or an enemy with
-flag `float` (近地悬浮, PRTS 术语释义 "算作空中单位") or `levitate` (浮空 "变为空中单位") — never an enemy under 缚地 (flag
-`groundbind`, "目标变为地面单位") unless a 浮空 lifts it again; movement and pathing read `motion` (a hovering enemy keeps
-walking the ground path). `deploySeq` counts deployments (and identifies one: `seq === u.deploySeq`);
-`aggroSeq` is the aggro order (= deploySeq, except the summons of the initial deployment and prepared 外勤医疗 map
-characters, §1).
+Các trường của `Unit`: `id, side ('ally'|'enemy'), kind ('op'|'token'|'enemy'|'device'), defId, def (đã chuẩn hóa), name, ownerId (playerId), uid (quân bài bàn cờ), ownerUnit (vật triệu hồi), skin (skinId của chủ sở hữu, chỉ để hiển thị — được lưu và công bố, không quy tắc nào đọc tới; vắng mặt trong Battle.result(), docs/SKINS.md), x, y (float; x = col, y = row), tileR, tileC (đồng minh), homeR, homeC (ô bàn cờ: các lần tái triển khai của cán viên rút lui đáp tại đó; cán viên bị hạ gục đáp tại ô body của nó, §1), dir ('UP'|'RIGHT'|'DOWN'|'LEFT'; getter fwd = vector tiến tới, facing = dấu ngang ±1 chỉ cho sprite), hp, alive, deployed, removed, hidden, base {…}, buffs[], rangeKeys / rangeKeySet (tầm hiện tại, khóa ô tuyệt đối r × 21 + c), baseRangeKeys (tầm ban đầu, §7.1), liveRangeGrid (攻击范围 mà thẻ chi tiết hiển thị, qua unitStatsEntry range của shared/protocol.js: lưới tương đối phía sau rangeKeys — tầm của kỹ năng đang bật, được rangeExtend mở rộng thêm (extendedGrid, shared/loadoutRecord.js, tái xuất bởi targeting.js; chính lưới đó khi không có gì mở rộng), không thêm khóa phụ — hoặc tầm riêng của đơn vị khi lưới kỹ năng chỉ dùng để chọn mục tiêu, targeting.showOwnRange; lúc mới triển khai nó bằng attackRangeGrid của bản ghi, tức tầm mà lớp phủ bàn cờ / vòng xoay triển khai xem trước), extraRangeKeys (ô mục tiêu bổ sung từ content, battle.setExtraRange), blocking[] (đồng minh), blockedBy (địch), motion ('WALK'|'FLY' ở địch), profile, skill (SkillRuntime), kit, items (các itemId), lpr/mods/tag/bounty/sourcePlayerId (địch), stats {dmg,kills,heal,taken,attacks}, mem {} và trait {} (không gian tạm tự do), persist {redeployMul, …}.`
+Các getter: `s` (chỉ số đã tổng hợp), `maxHp`, `atk`, `hpRatio`, `sp`, `spMax`, `canAct`, `isFlying`, `statusFlags` (các bit UF),
+`dmgType`, `weight`. `isFlying` = một **đơn vị trên không** cho mọi quy tắc nhắm mục tiêu / chỉ-mặt-đất: `motion` FLY, hoặc địch có
+cờ `float` (Huyền Phù Gần Đất, PRTS 术语释义 "算作空中单位") hoặc `levitate` (Lơ Lửng "变为空中单位") — không bao giờ cho địch đang chịu Trói Đất (cờ `groundbind`, "目标变为地面单位") trừ khi một Lơ Lửng khác nhấc nó lên lại; di chuyển và tìm đường đọc `motion` (địch huyền phù vẫn đi theo đường mặt đất). `deploySeq` đếm số lần triển khai (và định danh một lần triển khai: `seq === u.deploySeq`); `aggroSeq` là thứ tự hút thù (`= deploySeq`, ngoại trừ vật triệu hồi của đợt triển khai ban đầu và nhân vật bản đồ Cán Viên Y Tế Dã Chiến chuẩn bị sẵn, §1).
 
-克莱门莎 S2's kit stores its cabin in `unit.mem.clemntCabin`. Before boarding each tick, it removes passengers
-that died, became hidden / uncarryable or cannot path to the next cabin position, removes their carry buff and
-returns their current `weight` (including modifiers). The same tick's count and weight limits use that cleaned
-list and budget (DESIGN §28.27); this is local to the kit, not a change to general displacement.
+Bộ kit của Clemensa S2 lưu khoang chở của mình trong `unit.mem.clemntCabin`. Trước khi đón khách ở mỗi tick, nó loại bỏ các hành khách đã chết, trở nên ẩn / không thể mang theo hoặc không thể tìm đường tới vị trí khoang tiếp theo, gỡ buff mang theo của họ và trả lại `weight` hiện tại của họ (bao gồm các bộ điều chỉnh). Giới hạn số lượng và tải trọng của cùng tick đó dùng danh sách và ngân sách đã làm sạch này (DESIGN §28.27); việc này chỉ cục bộ trong bộ kit, không làm thay đổi phép dịch chuyển nói chung.
 
-**Hit areas (`body.js`, user playtest #5 item 10).** A regular enemy is a point with a collider: in an operator-side
-grid range (an attack range, a skill's or trait's range grid, the skill-range trigger, an aura over a range, a strike
-area) when its circle of radius 0.1 (`ENEMY_COLLIDER_RADIUS`, the client's CircleCollider2D; PRTS 作战机制 "索敌抬手等均使用
-碰撞箱"; the owner's decision of 2026-10-14) overlaps a range tile — `colliderKeys` / `bodyInRange`, the range buckets of
-`Battle.enemiesInKeys` / `anyEnemyInKeys` / `unitsInGrid` —; on a tile for a tile rule (格子判定: terrain and tile
-states, traps, "所在格" effects, the PRTS notes that say so, a `rangeTiles` profile — 谬因) when the tile of its position
-(`roundHalfEven(y)`, `roundHalfEven(x)` — PRTS 作战机制 "四舍六入五成双"; `Math.round` would take 2.5 to 3) is that tile —
-`bodyKeys` / `bodyInKeys` / `bodyOnTile`, `Battle.enemiesOnTiles` —; in a radius when its position is (DESIGN §3), or,
-for the radius effects PRTS marks 碰撞判定, when its circle overlaps the radius (`Battle.foesInColliderRadius`). An enemy held on the field edge is inset by `FIELD_EDGE_INSET` (1/1048576) [ASSUMED] so that rounding keeps it on the edge tile; movement, knockback and a unit's standing tile for range keys still use `Math.round` (§30.27). A huge enemy (巨型单位:
-`enemy.hitArea` from data/enemies.json `hitArea` — 假想敌：胄 / 管 / 盐风主教昆图斯 / 阿利斯泰尔 / “萨米的意志”, PRTS
-"受击判定区域为长4.95、宽2.95的长方形，向上偏移1.0") is hit anywhere on a rectangle `w` × `h` tiles centred on its position
-moved `dx` columns right / `dy` rows up: it occupies every tile the rectangle overlaps (`bodyKeys` — 5 × 3 tiles; PRTS
-作战机制 "巨型BOSS单位的每一个占据的格子都可以让其本身通过格子判定"), and radius rules measure to the rectangle (`bodyDist`, 0
-inside) [ASSUMED: PRTS 作战机制 calls collider tests the most common one] — except **splash around a struck / marked
-target**, a 中点判定 (PRTS 作战机制 "中点判定…案例：阻挡，酒神1天赋的1.3溅射半径"): `enemiesInRadius(x, y, r, true)` counts
-every enemy, a huge one too, by its position (the engine's profession splash and 炮手 aftershocks, and the kits' splash
-centred on an enemy — 焰影苇草 S3's 灼痕 burst, 新约能天使 火力电台, 仇白 S1 留羽). Its position stays its 判定中心 (projectiles fly to it; its own
-attacks, and splash centred on it, measure from it); body size plays no part in blocking or movement: every huge leader is 自缚 + 无法被阻挡 (PRTS 天赋; content/bosses.js
-`SELF_BOUND` gives it a persistent `noMove` + `unblockable` buff at spawn — it stands where it spawns, its route is never
-walked, so the rectangle stays on the pipe block). Content tests enemies only through the engine
-queries above or `body.js` (`bodyInRange` for a range, `bodyInKeys` / `bodyOnTile` for a tile rule, `bodyInRadius`,
-`bodyDist`, `bodyTileReach`; wave-B modules via `support/index.js` `onKeys` / `inRange` — ranges), never
-`rangeKeySet.has(tileKey(enemy))`; distance-scaled numbers (farther
-targets take more damage, pull strength), movement, pathing, terrain under the enemy, tile-entry tracking, placement
-heuristics and the range keys taken from blocked enemies (a huge enemy is never blocked) keep the position. The one
-placement heuristic that is a body query is 突袭's landing search window (`addon/battle.js` `raidTile`, DESIGN §32.14.12;
-community report of 2026-10-13): a landing tile counts while its Chebyshev gap to the body's tiles is at most
-`RAID_SEARCH` (2), never the gap to the position's tile — a leader's `hitArea` offset and its route anchor split one and
-the same body two ways (假想敌：管: `dx` 0 from (3,10) in the Final Assault, `dx` 1 from (3,9) in the Hidden Core — one
-body, cols 8–12), which dropped the landings on the body's far column; the landing preference, the block-preference
-order and the attack-reach test keep the position.
+**Vùng nhận đòn (`body.js`, user playtest #5 mục 10).** Một địch thông thường là một điểm kèm hộp va chạm: nằm trong tầm lưới phía cán viên (tầm đánh, lưới tầm kỹ năng hoặc đặc tính, trigger tầm kỹ năng, hào quang trên một tầm, vùng tấn công) khi hình tròn bán kính 0.1 của nó (`ENEMY_COLLIDER_RADIUS`, `CircleCollider2D` của client; PRTS 作战机制 "索敌抬手等均使用碰撞箱"; quyết định ngày 2026-10-14 của chủ sở hữu) giao với một ô tầm — `colliderKeys` / `bodyInRange`, các bucket tầm của `Battle.enemiesInKeys` / `anyEnemyInKeys` / `unitsInGrid` —; nằm trên một ô cho quy tắc ô (格子判定: địa hình và trạng thái ô, bẫy, hiệu ứng "所在格", các ghi chú PRTS nêu rõ như vậy, hồ sơ `rangeTiles` — Muin / 谬因) khi ô chứa vị trí của nó (`roundHalfEven(y)`, `roundHalfEven(x)` — PRTS 作战机制 "四舍六入五成双"; `Math.round` sẽ đưa 2.5 thành 3) chính là ô đó — `bodyKeys` / `bodyInKeys` / `bodyOnTile`, `Battle.enemiesOnTiles` —; nằm trong một bán kính khi vị trí của nó thỏa (DESIGN §3), hoặc, đối với các hiệu ứng bán kính được PRTS đánh dấu 碰撞判定, khi hình tròn của nó giao với bán kính đó (`Battle.foesInColliderRadius`). Một địch bị giữ ở mép sân được thụt vào `FIELD_EDGE_INSET` (1/1048576) [ASSUMED] để phép làm tròn giữ nó trên ô mép sân; di chuyển, đẩy lùi và ô đứng của đơn vị dùng cho khóa tầm vẫn dùng `Math.round` (§30.27). Một địch khổng lồ (巨型单位: `enemy.hitArea` từ `data/enemies.json hitArea` — Giả Tưởng Địch: Trụ / Quản / Giám Mục Gió Muối Quintus / Alastair / “Ý Chí của Sami”, PRTS "受击判定区域为长4.95、宽2.95的长方形，向上偏移1.0") bị đánh trúng ở bất kỳ đâu trên hình chữ nhật `w` × `h` ô có tâm tại vị trí của nó dịch sang phải `dx` cột / lên trên `dy` hàng: nó chiếm mọi ô mà hình chữ nhật giao qua (`bodyKeys` — 5 × 3 ô; PRTS 作战机制 "巨型BOSS单位的每一个占据的格子都可以让其本身通过格子判定"), và quy tắc bán kính đo tới hình chữ nhật (`bodyDist`, bằng 0 ở bên trong) [ASSUMED: PRTS 作战机制 gọi kiểm tra collider là kiểu phổ biến nhất] — ngoại trừ **nổ lan quanh một mục tiêu bị đánh / bị đánh dấu**, một phép Phán Định Trung Điểm (PRTS 作战机制 "中点判定…案例：阻挡，酒神1天赋的1.3溅射半径"): `enemiesInRadius(x, y, r, true)` đếm mọi địch, kể cả địch khổng lồ, theo vị trí điểm của nó (nổ lan nghề và dư chấn Pháo Thủ của engine, cùng các pha nổ lan của bộ kit lấy tâm tại một địch — bùng nổ Vết Cháy ở S3 của Reed the Flame Shadow, Đài Hỏa Lực của Exusiai the New Covenant, Lưu Vũ ở S1 của Qiu Bai). Vị trí của nó vẫn là Tâm Phán Định của nó (đạn đạo bay về đó; đòn đánh của chính nó, và nổ lan lấy tâm tại nó, đo từ đó); kích thước thân không tham gia vào việc chặn hay di chuyển: mọi thủ lĩnh khổng lồ đều mang Tự Trói + Không Thể Bị Chặn (Thiên phú PRTS; `content/bosses.js SELF_BOUND` cấp cho nó một buff `noMove` + `unblockable` bền vững lúc xuất hiện — nó đứng yên tại nơi xuất hiện, tuyến đường không bao giờ được đi, nên hình chữ nhật luôn nằm gọn trên khối ống dẫn). Content chỉ kiểm tra địch qua các hàm truy vấn của engine ở trên hoặc `body.js` (`bodyInRange` cho tầm, `bodyInKeys` / `bodyOnTile` cho quy tắc ô, `bodyInRadius`, `bodyDist`, `bodyTileReach`; các module wave-B qua `support/index.js onKeys / inRange` — tầm), không bao giờ dùng `rangeKeySet.has(tileKey(enemy))`; các con số tỷ lệ theo khoảng cách (mục tiêu càng xa nhận càng nhiều sát thương, lực kéo), di chuyển, tìm đường, địa hình dưới chân địch, theo dõi vào ô, thuật toán chọn vị trí đặt quân và các khóa tầm lấy từ địch bị chặn (địch khổng lồ không bao giờ bị chặn) giữ nguyên vị trí điểm. Thuật toán chọn vị trí duy nhất là phép truy vấn thân (`body`) chính là cửa sổ tìm ô đáp của Đột Kích (`addon/battle.js raidTile`, DESIGN §32.14.12; báo cáo cộng đồng ngày 2026-10-13): một ô đáp được tính khi khoảng cách Chebyshev từ nó tới các ô thân của địch tối đa là `RAID_SEARCH` (2), không bao giờ dùng khoảng cách tới ô vị trí điểm — độ lệch `hitArea` của thủ lĩnh và neo tuyến của nó chia đôi cùng một thân thể theo hai hướng (Giả Tưởng Địch: Quản: `dx` 0 từ (3,10) ở Đợt tấn công cuối, `dx` 1 từ (3,9) ở Lõi Bí Ẩn — cùng một thân, cột 8–12), vốn trước kia làm rớt mất các điểm đáp ở cột xa của thân; ưu tiên vị trí đáp, thứ tự ưu tiên chặn và kiểm tra tầm với tấn công vẫn giữ vị trí điểm.
 
-`unit.s` (lazy, recomputed after any buff change): `maxHp, atk, def, res, aspd, bat, interval, blockCnt, moveSpeed,
-rangeExtend, blockRadiusScale (阻挡半径倍率 − 1: the air-block radius, §1.2), baseRangeExtend (its permanent part: persist +
-never-expiring buffs), massLevel (base + ΣmassFlat, ≥ 0 —
-`unit.weight`), maxTargets (+n), taunt, dodgePhys, dodgeArts, defIgnoreFlat/Pct, resIgnoreFlat/Pct, dmgDealtMul,
-physDealtMul, artsDealtMul, dmgTakenMul, physTakenMul, artsTakenMul, trueTakenMul, elemTakenMul (元素损伤倍率: gauge fills),
-elementalTakenMul (元素脆弱: 元素伤害), healingDealtMul, healingTakenMul, atkScaleMul, spRecovery, spCostFlat, redeployMul,
-hpRegen, shield, flags{…}`.
+`unit.s` (tính lười, tính lại sau mọi thay đổi buff): `maxHp, atk, def, res, aspd, bat, interval, blockCnt, moveSpeed, rangeExtend, blockRadiusScale (Hệ số bán kính chặn − 1: bán kính chặn trên không, §1.2), baseRangeExtend (phần vĩnh viễn của nó: persist + buff không bao giờ hết hạn), massLevel (base + ΣmassFlat, ≥ 0 — unit.weight), maxTargets (+n), taunt, dodgePhys, dodgeArts, defIgnoreFlat/Pct, resIgnoreFlat/Pct, dmgDealtMul, physDealtMul, artsDealtMul, dmgTakenMul, physTakenMul, artsTakenMul, trueTakenMul, elemTakenMul (Hệ số tổn thương nguyên tố: nạp thanh đo), elementalTakenMul (Yếu Nguyên Tố: sát thương nguyên tố), healingDealtMul, healingTakenMul, atkScaleMul, spRecovery, spCostFlat, redeployMul, hpRegen, shield, flags{…}`.
 
-Aggregation: `ATK/DEF/maxHp = (base + Σflat) × (1 + Σpct) × Πmul`, for ATK with the 最终加算 `ΣatkFinal` after the
-percentages: `ATK = ((base + ΣatkFlat) × (1 + ΣatkPct) + ΣatkFinal) × ΠatkMul`; `res = clamp((base + ΣresFlat) × ΠresMul, 0, 100)`;
-`aspd = clamp(base + Σaspd, 20, 600)` (floor 20: PRTS 数值范围 ATTACK_SPEED 默认下限; user playtest #6); `interval = bat × (1 + ΣbatPct) × 100 / aspd`; `moveSpeed = (base + ΣmoveFlat) × ΠmoveMul`;
-tiles/s = `moveSpeed × MOVE_SCALE (0.5)`. An enemy kit may set `unit.mem.moveSpeedFloor` on the aggregated
-moveSpeed, before `MOVE_SCALE` (伊利昂的木驮兽 absolute 0.1, §32.14.4). A maxHp change keeps the HP ratio. Elite stats (module included) come from data.
-The attack cooldown `atkCd` starts at `interval` and counts down by `TICK`; what is left within 1e-9 of 0 is 0
-(`ai.js attackCountdown`, the tolerance of skill `timeLeft`, buff intervals and `every()`; PR #402 by @Cloudnyco, 0.2.2),
-so an interval of a whole number of ticks takes exactly that many: 1 s = 30 ticks, 3 s = 90 (floating point alone left
-2.1e-16 after thirty steps of 1/30, and every such attack came a tick late — 31, 91). The same countdown runs the 双眼皮
-turrets (`content/devices.js`) and 寒檀's S2 icicles; the drones of 澄闪 / 荒芜拉普兰德 and 电弧's 赛柯 volleys compared
-with 1e-9 already. Content clocks that count up and restart from 0 (the boss self-timers of `content/bosses.js`, kit auras)
-are not covered. Official (PRTS 作战机制/sandbox 「帧对齐机制对攻速的影响」): the time unit is one frame, 1/30 s, and since
-the 2019-12-24 update a non-integer frame count is rounded (四舍五入; before, 进一取整); an exact one stays. Here a
-non-integer count still ends on the tick that crosses 0 — ⌈30 × interval⌉ ticks (1.2 s = 36, 1.25 s = 38; 能天使's
-0.678 s is 21 here, 20 frames officially): an older difference from the official rounding, not changed by this rule.
+Tổng hợp: `ATK/DEF/maxHp = (base + Σflat) × (1 + Σpct) × Πmul`, với ATK có thêm phần cộng cuối `ΣatkFinal` sau phần trăm: `ATK = ((base + ΣatkFlat) × (1 + ΣatkPct) + ΣatkFinal) × ΠatkMul`; `res = clamp((base + ΣresFlat) × ΠresMul, 0, 100)`;
+`aspd = clamp(base + Σaspd, 20, 600)` (sàn 20: giới hạn dưới mặc định ATTACK_SPEED trên PRTS 数值范围; user playtest #6); `interval = bat × (1 + ΣbatPct) × 100 / aspd`; `moveSpeed = (base + ΣmoveFlat) × ΠmoveMul`;
+ô/giây = `moveSpeed × MOVE_SCALE (0.5)`. Bộ kit của địch có thể đặt `unit.mem.moveSpeedFloor` lên `moveSpeed` đã tổng hợp, trước `MOVE_SCALE` (Mộc Đà Thú của Ilione mức tuyệt đối 0.1, §32.14.4). Thay đổi `maxHp` giữ nguyên tỷ lệ HP. Chỉ số tinh anh (kể cả module) lấy từ dữ liệu.
+Hồi chiêu đánh `atkCd` bắt đầu ở `interval` và đếm ngược theo `TICK`; phần còn lại trong khoảng `1e-9` quanh 0 được coi là 0
+(`ai.js attackCountdown`, dung sai cho `timeLeft` kỹ năng, khoảng thời gian buff và `every()`; PR #402 của @Cloudnyco, 0.2.2),
+nhờ vậy một chu kỳ là bội số nguyên của tick mất chính xác từng đó tick: 1 s = 30 tick, 3 s = 90 (chỉ dùng dấu phẩy động để lại
+`2.1e-16` sau ba mươi bước `1/30`, khiến mọi đòn đánh như vậy bị trễ 1 tick — 31, 91). Cùng phép đếm ngược này chạy cho các tháp pháo Hai Mí (`content/devices.js`) và cột băng S2 của Santalla; các drone của Goldenglow / Lappland the Decadenza và loạt bắn Saiko của Raidian vốn đã so sánh với `1e-9`. Các đồng hồ của content đếm tiến và đặt lại từ 0 (bộ đếm tự thân của thủ lĩnh trong `content/bosses.js`, hào quang của bộ kit) không nằm trong phạm vi này. Bản chính thức (PRTS 作战机制/sandbox 「帧对齐机制对攻速的影响」): đơn vị thời gian là một khung hình, 1/30 s, và từ bản cập nhật 2019-12-24 số khung không nguyên được làm tròn gần nhất (四舍五入; trước đó làm tròn lên); số nguyên được giữ nguyên. Ở đây số không nguyên vẫn kết thúc ở tick vượt qua 0 — `⌈30 × interval⌉` tick (1.2 s = 36, 1.25 s = 38; 0.678 s của Exusiai là 21 ở đây, 20 khung ở bản chính thức): một khác biệt cũ so với phép làm tròn chính thức, không bị quy tắc này thay đổi.
 
-**Operator attacks: cast → hit** (fork, the official order: `AbilityStandard._DoCast` pre-delay → `ExecuteSpell` → post-delay;
-`EasyToStartAbility` `_waitForAttackEvent` — the pre-delay waits for the clip's attack event). When the cooldown is 0
-and a target is found (`ai.js updateAlly`, after `skill.onAboutToAttack()`: a "next attack" skill arms at the cast), the
-attack **casts**: the cooldown restarts at once (`interval`), `lastCastAt` is stamped, the targets are locked
-(`u.cast`) and `['atkCast', id, windUp, targetId]` is sent; the hit (`performAttack`: damage / heal, SP, the attack
-count, hooks, `'atk'`) lands **one wind-up later** (`allyCastTick`). Wind-up = `allyCastWindup`: the strike frame of the
-unit's attack clip × the official clip scale `clamp(interval / clipDur, 0.1, maxScale)` (`AbstractAnimatedAbility.
-UpdatePlaybackSpeed`, disassembled: `MIN_ANIM_SCALE` 0.1; `maxScale` = the attack ability's own `_maxAnimScale`, read
-from the client into `attackAnim.maxScale` — 1.0 on most operators, 1.1 / 1.2 / 2 on a few, −1 = no cap on 62 —;
-`ALLY_ANIM_SCALE_MAX` 2.5 only for a unit the client data lacks [ASSUMED]; the client's extra cap under an animation
-slow-down, 2.5 / `animSlowDown`, is not modelled), at most the interval, rounded up to whole ticks; the clip is the data's `attackAnim`
-(DATA.md; the default model's clip — outfits never change it). No `attackAnim` (summons the manifest lacks, the older
-versions' data, test stand-ins) = wind-up 0: the old rule, the hit as the cooldown ends. During the wind-up the cast is
-cut — no hit, `['atkCancel', id]`, the cooldown freed to 0 [ASSUMED: ResetCooldownStrategy not read] — by a stun /
-freeze / sleep (`canAct`), 缴械, death or retreat, or the attack switched off (`noAttack`). At the hit the locked
-targets still alive and selectable take it (a target that walked out of range is still hit — PRTS 作战机制, as an
-enemy's swing); none left ⇒ it picks again; nobody ⇒ cut (`_interuptIfTargetDead`). A skill that started or ended
-during the wind-up (`castMode`: skill on/off, heal or attack) picks again with the attack it has then. A kit's fixed
-cadence counts from the cast (`lastCastAt`: 逻各斯 S2's 0.5 s), as an ability's cooldown does. Bot and rehearsal battles
-run the same rule (it is gameplay); only the two events are display (`render/app/windup.js windCasts` plays the clip
-from frame 0 at the cast).
+**Đòn đánh của cán viên: tung chiêu → trúng đích (`cast → hit`)** (fork, thứ tự chính thức: `AbilityStandard._DoCast` tiền trễ → `ExecuteSpell` → hậu trễ; `EasyToStartAbility _waitForAttackEvent` — tiền trễ đợi sự kiện đánh của clip). Khi hồi chiêu bằng 0 và tìm thấy mục tiêu (`ai.js updateAlly`, sau `skill.onAboutToAttack()`: kỹ năng "đòn đánh kế tiếp" lên đạn lúc tung chiêu), đòn đánh **bắt đầu tung chiêu (`cast`)**: hồi chiêu khởi động lại ngay (`interval`), `lastCastAt` được đóng dấu, mục tiêu được khóa (`u.cast`) và `['atkCast', id, windUp, targetId]` được gửi đi; cú đánh (`performAttack`: sát thương / hồi máu, SP, đếm đòn đánh, hook, `'atk'`) giáng xuống **sau một khoảng wind-up** (`allyCastTick`). Wind-up = `allyCastWindup`: khung ra đòn trong clip đánh của đơn vị × tỷ lệ clip chính thức `clamp(interval / clipDur, 0.1, maxScale)` (`AbstractAnimatedAbility.UpdatePlaybackSpeed`, dịch ngược: `MIN_ANIM_SCALE` 0.1; `maxScale` = `_maxAnimScale` riêng của kỹ năng đánh, đọc từ client vào `attackAnim.maxScale` — 1.0 trên đa số cán viên, 1.1 / 1.2 / 2 trên một số ít, −1 = không giới hạn trên 62 người —; `ALLY_ANIM_SCALE_MAX` 2.5 chỉ dùng cho đơn vị thiếu dữ liệu client [ASSUMED]; giới hạn phụ của client khi bị làm chậm hoạt ảnh, `2.5 / animSlowDown`, không được mô hình hóa), tối đa bằng `interval`, làm tròn lên số tick nguyên; clip là `attackAnim` của dữ liệu (DATA.md; clip của mô hình mặc định — trang phục không bao giờ đổi nó). Không có `attackAnim` (vật triệu hồi mà manifest thiếu, dữ liệu các phiên bản cũ, người thay thế kiểm thử) = wind-up 0: quy tắc cũ, trúng đích ngay khi hết hồi chiêu. Trong thời gian wind-up, pha tung chiêu bị cắt — không đánh trúng, `['atkCancel', id]`, hồi chiêu được giải phóng về 0 [ASSUMED: chưa đọc `ResetCooldownStrategy`] — bởi choáng / đóng băng / ngủ (`canAct`), Giải giáp, chết hoặc rút lui, hoặc tắt tấn công (`noAttack`). Tại thời điểm trúng đích, các mục tiêu đã khóa còn sống và còn chọn được sẽ hứng đòn (mục tiêu đã bước ra ngoài tầm vẫn trúng đòn — PRTS 作战机制, như cú vung tay của địch); không còn ai ⇒ chọn lại; không có ai ⇒ bị cắt (`_interuptIfTargetDead`). Kỹ năng bắt đầu hoặc kết thúc giữa wind-up (`castMode`: bật/tắt kỹ năng, hồi máu hay tấn công) sẽ chọn lại bằng đòn đánh mà nó có tại thời điểm đó. Nhịp cố định của một bộ kit tính từ lúc tung chiêu (`lastCastAt`: 0.5 s của Logos S2), giống như hồi chiêu của một năng lực. Trận đấu của bot và thử nghiệm đội hình chạy cùng quy tắc (nó là gameplay); chỉ hai sự kiện kia là hiển thị (`render/app/windup.js windCasts` phát clip từ khung 0 lúc tung chiêu).
 
-**Skills with a begin clip: cast → start** (fork, the official order: `Character.States.SkillState.OnEnter` →
-`BasicSkill.OnBeforeSkillStart` → `PlayBeginAnimation`: the owner plays `_beginAnim` at time scale 1, `WaitForFixedSeconds`
-its length, then `DoStartSkill` → `Cast`). The skills the client marks `_playSkillBeginAnim` (tools/assets/
-skill-begin-anims.mjs, generated from `[uc]skills.ab` by tools/skill_begin.py: 211 skills, 138 of our
-operators' — 91 operators) carry their clip on the data skill (`beginAnim` { clip, dur }, the default model's length;
-DATA.md). Their activation (`skills.js activate`) is a cast first: `['skill', id, 1]` goes out (the client plays the
-clip and the cast sound), `starting` holds it, and the skill starts — SP spent, mods, `onStart`, `skillStart`, its
-duration — on the tick its clip ends (`tick`; no second event). Meanwhile the unit makes no attack (the client's Attack
-state is left: `ai.js updateAlly`) and an attack wind-up under way is cut (`atkCancel`, its cooldown freed) [ASSUMED:
-the ability is interrupted, as by a stun]. Leaving the Skill state first — stunned, frozen, asleep, knocked out,
-retreated (`canAct`, `SkillState.OnExit` → `InterruptStartIfNot`) — drops the cast: `['skill', id, 0]`, nothing spent,
-it may cast again. Skills with no begin clip start at their cast as before; the older versions' data has none.
+**Kỹ năng có clip mở đầu: tung chiêu → bắt đầu (`cast → start`)** (fork, thứ tự chính thức: `Character.States.SkillState.OnEnter` → `BasicSkill.OnBeforeSkillStart` → `PlayBeginAnimation`: chủ sở hữu phát `_beginAnim` ở thang thời gian 1, `WaitForFixedSeconds` theo độ dài của nó, rồi `DoStartSkill` → `Cast`). Các kỹ năng được client đánh dấu `_playSkillBeginAnim` (`tools/assets/skill-begin-anims.mjs`, sinh từ `[uc]skills.ab` bởi `tools/skill_begin.py`: 211 kỹ năng, 138 kỹ năng của các cán viên chúng ta — 91 cán viên) mang clip của chúng trên dữ liệu kỹ năng (`beginAnim` `{ clip, dur }`, độ dài của mô hình mặc định; DATA.md). Việc kích hoạt chúng (`skills.js activate`) là một pha tung chiêu trước: `['skill', id, 1]` phát đi (client phát clip và tiếng tung chiêu), `starting` giữ nó lại, và kỹ năng bắt đầu — tiêu SP, áp mod, `onStart`, `skillStart`, thời lượng của nó — vào đúng tick clip kết thúc (`tick`; không có sự kiện thứ hai). Trong lúc đó đơn vị không thực hiện đòn đánh nào (rời khỏi trạng thái Attack của client: `ai.js updateAlly`) và một wind-up đánh đang chạy dở sẽ bị cắt (`atkCancel`, hồi chiêu được giải phóng) [ASSUMED: năng lực bị ngắt như khi bị choáng]. Rời khỏi trạng thái Skill trước — bị choáng, đóng băng, ngủ, gục ngã, rút lui (`canAct`, `SkillState.OnExit` → `InterruptStartIfNot`) — sẽ hủy bỏ pha tung chiêu: `['skill', id, 0]`, không tốn gì, có thể tung lại. Kỹ năng không có clip mở đầu vẫn bắt đầu ngay lúc tung chiêu như trước; dữ liệu các phiên bản cũ hơn không có trường này.
 
-**Which bucket (PRTS 游戏数据基础 属性基本公式 / 作战机制, DESIGN §20.10).** `Σpct` is the official **直接乘算** class — its
-values are summed (`A = (A₀ + D_p)(1 + D_t)`, D_t = t₁ + … + tₙ): a skill's or talent's "攻击力+X%" **and** every "+X%"
-ATK / DEF / max HP bonus of the 卫戍 systems — 盟约, 策略 (bands), 装备, 机变 cards, the per-layer 特质 (PRTS
-卫戍协议：盟约 下半/PRTS盟约记录 "盟约效果，策略效果，装备效果提供的属性加成均为直接乘算"). Content builds those with
-`content/support directMods({ atk, def, hp })` (constants.js `DIRECT_BONUS_STACKING` 'add'; 'multiply' = the v2.5
-per-source ×(1 + x), which compounded with layers: user report after playtest #6). `Πmul` is for 最终乘算 / "提升至X%"
-effects (炎佑 ×1.5 at 9 炎, 虚弱, 停顿 …), the char_attribute_mul 特质 ("攻击力和生命值+20%", a rune on the base
-attributes) and the unit's 练度 `cultMul` (自持有, the same char_attribute_mul key, 0.2.2: ATK / DEF / max HP of the owned
-operator's tier, §12). `atkFinal` is the **最终加算** (PRTS `A_f = F_t[(A + D_p)(1 + D_t) + F_p]`: added after the 直接乘算, inside
-the 最终乘算): 阿戈尔's devoured base ATK ("基础攻击力（最终加算）", DESIGN §24.7) — a skill's ATK +% does not scale it.
-Damage multipliers (`dmgDealtMul`, "伤害提升至X%"; `*TakenMul`, 脆弱 / "受到的伤害+X%") multiply each other
-(PRTS 游戏数据基础 "同种倍率间叠乘"), same-named statuses keep the strongest — catalogue statuses (§3) and the content
-effects routed through `battle.applyStrongest` (§3: 奥术, 灵知 坚冰, 莱恩哈特 / 缄默德克萨斯 RES cuts), also across the two
-players of a pair field or two copies of one operator. A content buff keyed per unit (`key:${unit.id}`) still stacks
-per source — DoTs and slows do that on purpose; a damage-taken / DEF / RES modifier on enemies should not. Equipment:
-each own copy of an item installs under its own buff keys (`items/battle.js installItem`: the first copy `item:<id>`, a
-further copy `item:<id>#n`), so two advanced 源石溶剂 on one operator give ATK +60 % + 60 % and drain 120 HP/s (#902,
-§37.48 [ASSUMED]: no source says equal copies do not stack); a lent copy keeps `item:<id>@lend`.
+**Nhóm cộng dồn (PRTS 游戏数据基础 属性基本公式 / 作战机制, DESIGN §20.10).** `Σpct` là lớp **Nhân cộng trực tiếp (直接乘算)** chính thức — các giá trị của nó được cộng lại (`A = (A₀ + D_p)(1 + D_t)`, `D_t = t₁ + … + tₙ`): các mức "攻击力+X%" của kỹ năng hoặc thiên phú **và** mọi phần thưởng "+X%" ATK / DEF / HP tối đa của các hệ thống Đồn Thủ — Minh Ước, Chiến Lược (`bands`), Trang Bị, thẻ Cơ Biến, Đặc Chất theo lớp (PRTS 卫戍协议：盟约 下半/PRTS盟约记录 "盟约效果，策略效果，装备效果提供的属性加成均为直接乘算"). Content tạo chúng bằng `content/support directMods({ atk, def, hp })` (`constants.js DIRECT_BONUS_STACKING` `'add'`; `'multiply'` = kiểu `×(1 + x)` theo từng nguồn ở v2.5 vốn bị nhân kép theo số lớp: báo cáo người dùng sau playtest #6). `Πmul` dành cho Nhân cuối cùng (最终乘算) / hiệu ứng "提升至X%" (Viêm Hựu ×1.5 ở 9 Viêm, Suy yếu, Đình trệ …), đặc chất `char_attribute_mul` ("攻击力和生命值+20%", một rune lên thuộc tính nền) và luyện độ `cultMul` của đơn vị (Tự sở hữu, cùng khóa `char_attribute_mul`, 0.2.2: ATK / DEF / HP tối đa theo bậc cán viên sở hữu, §12). `atkFinal` là **Cộng cuối cùng (最终加算)** (PRTS `A_f = F_t[(A + D_p)(1 + D_t) + F_p]`: cộng sau phần Nhân cộng trực tiếp, nằm bên trong Nhân cuối cùng): ATK nền bị nuốt chửng của Aegir ("基础攻击力（最终加算）", DESIGN §24.7) — %ATK từ kỹ năng không nhân thêm lên phần đó. Các hệ số sát thương (`dmgDealtMul`, "伤害提升至X%"; `*TakenMul`, Yếu đuối / "受到的伤害+X%") nhân chồng với nhau (PRTS 游戏数据基础 "同种倍率间叠乘"), các trạng thái cùng tên giữ hiệu ứng mạnh nhất — các trạng thái danh mục (§3) và hiệu ứng content đi qua `battle.applyStrongest` (§3: Áo Thuật, Hàn Băng của Gnosis, giảm RES của Leonhardt / Texas the Omertosa), kể cả giữa hai người chơi trên sân cặp hoặc hai bản sao của một cán viên. Một buff content đánh khóa theo từng đơn vị (`key:${unit.id}`) vẫn cộng dồn theo nguồn — DoT và làm chậm cố tình làm vậy; một bộ điều chỉnh sát thương nhận vào / DEF / RES lên địch không nên làm vậy. Trang bị: mỗi bản sao của chính mình cài dưới khóa buff riêng của nó (`items/battle.js installItem`: bản đầu tiên `item:<id>`, bản tiếp theo `item:<id>#n`), nên hai Dung Môi Nguyên Thạch cao cấp trên một cán viên cho ATK +60% + 60% và rút 120 HP/s (#902, §37.48 [ASSUMED]: không nguồn nào nói các bản sao giống nhau không cộng dồn); bản được cho mượn giữ `item:<id>@lend`.
 
 ---
 
-## 3. Buffs, mods, statuses
+## 3. Buff, mod, trạng thái (statuses)
 
-`battle.addBuff(unit, { key, duration=Infinity, refresh='replace'|'extend'|'stack'|'independent'|'keep', stacks, maxStacks,
-mods, flags, onTick(ctx), interval, onExpire(ctx), onRemove(ctx), tags, shield, shieldHits, shieldType, keepEmptyShield,
-damageReduction, reductionGroup, injury(event), observeInjury(event), injuryPriority, persist, visible, data, allowDead })`
-- `replace`: new instance replaces the old; `extend`: keep the longer remaining time, take the new mods; `stack`: +stacks
-  up to maxStacks, timer reset; `independent`: separate timers, at most `maxStacks` alive (oldest dropped); `keep`: ignore.
-- Additive mods scale with stacks (`value × stacks`), `*Mul` mods multiply (`value ^ stacks`).
-- `onTick({battle, unit, buff, dt})` every tick, or every `interval` s. `persist: true` survives death/redeploy.
-- `shield` = HP absorbed (consumed, buff removed when empty); `shieldHits` = number of damage instances fully negated;
-  `shieldType` ('phys' | 'arts' | 'true' | 'elemental') = a 屏障 that absorbs that damage type only (夜莺 S2 法术护盾 "能吸收…
-  法术伤害"), or a list of them = those types only (机械师's 屏障 `['phys', 'arts']`: BlockDamage PHYSICAL_AND_MAGICAL — true
-  damage passes); none = every type (PRTS 术语释义 屏障 "若无特殊说明，屏障可吸收全种类伤害"). Shields are spent oldest first.
-- The injury fields (伤判效果, `attack/effects.js injuryEffects`; DESIGN §35.32, design/engine.md §5.5) run on the
-  target after 限伤, in `injuryPriority` order (higher first, default 0; 斥罪's barrier −1000), then acquisition order:
-  - `damageReduction` = `{ phys, arts, true, elemental }`: a fixed amount subtracted from that HP type (PRTS 伤害减免).
-    Reductions of one name keep only the strongest per HP type; differently named ones stack. The name is
-    `reductionGroup`, else the buff key — so a per-unit key (`key:${unit.id}`, §2 above) stacks per source unless the
-    buffs share a `reductionGroup` (浊心斯卡蒂's aura: `'skadi2:reduction'`; DESIGN §35.44).
-  - `injury(event)`: `{ amount, type, dodge(p), block(p), defer(fn), source, target, buff, … }` — it may lower or raise
-    `event.amount`, call `dodge(p)` / `block(p)` to cancel the hit with probability `p` (omitted = always), and `defer`
-    a cleanup that runs after the settlement even when a later effect cancels it. Both return true when the attempt
-    succeeds, which is not always a cancellation: `dodge()` is skipped (returns false) on an instance that cannot be
-    dodged (`dodgeMode: 'ignore'`, i.e. `canDodge: false`), and under a cancellation mask (`dodgeMode: 'uncancellable'` or
-    `ignoreCancelReasons` naming `'dodge'` for `dodge()`, `ignoreCancelReasons` naming `'block'` for `block()`) it
-    returns true without cancelling. Whether the hit was cancelled shows in `observeInjury`'s `cancelled` /
-    `outcome` (or the dodge / block hook's `ctx.cancelled`).
-  - `observeInjury(event)`: `{ amount, type, cancelled, outcome, … }`, a read-only snapshot; it keeps its place in the
-    order and still runs after a cancellation.
-  - `keepEmptyShield: true`: an emptied `shield` / `shieldHits` buff is not removed — it keeps its acquisition position
-    and may refill later (斥罪's barrier, 碎铳之簧's shared barrier).
-- `visible: true` emits `['status', id, key, 1/0]` client events. `battle.removeBuff(unit, key|buff)`.
-- `removeBuff` fixes the matching instances in reverse order, then locates each in the current buff list before
-  removing it. Synchronous `onRemove` may remove other buffs: an absent candidate is skipped, its callback is not
-  repeated, and this call returns only its own actual removal count (null unit / no match = 0). Callbacks observe
-  each intermediate state through the existing removal path, including dirty stats, flags and last-instance status
-  events. Explicit removal calls `onRemove`, not `onExpire`; new same-key instances added by a callback wait for
-  another call. [ASSUMED] Extension API traversal policy, not an official gameplay rule (DESIGN §35.5).
+`battle.addBuff(unit, { key, duration=Infinity, refresh='replace'|'extend'|'stack'|'independent'|'keep', stacks, maxStacks, mods, flags, onTick(ctx), interval, onExpire(ctx), onRemove(ctx), tags, shield, shieldHits, shieldType, keepEmptyShield, damageReduction, reductionGroup, injury(event), observeInjury(event), injuryPriority, persist, visible, data, allowDead })`
+- `replace`: thực thể mới thay thế thực thể cũ; `extend`: giữ thời gian còn lại dài hơn, nhận `mods` mới; `stack`: `+stacks` lên tới `maxStacks`, đặt lại bộ đếm giờ; `independent`: bộ đếm riêng biệt, tối đa `maxStacks` thực thể còn hiệu lực (cái cũ nhất bị bỏ); `keep`: bỏ qua.
+- Các mod cộng tính nhân theo số tầng (`value × stacks`), các mod `*Mul` lũy thừa (`value ^ stacks`).
+- `onTick({battle, unit, buff, dt})` chạy mỗi tick, hoặc mỗi `interval` s. `persist: true` tồn tại qua chết/tái triển khai.
+- `shield` = HP hấp thụ được (tiêu hao dần, gỡ buff khi cạn); `shieldHits` = số thực thể sát thương được triệt tiêu hoàn toàn; `shieldType` (`'phys' | 'arts' | 'true' | 'elemental'`) = một Rào Chắn chỉ hấp thụ loại sát thương đó (Khiên Phép S2 của Nightingale "能吸收…法术伤害"), hoặc danh sách các loại đó = chỉ những loại đó (Rào Chắn `['phys', 'arts']` của Mechanist: `BlockDamage PHYSICAL_AND_MAGICAL` — sát thương chuẩn đi xuyên qua); không truyền = mọi loại (PRTS 术语释义 屏障 "若无特殊说明，屏障可吸收全种类伤害"). Khiên được tiêu dùng theo thứ tự cũ nhất trước.
+- Các trường thương tổn (伤判效果, `attack/effects.js injuryEffects`; DESIGN §35.32, `design/engine.md` §5.5) chạy trên mục tiêu sau giới hạn sát thương, theo thứ tự `injuryPriority` (cao hơn trước, mặc định 0; rào chắn của Penance −1000), rồi theo thứ tự nhận vào:
+  - `damageReduction` = `{ phys, arts, true, elemental }`: một lượng cố định trừ khỏi loại HP đó (Giảm sát thương, PRTS 伤害减免). Các mức giảm cùng tên chỉ giữ mức mạnh nhất theo từng loại HP; khác tên thì cộng dồn. Tên là `reductionGroup`, nếu không có thì là khóa buff — nên khóa theo từng đơn vị (`key:${unit.id}`, §2 ở trên) cộng dồn theo nguồn trừ khi các buff dùng chung `reductionGroup` (hào quang của Skadi the Corrupting Heart: `'skadi2:reduction'`; DESIGN §35.44).
+  - `injury(event)`: `{ amount, type, dodge(p), block(p), defer(fn), source, target, buff, … }` — có thể giảm hoặc tăng `event.amount`, gọi `dodge(p)` / `block(p)` để hủy đòn với xác suất `p` (bỏ trống = luôn hủy), và `defer` một tác vụ dọn dẹp chạy sau khi thanh toán ngay cả khi một hiệu ứng sau đó hủy đòn. Cả hai trả về true khi lần thử thành công, điều này không luôn đồng nghĩa đã hủy: `dodge()` bị bỏ qua (trả về false) với thực thể không thể né (`dodgeMode: 'ignore'`, tức `canDodge: false`), và dưới mặt nạ chống hủy (`dodgeMode: 'uncancellable'` hoặc `ignoreCancelReasons` nêu `'dodge'` cho `dodge()`, `ignoreCancelReasons` nêu `'block'` cho `block()`) nó trả về true mà không hủy. Đòn có bị hủy hay không hiện trong `cancelled` / `outcome` của `observeInjury` (hoặc `ctx.cancelled` của hook `dodge` / `block`).
+  - `observeInjury(event)`: `{ amount, type, cancelled, outcome, … }`, một ảnh chụp chỉ đọc; nó giữ nguyên vị trí trong thứ tự và vẫn chạy sau một lần hủy.
+  - `keepEmptyShield: true`: buff `shield` / `shieldHits` khi cạn không bị xóa — nó giữ nguyên vị trí nhận vào và có thể nạp đầy lại sau (rào chắn của Penance, rào chắn dùng chung của Lò Xo Toái Súng).
+- `visible: true` phát sự kiện client `['status', id, key, 1/0]`. `battle.removeBuff(unit, key|buff)`.
+- `removeBuff` chốt các thực thể khớp theo thứ tự ngược, rồi định vị lại từng thực thể trong danh sách buff hiện tại trước khi gỡ nó. `onRemove` đồng bộ có thể gỡ các buff khác: một ứng viên đã biến mất sẽ bị bỏ qua, callback của nó không bị lặp lại, và lần gọi này chỉ trả về số lần gỡ thực tế của chính nó (unit null / không khớp = 0). Các callback quan sát từng trạng thái trung gian qua đường gỡ có sẵn, gồm đánh dấu bẩn chỉ số, cờ và sự kiện trạng thái của thực thể cuối cùng. Gỡ tường minh gọi `onRemove`, không gọi `onExpire`; các thực thể cùng khóa mới được thêm bởi một callback phải chờ lần gọi khác. [ASSUMED] Chính sách duyệt của API mở rộng, không phải quy tắc gameplay chính thức (DESIGN §35.5).
 
-**Mod keys** — additive: `atkFlat atkPct atkFinal defFlat defPct hpFlat hpPct resFlat aspd batPct blockCnt rangeExtend
-artsAttackAddition defIgnoreFlat defIgnorePct resIgnoreFlat resIgnorePct dodgePhys dodgeArts spRecoveryFlat maxTargets taunt hpRegen
-hpRegenRatio spCostFlat moveFlat massFlat blockRadiusScale` (重量 levels: 失重 = `massFlat: −1`; never edit `base.massLevel`;
-`blockRadiusScale` = 阻挡半径倍率 − 1, the air-block radius of §1.2; `artsAttackAddition` = 法术攻击加算, added to an arts
-hit's attack at the target's calculation, design/engine.md §5.5);
-multiplicative: `atkMul defMul hpMul resMul moveMul dmgDealtMul dmgTakenMul physTakenMul artsTakenMul trueTakenMul
-elemTakenMul elementalTakenMul healingDealtMul healingTakenMul spRecoveryMul redeployMul atkScaleMul physDealtMul artsDealtMul`.
-A `rangeExtend` on a `persist` never-expiring buff is **permanent**: it also widens the initial range (§7.1). It widens
-a running skill's range too, unless that skill's range ignores 攻击距离 (`targeting.noRangeExtend`; PRTS 数值范围 "根据配置
-不同，任何范围都可以受/不受该属性影响" — 信仰搅拌机 S3 "此技能的攻击范围不受“攻击距离”属性影响").
-**Flags:** `stun freeze sleep silence disarm stealth stealthOff invulnerable unblockable levitate fear cold reveal bind noHeal
-healFree untargetable blockFly noMove noSp burstLock hidden attract float noDisplace isolated groundbind camou liftoff` (`float` = 近地悬浮 (an air
-unit, `Unit.isFlying`), `groundbind` = 缚地 (the status below: an enemy air unit counts as a ground unit), `liftoff` = an ally's 起飞 (蒂比's skills; gamedata_const ba.liftoff "不阻挡地面敌人且不会被地面敌人攻击，
-可以阻挡飞行敌人"): it blocks no ground enemy (`Battle._blockerFor`) and has 对地规避 — no ground enemy (not `isFlying`)
-selects it, so no selected damage or status of one lands on it (`targeting.js evadesGround`), while what selects nobody
-still does (`ignoreSelect` / 无来源: 无视无法选择 abilities, direct picks, flying units' blasts, a debuff's ticks); flyers,
-近地悬浮 and 浮空 enemies still select it,
-with no 对空 check, since it stays a ground unit on its tile (`unit.ground` unchanged; PRTS 行动方式 "起飞的干员仍然是地面单位"),
-`noDisplace` = 失衡免疫 (`displace()` moves nothing), `isolated` = 孤立 ("无法被同阵营选中": no ally
-ability selects it — no heal, buff, aura or talent pick from another ally (`battle.allySelectable` / `alliesFor`,
-`alliesInGrid`; PRTS 选择器 可选判定), enemies still target it; a summon's tokens.json `abnormal` 'isolated' also sets
-`noHeal`, 'healFree' (禁疗) sets `noHeal` — Battle._setupUnit, DATA.md tokens.json; 禁疗 keeps heals off only — an HP-regen
-attribute such as 安洁莉娜's 兼职工作 still applies, PRTS 异常效果; no self-heal reaches those summons but 伺夜 S2's 恢复 of
-its 禁疗 狼群, which the skill text grants), flag `healFree` = 禁疗 that also stops the unit's own heals (`noHeal` stops
-only other units' heals and heal picks): 史尔特尔's 余烬 sets both, shown as the status 'healFree' — only an HP-regen
-attribute (`heal` opts `regen`) and a heal that "无视禁疗" (`ignoreHealFree`: her S3's start heal) reach her (PRTS 异常效果
-HEAL_FREE "受到的治疗量变为0"; DESIGN §22.7), `stealthOff` = an enemy 隐匿 source switched off after a block
-(`stealthOff:<source buff key>`, below), `camou` = 迷彩 (below)). `taunt: true` as a flag counts
-as +1 taunt level (DESIGN §5.3).
+**Khóa mod** — cộng tính: `atkFlat atkPct atkFinal defFlat defPct hpFlat hpPct resFlat aspd batPct blockCnt rangeExtend artsAttackAddition defIgnoreFlat defIgnorePct resIgnoreFlat resIgnorePct dodgePhys dodgeArts spRecoveryFlat maxTargets taunt hpRegen hpRegenRatio spCostFlat moveFlat massFlat blockRadiusScale` (cấp trọng lượng: Mất trọng lượng = `massFlat: −1`; không bao giờ sửa `base.massLevel`; `blockRadiusScale` = Hệ số bán kính chặn − 1, bán kính chặn trên không ở §1.2; `artsAttackAddition` = Cộng thêm công phép, cộng vào đòn tấn công phép khi tính toán tại mục tiêu, `design/engine.md` §5.5);
+nhân tính: `atkMul defMul hpMul resMul moveMul dmgDealtMul dmgTakenMul physTakenMul artsTakenMul trueTakenMul elemTakenMul elementalTakenMul healingDealtMul healingTakenMul spRecoveryMul redeployMul atkScaleMul physDealtMul artsDealtMul`.
+Một `rangeExtend` trên buff `persist` không bao giờ hết hạn là **vĩnh viễn**: nó cũng mở rộng tầm ban đầu (§7.1). Nó cũng mở rộng tầm của một kỹ năng đang chạy, trừ khi tầm của kỹ năng đó bỏ qua Tầm đánh (`targeting.noRangeExtend`; PRTS 数值范围 "根据配置不同，任何范围都可以受/不受该属性影响" — Spuria S3 "此技能的攻击范围不受“攻击距离”属性影响").
+**Cờ (Flags):** `stun freeze sleep silence disarm stealth stealthOff invulnerable unblockable levitate fear cold reveal bind noHeal healFree untargetable blockFly noMove noSp burstLock hidden attract float noDisplace isolated groundbind camou liftoff` (`float` = Huyền Phù Gần Đất (đơn vị trên không, `Unit.isFlying`), `groundbind` = Trói Đất (trạng thái bên dưới: một đơn vị địch trên không tính là đơn vị mặt đất), `liftoff` = Cất cánh của đồng minh (các kỹ năng của Contrail; `gamedata_const ba.liftoff` "不阻挡地面敌人且不会被地面敌人攻击，可以阻挡飞行敌人"): nó không chặn địch mặt đất (`Battle._blockerFor`) và có Né đòn mặt đất — không địch mặt đất nào (không `isFlying`) chọn được nó, nên không sát thương hay trạng thái được chọn nào của chúng rơi lên nó (`targeting.js evadesGround`), trong khi những thứ không thực hiện phép chọn vẫn trúng (`ignoreSelect` / Vô nguồn: năng lực bỏ qua khả năng chọn, chọn trực tiếp, vụ nổ của đơn vị bay, tick của debuff); địch bay, Huyền Phù Gần Đất và Lơ Lửng vẫn chọn nó, không cần kiểm tra đối không vì nó vẫn là đơn vị mặt đất trên ô của mình (`unit.ground` không đổi; PRTS 行动方式 "起飞的干员仍然是地面单位"),
+`noDisplace` = Miễn nhiễm mất cân bằng (`displace()` không di chuyển gì), `isolated` = Cô lập ("无法被同阵营选中": không năng lực đồng minh nào chọn được nó — không hồi máu, buff, hào quang hay chọn từ thiên phú của đồng minh khác (`battle.allySelectable` / `alliesFor`, `alliesInGrid`; PRTS 选择器 可选判定), địch vẫn nhắm tới nó; `abnormal` `'isolated'` của `tokens.json` trên vật triệu hồi cũng đặt `noHeal`, `'healFree'` (Cấm hồi máu) đặt `noHeal` — `Battle._setupUnit`, `DATA.md tokens.json`; Cấm hồi máu chỉ chặn hồi máu — thuộc tính tự hồi HP như Làm Thêm Giờ của Angelina vẫn áp dụng, PRTS 异常效果; không có tự hồi máu nào chạm tới các vật triệu hồi đó ngoại trừ Khôi Phục lên Bầy Sói bị Cấm hồi máu của Vigil S2 vốn được văn bản kỹ năng cho phép), cờ `healFree` = Cấm hồi máu cũng chặn luôn các pha hồi máu của chính đơn vị (`noHeal` chỉ chặn hồi máu và chọn hồi máu từ đơn vị khác): Dư Tẫn của Surtr đặt cả hai, hiển thị dưới trạng thái `'healFree'` — chỉ thuộc tính tự hồi HP (`heal` opts `regen`) và hồi máu "无视禁疗" (`ignoreHealFree`: pha hồi máu mở đầu S3 của cô) chạm tới cô (PRTS 异常效果 HEAL_FREE "受到的治疗量变为0"; DESIGN §22.7), `stealthOff` = một nguồn Ẩn thân của địch bị tắt sau một pha chặn (`stealthOff:<source buff key>`, bên dưới), `camou` = Ngụy trang (bên dưới)). `taunt: true` dưới dạng cờ tính là +1 mức khiêu khích (DESIGN §5.3).
 
-**Statuses** — `battle.applyStatus(target, key, { duration, source, value, force, refresh, point, stackAs })` (returns true if
-applied); a unit that is 无敌 and 无法选中 at once (flags `invulnerable` + `untargetable`: a 重生 in progress, a hovering or
-永久无敌 leader part) takes no status from the other side, `force` included (PRTS 无敌 "无法被不同阵营选中" — so the status
-a knocking-out hit carries, 妮芙 S2's fear say, does not land after the 重生's cleanse; since 0.1.1's QA); refused when
-`source` is a ground enemy and the target an airborne 起飞 ally (对地规避, unless `ignoreSelect`); honours
-enemy/op immunities (`stun`, `silence`, `sleep`, `frozen`, `levitate`, `feared`) unless `force`; fires
-`beforeStatus` (cancellable; handlers may also change `ctx.duration` / `ctx.value`), then applies 抵抗 (`resist`, below)
-and the 浮空 weight rule, then `statusApplied { source, target, status, duration (final), value, entered }` — `entered`
-= the target carried no buff of that status before (a refresh / a weaker "取最高" application is not an entry: "进入…时"). Effects follow the official term table
-(`gamedata_const.termDescriptionDict`, `ba.*`). Same-key statuses refresh to the longer duration, except the
-"同名效果取最高" ones marked *strongest* below: the strongest value wins, a weaker application never overrides it and,
-if it outlasts it, resumes when the strong one expires (pass `refresh` to opt out) — every such waiting application keeps
-its own end, and they resume strongest first (`buff.data.tail` is a chain ordered by strength: of 30 % / 25 % / 20 %
-applied one after another, the 25 % follows the 30 %, then the 20 % — GitHub #342, PR #348); `stackAs` = the strength such an
-application competes with instead of its `value`, which stays its effect (Raidian S3's 虚弱: PRTS 备注 "在叠加时视为90%…的
-虚弱（仅影响叠加优先级，不影响实际效果）").
-`battle.applyStrongest(target, key, { duration, value, mods: (v) => mods, source })` gives a content effect that is not a
-catalogue status the same rule (one invisible buff `key` per target whatever applies it — no immunity, 抵抗, status hooks
-or icon): the engine default for two same-named buffs (PRTS 作战机制 "同名buff的默认叠加策略buff只能表现出一个"). 奥术 uses
-it, so the two players of a pair field compete for one instance instead of multiplying, and so do 灵知's 坚冰 and the
-莱恩哈特 / 缄默德克萨斯 RES cuts, once keyed per unit (DESIGN §20.10). 庇护 (gamedata_const ba.protect "受到的物理和法术伤害降低相应比例（同名效果取最高）") is one such effect whoever grants it: every kit holds it under the shared key (`kits/shared/tier1.js` `PROTECT` / `holdProtect`, mods phys / artsTakenMul ×(1 − v)) — 宴, 余, 缪尔赛思, 赫拉格, 左乐 and 赫德雷 since 0.2.0 (they used private multipliers that multiplied with each other) —, except 遥's bubbles (the client's damage_resistance[bonus], which multiplies with the common damage_resistance[inf]). "Strongest" = the largest |value|. PRTS 盟约记录's
-奥术 note "※同一单位仅可对同一目标同时施加1个该盟约法术伤害提升效果" limits each unit to one instance per target; read with
-the engine default — a newer same-named buff waits inert until the earlier ones end (PRTS 常见同名状态 "默认叠加方式") — and
-巴哈姆特 12316 ("共享型buff會跟對面搶"), one instance is effective at a time, which is what applyStrongest keeps; strongest
-rather than earliest is [ASSUMED]. Known deviation [ASSUMED]: an earlier revision of that note (oldid 386936) read
-"同一单位在对同一目标施加的“法术伤害提升”效果的持续期间内，无法对该目标施加新的该盟约的法术伤害提升效果" — no re-application
-while the unit's own instance lasts, so it would lapse 3 s after the first hit and return with the next arts hit —
-whereas an equal-value hit here refreshes the instance to a fresh 3 s; slightly stronger (at most one attack interval
-of coverage per 3 s), kept because the current wording no longer says so (feedback after 0.1.0).
+**Trạng thái (Statuses)** — `battle.applyStatus(target, key, { duration, source, value, force, refresh, point, stackAs })` (trả về true nếu áp dụng được); một đơn vị đồng thời mang Bất khả xâm phạm và Không thể chọn (cờ `invulnerable` + `untargetable`: đang Trùng Sinh, một bộ phận thủ lĩnh đang lơ lửng hoặc bất khả xâm phạm vĩnh viễn) không nhận bất kỳ trạng thái nào từ phe kia, kể cả `force` (PRTS 无敌 "无法被不同阵营选中" — nên trạng thái đi kèm đòn kết liễu, ví dụ Hoảng sợ của Nymph S2, không đáp xuống sau khi Trùng Sinh thanh tẩy; từ QA của 0.1.1); bị từ chối khi `source` là địch mặt đất và mục tiêu là đồng minh đang Cất cánh (Né đòn mặt đất, trừ khi `ignoreSelect`); tôn trọng miễn nhiễm của địch/cán viên (`stun`, `silence`, `sleep`, `frozen`, `levitate`, `feared`) trừ khi `force`; phát `beforeStatus` (hủy được; trình xử lý cũng có thể sửa `ctx.duration` / `ctx.value`), rồi áp dụng Kháng cự (`resist`, bên dưới) và quy tắc trọng lượng Lơ Lửng, rồi phát `statusApplied { source, target, status, duration (final), value, entered }` — `entered` = mục tiêu trước đó không mang buff nào của trạng thái đó (làm mới / lần áp dụng "取最高" yếu hơn không phải là bước vào: "进入…时"). Hiệu ứng tuân theo bảng thuật ngữ chính thức (`gamedata_const.termDescriptionDict`, `ba.*`). Các trạng thái cùng khóa làm mới theo thời lượng dài hơn, trừ các trạng thái "同名效果取最高" được đánh dấu *strongest* bên dưới: giá trị mạnh nhất thắng, lần áp dụng yếu hơn không bao giờ ghi đè nó và nếu sống lâu hơn sẽ tiếp quản lại khi hiệu ứng mạnh hết hạn (truyền `refresh` để từ chối cơ chế này) — mỗi lần áp dụng đang chờ như vậy giữ mốc kết thúc riêng, và chúng tiếp quản lại theo thứ tự mạnh nhất trước (`buff.data.tail` là một chuỗi xếp theo độ mạnh: 30% / 25% / 20% áp dụng lần lượt thì 25% nối sau 30%, rồi tới 20% — GitHub #342, PR #348); `stackAs` = độ mạnh mà lần áp dụng đó dùng để cạnh tranh thay cho `value` vốn giữ nguyên hiệu lực của nó (Suy yếu ở S3 của Raidian: PRTS 备注 "在叠加时视为90%…的虚弱（仅影响叠加优先级，不影响实际效果）").
+`battle.applyStrongest(target, key, { duration, value, mods: (v) => mods, source })` cấp cùng quy tắc đó cho một hiệu ứng content không phải trạng thái danh mục (một buff vô hình `key` trên mỗi mục tiêu bất kể ai áp dụng — không có miễn nhiễm, Kháng cự, hook trạng thái hay icon): mặc định của engine cho hai buff cùng tên (PRTS 作战机制 "同名buff的默认叠加策略buff只能表现出一个"). Áo Thuật dùng nó nên hai người chơi trên sân cặp cạnh tranh cho một thực thể thay vì nhân lên, và Hàn Băng của Gnosis cùng giảm RES của Leonhardt / Texas the Omertosa cũng vậy sau khi được đánh khóa theo đơn vị (DESIGN §20.10). Che Chở (庇护, `gamedata_const ba.protect` "受到的物理和法术伤害降低相应比例（同名效果取最高）") là một hiệu ứng như vậy bất kể ai ban phát: mọi bộ kit đều giữ nó dưới khóa dùng chung (`kits/shared/tier1.js PROTECT / holdProtect`, mod `phys / artsTakenMul ×(1 − v)`) — Utage, Yu, Muelsyse, Hellagur, Zuo Le và Hoederer từ 0.2.0 (trước đó họ dùng hệ số riêng nên bị nhân chồng với nhau) —, ngoại trừ bong bóng của Haruka (`damage_resistance[bonus]` của client, nhân với `damage_resistance[inf]` thông thường). "Strongest" = `|value|` lớn nhất. Ghi chú Áo Thuật của PRTS 盟约记录 "※同一单位仅可对同一目标同时施加1个该盟约法术伤害提升效果" giới hạn mỗi đơn vị chỉ áp dụng một thực thể lên mỗi mục tiêu; đọc kết hợp với mặc định engine — buff cùng tên mới hơn nằm chờ vô hiệu cho đến khi các cái trước kết thúc (PRTS 常见同名状态 "默认叠加方式") — và Bahamut 12316 ("共享型buff會跟對面搶"), mỗi thời điểm chỉ một thực thể có hiệu lực, đó là thứ `applyStrongest` giữ lại; lấy mạnh nhất thay vì sớm nhất là [ASSUMED]. Sai lệch đã biết [ASSUMED]: một bản sửa đổi cũ hơn của ghi chú đó (oldid 386936) viết "同一单位在对同一目标施加的“法术伤害提升”效果的持续期间内，无法对该目标施加新的该盟约的法术伤害提升效果" — không áp dụng lại trong khi thực thể của chính đơn vị còn hiệu lực, nên nó sẽ hết 3 s sau đòn đầu tiên và quay lại ở đòn phép tiếp theo — trong khi ở đây một đòn cùng giá trị làm mới thực thể thành 3 s mới; mạnh hơn một chút (tối đa một chu kỳ đánh độ phủ mỗi 3 s), được giữ lại vì câu chữ hiện tại không còn nói vậy nữa (phản hồi sau 0.1.0).
 
-| key | effect | value |
+| khóa | hiệu ứng | giá trị |
 |---|---|---|
-| `stun` | cannot act / move; **a stunned operator blocks nothing** (its blocked enemies are released: taken over by another operator in contact with room, else they walk on — §1.2 Blocking); a stunned enemy is still blocked by contact (晕眩 holds no 不可阻挡 — GitHub #232) | – |
-| `freeze` | stun (a frozen enemy is still blocked by contact, as a stunned one); **enemies** also RES −15 | – |
-| `cold` | ASPD −30; a 2nd cold while cold ⇒ `freeze` for max(remaining cold, the incoming cold after 抵抗) — PRTS 术语释义 寒冷 「持续时间取双方之中最高」 (`COLD_FREEZE_DURATION` 3 s only when neither side has a duration; unless frozen-immune). On an enemy (友方寒冷) the pair becomes that freeze and no cold is left — 「两两一对产生友方冻结」, so a lone cold on a frozen enemy waits for a partner (0.2.0; the 谢拉格 wind no longer freezes for good); on an operator (敌方寒冷) the longer cold stays on with the freeze. [ASSUMED] the one catalogue cold uses the 友方 max for an enemy-applied cold too | – |
-| `sleep` | 无敌且无法行动: inactive, untargetable (except to a `hitSleep` attacker), **takes no damage** (unless the attacker profile has `hitSleep` or the damage `ignoreSleep`), blocks nothing; PRTS 异常效果 SLEEPING = 无法行动+无敌+**不可阻挡**: an enemy asleep **cannot be blocked and takes no block slot** — its blocker lets go at once (the slot frees for the next enemy), it stays where it is, and when it wakes it is blocked again only by a blocker with room, else it walks on (DESIGN §24.9) | – |
-| `slow` | moveMul 1 − value (*strongest*) | default 0.5 |
-| `sluggish` (停顿) | moveMul 0.2 | – |
-| `bind` (束缚) | cannot move | – |
-| `fragile` / `artsFragile` / `physFragile` / `elemFragile` | taken ×(1+value) (*strongest*); `elemFragile` = 元素脆弱 ("受到的元素伤害提升"): `elementalTakenMul`, 元素伤害 only — never the gauge | 0.3 / 0.3 / 0.3 / 0.2 |
-| `silence` | no skill activation | – |
-| `fear` (恐惧) | 无法被阻挡并四散逃跑: enemy cannot attack, is unblockable (released) and leaves its route: it runs between random checkpoints of the fan away from the source (§1.2 恐惧 movement; no source / itself ⇒ inside its own tile) | – |
-| `tremble` (战栗) | 被阻挡后无法进行普通攻击: no normal attack **while blocked** (abilities still fire) | – |
-| `palsy` (麻痹) | each stack cancels one enemy normal attack (max 3, lasts until consumed); refused by 麻痹免疫 (data `palsyImmune`); each cancel fires the hook `palsyTrigger` (§5) | stacks, default 1 |
-| `disarm` | no normal attacks | – |
-| `stealth` / `reveal` | 隐匿: untargetable unless blocked (an ally: only the enemy it blocks attacks it, and an enemy's area effects and buff auras skip it even when it blocks that enemy — `targeting.js areaSelectable` / `auraSelectable`, GitHub #97, owner 2026-10-04; 0.1.2 made an exception for that blocker) / cancels stealth. An enemy's 隐匿 also stays off after a block: each block's end (`Battle._stealthSwitch`, every release path) switches each of its 隐匿 sources off for `STEALTH_RESTORE` (3) s — PRTS 作战机制 §隐匿 "不被阻挡的3秒后重新进入隐匿" — or the source's own "（解除阻挡N秒后恢复）" (buff `data.stealthRestore`: 0 s for 业余竞演者, 节日爵士乐手, 假想敌：骨刺, 流泪小子, 访问团强攻冠军 and 清明's veil, 1 s for the 家族灭迹人 — and no less than 1 s for a 鸭爵 swap, spawn tag `'duck'`: `content/enemies/helpers.js DUCK_STEALTH_RESTORE`, the owner's decision of 2026-10-07, a deliberate deviation for its 流泪小子); a new block inside it lifts it again and its end restarts the window; our operators' 隐匿 / 迷彩 never lift by blocking (DESIGN §22.8). `targeting.js enemyStealthed` is the one test: the b.snap stealth bit is set only while its 隐匿 is on (drawn solid otherwise); an operator's radius area damage (`foesInRadius`) skips it too (PRTS 作战机制 §AOE伤害判定 "对攻击范围内的每个可以被选中的敌人进行判定"; until 0.1.1 the splash still hit it) | – |
-| `camou` (迷彩) | an ally's camouflage (ba.camou "不阻挡时不成为敌方普通攻击的目标（无法躲避溅射类攻击）"): like `stealth` for enemy targeting (only the enemy it blocks attacks it) — but an enemy's splash and other area effects still hit it (`areaSelectable` does not check it) — and on screen (b.snap stealth bit, `snapshot.js flagsOf`), but not 隐匿 for 隐匿-conditions (叙拉古, 家族徽章) and under its own buff keys. 忍冬 S3 (key `vulpis:camou`, until her next cast), 寒芒克洛丝 S1 | – |
-| `invulnerable` | ignores damage | – |
-| `levitate` (浮空) | stun + unblockable (unblocks enemies) + 失衡免疫 (`noDisplace`); an air unit meanwhile (`isFlying`: melee cannot hit it); **half duration on units with (current) massLevel > 3**; refused on data flyers (`motion` FLY) that hold no 缚地 and on units already levitated (PRTS 异常效果 "若单位数据上为飞行单位且不持有缚地异常或是持有浮空异常则Buff取消") — a 近地悬浮 enemy is WALK in its data, so it can be levitated; 浮空 is not one of the 近地悬浮 enemies' drop triggers | – |
-| `groundbind` (缚地) | gamedata_const ba.groundbind "目标变为地面单位，无法移动；使部分近地悬浮敌人掉落；对重量大于3的单位持续时间减半": an enemy air unit (data flyer, 近地悬浮) counts as a ground unit (`isFlying` false: melee operators hit it, ground blockers block it) and cannot move (`noMove`); **half duration on units with (current) massLevel > 3**; one of 抵抗's statuses [ASSUMED, as 束缚]; the drop trigger of 掠海漂移体 / 吉兆飞鳞 (content/enemies: "受…缚地影响后"). 予愿安洁莉娜 S2 (kits/ops/op-aglna2.js) | – |
-| `attract` (诱导) | 无法被阻挡并向目标位置移动: unblockable (released); the engine walks it (own speed, grid path re-planned on obstacle changes, after a push and after an outranking 恐惧; flyers straight) to `opts.point` (`[r, c]` or `{x, y}`, default the source's tile, clamped to the rect) and keeps it there; stun/bind/sleep stop it; its route re-plans from where it stands when the status ends. A new application moves the point | point |
-| `resist` (抵抗) | the control statuses of `RESIST_STATUSES` (晕眩 冻结 寒冷 沉睡 恐惧 战栗 诱导 浮空 束缚 沉默 缴械 停顿 减速 缚地) applied to the unit last ×(1 − value); a resisting unit loses one 麻痹 stack every 5 s. **同名效果不叠加** — `battle.resistOf(u)` = the strongest `status: 'resist'` buff (never a product): several sources (灵知, 流明, 寒檀, enemy talents) never compound. *strongest*; a permanent one that survives death is a `persist` buff with `status: 'resist', data: { value }` | 0.5 (≤ 0.95) |
-| `taunt` | taunt level +value | 1 |
-| `weaken` | atkMul 1 − value (*strongest*) | 0.3 |
-| `aspdDown` | aspd + value (*strongest*) | −30 |
-| `defDown` / `resDown` | defMul 1 − value / RES −value (*strongest*) | 0.3 / 20 |
+| `stun` | không thể hành động / di chuyển; **cán viên bị choáng không chặn gì cả** (địch bị nó chặn được nhả ra: được cán viên khác đang tiếp xúc còn chỗ tiếp quản, ngược lại đi tiếp — §1.2 Chặn địch); địch bị choáng vẫn bị chặn khi tiếp xúc (Choáng không mang Không Thể Bị Chặn — GitHub #232) | – |
+| `freeze` | choáng (địch đóng băng vẫn bị chặn khi tiếp xúc, như địch bị choáng); **địch** còn bị RES −15 | – |
+| `cold` | ASPD −30; nhận `cold` lần 2 khi đang lạnh ⇒ `freeze` trong `max(lạnh còn lại, lạnh mới đến sau Kháng cự)` — PRTS 术语释义 寒冷 「持续时间取双方之中最高」 (`COLD_FREEZE_DURATION` 3 s chỉ khi cả hai bên đều không có thời lượng; trừ khi miễn nhiễm đóng băng). Trên địch (Lạnh phe ta), cặp này biến thành Đóng băng và không còn Lạnh dư lại — 「两两一对产生友方冻结」, nên một Lạnh đơn lẻ trên địch đang đóng băng chờ bạn cặp của nó (0.2.0; gió Kjerag không còn đóng băng vĩnh viễn); trên cán viên (Lạnh phe địch), phần Lạnh dài hơn ở lại cùng với Đóng băng. [ASSUMED] trạng thái Lạnh dùng chung một danh mục lấy max kiểu phe ta cho cả Lạnh do địch gây ra | – |
+| `sleep` | Bất khả xâm phạm và không thể hành động: bất hoạt, không thể chọn (trừ kẻ tấn công có `hitSleep`), **không nhận sát thương** (trừ khi profile kẻ tấn công có `hitSleep` hoặc sát thương có `ignoreSleep`), không chặn gì; PRTS 异常效果 SLEEPING = 无法行动+无敌+**不可阻挡**: địch đang ngủ **không thể bị chặn và không chiếm suất chặn** — người chặn nó nhả ra ngay lập tức (suất chặn trống cho địch tiếp theo), nó đứng nguyên tại chỗ, và khi tỉnh lại chỉ bị chặn tiếp bởi người chặn còn chỗ trống, ngược lại đi tiếp (DESIGN §24.9) | – |
+| `slow` | `moveMul 1 − value` (*strongest*) | mặc định 0.5 |
+| `sluggish` (Đình trệ) | `moveMul 0.2` | – |
+| `bind` (Trói buộc) | không thể di chuyển | – |
+| `fragile` / `artsFragile` / `physFragile` / `elemFragile` | sát thương nhận ×`(1+value)` (*strongest*); `elemFragile` = Yếu Nguyên Tố ("受到的元素伤害提升"): `elementalTakenMul`, chỉ áp dụng cho sát thương nguyên tố — không bao giờ lên thanh đo | 0.3 / 0.3 / 0.3 / 0.2 |
+| `silence` | không kích hoạt kỹ năng | – |
+| `fear` (Hoảng sợ) | 无法被阻挡并四散逃跑: địch không thể tấn công, không thể bị chặn (được nhả ra) và rời khỏi tuyến đường: chạy qua lại giữa các điểm mốc ngẫu nhiên của hình quạt hướng ra xa nguồn (§1.2 Di chuyển Hoảng sợ; không có nguồn / tự thân ⇒ bên trong ô của chính nó) | – |
+| `tremble` (Run rẩy) | 被阻挡后无法进行普通攻击: không đánh thường **khi bị chặn** (năng lực vẫn kích hoạt) | – |
+| `palsy` (Tê liệt) | mỗi tầng hủy một đòn đánh thường của địch (tối đa 3, tồn tại tới khi bị tiêu hao); bị từ chối bởi Miễn Nhiễm Tê Liệt (dữ liệu `palsyImmune`); mỗi lần hủy phát hook `palsyTrigger` (§5) | số tầng, mặc định 1 |
+| `disarm` | không đánh thường | – |
+| `stealth` / `reveal` | Ẩn thân: không thể chọn làm mục tiêu trừ khi bị chặn (đồng minh: chỉ địch nó đang chặn mới đánh nó, và hiệu ứng diện rộng cùng hào quang buff của địch bỏ qua nó ngay cả khi nó chặn địch đó — `targeting.js areaSelectable / auraSelectable`, GitHub #97, chủ sở hữu 2026-10-04; bản 0.1.2 từng ngoại lệ cho người chặn đó) / hủy Ẩn thân. Ẩn thân của địch cũng tiếp tục tắt sau khi hết bị chặn: mỗi lần kết thúc chặn (`Battle._stealthSwitch`, mọi đường nhả chặn) tắt từng nguồn Ẩn thân của nó trong `STEALTH_RESTORE` (3) s — PRTS 作战机制 §隐匿 "不被阻挡的3秒后重新进入隐匿" — hoặc khoảng riêng của nguồn "（解除阻挡N秒后恢复）" (buff `data.stealthRestore`: 0 s cho Nghệ Sĩ Nghiệp Dư, Nhạc Công Jazz Lễ Hội, Giả Tưởng Địch: Cốt Thích, Crying Boy, Quán Quân Cưỡng Công Đoàn Tham Quan và màn che của Thanh Minh, 1 s cho Kẻ Diệt Dấu Gia Tộc — và không dưới 1 s cho lượt tráo đổi của Vịt Chúa, thẻ spawn `'duck'`: `content/enemies/helpers.js DUCK_STEALTH_RESTORE`, quyết định ngày 2026-10-07 của chủ sở hữu, sai lệch có chủ đích cho Crying Boy của nó); bị chặn lại trong khoảng thời gian đó sẽ gỡ nó tiếp và khi hết chặn lại bắt đầu đếm lại cửa sổ; Ẩn thân / Ngụy trang của cán viên ta không bao giờ mất khi chặn (DESIGN §22.8). `targeting.js enemyStealthed` là phép kiểm tra duy nhất: bit `stealth` của `b.snap` chỉ bật khi Ẩn thân của nó đang bật (ngược lại vẽ đặc bình thường); sát thương diện rộng theo bán kính của cán viên (`foesInRadius`) cũng bỏ qua nó (PRTS 作战机制 §AOE伤害判定 "对攻击范围内的每个可以被选中的敌人进行判定"; trước 0.1.1 nổ lan vẫn đánh trúng nó) | – |
+| `camou` (Ngụy trang) | ngụy trang của đồng minh (`ba.camou` "不阻挡时不成为敌方普通攻击的目标（无法躲避溅射类攻击）"): giống `stealth` đối với chọn mục tiêu của địch (chỉ địch nó đang chặn đánh nó) — nhưng nổ lan và các hiệu ứng diện rộng khác của địch vẫn trúng nó (`areaSelectable` không kiểm tra nó) — và trên màn hình (bit `stealth` của `b.snap`, `snapshot.js flagsOf`), nhưng không tính là Ẩn thân cho các điều kiện Ẩn thân (Syracuse, Huy Hiệu Gia Tộc) và nằm dưới khóa buff riêng. Vulpisfoglia S3 (khóa `vulpis:camou`, tới lần tung chiêu kế tiếp), Kroos the Keen Glint S1 | – |
+| `invulnerable` | bỏ qua sát thương | – |
+| `levitate` (Lơ lửng) | choáng + không thể bị chặn (nhả chặn địch) + miễn nhiễm Mất cân bằng (`noDisplace`); trong lúc đó là đơn vị trên không (`isFlying`: cận chiến không đánh tới); **giảm nửa thời lượng trên đơn vị có (hiện tại) massLevel > 3**; bị từ chối trên đơn vị bay theo dữ liệu (`motion` FLY) không mang Trói Đất và trên đơn vị đã đang lơ lửng (PRTS 异常效果 "若单位数据上为飞行单位且不持有缚地异常或是持有浮空异常则Buff取消") — địch Huyền Phù Gần Đất là WALK trong dữ liệu nên có thể bị hất lơ lửng; Lơ Lửng không phải một trong các điều kiện làm rơi của địch Huyền Phù Gần Đất | – |
+| `groundbind` (Trói đất) | `gamedata_const ba.groundbind` "目标变为地面单位，无法移动；使部分近地悬浮敌人掉落；对重量大于3的单位持续时间减半": một đơn vị địch trên không (bay theo dữ liệu, Huyền Phù Gần Đất) tính là đơn vị mặt đất (`isFlying` false: cán viên cận chiến đánh trúng, người chặn mặt đất chặn được) và không thể di chuyển (`noMove`); **giảm nửa thời lượng trên đơn vị có (hiện tại) massLevel > 3**; là một trong các trạng thái của Kháng cự [ASSUMED, như Trói buộc]; điều kiện làm rơi của Lược Hải Phiêu Di Thể / Cát Triệu Phi Lân (`content/enemies`: "受…缚地影响后"). Angelina Nguyện Ước S2 (`kits/ops/op-aglna2.js`) | – |
+| `attract` (Dẫn dụ) | 无法被阻挡并向目标位置移动: không thể bị chặn (được nhả ra); engine cho nó đi bộ (tốc độ riêng, lập lại đường trên lưới khi vật cản đổi, sau một cú đẩy và sau một Hoảng sợ đè cấp; đơn vị bay đi thẳng) tới `opts.point` (`[r, c]` hoặc `{x, y}`, mặc định là ô của nguồn, kẹp vào `rect`) và giữ nó ở đó; choáng/trói/ngủ làm dừng nó; tuyến đường của nó lập lại từ nơi nó đứng khi trạng thái kết thúc. Lần áp dụng mới dời điểm đích | point |
+| `resist` (Kháng cự) | các trạng thái khống chế trong `RESIST_STATUSES` (Choáng, Đóng băng, Lạnh, Ngủ, Hoảng sợ, Run rẩy, Dẫn dụ, Lơ lửng, Trói buộc, Câm lặng, Giải giáp, Đình trệ, Chậm, Trói đất) áp dụng lên đơn vị kéo dài ×`(1 − value)`; đơn vị có Kháng cự mất một tầng Tê liệt mỗi 5 s. **Hiệu ứng cùng tên không cộng dồn** — `battle.resistOf(u)` = buff `status: 'resist'` mạnh nhất (không bao giờ nhân tích): nhiều nguồn (Gnosis, Lumen, Santalla, thiên phú địch) không bao giờ nhân chồng. *strongest*; một Kháng cự vĩnh viễn tồn tại qua cái chết là một buff `persist` với `status: 'resist', data: { value }` | 0.5 (≤ 0.95) |
+| `taunt` | mức khiêu khích `+value` | 1 |
+| `weaken` | `atkMul 1 − value` (*strongest*) | 0.3 |
+| `aspdDown` | `aspd + value` (*strongest*) | −30 |
+| `defDown` / `resDown` | `defMul 1 − value` / `RES −value` (*strongest*) | 0.3 / 20 |
 
-瑕光's 仁慈 (`character_table char_423_blemsh talents[1]`) supplies `profile.hitSleep`: the engine's
-`canTargetEnemy` search admits a lone sleeper, and `attack/helpers.js sleepBlocks` lets only that profile through sleep.
-Sleep uses its own flag, not `untargetable` or `invulnerable`; separate such flags still apply. S2 does not stop her
-attacks; `beforeAttack` prioritizes sleepers and the hit hook applies the form's `atk_scale`. The ordinary `atk`
-replay events drive the client's attacks. During S2 only, sleepers in x-1 add extra attack tiles [ASSUMED, §32.14.8];
-the base 1-1 grid stays the same. Regression coverage and the 2026-10-17 investigation: §34.32.
+Lòng Nhân Từ của Blemishine (`character_table char_423_blemsh talents[1]`) cung cấp `profile.hitSleep`: phép tìm kiếm `canTargetEnemy` của engine cho phép chọn một mục tiêu đang ngủ đơn lẻ, và `attack/helpers.js sleepBlocks` chỉ cho profile đó đánh xuyên qua trạng thái ngủ. Ngủ dùng cờ riêng chứ không dùng `untargetable` hay `invulnerable`; các cờ riêng lẻ như vậy vẫn áp dụng. S2 không làm dừng đòn đánh của cô; `beforeAttack` ưu tiên kẻ đang ngủ và hook `hit` áp dụng `atk_scale` của dạng. Các sự kiện phát lại `atk` thông thường điều khiển đòn đánh của client. Chỉ trong thời gian S2, kẻ đang ngủ trong x-1 bổ sung thêm các ô tấn công phụ [ASSUMED, §32.14.8]; lưới 1-1 cơ bản vẫn giữ nguyên. Độ phủ hồi quy và cuộc điều tra ngày 2026-10-17: §34.32.
 
-Unknown keys become a flag buff `{ [key]: true }`. Flags `noBlock` (blocks nothing) and `tremble` exist for custom buffs;
-a custom buff with `flags.sleep` also blocks nothing, is untargetable/invulnerable and, on an enemy, cannot be blocked
-(its blocker lets go on the enemy's next update: `ai.js updateEnemy`) like the status. `noNewBlock` = the
-unit takes no new enemy by contact (`Battle._blockerFor`) and keeps the blocks it holds — content hands it its blockees
-(酒神's 迷狂牢笼, kits/ops/op-phatm2.js: PRTS "只在生成/刷新时判定阻挡新的敌人"); `undying` = a content 不死 window (淬羽赫默 S3,
-kits/ops/op-slent2.js — its own `fatal` hook holds it), which items/battle.js `holdsUndying` reports like 坚固维式重锤's.
+Các khóa không xác định trở thành buff cờ `{ [key]: true }`. Các cờ `noBlock` (không chặn gì) và `tremble` tồn tại cho buff tùy chỉnh;
+một buff tùy chỉnh có `flags.sleep` cũng không chặn gì, không thể chọn/bất khả xâm phạm và, trên địch, không thể bị chặn
+(người chặn nó nhả ra ở lần cập nhật tiếp theo của địch: `ai.js updateEnemy`) giống như trạng thái `sleep`. `noNewBlock` = đơn vị không nhận thêm địch mới qua tiếp xúc (`Battle._blockerFor`) nhưng vẫn giữ các địch đang chặn sẵn — content tự trao cho nó các mục tiêu bị chặn của mình (Lồng Cuồng Say của Tragodia/JiuShen, `kits/ops/op-phatm2.js`: PRTS "只在生成/刷新时判定阻挡新的敌人"); `undying` = cửa sổ Bất Tử của content (Silence the Paradigmatic S3, `kits/ops/op-slent2.js` — hook `fatal` riêng của nó giữ cửa sổ), thứ `items/battle.js holdsUndying` báo cáo giống như của Búa Trọng Lực Victoria Kiên Cố.
 
-**Element gauges** (`unit.elem = {burn, neural, apoptosis, erosion, necrosis}`; capacity `unit.gaugeMax` = 1000, enemy
-leaders (rank BOSS / boss units) 2000): deal `{ type:'element', element, amount }` (fires `elementHit` first; the gauge
-gain is amount × `dmg.mul` × `elemTakenMul` (元素损伤倍率: "受到的元素损伤提高/降低…") × max(5 %, 1 − 损伤抵抗 / 100),
-损伤抵抗 = the target's data `epResistance` — PRTS 元素 "受到的元素损伤 = 损伤值 × (1 − 损伤抵抗 × 0.01)，
-后续可应用元素损伤倍率", with the 5 % floor of DMG_e (PRTS 游戏数据基础 "目标受到元素损伤时也可以使用该公式计算，只需要将 D 值
-改为目标的损伤抵抗即可"); `elementIntake(unit)` in attack/element.js returns that factor, applied after `elementHit`). 元素脆弱 never
-scales it, no gauge decays (EP_RECOVERY_PER_SEC 0), and every enemy in data/enemies.json has 损伤抵抗 0 except 转译基底·α
-(10); operators have none.
-Enemies deal ATK × their talent's `ep_damage_ratio` per hit (content/enemies/archetypes.js `ep`). A full gauge bursts with the
-official effects, which depend on the side hit (constants.js `ELEMENT`); burst damage is **无来源** (DamageInfo
-`sourceless`, PRTS 伤害分类 "无法被追溯伤害来源": no damage-dealt multiplier or penetration of the unit that filled the
-gauge, and the `hit` / `damaged` / `fatal` hooks see `source: null` — no attacker-keyed content applies — while the ctx's
-`credit`, the stats and the kill keep that unit; target-side reactions with no source condition read `source || credit`:
-damage sharing — 圣杯, 盲信之誓, 余音 — and 抵挡 — 星熊 战术装甲, 拉普兰德 日晷, whose "enemy damage" guard is otherwise
-the source's side):
+**Thanh đo nguyên tố** (`unit.elem = {burn, neural, apoptosis, erosion, necrosis}`; dung lượng `unit.gaugeMax` = 1000, thủ lĩnh địch (hạng BOSS / đơn vị thủ lĩnh) 2000): gây `{ type:'element', element, amount }` (phát `elementHit` trước; lượng nạp thanh là `amount × dmg.mul × elemTakenMul` (Hệ số tổn thương nguyên tố: "受到的元素损伤提高/降低…") × `max(5%, 1 − Kháng tổn thương / 100)`, Kháng tổn thương = dữ liệu `epResistance` của mục tiêu — PRTS 元素 "受到的元素损伤 = 损伤值 × (1 − 损伤抵抗 × 0.01)，后续可应用元素损伤倍率", với sàn 5% của `DMG_e` (PRTS 游戏数据基础 "目标受到元素损伤时也可以使用该公式计算，只需要将 D 值改为目标的损伤抵抗即可"); `elementIntake(unit)` trong `attack/element.js` trả về thừa số đó, áp dụng sau `elementHit`). Yếu Nguyên Tố không bao giờ nhân tỷ lệ cho nó, không thanh nào tự giảm (`EP_RECOVERY_PER_SEC` 0), và mọi địch trong `data/enemies.json` có Kháng tổn thương 0 trừ Chuyển Dịch Cơ Đế · α (10); cán viên không có.
+Địch gây `ATK × ep_damage_ratio` trong thiên phú của chúng mỗi đòn (`content/enemies/archetypes.js ep`). Thanh đầy sẽ bùng nổ với các hiệu ứng chính thức phụ thuộc vào phe bị trúng (`constants.js ELEMENT`); sát thương bùng nổ là **Vô nguồn** (`DamageInfo sourceless`, PRTS 伤害分类 "无法被追溯伤害来源": không có hệ số gây sát thương hay xuyên giáp/kháng của đơn vị đã lấp đầy thanh, và các hook `hit` / `damaged` / `fatal` thấy `source: null` — không có content khóa theo kẻ tấn công nào áp dụng — trong khi `credit` của ctx, thống kê và công hạ gục vẫn giữ đơn vị đó; các phản ứng phía mục tiêu không có điều kiện nguồn đọc `source || credit`: chia sẻ sát thương — Thánh Bôi, Lời Thề Mù Quáng, Dư Âm — và chống đỡ — Giáp Chiến Thuật của Hoshiguma, Đồng Hồ Mặt Trời của Lappland, vốn có lớp chắn "sát thương địch" kiểm tra phe của nguồn):
 
-| element | operator hit by enemies (ba.dt.*) | enemy hit by operators ("·我方" ba.dt.*2) |
+| nguyên tố | cán viên bị địch đánh (`ba.dt.*`) | địch bị cán viên đánh ("·我方" `ba.dt.*2`) |
 |---|---|---|
-| `burn` 灼燃 | 1200 arts + RES −20, 10 s lock | 7000 元素伤害 + RES −20, 10 s lock |
-| `neural` 神经 | stun 10 s, then 1000 true (10 s lock) | 3 `palsy` (none with 麻痹免疫), then 6000 元素伤害, 10 s lock |
-| `apoptosis` 凋亡 | 15 s: 阻回 (`noSp`: no SP gain of any kind, skills.js) + 静默 (no skill activation), −1 技力/s — of `spTotal`, stored charges included (PRTS 技能 可充能 "当持有者的技力流失时，充能次数也会实时降低"; `setSpTotal`, a running timed skill untouched; PR #262), 100 arts/s | 15 s: 50 % weaken recovering over the burst, 800 元素伤害/s |
-| `erosion` 侵蚀 | permanent DEF −100 (stacking `erosionDown`) then 800 phys, 10 s lock | permanent DEF −120 then 5000 元素伤害, 8 s lock |
-| `necrosis` (legacy spare gauge) | 12 s: 100 true/s, ATK −20 % | same |
+| `burn` Thiêu Đốt (灼燃) | 1200 phép + RES −20, khóa 10 s | 7000 sát thương nguyên tố + RES −20, khóa 10 s |
+| `neural` Thần Kinh (神经) | choáng 10 s, rồi 1000 chuẩn (khóa 10 s) | 3 `palsy` (không có nếu Miễn Nhiễm Tê Liệt), rồi 6000 sát thương nguyên tố, khóa 10 s |
+| `apoptosis` Hoại Tử (凋亡) | 15 s: Chặn hồi SP (`noSp`: không nhận SP dưới mọi hình thức, `skills.js`) + Câm lặng (không kích hoạt kỹ năng), −1 技力/s — trừ vào `spTotal`, gồm cả số lần nạp tích trữ (PRTS 技能 可充能 "当持有者的技力流失时，充能次数也会实时降低"; `setSpTotal`, kỹ năng có thời lượng đang chạy không bị đụng tới; PR #262), 100 phép/s | 15 s: Suy yếu 50% hồi dần trong thời gian bùng nổ, 800 sát thương nguyên tố/s |
+| `erosion` Ăn Mòn (侵蚀) | DEF −100 vĩnh viễn (`erosionDown` cộng dồn) rồi 800 vật lý, khóa 10 s | DEF −120 vĩnh viễn rồi 5000 sát thương nguyên tố, khóa 8 s |
+| `necrosis` (thanh dự phòng cũ) | 12 s: 100 chuẩn/s, ATK −20% | như trên |
 
-The lock (`<el>Burst` buff, flag `burstLock`) is the official **爆发冷却**: while it runs NO element of the unit fills or
-can be recovered (`battle.reduceElement(unit, amount, el?)` removes nothing) and the bursting gauge shows full; when it
-ends EVERY gauge of the unit resets to 0. A burst that is still resolving counts as locked too (`unit.burstPending[el]`,
-`burstLocked(unit)` in attack.js — it takes no element): the `elementBurst` hook fires before the lock buff exists, so
-fills of that unit are refused until the burst has resolved — an `elementBurst` handler that spreads the element to
-neighbours (淤困 parasite) cannot bounce it back into a second burst. `elementView(u, now)` (attack.js) is the one gauge
-a unit shows (b.snap `elem`, §9): the fullest one, ties by the official element id (`constants.js ELEMENT_ORDER`: 神经,
-侵蚀, 灼燃, 凋亡, then the legacy `necrosis`), with its fill rounded DOWN to 1 % and kept within 0.01–0.99 — the remainder
-the client draws (the white bar, 1 − fill) is never less than what is left (except that a first chip of less than 1 %
-already shows as 1 % taken), so it only runs out when the gauge bursts (user playtest #6); during a 爆发冷却 the bursting
-element with fill 1 and the cooldown's end (the client draws that refill in the element's colour, not white).
-**元素伤害** (element HP damage, e.g. "每秒受到…元素伤害") is the DamageInfo type `'elemental'` (+ optional `element` for the
-client colour): no DEF/RES/dodge — 元素抗性 instead (the target's data `epDamageResistance`, `max(A × (1 − D/100), 5 %A)`,
-PRTS 游戏数据基础 DMG_e; 0 on every enemy in data/enemies.json) —, × source `dmgDealtMul` × target `elementalTakenMul`
-(元素脆弱) only — the target's `dmgTakenMul` (脆弱, ba.fragile "受到的物理、法术、真实伤害提升", and the other "受到的伤害±"
-effects [ASSUMED: they share that multiplier]) does not scale it —, shields absorb it. An element fill on a target with no
-HP left is refused (attack.js `hasHp`: a lethal hit's `damaged` hook runs before `battle.kill`, while the target is still
-`alive` at 0 HP — no burst on the corpse). **Element healing** (`battle.reduceElement(unit, amount, el?)`) lowers element
-`el`, or every element type, each by `amount` on its own (PRTS 菲莱 备注: 清除元素损伤 = "一次等同于自身最大元素值的全类型元素
-损伤治疗").
+Khóa (buff `<el>Burst`, cờ `burstLock`) là **Hồi chiêu bùng nổ (爆发冷却)** chính thức: khi nó đang chạy KHÔNG nguyên tố nào của đơn vị được nạp thêm hay hồi phục (`battle.reduceElement(unit, amount, el?)` không xóa gì) và thanh đang bùng nổ hiển thị đầy; khi nó kết thúc MỌI thanh của đơn vị đặt lại về 0. Một pha bùng nổ vẫn đang xử lý cũng tính là đang khóa (`unit.burstPending[el]`, `burstLocked(unit)` trong `attack.js` — không nhận tham số nguyên tố): hook `elementBurst` phát trước khi buff khóa tồn tại, nên mọi lần nạp vào đơn vị đó bị từ chối cho tới khi pha bùng nổ giải quyết xong — một trình xử lý `elementBurst` lan truyền nguyên tố sang lân cận (ký sinh trùng Ứ Khốn) không thể nảy ngược lại thành pha bùng nổ thứ hai. `elementView(u, now)` (`attack.js`) là thanh duy nhất một đơn vị hiển thị (`b.snap elem`, §9): thanh đầy nhất, hòa phân xử theo id nguyên tố chính thức (`constants.js ELEMENT_ORDER`: Thần Kinh, Ăn Mòn, Thiêu Đốt, Hoại Tử, rồi `necrosis` cũ), độ đầy làm tròn XUỐNG tới 1% và giữ trong `0.01–0.99` — phần còn lại client vẽ (thanh trắng, `1 − fill`) không bao giờ ít hơn phần thực sự còn lại (ngoại trừ một vết xước đầu tiên nhỏ hơn 1% đã hiện là mất 1%), nên nó chỉ cạn sạch khi thanh bùng nổ (user playtest #6); trong thời gian Hồi chiêu bùng nổ, hiện nguyên tố đang bùng nổ với độ đầy 1 và mốc kết thúc hồi chiêu (client vẽ phần nạp lại đó bằng màu nguyên tố thay vì màu trắng).
+**Sát thương nguyên tố (元素伤害)** (sát thương HP nguyên tố, ví dụ "每秒受到…元素伤害") là loại `DamageInfo 'elemental'` (+ `element` tùy chọn cho màu sắc phía client): không bị DEF/RES/né tránh giảm — thay vào đó dùng Kháng nguyên tố (`epDamageResistance` trong dữ liệu của mục tiêu, `max(A × (1 − D/100), 5%A)`, PRTS 游戏数据基础 `DMG_e`; bằng 0 trên mọi địch trong `data/enemies.json`) —, chỉ nhân với `dmgDealtMul` của nguồn × `elementalTakenMul` của mục tiêu (Yếu Nguyên Tố) — `dmgTakenMul` của mục tiêu (Yếu Đuối, `ba.fragile` "受到的物理、法术、真实伤害提升", và các hiệu ứng "受到的伤害±" khác [ASSUMED: chúng dùng chung hệ số đó]) không nhân tỷ lệ cho nó —, khiên hấp thụ được nó. Một pha nạp nguyên tố lên mục tiêu không còn HP bị từ chối (`attack.js hasHp`: hook `damaged` của một đòn kết liễu chạy trước `battle.kill`, khi mục tiêu vẫn `alive` ở 0 HP — không bùng nổ trên xác chết). **Hồi phục tổn thương nguyên tố** (`battle.reduceElement(unit, amount, el?)`) hạ nguyên tố `el`, hoặc mọi loại nguyên tố, mỗi loại tự giảm đi `amount` (PRTS 菲莱 备注: 清除元素损伤 = "一次等同于自身最大元素值的全类型元素损伤治疗").
 
 ---
 
-## 4. Damage & heal pipeline
+## 4. Luồng sát thương & hồi máu
 
-Use the object-request operations on `battle`; public helper imports come from `attack.js`.
-[Short examples](../server/sim/AGENTS.md) and [request types](../types/attack.js) describe the author-facing API.
+Sử dụng các phép toán theo đối tượng yêu cầu trên `battle`; các hàm hỗ trợ công khai được import từ `attack.js`.
+[Các ví dụ ngắn](../server/sim/AGENTS.md) và [các kiểu yêu cầu](../types/attack.js) mô tả API dành cho tác giả.
 
-| Operation | Input meaning | Return value |
+| Phép toán | Ý nghĩa đầu vào | Giá trị trả về |
 |---|---|---|
-| `dealDamage({source, credit?, target, amount, type, ...})` | HP damage, `phys/arts/true/elemental` | HP actually removed |
-| `dealElementDamage({source, credit?, target, amount, element, ...})` | Element gauge intake | Accepted gauge intake |
-| `dealHPLose({source, credit?, target, amount, type?, ...})` | HP loss; defaults to true, physical/arts input is before mitigation | HP actually removed |
-| `heal({source, target, amount, mode?, ...})` | Ordinary heal, regeneration or restoration | HP actually restored |
-| `healElement({target, amount, element?})` | Recovery of one gauge or each gauge independently | Sum actually recovered |
+| `dealDamage({source, credit?, target, amount, type, ...})` | Sát thương HP, `phys/arts/true/elemental` | Lượng HP thực sự bị trừ |
+| `dealElementDamage({source, credit?, target, amount, element, ...})` | Lượng nạp vào thanh nguyên tố | Lượng nạp được chấp nhận |
+| `dealHPLose({source, credit?, target, amount, type?, ...})` | Mất HP; mặc định là true, đầu vào physical/arts là trước giảm trừ | Lượng HP thực sự bị trừ |
+| `heal({source, target, amount, mode?, ...})` | Hồi máu thường, tự hồi (regeneration) hoặc khôi phục (restoration) | Lượng HP thực sự được hồi |
+| `healElement({target, amount, element?})` | Hồi phục một thanh hoặc từng thanh độc lập | Tổng lượng thực sự hồi được |
 
-`source` is the actual source used by modifiers/events; `credit` defaults to it and independently owns statistics
-and kills. `source: null, credit: owner` expresses attributed source-less damage. `type: 'elemental'` removes HP;
-`dealElementDamage` changes a gauge. True damage still undergoes ordinary injury processing, unlike HP loss.
-Legacy positional calls remain supported, including the old `sourceless` descriptor convention and `loseHp` /
-`reduceElement` aliases. Both HP-loss forms share one path (`attack/health.js loseHp`): `type` 'phys' / 'arts' is first
-reduced by DEF / RES, 'true' — the default, and what a positional `dealHPLose(target, amount, opts)` / `loseHp` without
-`opts.type` passes — is an already processed amount. A refused request (an unknown type, route, mode …) is reported as an
-internal error and returns 0 on every Battle entry point.
+`source` là nguồn thực tế được các bộ điều chỉnh/sự kiện sử dụng; `credit` mặc định bằng `source` và nắm giữ độc lập phần thống kê
+cùng công hạ gục. `source: null, credit: owner` biểu diễn sát thương vô nguồn có ghi công. `type: 'elemental'` trừ HP;
+`dealElementDamage` làm thay đổi thanh đo. Sát thương chuẩn vẫn đi qua quy trình xử lý thương tổn thông thường, khác với mất HP (`HP loss`).
+Các lời gọi theo vị trí kiểu cũ vẫn được hỗ trợ, bao gồm quy ước mô tả `sourceless` cũ và các bí danh `loseHp` / `reduceElement`. Cả hai dạng mất HP dùng chung một đường (`attack/health.js loseHp`): `type` `'phys'` / `'arts'` trước tiên bị giảm trừ bởi DEF / RES, `'true'` — mặc định, và là thứ mà `dealHPLose(target, amount, opts)` / `loseHp` theo vị trí không có `opts.type` truyền vào — là lượng đã qua xử lý. Yêu cầu bị từ chối (loại, tuyến, chế độ không xác định …) bị báo thành lỗi nội bộ và trả về 0 ở mọi điểm vào trên `Battle`.
 
-`attackType` describes native class (`NONE/NORMAL/SPLASH/BUFF/ADDITION`, default NORMAL in object requests),
-`applyWay` describes the instance route, and `isAttack` independently describes attack behavior. Tags do not set
-native class in object requests. `attackId` groups instances belonging to one attack; use `forceAttack` when the
-mechanism requires an entire attack, with attack hooks, ammunition and attack SP.
+`attackType` mô tả lớp gốc (`NONE/NORMAL/SPLASH/BUFF/ADDITION`, mặc định `NORMAL` trong yêu cầu dạng đối tượng),
+`applyWay` mô tả đường đi của thực thể, và `isAttack` mô tả độc lập hành vi tấn công. Các `tags` không đặt lớp gốc trong yêu cầu dạng đối tượng. `attackId` nhóm các thực thể thuộc cùng một đòn đánh; dùng `forceAttack` khi cơ chế đòi hỏi cả một đòn đánh trọn vẹn, đầy đủ hook tấn công, đạn dược và SP khi đánh.
 
-Amounts include the caller's authored attack scale. `calculation: 'base'` (default) runs source and target
-calculation; `precomputed` skips source calculation but retains target calculation and DEF/RES; `resolved` skips
-calculation events and DEF/RES. Precomputed does not mean source-less, undodgeable or immune to target effects.
-Fixed DEF/RES penetration is subtracted and clamped at zero before percentage penetration.
+`amount` đã bao gồm hệ số tấn công tự soạn của bên gọi. `calculation: 'base'` (mặc định) chạy tính toán phía nguồn và mục tiêu;
+`precomputed` bỏ qua tính toán phía nguồn nhưng giữ tính toán phía mục tiêu và DEF/RES; `resolved` bỏ qua các sự kiện tính toán và DEF/RES. `precomputed` không có nghĩa là vô nguồn, không thể né hay miễn nhiễm hiệu ứng mục tiêu.
+Xuyên DEF/RES cố định được trừ và kẹp tại 0 trước xuyên phần trăm.
 
-HP damage follows guards (including sleep/selectability), legacy `hit`, permitted calculation events, numerical
-calculation, `damageOutput`, `damageBeforeApply`, `damageApplying`, the mode hit-limit check, ordered injury
-processing, `hpDamage`/transfer reservations, then final HP bookkeeping. The hit-limit position is [ASSUMED].
-A `hit` listener may still cancel or mutate the descriptor; an early cancellation does not enter later injury.
-Within injury processing, priority precedes actual Buff acquisition order. Cancellation stops later defense
-resource consumption but qualifying `observeInjury` callbacks can still run. HP loss bypasses ordinary damage
-stages; gauge intake has its own pipeline.
+Sát thương HP đi qua các lớp canh gác (gồm ngủ/tính khả chọn), `hit` kiểu cũ, các sự kiện tính toán được phép, tính toán số học,
+`damageOutput`, `damageBeforeApply`, `damageApplying`, kiểm tra giới hạn đòn đánh của chế độ, xử lý thương tổn theo thứ tự,
+đặt chỗ `hpDamage`/chuyển hướng, rồi ghi sổ HP cuối cùng. Vị trí của bước kiểm tra giới hạn đòn là [ASSUMED].
+Một listener `hit` vẫn có thể hủy hoặc sửa đổi bộ mô tả; hủy sớm sẽ không đi vào bước thương tổn về sau.
+Trong xử lý thương tổn, độ ưu tiên đi trước thứ tự nhận Buff thực tế. Việc hủy đòn làm dừng việc tiêu hao tài nguyên phòng ngự phía sau
+nhưng các callback `observeInjury` đủ điều kiện vẫn có thể chạy. Mất HP bỏ qua các chặng sát thương thông thường; nạp thanh đo có luồng riêng.
 
-Final HP handling includes special-HP mapping, `fatal` prevention, statistics, `hpChanged` for nonzero HP loss,
-`modifierApplied`/`damageApplied` for positive ordinary damage, legacy `damaged`, hurt-SP and death handling.
-`amount` and `hpRemoved` are different quantities: a positive damage instance can remove zero HP under special
-HP rules. The client's damage number shows `amount`, and its red mark compares that final damage — after barriers,
-fixed reductions and `hpDamage` — with the expected damage (`attack/hit.js officialDamageMark`; PRTS 作战机制 「伤害红字」:
-the expected damage leaves out 屏障吸收 and the other 后置增益, the number is the final damage, which can differ from the
-HP change); a yellow MISS uses the amount left at the dodging effect's position. `onApplied` runs after successful settlement and fatal/kill processing; a fully absorbed/cancelled hit
-does not call it. Legacy `damaged` also includes zero values and HP loss, so it is not a universal success event.
+Xử lý HP cuối cùng bao gồm ánh xạ HP đặc biệt, ngăn chặn `fatal`, thống kê, `hpChanged` cho phần mất HP khác 0,
+`modifierApplied`/`damageApplied` cho sát thương thường dương, `damaged` kiểu cũ, SP khi bị thương và xử lý tử vong.
+`amount` và `hpRemoved` là hai đại lượng khác nhau: một thực thể sát thương dương có thể trừ 0 HP theo các quy tắc HP đặc biệt. Con số sát thương của client hiển thị `amount`, và dấu đỏ của nó so sánh sát thương cuối cùng đó — sau khi trừ rào chắn, giảm trừ cố định và `hpDamage` — với sát thương kỳ vọng (`attack/hit.js officialDamageMark`; PRTS 作战机制 「伤害红字」: sát thương kỳ vọng bỏ qua hấp thụ rào chắn và các phần tăng thêm hậu kỳ, con số hiển thị là sát thương cuối cùng, có thể khác với biến động HP); chữ MISS vàng dùng lượng còn lại tại vị trí của hiệu ứng né. `onApplied` chạy sau khi thanh toán thành công và xử lý `fatal`/`kill`; một đòn bị hấp thụ/hủy hoàn toàn không gọi nó. `damaged` kiểu cũ cũng bao gồm cả giá trị 0 và mất HP nên nó không phải sự kiện thành công phổ quát.
 
-Object healing defaults to `mode: 'heal'`; `regen` bypasses healing modifiers and retains regen notifications;
-`restore` bypasses healing modifiers, heal events, healing statistics and overheal conversion. Prefer HP-regeneration
-buffs for regeneration attributes. Healing emits `hpChanged` only for actual HP restoration; ordinary healing
-also emits `modifierApplied` with both modifier amount and `hpRestored`. Gauge healing directly changes gauges.
-The following healing options and legacy positional form remain supported.
+Hồi máu dạng đối tượng mặc định `mode: 'heal'`; `regen` bỏ qua các hệ số hồi máu và giữ nguyên thông báo regen;
+`restore` bỏ qua các hệ số hồi máu, sự kiện hồi máu, thống kê hồi máu và chuyển đổi hồi dư. Nên ưu tiên dùng buff tự hồi HP cho các thuộc tính regeneration. Hồi máu chỉ phát `hpChanged` khi thực sự hồi được HP; hồi máu thông thường cũng phát `modifierApplied` với cả lượng từ bộ điều chỉnh và `hpRestored`. Hồi phục thanh đo thay đổi trực tiếp các thanh đo.
+Các tùy chọn hồi máu sau đây và dạng theo vị trí cũ vẫn được hỗ trợ.
 
-`battle.heal(source, target, amount, { overheal=false, self, silent, regen, ignoreHealFree })`: no-op on `noHeal` targets
-(unless self — 禁疗 / 孤立 summons carry the flag, §3) and on `healFree` ones, self included (史尔特尔's 余烬), unless `regen`
-(an HP-regen attribute tick) or `ignoreHealFree` (a heal that "无视禁疗"); a healer whose profile names the target in
-`healThrough(healer, target)` heals it through the `noHeal` flag and `healFree` (not a profile's `noHeal`), and its heal
-selection (`injuredAlliesInKeys`) takes it — 凯尔希 on her Mon3tr (PRTS "持有禁疗（可被凯尔希…无视）");
-× source `healingDealtMul` × target `healingTakenMul`; **`heal`** hook (mutable amount); capped at max HP; a `regen` tick
-— the unit's own 生命回复速度 (`s.hpRegen`, applied in the buffs phase) — is no 治疗 (PRTS 调香师 / 瑕光 / 铃兰 / 锡人 备注
-"不受治疗加成和禁疗影响"): no multiplier, and the hook sees it (`opts.regen`) but cannot change its amount. Effects PRTS
-describes as raising the target's 生命回复速度 are hpRegen buffs, never `heal` calls, so 禁疗 and 无法被友方治疗 (`noHeal`:
-收割者 / 不屈者 / 武者) do not stop them: the 吟游者 trait (professions.js `bardRegen`, 分支特性信息 吟游者; 魔王's 微尘 ×1.5
-through its `bardRegen` hook; 浊心斯卡蒂 and her 海嗣), 调香师's 熏衣草, 瑕光 S2, 铃兰 S3 (none in its first second, refreshed
-every second), 锡人's 炼金单元 (GitHub #96 / #137) and 引星棘刺's S1 / S2 炼金单元 (the same wording and blackboard key as
-锡人 S2; a community report, 0.2.2); `overheal`
-turns the excess into an `overheal` shield. `battle.loseHp(target, amount, { source, from, tags, silent, sourceless })` = HP
-loss ignoring DEF/RES/shields/dodge (流失); `sourceless: true` makes it 无来源 ("受到等量的无来源生命流失": hooks see no source,
-`source` keeps the credit — stats and the per-player shared-pool tally), as does a 无来源 `from`. A 流失 skips the damage
-events (PRTS 作战机制 "生命流失不会触发反伤、受击回复等受到攻击触发的时点"): no `hit`, no 受击回复 SP, no TAKE_DAMAGE; its
-`damaged` ctx carries the tag `'hpLoss'` (and `noSp`; `attack.js isHpLoss`), and "受到伤害时" content skips it (信仰搅拌机 S3
-counters, 雷蛇 战术防御, 乌尔比安 本性的坚守, 录武官's guard, 远牙's 未受伤害 timer, 伪装服, 坚守 thorn chances, 机变 自愈) —
-while it counts every real damage instance, 无来源 ones included (a zone tick, the 源石溶剂 drain; 蒂比 S2 "受到伤害前
-触发"). Use it only for what the official calls 流失 — operator skill / trait 流失 (华法琳, 史尔特尔, 瑰盐 …), 阿戈尔's 物理流失,
-a leader part's 传递 and the 胄 drone link ("无来源生命流失") — and, [ASSUMED] for want of an official word, 心烛's transfer
-and 扎罗's 溶血骇惧; "受到N真实伤害" over time is damage (PRTS 伤害分类: BUFF damage, "自残类型" included) — the official
-`periodic_damage` template (源石溶剂: PRTS 盟约记录 修正 "并非流失", "造成无来源真实持续环境伤害"; 狂暴宿主 "自身每秒受到N无来源
-真实伤害"), 码头水手's drowning ("每秒受到1000点无来源真实伤害"), 弧光锋卫's 失衡 bleed (修正 "失衡移动时持续受到真实伤害") and
-孽罪奇美拉's aura are `dealDamage(credit, target, attack.js periodicDamage(n))`: 无来源 true, `canDodge: false`, tags
-`'dot'` / `'periodic'` (player report D1). Terrain ticks (`content/devices.js`): 深水区's 【水蚀】 is the same kind (PRTS 涨潮控制
-深水 "无来源真实持续伤害（不属于环境伤害，不会触发受击回复）": `noSp`, tags `'dot'` / `'periodic'` / `'deepsea'`); 活性源石's is
-无来源 true damage tagged `'terrain'` — 环境伤害 (PRTS 自然环境), what "受到来自自然环境的伤害" content (纠缠藤蔓) reads — and
-not `'dot'` [ASSUMED] (DESIGN §22.4). The 源石溶剂 drain also ticks on every 敌人类我方单位 of the field (炎佑, a
-partner's too: PRTS 备注 "全场范围内的所有敌人类我方单位也会获得此装备的…效果…无视目标可选性"), credited to nobody, once per
-second however many carriers (PRTS 作战机制 "同名buff的默认叠加策略buff只能表现出一个"), while a carrier is on the field
-[ASSUMED]. 奥术法阵 has the same 备注 for its rider: while a carrier is on the field, every damage instance of such a unit
-silences its target for the item's 5 s ("造成伤害时使目标失去特殊能力5秒"; since 0.1.1). On a leader
-in a boss / hidden battle a loss of ≥ `BOSS_HIT_LIMIT` (a part's 传递) is cancelled like a hit; 胄's drone link — 2 % of the
-pool, a share that is no hit — passes it (`loseHp` `noHitLimit`, DESIGN §25.13.4 [ASSUMED]). Every HP-damage kind
-meets the limit (phys / arts / true / 元素伤害 incl. element bursts, DoT ticks); element 损伤 (the gauge, `type: 'element'`)
-removes no HP and never does.
+`battle.heal(source, target, amount, { overheal=false, self, silent, regen, ignoreHealFree })`: không làm gì trên mục tiêu `noHeal`
+(trừ khi tự hồi — các vật triệu hồi Cấm hồi máu / Cô lập mang cờ này, §3) và trên mục tiêu `healFree`, kể cả tự hồi (Dư Tẫn của Surtr), trừ khi là `regen`
+(một tick thuộc tính tự hồi HP) hoặc `ignoreHealFree` (hồi máu "无视禁疗"); một người hồi máu có profile nêu tên mục tiêu trong
+`healThrough(healer, target)` hồi được cho nó xuyên qua cờ `noHeal` và `healFree` (không xuyên qua `noHeal` của profile), và phép chọn hồi máu của người đó (`injuredAlliesInKeys`) nhận nó — Kal'tsit lên Mon3tr của cô (PRTS "持有禁疗（可被凯尔希…无视）");
+× `healingDealtMul` của nguồn × `healingTakenMul` của mục tiêu; hook **`heal`** (sửa được `amount`); kẹp tại HP tối đa; một tick `regen`
+— tốc độ hồi HP của chính đơn vị (`s.hpRegen`, áp dụng trong pha buff) — không phải 治疗 (PRTS 调香师 / 瑕光 / 铃兰 / 锡人 备注
+"不受治疗加成和禁疗影响"): không có hệ số nhân, và hook nhìn thấy nó (`opts.regen`) nhưng không đổi được lượng của nó. Các hiệu ứng PRTS mô tả là tăng 生命回复速度 của mục tiêu đều là buff `hpRegen`, không bao giờ là lệnh gọi `heal`, nên Cấm hồi máu và Không thể được đồng minh trị liệu (`noHeal`: Reaper / Juggernaut / Musha) không chặn được chúng: đặc tính Bard (`professions.js bardRegen`, 分支特性信息 吟游者; Vi Trần của Civilight Eterna ×1.5 qua hook `bardRegen` của nó; Skadi the Corrupting Heart và Sea Terror của cô), Hoa Oải Hương của Perfumer, Blemishine S2, Suzuran S3 (không có ở giây đầu tiên, làm mới mỗi giây), Đơn Vị Giả Kim của Tin Man (GitHub #96 / #137) và Đơn Vị Giả Kim S1 / S2 của Thorns the Lodestar (cùng câu chữ và khóa blackboard với Tin Man S2; một báo cáo cộng đồng, 0.2.2); `overheal` biến phần dư thành khiên `overheal`. `battle.loseHp(target, amount, { source, from, tags, silent, sourceless })` = mất HP bỏ qua DEF/RES/khiên/né tránh (流失); `sourceless: true` biến nó thành Vô nguồn ("受到等量的无来源生命流失": các hook thấy không có nguồn, `source` giữ phần ghi công — thống kê và thống kê bể chung theo người chơi), giống như một `from` Vô nguồn. Một pha 流失 bỏ qua các sự kiện sát thương (PRTS 作战机制 "生命流失不会触发反伤、受击回复等受到攻击触发的时点"): không `hit`, không SP hồi khi bị đánh, không TAKE_DAMAGE; `ctx` của `damaged` mang tag `'hpLoss'` (và `noSp`; `attack.js isHpLoss`), và content "受到伤害时" bỏ qua nó (phản đòn Spuria S3, Phòng Ngự Chiến Thuật của Liskarm, Kiên Thủ Bản Tính của Ulpianus, lớp bảo vệ của Puzzle, bộ đếm chưa nhận sát thương của Fartooth, Áo Ngụy Trang, xác suất gai Kiên Thủ, Cơ biến Tự Hồi) — trong khi nó vẫn đếm mọi thực thể sát thương thực sự, kể cả Vô nguồn (một tick vùng sát thương, phần rút máu của Dung Môi Nguyên Thạch; Contrail S2 "受到伤害前触发"). Chỉ dùng nó cho những gì bản chính thức gọi là 流失 — mất máu kỹ năng / đặc tính cán viên (Warfarin, Surtr, Paprika/瑰盐 …), Mất HP Vật Lý của Aegir, truyền sát thương của bộ phận thủ lĩnh và liên kết drone của Trụ ("无来源生命流失") — và, [ASSUMED] vì thiếu từ chính thức, truyền sát thương của Tâm Chúc và Dung Huyết Hãi Cụ của Zaaro; "受到N真实伤害" theo thời gian là sát thương (PRTS 伤害分类: sát thương BUFF, gồm cả "自残类型") — mẫu `periodic_damage` chính thức (Dung Môi Nguyên Thạch: PRTS 盟约记录 修正 "并非流失", "造成无来源真实持续环境伤害"; Túc Chủ Cuồng Bạo "自身每秒受到N无来源真实伤害"), chết đuối của Thủy Thủ Bến Tàu ("每秒受到1000点无来源真实伤害"), chảy máu Mất cân bằng của Hồ Quang Phong Vệ (修正 "失衡移动时持续受到真实伤害") và hào quang của Nghiệt Tội Chimera là `dealDamage(credit, target, attack.js periodicDamage(n))`: true Vô nguồn, `canDodge: false`, gắn tag `'dot'` / `'periodic'` (báo cáo người chơi D1). Các tick địa hình (`content/devices.js`): 【水蚀】 của Vùng Nước Sâu là cùng loại đó (PRTS 涨潮控制 深水 "无来源真实持续伤害（不属于环境伤害，不会触发受击回复）": `noSp`, tags `'dot'` / `'periodic'` / `'deepsea'`); của Nguyên Thạch Hoạt Tính là sát thương true Vô nguồn gắn tag `'terrain'` — sát thương môi trường (PRTS 自然环境), thứ mà content "受到来自自然环境的伤害" (Dây Leo Quấn Quít) đọc — chứ không phải `'dot'` [ASSUMED] (DESIGN §22.4). Phần rút máu của Dung Môi Nguyên Thạch cũng nhảy tick lên mọi đơn vị đồng minh dạng địch trên sân (Viêm Hựu, kể cả của đối tác: PRTS 备注 "全场范围内的所有敌人类我方单位也会获得此装备的…效果…无视目标可选性"), không ghi công cho ai, mỗi giây một lần bất kể bao nhiêu người mang (PRTS 作战机制 "同名buff的默认叠加策略buff只能表现出一个"), miễn là có một người mang trên sân [ASSUMED]. Pháp Trận Áo Thuật có cùng 备注 cho hiệu ứng đi kèm: khi có người mang trên sân, mọi thực thể sát thương của đơn vị đó làm câm lặng mục tiêu trong 5 s của trang bị ("造成伤害时使目标失去特殊能力5秒"; từ 0.1.1). Trên một thủ lĩnh trong trận thủ lĩnh / ẩn, một pha mất máu ≥ `BOSS_HIT_LIMIT` (truyền sát thương của bộ phận) bị hủy giống như một đòn đánh; liên kết drone của Trụ — 2% bể máu, một phần chia chứ không phải đòn đánh — đi qua được nó (`loseHp noHitLimit`, DESIGN §25.13.4 [ASSUMED]). Mọi loại sát thương HP đều gặp giới hạn đó (vật lý / phép / chuẩn / sát thương nguyên tố kể cả vụ nổ nguyên tố, tick DoT); tổn thương nguyên tố (thanh đo, `type: 'element'`) không trừ HP và không bao giờ gặp giới hạn này.
 
 ---
 
-Content-specific rules, references and remaining assumptions: [DESIGN §5](design/engine.md#settlement-consumers-and-evidence).
+## 5. Bus hook
 
-## 5. Hook bus
+`battle.on(name, fn(ctx, battle), { priority=0, owner, once })` → handle; các trình xử lý chạy theo thứ tự giảm dần của `priority`, sau đó theo thứ tự đăng ký. `battle.off(handle)` / `battle.off(name, fn)` / `battle.offOwner(owner)` (cũng hủy luôn bộ đếm giờ);
+`battle.emit(name, ctx)` (cho phép sự kiện tùy chỉnh); `ctx.stopPropagation = true` dừng các trình xử lý phía sau.
 
-`battle.on(name, fn(ctx, battle), { priority=0, owner, once })` → handle; handlers run in descending priority, then
-registration order. `battle.off(handle)` / `battle.off(name, fn)` / `battle.offOwner(owner)` (also cancels timers);
-`battle.emit(name, ctx)` (custom events allowed); `ctx.stopPropagation = true` stops later handlers.
-
-| name | ctx | notes |
+| tên | ctx | ghi chú |
 |---|---|---|
-| `battleStart` | `{}` | after the initial deployment |
-| `deploy` | `{ unit, initial, move? }` | ops/tokens (initial & redeploy), enemies (`initial:false`), devices; `move: true` = a 【移动】 (`moveRedeploy`: 乌尔比安 S3 — no exit before it, the unit keeps its buffs) |
-| `tick` | `{ dt }` | end of every tick |
-| `beforeAttack` | `{ attacker, targets, isSkill, profile }` | allies **and** enemies; replace/filter `ctx.targets` |
-| `enemyAttackStart` | `{ enemy, targets }` | an enemy starts a normal attack (it has targets), **before** 麻痹 may interrupt it (ai.js enemyAttack; the client's ON_BEFORE_ABILITY_SPELL_ON): a burst a handler causes interrupts that very attack (酒神 堕梦, PRTS 备注 "触发的元素爆发可打断当次普攻"); a handler that kills or stuns the enemy ends it |
-| `attack` | `{ attacker, targets, isSkill, targetDeployments? }` | an attack/heal was performed (projectiles may still be in flight). Normal enemy attacks provide a `Map<Unit, deploySeq>` captured before their damage; post-attack control effects must not cross a target redeployment. |
-| `damageCalculate` | `{ source, credit, target, dmg }` | source calculation; omitted for precomputed/resolved damage |
-| `damageCalculateTarget` | `{ source, credit, target, dmg }` | target calculation; omitted for resolved damage |
-| `damageOutput` | `{ source, credit, target, dmg, amount }` | after calculation, before target injury; not proof of HP loss |
-| `damageBeforeApply` | `{ source, credit, target, dmg, amount }` | sourced instance before target application |
-| `damageApplying` | `{ source, credit, target, dmg, amount }` | target application before injury, including source-less damage |
-| `modifierApplied` | `{ source, credit, target, kind, amount, ... }` | ordinary damage/heal/gauge modifier application; amount can differ from HP/gauge delta |
-| `damageApplied` | `{ source, credit, target, dmg, kind, amount, hpRemoved }` | positive ordinary HP damage; not called for loss or fully cancelled damage |
-| `hpChanged` | `{ source, credit, target, kind, amount, delta, ... }` | actual nonzero HP change; full-HP healing emits none |
-| `hit` | `{ source, target, dmg, credit }` | before mitigation; mutate `dmg` (not fired for gauge fills — see `elementHit`). `source` may be null (terrain; 无来源 `dmg.sourceless` bursts, whose `credit` names the unit credited) |
-| `elementHit` | `{ source, target, dmg }` | before a gauge fill (`dmg.type === 'element'`); mutate `dmg.amount`/`dmg.mul`, set `dmg.cancel` |
-| `damaged` | `{ source, target, amount, type, dmg, credit }` | after application (`amount` may be 0 when shielded); element fills too (with their source); 无来源: `source` null, `credit` set |
-| `hpDamage` | `{ source, target, amount, dmg, credit }` | a damage instance after shields, before the HP loss (§4; not a 流失): lower `amount` only (a raise is ignored) — HP floors / reductions ordered after a barrier (kits/ops/op-huang.js, op-zuole.js) |
-| `heal` | `{ source, target, amount, opts }` | mutable `amount` |
-| `fatal` | `{ unit, source, credit, dmg, amount, prevented }` | HP would reach 0 — set `prevented` (substitutes, kit savers, 不死 items; the 复活 — M3茧甲, 埃芒加德 — and 不屈 are `death` hooks). Fired by every HP loss of a unit without a boss pool — hits of any type, element bursts, 无来源 damage, `loseHp` 流失. Order: kits' own savers (10 … −60) → items' 不死 (坚固维式重锤 — once per deployment: `items/battle.js deploymentOf`, a key every deploy changes (a 复活's redeploy too); one battle-level hook holds the running windows (`holdsUndying`), so a window outlasts a lend, DESIGN §21.21 — the lock `PRIO_REVIVE` −100 after the substitutes (−100, registered first), the running windows `PRIO_UNDYING_HELD` −99 before them: a 傀儡师 holding 不死 does not switch, PRTS 分支特性信息 傀儡师 "未持有不死的情况下", DESIGN §22.11) → 淬羽赫默 S3's 不死 (−100.5: PRTS 衍生生命 "无畏者协议提供的不死效果仅在目标没有不死效果时才会触发"; its running windows held at −99 like the hammer's). The 复活 act on the knock-out after this step (PRTS "复活" acts on a knock-out, which a 不死 prevents): `death`, below |
-| `dollSwitch` | `{ unit, reason, done }` | content switches a 傀儡师 to its <替身> now (归溟幽灵鲨 S2 "技能结束后立刻切换为<替身>": no lethal HP loss); its trait does it unless it already is one or is not on the field, and sets `done` |
-| `dollSwap` | `{ unit, form }` | a 傀儡师 starts a switch — to its <替身> (`form` `'doll'`) or back to its <本体> (`null`); not when it is knocked out as the 替身 (不屈 rolls on it: "切换<替身>与<本体>时"). 远牙's granted `garrison_108_a/b` gains on it too (player-confirmed, DESIGN §28.5), sharing its deployment cap and active-bond checks. |
-| `kill` | `{ killer, victim }` | victim HP reached 0 (a handler may revive by restoring HP) |
-| `death` | `{ unit, reason:'killed'|'leak'|'retreat'|'merchant'|'expired'|'forcedExit', killer, dying, revivedBy? }` | unit removed (`'forcedExit'`: an operator entering 联防 knocked out, §1.1; `dying`: a `retreat` that plays the death animation — 史尔特尔's 余烬, 骑士戒律 + 竞技旗). Revives of a knock-out redeploy the operator inside it, free, where it lies — PRTS "“复活”的实现方式为：受益者因移动之外的原因退场时下次部署的再部署时间和费用归零", so the 被击倒时 and 部署时 effects both run (a deploy-timed skill — `activateOnDeploy` — starts anew: a 突袭 member with one jumps at once, DESIGN §25.17.5): M3茧甲 (`PRIO_RESPAWN` 13) → 埃芒加德 (`PRIO_BAND_REVIVE` 12) — `items/battle.js reviveNow`, which sets `revivedBy` ('item' / 'band'; 阿戈尔 5 does not count such a knock-out as the member's first) — → 阿戈尔 5 (11; a knock-out by the battle-start devour waits for the last devour pass, then the knocked-out members go by board position, and a member who entered 联防 already down joins that same scan, DESIGN §25.22.5) → 不屈 (10); until 0.2.0 the two 复活 were `fatal` savers that kept the unit standing |
-| `skillStart` / `skillEnd` | `{ unit, skill, reason }` | mutate `skill.ammoLeft` / `skill.timeLeft` in skillStart (bullets added there raise `skill.ammoMax`, the ammo bar's full mark) |
-| `ammoUsed` | `{ unit, left, skill }` | per ammo consumed |
-| `spGain` | `{ unit, amount, reason:'time'|'attack'|'hurt'|'init'|…, skill }` | mutable `amount` (time gains fire every tick) |
-| `beforeStatus` | `{ source, target, status, duration, value, cancel }` | set `cancel` (e.g. 浓缩嗅盐) |
-| `statusApplied` | `{ source, target, status, duration, value, entered }` | after immunity check; `duration` = final (after 抵抗 / weight); `entered` = newly started (not a refresh) |
-| `blocked` | `{ blocker, enemy }` | enemy became blocked |
+| `battleStart` | `{}` | sau đợt triển khai ban đầu |
+| `deploy` | `{ unit, initial, move? }` | cán viên/token (ban đầu & tái triển khai), địch (`initial:false`), thiết bị; `move: true` = một pha 【移动】 (`moveRedeploy`: Ulpianus S3 — không thoát sân trước đó, đơn vị giữ các buff của mình) |
+| `tick` | `{ dt }` | cuối mỗi tick |
+| `beforeAttack` | `{ attacker, targets, isSkill, profile }` | đồng minh **và** địch; thay thế/lọc `ctx.targets` |
+| `enemyAttackStart` | `{ enemy, targets }` | địch bắt đầu một đòn đánh thường (đã có mục tiêu), **trước** khi Tê liệt có thể ngắt nó (`ai.js enemyAttack`; `ON_BEFORE_ABILITY_SPELL_ON` của client): một pha bùng nổ do trình xử lý gây ra sẽ ngắt chính đòn đánh đó (Đọa Mộng của Tragodia, PRTS 备注 "触发的元素爆发可打断当次普攻"); trình xử lý giết hoặc làm choáng địch sẽ kết thúc nó |
+| `attack` | `{ attacker, targets, isSkill, targetDeployments? }` | một đòn đánh/hồi máu đã được thực hiện (đạn đạo có thể vẫn đang bay). Đòn đánh thường của địch cung cấp `Map<Unit, deploySeq>` được chụp lại trước sát thương của chúng; các hiệu ứng khống chế sau đòn đánh không được phép bắc qua một lần tái triển khai mục tiêu. |
+| `damageCalculate` | `{ source, credit, target, dmg }` | tính toán phía nguồn; bỏ qua với sát thương `precomputed`/`resolved` |
+| `damageCalculateTarget` | `{ source, credit, target, dmg }` | tính toán phía mục tiêu; bỏ qua với sát thương `resolved` |
+| `damageOutput` | `{ source, credit, target, dmg, amount }` | sau khi tính toán, trước thương tổn mục tiêu; không phải bằng chứng mất HP |
+| `damageBeforeApply` | `{ source, credit, target, dmg, amount }` | thực thể có nguồn trước khi áp dụng lên mục tiêu |
+| `damageApplying` | `{ source, credit, target, dmg, amount }` | áp dụng lên mục tiêu trước thương tổn, gồm cả sát thương vô nguồn |
+| `modifierApplied` | `{ source, credit, target, kind, amount, ... }` | áp dụng bộ điều chỉnh sát thương/hồi máu/thanh đo thông thường; `amount` có thể khác với biến động HP/thanh đo |
+| `damageApplied` | `{ source, credit, target, dmg, kind, amount, hpRemoved }` | sát thương HP thông thường dương; không gọi cho mất HP (`loss`) hoặc sát thương bị hủy hoàn toàn |
+| `hpChanged` | `{ source, credit, target, kind, amount, delta, ... }` | thay đổi HP thực tế khác 0; hồi máu khi đầy HP không phát |
+| `hit` | `{ source, target, dmg, credit }` | trước giảm trừ; sửa đổi `dmg` (không phát cho nạp thanh đo — xem `elementHit`). `source` có thể null (địa hình; các vụ nổ `dmg.sourceless` vô nguồn, có `credit` nêu tên đơn vị được ghi công) |
+| `elementHit` | `{ source, target, dmg }` | trước khi nạp thanh đo (`dmg.type === 'element'`); sửa `dmg.amount`/`dmg.mul`, đặt `dmg.cancel` |
+| `damaged` | `{ source, target, amount, type, dmg, credit }` | sau khi áp dụng (`amount` có thể bằng 0 khi bị khiên chặn); nạp nguyên tố cũng phát (kèm nguồn của chúng); Vô nguồn: `source` null, `credit` có giá trị |
+| `hpDamage` | `{ source, target, amount, dmg, credit }` | một thực thể sát thương sau khiên, trước khi trừ HP (§4; không phải 流失): chỉ hạ thấp `amount` (nâng lên bị bỏ qua) — sàn HP / giảm trừ xếp sau rào chắn (`kits/ops/op-huang.js`, `op-zuole.js`) |
+| `heal` | `{ source, target, amount, opts }` | `amount` có thể sửa |
+| `fatal` | `{ unit, source, credit, dmg, amount, prevented }` | HP sắp về 0 — đặt `prevented` (thế thân, cứu mạng của kit, trang bị Bất Tử; Hồi Sinh — M3 Kén Giáp, Ermengarde — và Bất Khuất là các hook `death`). Phát bởi mọi pha mất HP của đơn vị không có bể thủ lĩnh — đòn đánh mọi loại, bùng nổ nguyên tố, sát thương vô nguồn, `loseHp` 流失. Thứ tự: cứu mạng riêng của kit (10 … −60) → Bất Tử của trang bị (Búa Trọng Lực Victoria Kiên Cố — mỗi lần triển khai một lần: `items/battle.js deploymentOf`, khóa đổi sau mỗi lần triển khai (kể cả tái triển khai từ Hồi Sinh); một hook cấp trận giữ các cửa sổ đang chạy (`holdsUndying`), nên cửa sổ tồn tại lâu hơn lượt cho mượn, DESIGN §21.21 — khóa `PRIO_REVIVE` −100 sau các thế thân (−100, đăng ký trước), các cửa sổ đang chạy `PRIO_UNDYING_HELD` −99 trước chúng: một Dollkeeper đang giữ Bất Tử không chuyển dạng, PRTS 分支特性信息 傀儡师 "未持有不死的情况下", DESIGN §22.11) → Bất Tử của Silence the Paradigmatic S3 (−100.5: PRTS 衍生生命 "无畏者协议提供的不死效果仅在目标没有不死效果时才会触发"; các cửa sổ đang chạy của cô giữ ở −99 giống của chiếc búa). Hồi Sinh tác động lên pha gục ngã sau bước này (PRTS "复活" tác động lên một pha gục ngã, thứ mà Bất Tử đã ngăn chặn): `death`, bên dưới |
+| `dollSwitch` | `{ unit, reason, done }` | content chuyển một Dollkeeper sang <Thế Thân> ngay bây giờ (Specter the Unchained S2 "技能结束后立刻切换为<替身>": không mất HP chí mạng); đặc tính của nó thực hiện trừ khi nó đã ở dạng đó hoặc không ở trên sân, và đặt `done` |
+| `dollSwap` | `{ unit, form }` | một Dollkeeper bắt đầu chuyển dạng — sang <Thế Thân> (`form` `'doll'`) hoặc quay về <Bản Thể> (`null`); không phát khi nó bị hạ gục dưới dạng Thế Thân (Bất Khuất quay xác suất trên nó: "切换<替身>与<本体>时"). `garrison_108_a/b` do Fartooth cấp cũng tăng lớp trên nó (người chơi xác nhận, DESIGN §28.5), dùng chung giới hạn triển khai và kiểm tra minh ước kích hoạt. |
+| `kill` | `{ killer, victim }` | HP nạn nhân chạm 0 (trình xử lý có thể cứu sống bằng cách hồi phục HP) |
+| `death` | `{ unit, reason:'killed'|'leak'|'retreat'|'merchant'|'expired'|'forcedExit', killer, dying, revivedBy? }` | đơn vị bị xóa (`'forcedExit'`: cán viên vào Liên phòng trong trạng thái gục ngã, §1.1; `dying`: một `retreat` có phát hoạt ảnh tử trận — Dư Tẫn của Surtr, Kỷ Luật Hiệp Sĩ + Cờ Thi Đấu). Hồi sinh từ pha gục ngã sẽ tái triển khai cán viên ngay bên trong nó, miễn phí, tại chỗ nó nằm — PRTS "“复活”的实现方式为：受益者因移动之外的原因退场时下次部署的再部署时间和费用归零", nên cả hiệu ứng 被击倒时 và 部署时 đều chạy (kỹ năng kích hoạt khi triển khai — `activateOnDeploy` — bắt đầu lại: thành viên Đột Kích có kỹ năng đó nhảy ngay lập tức, DESIGN §25.17.5): M3 Kén Giáp (`PRIO_RESPAWN` 13) → Ermengarde (`PRIO_BAND_REVIVE` 12) — `items/battle.js reviveNow`, đặt `revivedBy` (`'item'` / `'band'`; Aegir 5 không tính một pha gục như vậy là lần đầu của thành viên) — → Aegir 5 (11; một pha gục do nuốt chửng đầu trận chờ lượt nuốt cuối cùng xong, rồi các thành viên bị gục đi theo vị trí bàn cờ, và thành viên vào Liên phòng đã gục sẵn gia nhập cùng lượt quét đó, DESIGN §25.22.5) → Bất Khuất (10); trước 0.2.0 hai phép Hồi Sinh kia là trình cứu `fatal` giữ đơn vị đứng nguyên |
+| `skillStart` / `skillEnd` | `{ unit, skill, reason }` | sửa `skill.ammoLeft` / `skill.timeLeft` trong `skillStart` (số đạn cộng thêm ở đó nâng `skill.ammoMax`, mốc đầy của thanh đạn) |
+| `ammoUsed` | `{ unit, left, skill }` | mỗi viên đạn tiêu thụ |
+| `spGain` | `{ unit, amount, reason:'time'|'attack'|'hurt'|'init'|…, skill }` | `amount` có thể sửa (nhận theo thời gian phát mỗi tick) |
+| `beforeStatus` | `{ source, target, status, duration, value, cancel }` | đặt `cancel` (ví dụ Muối Ngửi Cô Đặc) |
+| `statusApplied` | `{ source, target, status, duration, value, entered }` | sau kiểm tra miễn nhiễm; `duration` = cuối cùng (sau Kháng cự / trọng lượng); `entered` = mới bắt đầu (không phải làm mới) |
+| `blocked` | `{ blocker, enemy }` | địch trở nên bị chặn |
 | `enemySpawn` / `enemyLeak` | `{ enemy }` | |
-| `elementBurst` | `{ source, target, element }` | before the burst's lock/effects; same-element fills of `target` are already refused |
-| `palsyTrigger` | `{ enemy, buff, keep }` | a 麻痹 stack interrupts the enemy's normal attack ("触发麻痹"), before the stack is used: set `keep` to leave it (真言 噤声限域); a handler may kill the enemy (its turn ends) |
-| `dodge` | `{ source, target, dmg }` | an attack was dodged |
-| `boomerangCaught` | `{ unit, attackId, isSkill, x, y }` | a 回环射手 boomerang came back to its thrower (`ai.js throwBoomerang`; `isSkill` = thrown by a skill attack): 娜仁图亚 LPS-Y "每回收5次回旋投射物", S3 "投射物全部回收时" |
-| `layerGain` | `{ playerId, bondId, n, reason, source, tile }` | mutable `n` before recording (魔王 +1 …), then clamped to the room left under `BOND_LAYER_CAP` (999); not emitted for a bond already at the cap; `tile` = `[r, c]` where `source` stands — or was knocked out this very instant ("被击倒时" gains) — else null (`addLayers` opts.tile overrides) |
-| `merchantPay` | `{ unit, cost, cancel }` | a merchant (行商) is about to pay its periodic DP; change `cost` or set `cancel` |
-| `battleEnd` | `{ result }` | may still add layer gains / coins |
+| `elementBurst` | `{ source, target, element }` | trước khi áp khóa/hiệu ứng của pha bùng nổ; các lần nạp cùng nguyên tố lên `target` đã bị từ chối từ trước |
+| `palsyTrigger` | `{ enemy, buff, keep }` | một tầng Tê liệt ngắt đòn đánh thường của địch ("触发麻痹"), trước khi tầng bị tiêu hao: đặt `keep` để giữ lại tầng đó (Cấm Thanh Hạn Vực của Mantra); trình xử lý có thể giết địch (lượt của nó kết thúc) |
+| `dodge` | `{ source, target, dmg }` | một đòn đánh đã bị né |
+| `boomerangCaught` | `{ unit, attackId, isSkill, x, y }` | boomerang của Xạ Thủ Hồi Hoàn quay về tay người ném (`ai.js throwBoomerang`; `isSkill` = ném bởi đòn đánh kỹ năng): Narantuya LPS-Y "每回收5次回旋投射物", S3 "投射物全部回收时" |
+| `layerGain` | `{ playerId, bondId, n, reason, source, tile }` | `n` có thể sửa trước khi ghi nhận (Civilight Eterna +1 …), rồi kẹp vào phần trống còn lại dưới `BOND_LAYER_CAP` (999); không phát cho minh ước đã chạm trần; `tile` = `[r, c]` nơi `source` đứng — hoặc vừa bị hạ gục ngay trong khoảnh khắc đó (tăng lớp "被击倒时") — ngược lại null (`opts.tile` của `addLayers` ghi đè) |
+| `merchantPay` | `{ unit, cost, cancel }` | một Thương Nhân sắp trả DP định kỳ; sửa `cost` hoặc đặt `cancel` |
+| `battleEnd` | `{ result }` | vẫn có thể cộng thêm lớp minh ước / xu |
 
-**Re-entrancy rule for content.** A handler that deals damage from `hit`/`damaged` (counters, reflection, sharing,
-"bonus damage on hit") must not react to its own output or to other reactive damage, or two such effects ping-pong
-until the nesting guard trips (the guard then skips *every* nested handler, including `kill`/`death` bookkeeping of
-content). Respond only to `dmg.isAttack` (normal attacks), tag your damage (`tags: ['counter']`) and skip tagged damage,
-or guard with a per-unit flag while dealing it. The "受到攻击时" counters are held injury observers since 0.3.2 (§4,
-DESIGN §35.32): the official ones fire on every damage instance from an enemy source (ON_TAKE_DAMAGE — its attack, a
-skill hit, 深溟巢涌者's pulse; never a 流失 or a 无来源 hit), so they answer `kits/shared/tier1.js byEnemyDamage`
-(`byEnemyAttack` is its deprecated alias; 星熊 S2, 泡泡, 刺玫 S2, 余 S1, 玛恩纳 无动于衷, 年 S2, 斩业星熊, 斥罪; 菲莱 S2 any
-instance). A descriptive `'counter'` / `'reflect'` tag no longer excludes an enemy source — the official templates filter
-by source side, attack type and route, not by such tags: no ally counter answers ally damage, and the enemy counters
-of this mode are 无来源 (碎铳之簧's physical ADDITION, §4 / DESIGN §35.34), which no enemy-source filter answers; an enemy
-counter that kept a source could set one off, and the nesting guard would end the exchange. When the guard trips, the
-logged error names the open frames (`chain: hit(enemy_x→chess_y) > damaged(chess_y) > …`).
+**Quy tắc tái nhập cho content.** Một trình xử lý gây sát thương từ `hit`/`damaged` (phản đòn, phản sát thương, chia sẻ sát thương, "sát thương cộng thêm khi trúng đòn") không được phản ứng lại với đầu ra của chính nó hay với sát thương phản ứng khác, nếu không hai hiệu ứng như vậy sẽ đánh bóng bàn cho tới khi ngưỡng bảo vệ lồng nhau sập xuống (khi đó bộ bảo vệ bỏ qua *mọi* trình xử lý lồng nhau, kể cả việc ghi sổ `kill`/`death` của content). Chỉ phản hồi với `dmg.isAttack` (đòn đánh thường), gắn tag cho sát thương của bạn (`tags: ['counter']`) và bỏ qua sát thương có tag, hoặc che chắn bằng một cờ theo từng đơn vị trong khi gây sát thương. Các phản đòn "受到攻击时" là các trình quan sát thương tổn giữ chỗ từ 0.3.2 (§4, DESIGN §35.32): các phản đòn chính thức kích hoạt trên mọi thực thể sát thương từ nguồn địch (`ON_TAKE_DAMAGE` — đòn đánh của nó, trúng chiêu kỹ năng, xung chấn của Thâm Minh Sào Dũng Giả; không bao giờ trên 流失 hay đòn Vô nguồn), nên chúng trả lời `kits/shared/tier1.js byEnemyDamage` (`byEnemyAttack` là bí danh lỗi thời của nó; Hoshiguma S2, Bubble, Thornstar S2, Yu S1, Młynar Vô Động Vu Trung, Nian S2, Hoshiguma the Breacher, Penance; Ptilopsis/Philae S2 nhận mọi thực thể). Một tag mô tả `'counter'` / `'reflect'` không còn loại trừ một nguồn địch nữa — các mẫu chính thức lọc theo phe nguồn, kiểu tấn công và đường đi, không lọc theo các tag đó: không phản đòn đồng minh nào trả lời sát thương đồng minh, và các phản đòn của địch trong chế độ này đều là Vô nguồn (ADDITION vật lý của Lò Xo Toái Súng, §4 / DESIGN §35.34), thứ mà không bộ lọc nguồn-địch nào trả lời; một phản đòn của địch mà còn giữ nguồn có thể kích hoạt một phản đòn bên ta và bộ bảo vệ lồng nhau sẽ ngắt cuộc trao đổi. Khi bộ bảo vệ kích hoạt, lỗi được ghi ra nêu tên các khung đang mở (`chain: hit(enemy_x→chess_y) > damaged(chess_y) > …`).
 
 ---
 
-## 6. Engine helpers (content must use these)
+## 6. Hàm hỗ trợ của engine (content bắt buộc phải dùng các hàm này)
 
-| helper | notes |
+| hàm hỗ trợ | ghi chú |
 |---|---|
 | `dealDamage(src, tgt, dmg)`, `heal(src, tgt, amount, opts)`, `loseHp(tgt, amount, {source, from, tags, sourceless})` | §4 |
 | `applyStatus(tgt, key, {duration, source, value, force, point, stackAs})`, `removeStatus(tgt, key)`, `resistOf(unit)` | §3 |
-| `applyStrongest(tgt, key, {duration, value, mods, source})` | §3 — "同名效果取最高" for a non-catalogue effect |
+| `applyStrongest(tgt, key, {duration, value, mods, source})` | §3 — "同名效果取最高" cho hiệu ứng không thuộc danh mục |
 | `addBuff(unit, buff)`, `removeBuff(unit, key)` | §3 |
-| `spawnToken(ownerUnit | playerId, tokenId, row, col, { def, stats, hp, duration, untargetable, dir, kit, force, anySource, preBattleAggroSeq })` | field tiles; def from data/tokens.json `variants[ownerChessId]` for the owner unit's selected skill / module (`tokenDef`); `dir` defaults to the owner unit's (else the player's: RIGHT, mirrored side LEFT; a legacy `facing` ±1 is still read); `preBattleAggroSeq` is a negative priority reserved for a prepared stage map character, before ordinary initial units; returns the token or null (tile busy; or the owner runs a **non-default** skill that does not produce the token — `producesToken` — unless `anySource`: kit install hooks written for the default skill run under every skill). `spawnDevice(key, row, col, { …, dir })` likewise |
-| `tokenDef(tokenId, ownerUnit | chessId)`, `producesToken(ownerUnit, tokenId)` | the token def a summon of that owner gets — `getToken(id, owner.defId, owner.def.loadout)`, exact even when two players of one field give the same chess different loadouts (prefer it over an id-only `battle.data.getToken(id, unit.defId)` for summon stats / blackboards); whether the owner's loadout makes the token (DATA.md §14 `sources` has 'skill' or 'talent'; true when the data does not tell: no own variant, player-owned summons) |
-| `spawnEnemy(enemyKey, { routeIndex, route, pos, mods, tag, sourcePlayerId, ownerPlayerId, bounty, countInTotal, inTotal, def })` | returns the enemy, or null past `MAX_ALIVE_ENEMIES`; `def` = inline record (enemies.json shape or normalised) for keys missing from data. A runtime spawn is never `inTotal` (§1.3 — the HUD capsule's own set) unless content passes `inTotal: true` explicitly |
-| `spawnDevice(key, row, col, { hp, obstacle, blockCnt, name, def, res, atk, bat, aspd })`, `setObstacle(r, c, on)` | obstacles re-path enemies; spawnDevice returns null outside the rect, on a living unit or on a knocked-out operator's tile |
-| `isReservedTile(r, c)` | true when a living unit stands there or it is the rest tile (`restTile`) of an ally piece that has not deployed yet / waits to redeploy — the tile a knocked-out operator lies on, else the home tile — every automatic picker (the 突袭 landing tile, tactical points, summon / device tiles) must skip these (`findTacticalPoint` does) |
-| `downOn(r, c, except?)`, `restTile(u)` | the down operator (`isDown`: knocked out or forced out) lying on a tile (no ally deploys / moves there: `_deploy`, `spawnDevice`, `relocate`); the tile a withdrawn ally comes back on — its `body` tile when down, else its home (§1) |
-| `addProjectile({ from, target | to:{x,y}, speed, onHit(ctx), visual, source, hitDead })` | homing; fizzles if the target dies unless `hitDead` |
-| `notes.add({ owner, kind, x, y, dx, dy, target, onHit(note, enemy), data })`, `notes.countOf(owner)`, `notes.ownerLeft(owner)` | free-flight notes (`server/sim/notes.js`, 丰川祥子's 颂乐音符 — kits/ops/op-oblvns.js): a NoteKind `{ tick, minFree, radius, free: { kind: 'straight', speed, accel?, max? } \| { kind: 'sine', sx, amp }, trace, turn, passby? }` from the official projectile prefab; 【自由移动】 (straight or 扩张正弦方向) → every `tick` s the nearest selectable enemy within `radius` becomes its trace target → after `minFree` s 【追踪移动】 (`turn` of the way per frame, PRTS 转向速度) → on reaching the body (≤ 0.1, [ASSUMED]) `onHit` once, then 【已命中】 (`passby`: straight on, striking each enemy its collider touches once) or gone; gone after 10 s and after > 1 s with no target outside the owner's range (once she left: the range she had then, [ASSUMED]); the owner leaving does not clear them (owner 2026-10-16, against PRTS); every return to 【自由移动】 waits `minFree` again (owner, the 血狼破军 flowchart) |
-| `fever` (`server/sim/fever.js` `feverOf(battle)`) | the Ave Mujica Fever gauge, one per field: `add(n)` (not above 450), `tryStart(member)` (full and not running: the gauge is spent, 20 s), `listen({ onStart, onEnd }, owner)`, `active`, `members`; PlayerBattleInput `feverCarry` (联防: the higher of the players' [ASSUMED]) and BattleResult perPlayer `fever` |
-| `allySelectable(ally, by)`, `alliesFor(by, ownerId?)` | may an ability of ally `by` select `ally` — never a 孤立 unit (炎佑, 从不混淆的方向) but `by` itself (PRTS 选择器: "若掩码中孤立为1，且选择器的阵营与目标为友好关系，则不可选中"); `allies()` without the 孤立 ones — content picks ally targets (buffs, auras, 全场 talents, heal picks) through these, `alliesInGrid` too |
-| `unitsInGrid(unit, grid, {side, extend})`, `alliesInGrid(unit)`, `enemiesInRadius(x, y, r, centre?)`, `foesInRadius(x, y, r, centre?)`, `foesInColliderRadius(x, y, r)`, `alliesInRadius(x, y, r, ownerId?)` | grid offsets are relative to facing RIGHT, rotated by `unit.dir`; enemies by their body (§2 hit areas: a regular enemy in a grid by its 0.1 collider, a huge enemy on every tile it occupies / within `r` of its rectangle; `foesInColliderRadius` = a radius effect PRTS marks 碰撞判定, a regular enemy within `r` + 0.1; `centre` = splash around a target, a 中点判定 by position; `foesInRadius` = the enemies an operator's area effect can select — no untargetable enemy, none whose 隐匿 is on (`targeting.js enemyStealthed`: not blocked, not revealed, not within 3 s of its last block), PRTS 作战机制 §AOE伤害判定 — while enemy-side auras / heals and collisions keep `enemiesInRadius`) |
-| `enemiesInKeys(keys, attacker, profile)`, `enemiesOnTiles(keys, attacker, profile)`, `blockedTargets(unit, profile)` | targetable enemies in the range of the tiles — a regular one by its 0.1 collider, each listed once (a `rangeTiles` attacker: by tile) —, or standing on them (`enemiesOnTiles`, the tile rule: the tile of the position; a huge one on its rectangle's tiles); the enemies a unit blocks — always selectable by it, a ranged operator on a melee tile included (§1.2 Blocking) |
-| `setAllyTarget(unit, on)`, `allyTargetsInKeys(keys, attacker)`, `isAllyTarget(unit)` | an **ally target**: an ally unit our attacks select like an enemy — 白铁's 铁钳号·原型机, a summon of the enemy camp ("可被我方干员攻击但不受伤害", PRTS; kits/ops/op-ironmn.js). The attack loop (ai.js `acquireTargets`) appends the registered ones standing on the attacker's range after every enemy (their 嘲讽等级 −2 puts them last: one target ⇒ an enemy first; all in range / more targets ⇒ them too) and ranged attacks fly to them; heals, skills that pick their own victims and enemies never select them (the kit gives it `untargetable` against enemies and cancels the damage it takes in its `hit` hook). A skill that acts on them counts the registered ones like enemies for its automatic start (skills.js `_allyTargetIn` / `allyTargetsOk`, every enemy condition of the trigger rules — the owner's rule of 2026-10-08): one that acts through the unit's own attacks, or whose kit flags `allyTargets: true` because its selectors take them too (`allyTargetsInKeys` / `allyTargetsInRadius`: 蕾缪安 S3's locks, 艾丽妮 S3, 陈 S2, 引星棘刺 S2); [ASSUMED] a skill that picks its victims among enemies only (or whose kit says `allyTargets: false`) is not opened by them and waits for an enemy. None registered ⇒ the loop is unchanged |
+| `spawnToken(ownerUnit \| playerId, tokenId, row, col, { def, stats, hp, duration, untargetable, dir, kit, force, anySource, preBattleAggroSeq })` | các ô trên sân; `def` lấy từ `data/tokens.json variants[ownerChessId]` cho kỹ năng / module đã chọn của đơn vị chủ (`tokenDef`); `dir` mặc định lấy từ đơn vị chủ (nếu không có thì theo người chơi: RIGHT, bên lật gương LEFT; `facing` ±1 kiểu cũ vẫn đọc); `preBattleAggroSeq` là độ ưu tiên âm dành riêng cho nhân vật bản đồ màn chơi được chuẩn bị sẵn, đứng trước các đơn vị mở màn thông thường; trả về token hoặc null (ô bận; hoặc chủ sở hữu đang chạy kỹ năng **không mặc định** vốn không tạo ra token đó — `producesToken` — trừ khi có `anySource`: các hook cài đặt của kit viết cho kỹ năng mặc định chạy dưới mọi kỹ năng). `spawnDevice(key, row, col, { …, dir })` tương tự |
+| `tokenDef(tokenId, ownerUnit \| chessId)`, `producesToken(ownerUnit, tokenId)` | định nghĩa token mà vật triệu hồi của chủ sở hữu đó nhận — `getToken(id, owner.defId, owner.def.loadout)`, chính xác ngay cả khi hai người chơi trên cùng một sân trang bị khác nhau cho cùng một quân cờ (ưu tiên nó hơn `battle.data.getToken(id, unit.defId)` chỉ theo id để lấy chỉ số / blackboard vật triệu hồi); kiểm tra liệu trang bị của chủ sở hữu có tạo ra token hay không (`DATA.md §14 sources` có `'skill'` hoặc `'talent'`; true khi dữ liệu không nêu rõ: không có biến thể riêng, vật triệu hồi thuộc người chơi) |
+| `spawnEnemy(enemyKey, { routeIndex, route, pos, mods, tag, sourcePlayerId, ownerPlayerId, bounty, countInTotal, inTotal, def })` | trả về địch, hoặc null khi vượt `MAX_ALIVE_ENEMIES`; `def` = bản ghi nội tuyến (dạng `enemies.json` hoặc đã chuẩn hóa) cho các khóa thiếu trong dữ liệu. Một đợt sinh lúc chạy không bao giờ là `inTotal` (§1.3 — tập riêng của viên nang HUD) trừ khi content truyền tường minh `inTotal: true` |
+| `spawnDevice(key, row, col, { hp, obstacle, blockCnt, name, def, res, atk, bat, aspd })`, `setObstacle(r, c, on)` | vật cản khiến địch tìm đường lại; `spawnDevice` trả về null khi ngoài `rect`, trên đơn vị đang sống hoặc trên ô có cán viên bị hạ gục đang nằm |
+| `isReservedTile(r, c)` | true khi có đơn vị sống đứng đó hoặc đó là ô nghỉ (`restTile`) của một quân bài đồng minh chưa triển khai / đang chờ tái triển khai — ô mà cán viên gục ngã đang nằm, nếu không thì ô gốc — mọi bộ chọn tự động (ô đáp Đột Kích, điểm chiến thuật, ô triệu hồi / thiết bị) phải bỏ qua chúng (`findTacticalPoint` có kiểm tra) |
+| `downOn(r, c, except?)`, `restTile(u)` | cán viên đang gục (`isDown`: bị hạ hoặc bị ép rút) nằm trên ô (không đồng minh nào triển khai / di chuyển lên đó: `_deploy`, `spawnDevice`, `relocate`); ô mà một đồng minh rút lui quay về — ô `body` của nó khi gục, ngược lại là ô gốc của nó (§1) |
+| `addProjectile({ from, target \| to:{x,y}, speed, onHit(ctx), visual, source, hitDead })` | đạn tự dẫn; tiêu biến nếu mục tiêu chết trừ khi `hitDead` |
+| `notes.add({ owner, kind, x, y, dx, dy, target, onHit(note, enemy), data })`, `notes.countOf(owner)`, `notes.ownerLeft(owner)` | nốt nhạc bay tự do (`server/sim/notes.js`, Tụng Nhạc Âm Phù của Togawa Sakiko — `kits/ops/op-oblvns.js`): một `NoteKind { tick, minFree, radius, free: { kind: 'straight', speed, accel?, max? } \| { kind: 'sine', sx, amp }, trace, turn, passby? }` từ prefab đạn đạo chính thức; 【自由移动】 (thẳng hoặc 扩张正弦方向) → mỗi `tick` s địch chọn được gần nhất trong `radius` trở thành mục tiêu truy đuổi → sau `minFree` s 【追踪移动】 (`turn` phần quãng đường mỗi khung, PRTS 转向速度) → khi chạm thân (≤ 0.1, [ASSUMED]) gọi `onHit` một lần, rồi 【已命中】 (`passby`: bay thẳng tiếp, đánh mỗi địch có hộp va chạm tiếp xúc một lần) hoặc biến mất; biến mất sau 10 s và sau > 1 s không có mục tiêu ngoài tầm của chủ sở hữu (sau khi cô rời sân: tầm cô có lúc đó, [ASSUMED]); chủ sở hữu rời sân không xóa chúng (chủ sở hữu 2026-10-16, ngược với PRTS); mỗi lần quay lại 【自由移动】 lại đợi `minFree` (chủ sở hữu, lưu đồ Huyết Lang Phá Quân) |
+| `fever` (`server/sim/fever.js feverOf(battle)`) | thanh Fever của Ave Mujica, mỗi sân một thanh: `add(n)` (không vượt quá 450), `tryStart(member)` (đầy và chưa chạy: tiêu thụ thanh, kéo dài 20 s), `listen({ onStart, onEnd }, owner)`, `active`, `members`; `PlayerBattleInput feverCarry` (Liên phòng: lấy mức cao hơn giữa các người chơi [ASSUMED]) và `BattleResult perPlayer fever` |
+| `allySelectable(ally, by)`, `alliesFor(by, ownerId?)` | một năng lực của đồng minh `by` có thể chọn `ally` không — không bao giờ chọn đơn vị Cô lập (Viêm Hựu, Hướng Không Bao Giờ Nhầm Lẫn) trừ chính `by` (PRTS 选择器: "若掩码中孤立为1，且选择器的阵营与目标为友好关系，则不可选中"); `allies()` loại bỏ các đơn vị Cô lập — content chọn mục tiêu đồng minh (buff, hào quang, thiên phú toàn sân, chọn hồi máu) qua các hàm này, `alliesInGrid` cũng vậy |
+| `unitsInGrid(unit, grid, {side, extend})`, `alliesInGrid(unit)`, `enemiesInRadius(x, y, r, centre?)`, `foesInRadius(x, y, r, centre?)`, `foesInColliderRadius(x, y, r)`, `alliesInRadius(x, y, r, ownerId?)` | độ lệch lưới tương đối theo hướng quay RIGHT, xoay theo `unit.dir`; địch tính theo thân của chúng (§2 vùng nhận đòn: địch thường trong lưới theo hộp va chạm 0.1 của nó, địch khổng lồ trên mọi ô nó chiếm / trong vòng `r` tính từ hình chữ nhật của nó; `foesInColliderRadius` = hiệu ứng bán kính được PRTS đánh dấu 碰撞判定, địch thường trong `r + 0.1`; `centre` = nổ lan quanh một mục tiêu, một Phán Định Trung Điểm theo vị trí điểm; `foesInRadius` = các địch mà hiệu ứng diện rộng của cán viên chọn được — không lấy địch `untargetable`, không lấy địch đang bật Ẩn thân (`targeting.js enemyStealthed`: không bị chặn, không bị soi sáng, không trong vòng 3 s sau lần chặn cuối), PRTS 作战机制 §AOE伤害判定 — trong khi hào quang / hồi máu phía địch và va chạm vẫn giữ `enemiesInRadius`) |
+| `enemiesInKeys(keys, attacker, profile)`, `enemiesOnTiles(keys, attacker, profile)`, `blockedTargets(unit, profile)` | các địch nhắm được trong tầm của các ô — địch thường theo hộp va chạm 0.1, mỗi con liệt kê một lần (kẻ tấn công `rangeTiles`: theo ô) —, hoặc đứng trên chúng (`enemiesOnTiles`, quy tắc ô: ô chứa vị trí; địch khổng lồ trên các ô hình chữ nhật của nó); các địch mà một đơn vị đang chặn — luôn chọn được bởi chính nó, kể cả cán viên tầm xa đứng trên ô cận chiến (§1.2 Chặn địch) |
+| `setAllyTarget(unit, on)`, `allyTargetsInKeys(keys, attacker)`, `isAllyTarget(unit)` | một **mục tiêu đồng minh**: đơn vị đồng minh mà đòn đánh của ta chọn giống như một địch — Thiết Kiềm Hào · Nguyên Mẫu của Stainless, vật triệu hồi thuộc phe địch ("可被我方干员攻击但不受伤害", PRTS; `kits/ops/op-ironmn.js`). Vòng lặp tấn công (`ai.js acquireTargets`) nối các đơn vị đã đăng ký đang đứng trong tầm kẻ tấn công vào sau mọi địch (mức khiêu khích −2 của chúng đẩy chúng xuống cuối: một mục tiêu ⇒ ưu tiên địch trước; toàn bộ trong tầm / nhiều mục tiêu ⇒ đánh cả chúng) và đòn đánh tầm xa bay tới chúng; hồi máu, kỹ năng tự chọn nạn nhân riêng và địch không bao giờ chọn chúng (bộ kit cấp cho nó `untargetable` trước địch và hủy sát thương nó nhận trong hook `hit`). Một kỹ năng tác động lên chúng đếm các đơn vị đã đăng ký như địch cho cơ chế tự động bật chiêu (`skills.js _allyTargetIn / allyTargetsOk`, mọi điều kiện địch của quy tắc trigger — quy tắc ngày 2026-10-08 của chủ sở hữu): kỹ năng tác động qua đòn đánh của chính đơn vị, hoặc kỹ năng có kit gắn cờ `allyTargets: true` vì bộ chọn của nó cũng lấy chúng (`allyTargetsInKeys` / `allyTargetsInRadius`: khóa mục tiêu ở S3 của Lemuen, Irene S3, Ch'en S2, Thorns the Lodestar S2); [ASSUMED] kỹ năng chỉ chọn nạn nhân trong số địch (hoặc kit ghi `allyTargets: false`) không được mở bởi chúng và chờ một địch thực sự. Không có đơn vị nào đăng ký ⇒ vòng lặp không thay đổi |
 | `allies(ownerId?)`, `aliveEnemies()`, `unitAt(r, c)`, `unitById(id)`, `tileInfo(r, c)`, `lowestHpAllyInRange(unit)` | |
-| `addLayers(playerId, bondId, n, reason, {source})`, `addCoins(playerId, n)` | layers are a no-op when `flags.layerGainsEnabled` is false (unite/boss); a gain adds at most the room left under `BOND_LAYER_CAP` (999, shared/constants.js `layerGainRoom`: the client's `AddBondCount` min(L + n, 999)) on the live copy — or, without one, on the battle's own gains — and returns what it added (0 at the cap: no hook, no event) |
-| `getPlayer(playerId)` | `{ playerId, seat, side, colOffset, mirror, dir (default unit direction: RIGHT, mirrored side LEFT), facing (its sign), bonds (live copy, layers updated by addLayers), bandId, playerEffects, lpForBoss, dp, units }` |
-| `mapTile(ps, row, col, abs?)` / `mapDir(ps, dir, abs?)` | board → field tile / direction of a player (the FA right-side mirror) |
-| `onOwnBoard(ps, r, c)` | whether a field tile lies on the player's own board — GEO.FIELD (rows 9–12, cols 2–10) mapped onto this field: the 联防 right-hand helper's +8 columns, the boss field's rows 2–5 (never its hand / 临时整备区 rows 0–1), the mirrored right half; 乌尔比安's S3 【移动】 takes only such tiles (DESIGN §25.17.2) |
-| `onFieldBoard(r, c)` | whether a field tile lies on the board of a player of this field — `onOwnBoard` of any of `players` (the players whose units the battle holds; an eliminated or absent teammate is not one): both halves of the two-helper 联防 field and of a Final Assault / Hidden Core pair field, the own half only for a lone helper/player, never a boss field's hand / 临时整备区 rows. Raid additionally admits the empty deployment half only in `mode_multi_*` boss/hidden fights (rows 2–5, cols 2–18), without changing this general method or terrain/reservation checks (DESIGN §29.13, #475) |
-| `addDp(playerId, n)`, `retreat(unit, {reason, permanent, dying})`, `relocate(unit, r, c)` | `relocate` only changes the tile (state kept, no event) |
-| `moveRedeploy(unit, r, c, { clearSp })` | a 【移动】 (PRTS 术语释义: "不退场，以当前血量在目标位置部署", a special retreat + redeploy): `relocate`'s checks (false = refused, nothing changed), then a new deployment (`deploySeq` / `aggroSeq` / `deployedAt`) and `deploy {initial:false, move:true}` (deploy effects fire again); no `die` / `death`, timer or cost (不屈 / 阿戈尔's revive never see it); like a real deployment it resets the five element gauges and removes an element burst's lock (#903, §37.49); HP, the other buffs and a running skill are kept (owner's deviation, DESIGN §22.3); `clearSp` empties the SP before the deploy handlers run — 乌尔比安 S3's move (kits/ops/chess_char_5_05-ulpia.js) and 【返回】 (`clearSp`; also the 从不混淆的方向 fallback, content/tokens.js) |
-| `redeploy(unit, { free=true, tile, keepSp })` | immediate (re)deployment of a dead/retreated ally (full HP, `deploy {initial:false}`); `free: false` pays `base.cost` DP (refused without it); without `tile` it lands on the unit's rest tile (`restTile`: where a knocked-out operator lies, else home); `tile: [r, c]` lands on that tile once (home unchanged; refused when off-rect, occupied or a knocked-out operator's tile, no fallback); `keepSp` keeps SP/charges (保留技力), restored before `deploy` fires — but not for a skill that costs no SP, which the reset re-arms as at every deployment (伊内丝 S3 casts again on a 突袭 landing) — 突袭 raids, 阿戈尔 / 不屈 revives where the unit lies |
-| `refreshRange(unit)`, `setExtraRange(unit, keys)`, `rangeChanged(unit)` | rebuild the ranges after changing `unit.rangeGrid` (流形 copies); extra targetable tiles (absolute keys; merged into every later rebuild until set again; `null` clears; never in `baseRangeKeys`): 蕾缪安 wanted, 维娜 S3 |
-| `push(enemy, force, {from, dir, fixed, fixedAngle, inward, effect, keepFacing})`, `pull(enemy, force, {to, center, stop, keepFacing})`, `pullToFront(enemy, unit, force)`, `forceLevel(enemy, force)`, `pushDistance(enemy, force, {effect})` | the official 位移 (PRTS 游戏数据基础 §重量公式 / 推与拉; user playtest #6 item 14): 受力等级 = 力度 (微小力 −1, 小力 0, 中力 1, 较大力 2, 大力 3 …) − current 重量等级 (massLevel, 失重 counts). Push distance per level (`constants.js PUSH_TILES`, PRTS 推与拉's 弹道 column): ≤ −3 → 0, −2 → 0.12, −1 → 0.44, 0 → 1.7, 1 → 2.14, 2 → 2.96, ≥ 3 → 3.53 tiles; `effect` = a 特效 push (`PUSH_TILES_EFFECT`: −2 → 0.085, −1 → 0.374, 0 → 1.562, 1 → 1.987, 2 → 2.773, ≥ 3 → 3.331 — 见行者 S1 / S2, `PUSH_EFFECT_SKILLS`, and 野鬃 S2 rear hits, §35.10; the remaining pushes use the 弹道 column [ASSUMED]); radial (away from `from`; the client's buff template `knockback[relative]`: 莫斯提马 S3, 山 S3) unless `dir` (directional; template `knockback[dir]` = Knockback {`_useSourceDirection` true, `_decreaseForceLevelWhenNotInDirection` 2}: 推击手, 野鬃 S2 "往攻击方向" (charpack char_496_wildmn: buff `wildmn_s_2[force]`) — > 45° off or < 0.25 tile ⇒ radial and level −2; this includes behind 野鬃 (dot < 0), superseding §32.14.9’s `keepDir` exception per the maintainer’s 2026-10-19 recordings (§35.10); `fixed` waives both (圣聆初雪 S1 朝部署方向, `KnockBackWithCharacterDirection`), `fixedAngle` only the angle (见行者 S2)); `inward` = a push towards `from` (薄绿 S2), stopping at the 急停 radius. Pull: level ≥ 0 → to `to` / the 急停 radius around `center`, −1 → 35 % of the way, −2 → 0.03, ≤ −3 → 0; `pullToFront` aims at the 拉力起点 0.5 tile ahead of the unit with the 急停 radius 0.6708 around it (never moves an enemy the unit itself blocks — nor does a pull towards an ally's centre, e.g. the 流形 S3 pulse) A 静态刚体 (data `staticBody`: every air unit of the mode except “炎佑”, plus 昆图斯 — PRTS 特殊机制 "可以进入失衡状态…但物理层面上无法产生任何速度或移动", "与单位的行动方式无关") moves 0 from every source while the skills that reach it still hit it (薄绿 S2, 锏 S3, the 钩索师 …; player report after 0.1.0). **失衡 (UNBALANCE)** (PR #392's idea, its timing re-done from the sources): the move stays instant, then the enemy is held in the 失衡 state — a state machine, not a status (PRTS 失衡位移机制; 异常效果 「失衡…不属于异常效果」: no stun, no immunity, SP untouched), `enemy.unbalanceUntil`, read by `ai.js updateEnemy`: no walking (恐惧 / 诱导 included — no fear exemption) and no normal attack started, a swing short of its frame cut, the attack clip's stand ended; and no skill (失衡免疫 「失衡期间无法自主移动、发动攻击、使用技能」): content skills wait (`enemies/helpers.js canCast(e, sil, battle)`, `unbalancedNow`), so do blinks (`blinkForward`) and scripted moves (the 碎铳之簧 / 铳 charges) and 枯朽之种's pre-launch trigger, and 乌顶巨角卢鲁's clash waits for its end. Left running on purpose: checks the state does not stop (异常效果: 水遁忍者's damage — 「仍然能正常造成伤害」), passive auras and terrain / periodic effects (no skills), death / damage-taken triggers, skill cooldowns (only the cast waits) — and 弧光锋卫's bleed, which is the state's own (天赋 「处于失衡状态时，每0.066s受到400点无来源真实持续伤害」: every 0.066 s for as long as it lasts — until 0.2.2 one hit per tile moved [ASSUMED]). Length, game seconds: a push — the 位移时间 of its 受力等级, PRTS 游戏数据基础 推力-位移近似对应表 (`constants.js PUSH_UNBALANCE`: −2 → 0.2, −1 → 0.4, 0 → 0.8, 1 → 0.9, 2 → 32/30, ≥ 3 → 35/30), the level push() computes (the −2 correction included), kept when the 特效 column or a wall shortens the slide ([ASSUMED] for the wall; a wall at the first step → the 0.1 s floor [ASSUMED]); a pull — its force window, 推与拉 「作用时间默认为 1 s；若本次受力等级 < −1，作用时间改为 0.5 s」 (`PULL_UNBALANCE` / `_WEAK`), to its end after the 急停 too (「目标将仍保持失衡状态至拉力作用时间结束为止」), none at ≤ −3; a 静态刚体 hit by a force > 0 — no movement, the state while the force acts (特殊机制 静态刚体: 「在失去施力后立刻」 out, 「0.1 秒保底」): a push 0.1 s (`UNBALANCE_MIN`; a push's force is instant), a pull its window; 失衡免疫 and leaders never. 浮空 ends it (术语释义 浮空), so do a 重生 (重生 / 逐火's 余烬) and a route APPEAR relocation — forced state switches (失衡位移机制). The end compares with 1e-9 so a float-summed 35/30 s keeps its 35 frames. The `displace` fx carries the length (`dur`): the client's slide takes as long (render/units.js slideTo). PR #392's 0.6387·√tiles (from the page's μ = 0.5 单位假设) and its fear exemption are not taken |
-| `displace(enemy, {x, y}, tiles, {dur, keepFacing})` | the raw mover behind push / pull: along passable tiles (by `motion`: FLY in the rect, else ground-passable), no weight rule, no 失衡 state of its own (push / pull add it; `dur` only rides on its `displace` fx); nothing for 失衡免疫 (`noDisplace`: 近地悬浮 incl. 喷气人's 飞行模式, 浮空, the 胄 parts, 守墓石像's statue and flight), 静态刚体 (`def.staticBody`) and leaders (`_displaceable`); unblocks + re-paths |
-| `after(seconds, fn, {owner})`, `every(seconds, fn, {owner, immediate})` | return `{cancel()}`; fn(battle, sched) |
-| `fx(kind, params)`, `rng()` (+ `rng.int/range/chance/pick/shuffle/weighted`) | never use Math.random; for distances, angles and powers use `hypot`, `sin`, `cos`, `atan2`, `powi` from `server/sim/detmath.js`, never `Math.hypot` / `sin` / `cos` / `atan2` / `pow` / `**` (their last bits differ between browsers) |
-| `forceAttack(unit, targets?, { noAmmo })` | an immediate attack with the current profile (hooks, attack SP, a running ammo skill's bullet); `noAmmo: true` = spends no bullet and emits no `ammoUsed` (圣约送葬人 extra attack). Returns true when it attacked |
-| `findTacticalPoint(unit)`, `groundPathTiles()` | tactical point (战术点, tactician 援军 / talent tokens): a free (`isReservedTile`) walkable, standable (`canStand`: never the 深水区) tile of the initial range **on an enemy ground path first** (`groundPathTiles`: grid paths of every non-FLY route, cached per grid version), then nearest (Chebyshev, rows break ties), then the lowest tile key |
+| `addLayers(playerId, bondId, n, reason, {source})`, `addCoins(playerId, n)` | tăng lớp không làm gì khi `flags.layerGainsEnabled` là false (Liên phòng/thủ lĩnh); mỗi lần tăng cộng tối đa bằng khoảng trống còn lại dưới `BOND_LAYER_CAP` (999, `shared/constants.js layerGainRoom`: `AddBondCount min(L + n, 999)` của client) trên bản sao trực tiếp — hoặc, khi không có bản sao trực tiếp, trên phần tăng riêng của trận đấu — và trả về lượng đã cộng thêm (0 khi chạm trần: không hook, không sự kiện) |
+| `getPlayer(playerId)` | `{ playerId, seat, side, colOffset, mirror, dir (hướng đơn vị mặc định: RIGHT, bên lật gương LEFT), facing (dấu của nó), bonds (bản sao trực tiếp, số lớp được cập nhật bởi addLayers), bandId, playerEffects, lpForBoss, dp, units }` |
+| `mapTile(ps, row, col, abs?)` / `mapDir(ps, dir, abs?)` | bàn cờ → ô / hướng trên sân của một người chơi (lật gương bên phải FA) |
+| `onOwnBoard(ps, r, c)` | một ô trên sân có nằm trên bàn cờ riêng của người chơi không — `GEO.FIELD` (hàng 9–12, cột 2–10) ánh xạ lên sân này: +8 cột của người hỗ trợ bên phải trong Liên phòng, hàng 2–5 của sân thủ lĩnh (không bao giờ gồm hàng bài tay / khu chuẩn bị tạm 0–1), nửa phải lật gương; 【移动】 ở S3 của Ulpianus chỉ nhận các ô như vậy (DESIGN §25.17.2) |
+| `onFieldBoard(r, c)` | một ô trên sân có nằm trên bàn cờ của một người chơi thuộc sân này không — `onOwnBoard` của bất kỳ ai trong `players` (những người chơi có đơn vị trong trận này; đồng đội bị loại hoặc vắng mặt không phải là một): cả hai nửa của sân Liên phòng hai người hỗ trợ và của sân cặp Đợt tấn công cuối / Lõi Bí Ẩn, chỉ nửa của riêng mình với người hỗ trợ/người chơi đơn lẻ, không bao giờ gồm các hàng bài tay / khu chuẩn bị tạm của sân thủ lĩnh. Đột Kích bổ sung việc chấp nhận nửa triển khai trống chỉ trong các trận thủ lĩnh/ẩn `mode_multi_*` (hàng 2–5, cột 2–18), mà không làm thay đổi phương thức chung này hay các phép kiểm tra địa hình/giữ chỗ (DESIGN §29.13, #475) |
+| `addDp(playerId, n)`, `retreat(unit, {reason, permanent, dying})`, `relocate(unit, r, c)` | `relocate` chỉ đổi ô (giữ nguyên trạng thái, không phát sự kiện) |
+| `moveRedeploy(unit, r, c, { clearSp })` | một pha 【移动】 (PRTS 术语释义: "不退场，以当前血量在目标位置部署", một lần rút lui + tái triển khai đặc biệt): các phép kiểm tra của `relocate` (false = bị từ chối, không gì thay đổi), rồi một lần triển khai mới (`deploySeq` / `aggroSeq` / `deployedAt`) và `deploy {initial:false, move:true}` (hiệu ứng triển khai chạy lại); không `die` / `death`, không bộ đếm giờ hay chi phí (hồi sinh Bất Khuất / Aegir không bao giờ nhìn thấy nó); giống như một lần triển khai thật, nó đặt lại năm thanh nguyên tố và xóa khóa bùng nổ nguyên tố (#903, §37.49); HP, các buff khác và kỹ năng đang chạy được giữ nguyên (sai lệch của chủ sở hữu, DESIGN §22.3); `clearSp` làm trống SP trước khi các trình xử lý triển khai chạy — pha di chuyển S3 của Ulpianus (`kits/ops/chess_char_5_05-ulpia.js`) và 【返回】 (`clearSp`; cũng là dự phòng Hướng Không Bao Giờ Nhầm Lẫn, `content/tokens.js`) |
+| `redeploy(unit, { free=true, tile, keepSp })` | (tái) triển khai tức thì một đồng minh đã chết/rút lui (đầy HP, `deploy {initial:false}`); `free: false` tốn `base.cost` DP (bị từ chối nếu không đủ); không có `tile` thì đáp lên ô nghỉ của đơn vị (`restTile`: nơi cán viên gục đang nằm, ngược lại ô gốc); `tile: [r, c]` đáp lên ô đó một lần (ô gốc giữ nguyên; bị từ chối khi ngoài `rect`, có người đứng hoặc là ô của một cán viên đang gục, không lùi về ô gốc); `keepSp` giữ lại SP/số lần nạp (giữ nguyên 技力), khôi phục trước khi phát `deploy` — nhưng không áp dụng cho kỹ năng không tốn SP, vốn được đặt lại để lên đạn lại như ở mọi lần triển khai (Ines S3 tung lại ngay khi đáp Đột Kích) — các cú nhảy Đột Kích, hồi sinh Aegir / Bất Khuất ngay tại nơi đơn vị nằm |
+| `refreshRange(unit)`, `setExtraRange(unit, keys)`, `rangeChanged(unit)` | dựng lại các tầm sau khi đổi `unit.rangeGrid` (bản sao Hình Thể Dòng Chảy); các ô chọn được bổ sung (khóa tuyệt đối; gộp vào mọi lần dựng lại về sau cho tới khi đặt lại; `null` để xóa; không bao giờ nằm trong `baseRangeKeys`): truy nã của Lemuen, Vina Victoria S3 |
+| `push(enemy, force, {from, dir, fixed, fixedAngle, inward, effect, keepFacing})`, `pull(enemy, force, {to, center, stop, keepFacing})`, `pullToFront(enemy, unit, force)`, `forceLevel(enemy, force)`, `pushDistance(enemy, force, {effect})` | dịch chuyển chính thức (PRTS 游戏数据基础 §重量公式 / 推与拉; user playtest #6 mục 14): Mức chịu lực = Lực (Cực nhẹ −1, Nhẹ 0, Vừa 1, Khá mạnh 2, Mạnh 3 …) − Trọng lượng hiện tại (`massLevel`, tính cả Mất trọng lượng). Quãng đường đẩy theo mức (`constants.js PUSH_TILES`, cột Đạn đạo của PRTS 推与拉): ≤ −3 → 0, −2 → 0.12, −1 → 0.44, 0 → 1.7, 1 → 2.14, 2 → 2.96, ≥ 3 → 3.53 ô; `effect` = đẩy dạng Hiệu ứng (`PUSH_TILES_EFFECT`: −2 → 0.085, −1 → 0.374, 0 → 1.562, 1 → 1.987, 2 → 2.773, ≥ 3 → 3.331 — Enforcer S1 / S2, `PUSH_EFFECT_SKILLS`, và các đòn phía sau của Wild Mane S2, §35.10; các cú đẩy còn lại dùng cột Đạn đạo [ASSUMED]); hướng tâm (ra xa `from`; mẫu buff `knockback[relative]` của client: Mostima S3, Mountain S3) trừ khi có `dir` (có hướng; mẫu `knockback[dir]` = `Knockback` `{_useSourceDirection true, _decreaseForceLevelWhenNotInDirection 2}`: Pusher, Wild Mane S2 "往攻击方向" (charpack `char_496_wildmn`: buff `wildmn_s_2[force]`) — lệch > 45° hoặc cách < 0.25 ô ⇒ hướng tâm và mức lực −2; điều này bao gồm cả phía sau Wild Mane (tích vô hướng < 0), thay thế ngoại lệ `keepDir` của §32.14.9 theo các bản ghi hình ngày 2026-10-19 của người bảo trì (§35.10); `fixed` miễn cả hai (Pramanix the Prerita S1 hướng về phía triển khai, `KnockBackWithCharacterDirection`), `fixedAngle` chỉ miễn góc (Enforcer S2)); `inward` = đẩy hướng về `from` (Mint S2), dừng tại bán kính Dừng gấp. Kéo: mức ≥ 0 → tới `to` / bán kính Dừng gấp quanh `center`, −1 → 35% quãng đường, −2 → 0.03, ≤ −3 → 0; `pullToFront` nhắm tới điểm bắt đầu lực kéo cách phía trước đơn vị 0.5 ô với bán kính Dừng gấp 0.6708 quanh đó (không bao giờ di chuyển địch mà chính đơn vị đang chặn — và một cú kéo về tâm của đồng minh cũng vậy, ví dụ xung chấn S3 của Hình Thể Dòng Chảy). Một Vật thể tĩnh (`data staticBody`: mọi đơn vị bay của chế độ trừ “Viêm Hựu”, cộng thêm Quintus — PRTS 特殊机制 "可以进入失衡状态…但物理层面上无法产生任何速度或移动", "与单位的行动方式无关") di chuyển 0 từ mọi nguồn trong khi các kỹ năng với tới nó vẫn đánh trúng nó (Mint S2, Degenbrecher S3, các Hookmaster …; báo cáo người chơi sau 0.1.0). **Mất cân bằng (UNBALANCE / 失衡)** (ý tưởng của PR #392, thời lượng làm lại từ các nguồn): bước di chuyển vẫn tức thời, sau đó địch bị giữ trong trạng thái Mất cân bằng — một máy trạng thái, không phải trạng thái bất thường (PRTS 失衡位移机制; 异常效果 「失衡…不属于异常效果」: không choáng, không miễn nhiễm, SP giữ nguyên), `enemy.unbalanceUntil`, được `ai.js updateEnemy` đọc: không đi bộ (kể cả Hoảng sợ / Dẫn dụ — không có miễn trừ hoảng sợ) và không bắt đầu đòn đánh thường, cú vung tay chưa tới khung sát thương bị cắt, đứng yên của clip đánh bị kết thúc; và không dùng kỹ năng (失衡免疫 「失衡期间无法自主移动、发动攻击、使用技能」): kỹ năng content phải chờ (`enemies/helpers.js canCast(e, sil, battle)`, `unbalancedNow`), dịch chuyển tức thời (`blinkForward`) và bước di chuyển theo kịch bản (pha lao của Lò Xo Toái Súng / Súng) cùng điều kiện tiền phóng của Hạt Giống Khô Héo cũng vậy, và pha húc của Ô Đỉnh Cự Giác Lỗ Lỗ chờ nó kết thúc. Cố tình để chạy tiếp: các kiểm tra không bị trạng thái dừng lại (异常效果: sát thương của Thủy Độn Ninja — 「仍然能正常造成伤害」), hào quang bị động và hiệu ứng địa hình / định kỳ (không phải kỹ năng), trigger khi chết / nhận sát thương, hồi chiêu kỹ năng (chỉ việc tung chiêu phải chờ) — và chảy máu của Hồ Quang Phong Vệ, vốn là của chính trạng thái này (Thiên phú 「处于失衡状态时，每0.066s受到400点无来源真实持续伤害」: mỗi 0.066 s suốt thời gian nó kéo dài — trước 0.2.2 là một đòn mỗi ô di chuyển [ASSUMED]). Thời lượng, giây trong game: đẩy — Thời Gian Dịch Chuyển theo Mức chịu lực, PRTS 游戏数据基础 推力-位移近似对应表 (`constants.js PUSH_UNBALANCE`: −2 → 0.2, −1 → 0.4, 0 → 0.8, 1 → 0.9, 2 → 32/30, ≥ 3 → 35/30), dùng mức mà `push()` tính được (kể cả phần hiệu chỉnh −2), giữ nguyên khi cột Hiệu ứng hoặc tường rút ngắn quãng trượt ([ASSUMED] cho trường hợp tường; gặp tường ngay bước đầu → sàn 0.1 s [ASSUMED]); kéo — cửa sổ tác dụng lực của nó, 推与拉 「作用时间默认为 1 s；若本次受力等级 < −1，作用时间改为 0.5 s」 (`PULL_UNBALANCE` / `_WEAK`), kéo dài tới hết cả sau khi Dừng gấp («目标将仍保持失衡状态至拉力作用时间结束为止»), không có ở ≤ −3; Vật thể tĩnh trúng lực > 0 — không di chuyển, mang trạng thái trong lúc lực tác dụng (特殊机制 静态刚体: 「在失去施力后立刻」 thoát, 「0.1 秒保底」): đẩy 0.1 s (`UNBALANCE_MIN`; lực đẩy là tức thời), kéo lấy cửa sổ của nó; đơn vị Miễn nhiễm mất cân bằng và thủ lĩnh không bao giờ bị. Lơ lửng kết thúc nó (术语释义 浮空), Trùng Sinh (Trùng Sinh / Dư Tẫn của Trục Hỏa) và dịch chuyển `APPEAR` trên tuyến cũng vậy — các pha chuyển trạng thái cưỡng bức (失衡位移机制). Mốc kết thúc so sánh với `1e-9` để một `35/30 s` cộng dồn bằng float giữ đủ 35 khung hình. Fx `displace` mang theo độ dài (`dur`): pha trượt của client kéo dài đúng bằng thời lượng đó (`render/units.js slideTo`). Mức `0.6387·√tiles` (từ giả định đơn vị μ = 0.5 của trang đó) và miễn trừ hoảng sợ của PR #392 không được áp dụng |
+| `displace(enemy, {x, y}, tiles, {dur, keepFacing})` | bộ di chuyển thô phía sau đẩy / kéo: dọc theo các ô đi qua được (theo `motion`: FLY trong `rect`, ngược lại đi bộ qua được), không quy tắc trọng lượng, không tự tạo trạng thái Mất cân bằng (`push` / `pull` tự thêm; `dur` chỉ đi kèm trên fx `displace` của nó); không làm gì cho Miễn nhiễm mất cân bằng (`noDisplace`: Huyền Phù Gần Đất gồm Chế Độ Bay của Jetman, Lơ lửng, các bộ phận của Trụ, tượng và dạng bay của Tượng Đá Thủ Mộ), Vật thể tĩnh (`def.staticBody`) và thủ lĩnh (`_displaceable`); nhả chặn + tìm đường lại |
+| `after(seconds, fn, {owner})`, `every(seconds, fn, {owner, immediate})` | trả về `{cancel()}`; `fn(battle, sched)` |
+| `fx(kind, params)`, `rng()` (+ `rng.int/range/chance/pick/shuffle/weighted`) | không bao giờ dùng `Math.random`; cho khoảng cách, góc và lũy thừa hãy dùng `hypot`, `sin`, `cos`, `atan2`, `powi` từ `server/sim/detmath.js`, không bao giờ dùng `Math.hypot` / `sin` / `cos` / `atan2` / `pow` / `**` (những bit cuối của chúng khác nhau giữa các trình duyệt) |
+| `forceAttack(unit, targets?, { noAmmo })` | một đòn đánh tức thời bằng profile hiện tại (hook, SP khi đánh, viên đạn của kỹ năng đạn dược đang chạy); `noAmmo: true` = không tốn đạn và không phát `ammoUsed` (đòn đánh phụ của Executor the Ex Foedere). Trả về true nếu đã tấn công |
+| `findTacticalPoint(unit)`, `groundPathTiles()` | điểm chiến thuật (战术点, Viện Quân Tactician / token thiên phú): một ô trống (`isReservedTile`) đi được, đứng được (`canStand`: không bao giờ lấy Vùng Nước Sâu) thuộc tầm ban đầu **nằm trên đường đi mặt đất của địch trước tiên** (`groundPathTiles`: các đường đi lưới của mọi tuyến không phải FLY, cache theo phiên bản lưới), rồi gần nhất (Chebyshev, hàng phân xử hòa), rồi khóa ô thấp nhất |
 | `effectiveProfile(unit)`, `reduceElement(unit, amount, el?)` | |
-| `battle.grid` | `tile(r,c)` → `{glyph, key, height:'LOW'|'HIGH', build, pass:'ALL'|'FLY'|'NONE', terrain, special}`, `inRect`, `canStand(r,c,{ranged})` (every automatic placement: the 突袭 landing tile, tactical points, summon tiles — `build` is the effective deploy type, so never the 深水区 `tile_deepsea` (PRTS 深水区 地形信息 "拒绝部署（待补充）"; the 特制水上平台 of the inactive act1 m05 is not modelled, its tiles stay NONE here [ASSUMED]); no melee unit on a hard-blocked 射击台 / mound tile), `groundPassable`, `isLow`, `findPath(sr,sc,er,ec)`, `specialTiles('start'|'end'|…)`; `battle.rect`, `battle.stage` (normalised stage incl. `special` terrain params) |
-| `battle.data` | DataSource: `getChess(id, loadout?)`, `getEnemy(key)`, `getToken(id, ownerChessId, ownerLoadout?)`, `getStage(id)`, `getWave(id)` (normalised defs; raw record in `def.raw`; the per-battle loadout view, §12) |
+| `battle.grid` | `tile(r,c)` → `{glyph, key, height:'LOW'|'HIGH', build, pass:'ALL'|'FLY'|'NONE', terrain, special}`, `inRect`, `canStand(r,c,{ranged})` (mọi vị trí tự động: ô đáp Đột Kích, điểm chiến thuật, ô triệu hồi — `build` là kiểu triển khai hiệu lực, nên không bao giờ chọn Vùng Nước Sâu `tile_deepsea` (PRTS 深水区 地形信息 "拒绝部署（待补充）"; Bục Nổi Đặc Chế của act1 m05 không hoạt động không được mô hình hóa, các ô đó ở đây giữ NONE, đặt tự động tránh chúng và phép phân xử hòa đường đi đếm chúng là không thể chặn [ASSUMED]); không đặt đơn vị cận chiến lên ô Bệ Bắn / ụ đất bị chặn cứng), `groundPassable`, `isLow`, `findPath(sr,sc,er,ec)`, `specialTiles('start'|'end'|…)`; `battle.rect`, `battle.stage` (chiến trường đã chuẩn hóa gồm cả các tham số địa hình `special`) |
+| `battle.data` | DataSource: `getChess(id, loadout?)`, `getEnemy(key)`, `getToken(id, ownerChessId, ownerLoadout?)`, `getStage(id)`, `getWave(id)` (định nghĩa đã chuẩn hóa; bản ghi thô trong `def.raw`; góc nhìn loadout theo từng trận, §12) |
 
-Wild Mane S2 rear hits use `effect: true`: the #782 footage measures about 14 px / 154 px per tile = 0.09 tile
-at weight 1, matching the 特效 level −2 distance 0.085. **[ASSUMED]** Only the rear hemisphere selects this
-column, preserving the task's front/side/near-front distances (weight 1: 1.7 / 0.12 / 0.12 tiles).
-The measured front distance is about 1.56 tiles; the footage does not prove an official rear-only classification.
-Other rear weights/angles follow the same effect column [ASSUMED]; see DESIGN §35.10 for measurements and scope.
+Các đòn đánh phía sau của Wild Mane S2 dùng `effect: true`: đoạn phim quay của #782 đo được khoảng `14 px / 154 px mỗi ô = 0.09 ô` ở trọng lượng 1, khớp với khoảng cách 0.085 ở mức −2 của cột Hiệu ứng. **[ASSUMED]** Chỉ bán cầu phía sau chọn cột này, bảo toàn các khoảng cách phía trước/bên hông/gần phía trước của tác vụ (trọng lượng 1: 1.7 / 0.12 / 0.12 ô).
+Khoảng cách phía trước đo được khoảng 1.56 ô; đoạn phim không chứng minh phân loại chỉ dành cho phía sau một cách chính thức.
+Các trọng lượng/góc phía sau khác tuân theo cùng cột hiệu ứng đó [ASSUMED]; xem DESIGN §35.10 để biết các số đo và phạm vi.
 
-`keepFacing` is presentation metadata emitted by `push` and `pull` by default: `displace` includes it in the fx so the
-client retains the enemy's pre-hit facing through its slide. Directional Wild Mane S2 (#418) and radial Mostima S3 have
-official footage directly showing unchanged facing. Mint S2 uses `push({ inward: true })`, while hook pulls such as
-Gladiia S1/S2 use `pullToFront` → `pull`; the supplied drag clips directly show unchanged facing before and after the
-shown pulls. Applying that observation to pulls against prior facing and other sources is [ASSUMED]. Either method can
-pass `keepFacing: false` for a documented exception. Raw `displace` calls still face their travel direction. No facing
-flag alters movement or 失衡.
+`keepFacing` là siêu dữ liệu trình diễn được `push` và `pull` phát đi theo mặc định: `displace` đính kèm nó vào fx để client giữ nguyên hướng quay trước khi trúng đòn của địch trong suốt quá trình trượt. Wild Mane S2 có hướng (#418) và Mostima S3 hướng tâm đều có đoạn phim chính thức cho thấy trực tiếp hướng quay không đổi. Mint S2 dùng `push({ inward: true })`, trong khi các cú kéo móc như Gladiia S1/S2 dùng `pullToFront` → `pull`; các đoạn clip kéo được cung cấp cho thấy trực tiếp hướng quay không đổi trước và sau các cú kéo được chiếu. Áp dụng quan sát đó cho các cú kéo ngược hướng quay trước đó và các nguồn khác là [ASSUMED]. Phương thức nào cũng có thể truyền `keepFacing: false` cho một ngoại lệ có tài liệu. Lệnh gọi `displace` thô vẫn quay mặt theo hướng di chuyển của chúng. Không có cờ hướng quay nào làm thay đổi di chuyển hay Mất cân bằng.
 
 ---
 
-## 7. Skills
+## 7. Kỹ năng (Skills)
 
-### 7.1 Runtime rules (skills.js)
-- SP types: `time` (+`s.spRecovery`/s), `attack` (+1 per attack), `hurt` (+1 per hit taken); starts at `initSp`; **no SP
-  gain while a duration/ammo/toggle skill is active, or with the `noSp` flag** (阻回); a stunned / frozen / levitated unit
-  (`canAct` false) neither attacks nor casts, but its time SP keeps recovering (PRTS 技能: only 阻回 pauses the SP cooldown;
-  PRTS 异常效果 晕眩 names no SP effect — community report #18). Attack-type SP: attacks made
-  by the skill (the pending "next attack" of an instant/charge skill, every shot of a timed skill including the one that
-  ends it) recover nothing, so a cost-N skill fires every **N+1** attacks (AK). Charges (`maxChargeTime > 1`):
-  SP fills to cost → +1 charge (SP restarts) until charges are full (then SP stays full). SP within 1e-9 of the cost is
-  the cost (`gainSp`, `_normalize`; a tiny negative remainder is 0): the float sum of the 1/30-SP time gains can stop
-  2.5e-14 short of it — a 10-SP skill at 1 SP/s took 301 ticks, now 300 (PR #402, 0.2.2).
-- Triggers (`skill.trigger.rule` in data — the official 技能策略, PRTS 卫戍协议/帮助 §作战阶段 技能操作, resolved by
-  `tools/build-data.mjs resolveTrigger`: charId rows by skill index; the class rows (重装 / 执旗手 / 战术家 / 吟游者 / 解放者 /
-  阵法术师) for **every MANUAL skill** of the class; SKILL_RANGE for a MANUAL skill with a 技能范围 of its own; ACTIVE_RANGE
-  for a MANUAL skill on the basic strategy or the SEARCH row whose running attack range strictly contains the own range;
-  AUTO skills take no row — they keep their own rule, DEFAULT or a kit override): `DEFAULT` — the basic strategy: ready
-  **and** about to attack/heal **and** an enemy (heal skills: an injured ally) inside the **initial** range
-  (`unit.baseRangeKeys`: its own grid + its permanent rangeExtend — "攻击范围扩大" modules/talents as persist never-expiring
-  `rangeExtend` buffs; no skill range, no temporary extend, no extra keys) or blocked by the melee unit — or, checked
-  **every tick**, an enemy (flyers included) inside a content trigger range (`unit.skill.addTriggerRange(fn, { attackOnly: false })`,
-  `fn(battle, unit)` → list of ally units (their current range), tile-key arrays or `{ keys, profile }` (tile keys with
-  the enemy profile the effect selects by — `canHitFly` false: ground enemies only); returns an unregister fn; not for
-  heal skills: 海嗣 "攻击范围视为自身攻击范围的延伸", 流形, 谬因 S2's beam, and the areas a skill acts through around its
-  owner's standing summons — 麦哲伦 S1 (her drones' ranges), 令 S3 (each summon's x-5, ground), 电弧 S2 (赛柯's range,
-  ground) / S3 (桑特拉's range): the owner's larger-range rule of 2026-10-06, kits/shared/summoner.js
-  `summonTriggerArea`). 赤刃明霄陈 S3 uses an air-capable content range on its expanded grid for `ACTIVE_RANGE` too
-  (§28.26): the wave can hit flyers, its normal attacks remain ground-only. 凛御银灰 S3 does the same on his skill grid
-  (§35.84) — PRTS 备注 has his S3 attacks 可对空 and handed to 【丹增】 — with `targeting.canHitFly` for those attacks. [ASSUMED] This activation area includes
-  permanent range extension but not the wave's eventual route. With `{ attackOnly: true }`, the extra range is checked only at the normal attack opportunity, not each tick: 蕾缪安’s own wanted targets and 死芒’s own living summons’ blocked targets (S1/S2); normal selectability and the skill’s actual effect range remain intact (§28.13). `SKILL_RANGE` — "不通过普通攻击/治疗触发技能，仅在技能范围内存在敌人（无视其不可选中）时释放技能": any
-  living enemy (stealthed, untargetable, flying included) on `trigger.customRangeGrid` (= the skill's rangeGrid), every
-  tick, no attack needed; `trigger.allies` (+ `hpAtMost`, default 1) — set by a kit, or by the data for an ally row (黍 S3's
-  official `TRY_SEARCH_ALLY_SKILL`, "技能范围内存在可治疗的我方单位时释放技能": tools/build-data.mjs `TRIGGER_ALLY_RULES`,
-  simdata passes `allies` on) — asks for an injured, healable ally of the grid at or below that HP ratio instead (the AUTO
-  heal skill 古米 S1: PRTS 备注 "此技能在存在生命值不满的可治疗角色时可触发…直至古米完成一次普通攻击的治疗" — her heal mode
-  waits for its heal); `ACTIVE_RANGE` — the owner's rule of 2026-10-05
-  (a deliberate deviation): a MANUAL skill on the basic strategy (深巡 S2's DEFAULT deviation included) or on the SEARCH
-  row (薄绿 S1, 蜜蜡 S1, 卡涅利安 S3, 玛恩纳 S2, 安洁莉娜 S3) whose attack range while it runs strictly contains the
-  unit's own range checks the DEFAULT condition — a targetable enemy (or one it blocks), a heal skill an injured ally —
-  on `trigger.customRangeGrid` (= that running range, grown by the unit's permanent rangeExtend unless the skill's
-  `targeting.noRangeExtend`), every tick, no attack needed (the 外勤医疗 map character Touch's 恳切福音 too, on its 5-2:
-  set by its kit, content/tokens.js `touchKit` — the map character's record keeps DEFAULT, build-data widens operators'
-  skills only; GitHub #260). A mixed attack/heal skill may set `trigger.enemies` to also open for a selectable enemy
-  on that range (凯尔希·思衡托 S2), retaining the injured-ally condition; `DEFAULT` with `trigger.allies` (+ `hpAtMost`,
-  `grid`) = an attack interval ready **and** such an ally on the grid, without requiring an enemy:
-  the cast replaces that attack with a heal (塞雷娅 / 黍 S1, ≤ half HP). The check follows cooldown decrement
-  and control/disarm checks, preserving the same cadence with or without enemies; a cast whose ally condition fails before that attack is withdrawn, its charge returned;
-  `TAKE_DAMAGE` — ready and just hit (重装: "不受技能范围影响，受到伤害时释放技能"; in the data every MANUAL 重装 skill but
-  the six of DESIGN §21.29 — 深巡 / 雷蛇 S2, 号角 S2 / S3, 灰毫 S1 / S2 — which are `DEFAULT`, a deliberate deviation (深巡
-  S2 then `ACTIVE_RANGE` on its 3-2), and 余 S2 厚礼上宾, `SKILL_RANGE` on its own x-1 since DESIGN §22.10);
-  `SP_FULL` (`ALWAYS`) — immediately (the client's ALWAYS checks no range, but a CastSkill whose prefab has a skill
-  trigger and `_allowNoTarget` 0 fails its cast, nothing spent, while that trigger finds no target: those kits wait with
-  full SP through their own `trigger` — 异客 S3, 锏 S3 and 艾丽妮 S3 `CUSTOM_RANGE` on the skill range, 锏 S2
-  `ACTIVE_RANGE` on its 1-4 (ground only), 艾丽妮 S2 its ground guard; DESIGN §37.105);
-  `CUSTOM_RANGE` — an enemy inside `trigger.customRangeGrid` (rotated by the unit direction like every grid); `SEARCH` — an
-  enemy inside the INITIAL range, checked every tick (no attack needed: "不受基础策略影响，在初始攻击范围内存在敌人时释放技能");
-  `GDGLOW_SKILL_2` — "全场存在可选目标时释放技能": a targetable enemy anywhere (a heal skill: an ally that needs healing),
-  every tick; `NEVER` (alias `MANUAL`) — never auto-casts: the kit calls `unit.skill.activate(reason)` itself;
-  `MLYSS_WTRMAN` and any unknown rule behave like DEFAULT. Units that never attack (bard, phalanx, librator) check
-  DEFAULT every tick. In every enemy condition above a registered ally target (`setAllyTarget`: 白铁's 铁钳号·原型机, an
-  enemy-camp summon) counts like an enemy for a skill that acts on it (`_allyTargetIn`, `allyTargetsOk` — the owner's rule
-  of 2026-10-08: with the device alone in range such a skill opens and spends itself, its bullets included, on it): one
-  acting through the unit's own attacks, or flagged `allyTargets` by its kit; [ASSUMED] one that picks enemies only waits.
-  Silence blocks activation. The automatic operations cool down (`constants.js AUTO_OP_COOLDOWN` 3 s,
-  "自动操作具有3s冷却，在完成一次操作或作战开始时部署的单位将进入冷却"): a MANUAL skill is auto-cast no sooner than 3 s
-  after its previous cast (a charged skill spends its charges 3 s apart) or after its battle-start deployment
-  (`Battle._deploy` initial; `battle.flags.startOpCooldown`, default 3 — the test harness sets 0 unless told otherwise);
-  AUTO skills are exempt; kits with their own automatic cast of a MANUAL skill check `skill.opCooling` (波登可 S1, 雪猎
-  special bullets, 流形 copy). While a cast "next attack" (instant / charges with an attack override) waits for its
-  attack, no further charge is cast. An instant / charges skill with no attack override of its own (a throw, a heal, a
-  buff, a DP gain …) is cast from the tick (the rules above, the DEFAULT of units that never attack, content trigger
-  ranges) at most once per attack interval of its unit — `skill.nextCastAt`, set by such a cast, reset on deployment —:
-  attack speed paces it, and an SP refund that refills the bar at once (迅捷) no longer recasts it every tick (GitHub #298,
-  引星棘刺 S1; [ASSUMED] one attack interval: PRTS prints no 前后摇 for such casts). The cast is no attack: the unit's
-  attacks and heals keep their own rhythm, and its first cast comes as soon as it is ready (#124). `gainSp` is ignored while a duration/ammo/toggle skill
-  runs (its bar shows the skill), and while the unit has `noSp` (阻回; the operators' 凋亡 burst, §3), except for
-  deployment initialization (`reason: 'init'`) and explicitly documented bypasses.
-  `gainSp(n, reason, silent, { ignoreLock: true })` bypasses both locks while retaining the source reason, charge cap
-  and `spGain` hook; used by 黄沙罗盘 (PRTS says all its SP ignores 阻回), including its caster's +3 SP.
-- 持续攻击 (profile `permanentAttack(battle, unit)` with `fireNotes`, 丰川祥子 only): with no target the attack loop still attacks
-  when the profile says it may (`performAttack` with no victims: no `beforeAttack`, attack SP as any attack); an attack of a
-  `fireNotes` profile launches notes (`notes.js`) instead of hitting — the 'atk' event's projKind is `note`.
-- Kinds: `duration` (mods for `duration` s), `ammo` (mods until `ammo` attacks were made, optional duration cap),
-  `instant` (onStart + optional one-shot attack override applied to the next attack), `charges` (instant with charges),
-  `passive` (always on from deployment, no SP), `toggle` (stays on until death once activated).
-  琳琅诗怀雅 S3 (`skchr_swire2_3`, §34.32) never closes at the 10-coin cap: it retains double attacks and coin gains,
-  with no coin burst / push / spending. The official skill spends only on 主动关闭; the mode performs no such close
-  (PRTS 卫戍协议/帮助 技能操作; maintainer 2026-10-17 withdrew §23.34's cap-close deviation).
-- Timed deployment skills use `duration`, `activateOnDeploy: true`, `spCost: 0`, `spType: 'none'`, `trigger: 'NEVER'`.
-  Landing state is set before `reset()` synchronously calls `activate('deploy')`; `skillStart` precedes the `deploy`
-  hooks. Each deployment grants and consumes one charge. Duration end clears effects and fires `skillEnd('duration')`;
-  staying deployed or receiving SP never refills that charge. Early removal ends the active window with `death`;
-  removing an expired skill emits no second end. `activations` accumulates across deployments.
-- `end()`: `active` turns false, then **onEnd runs while the skill's mods / range are still applied** (finishers and
-  end bursts use the skill's stats and range), then they are removed (kept when onEnd re-activated the skill), then
-  `skillEnd` fires. `onAttack` ctx carries `noAmmo` (set it to true: this attack spends no bullet, no `ammoUsed` — 流明's
-  free heals).
-- Runtime helpers on `unit.skill`: `activate(reason, {free})`, `end(reason)`, `stop()`, `addAmmo(n)`, `extend(s)`,
-  `addCharge(n)`, `gainSp(n, reason)`, `addTriggerRange(fn, { attackOnly?: boolean })`, `setTrigger(rule, grid)` (a kit's own rule change mid-battle —
-  薇薇安娜 S3's ACTIVE_RANGE on 3-2 after its first cast; 0.2.0); fields `sp, spCost (= floor(base×spCostMul + spCostFlat)), spCostMul, charges,
-  maxCharges, active, timeLeft, ammoLeft, ammoMax, activations, kind, rule, bb` (`ammoMax`: the most bullets the running ammo skill
-  has held — set at activation, raised by skillStart additions and `addAmmo` above it; 0 when inactive).
+### 7.1 Quy tắc lúc chạy (`skills.js`)
+- Các kiểu SP: `time` (+`s.spRecovery`/s), `attack` (+1 mỗi đòn đánh), `hurt` (+1 mỗi đòn trúng phải); bắt đầu tại `initSp`; **không nhận SP khi kỹ năng có thời lượng/đạn dược/bật tắt đang kích hoạt, hoặc khi có cờ `noSp`** (Chặn hồi SP); đơn vị bị choáng / đóng băng / lơ lửng (`canAct` false) không đánh cũng không tung chiêu, nhưng SP theo thời gian vẫn tiếp tục hồi (PRTS 技能: chỉ Chặn hồi SP mới tạm dừng hồi chiêu SP; PRTS 异常效果 晕眩 không nêu hiệu ứng SP nào — báo cáo cộng đồng #18). SP dạng tấn công: các đòn đánh do kỹ năng thực hiện ("đòn đánh kế tiếp" đang chờ của kỹ năng tức thời/tích trữ, mọi phát bắn của kỹ năng có thời lượng kể cả phát kết thúc nó) không hồi gì cả, nên kỹ năng tốn N kích hoạt mỗi **N+1** đòn (AK). Nạp tích trữ (`maxChargeTime > 1`): SP đầy tới chi phí → +1 lần nạp (SP chạy lại từ đầu) cho tới khi đầy số lần nạp (lúc đó SP giữ đầy). SP nằm trong khoảng `1e-9` của chi phí được coi là đủ chi phí (`gainSp`, `_normalize`; phần dư âm cực nhỏ thành 0): tổng dấu phẩy động của các mức tăng `1/30-SP` theo thời gian có thể dừng thiếu `2.5e-14` — một kỹ năng 10-SP ở 1 SP/s từng mất 301 tick, nay là 300 (PR #402, 0.2.2).
+- Trigger (`skill.trigger.rule` trong dữ liệu — Chiến lược kỹ năng chính thức, PRTS 卫戍协议/帮助 §作战阶段 技能操作, được phân giải bởi `tools/build-data.mjs resolveTrigger`: dòng `charId` theo chỉ số kỹ năng; dòng theo lớp (Hộ vệ / Flagbearer / Tactician / Bard / Liberator / Phalanx Caster) cho **mọi kỹ năng MANUAL** của lớp đó; `SKILL_RANGE` cho kỹ năng MANUAL có 技能范围 riêng; `ACTIVE_RANGE` cho kỹ năng MANUAL theo chiến lược cơ bản hoặc dòng SEARCH mà tầm đánh khi chạy chứa hoàn toàn tầm riêng; kỹ năng AUTO không theo dòng nào — chúng giữ quy tắc riêng, DEFAULT hoặc ghi đè từ bộ kit): `DEFAULT` — chiến lược cơ bản: sẵn sàng **và** sắp đánh/hồi máu **và** có địch (kỹ năng hồi máu: đồng minh bị thương) bên trong tầm **ban đầu** (`unit.baseRangeKeys`: lưới riêng + `rangeExtend` vĩnh viễn của nó — các module/thiên phú "攻击范围扩大" dạng buff `rangeExtend` persist không hết hạn; không gồm tầm kỹ năng, mở rộng tạm thời hay khóa bổ sung) hoặc bị đơn vị cận chiến đó chặn — hoặc, kiểm tra **mỗi tick**, có địch (kể cả bay) bên trong tầm kích hoạt của content (`unit.skill.addTriggerRange(fn, { attackOnly: false })`, `fn(battle, unit)` → danh sách đơn vị đồng minh (tầm hiện tại của chúng), mảng khóa ô hoặc `{ keys, profile }` (khóa ô kèm profile địch mà hiệu ứng dùng để chọn — `canHitFly` false: chỉ địch mặt đất); trả về hàm hủy đăng ký; không dùng cho kỹ năng hồi máu: Sea Terror "攻击范围视为自身攻击范围的延伸", Hình Thể Dòng Chảy, tia bắn S2 của Muin, và các vùng mà kỹ năng tác động quanh các vật triệu hồi đang đứng của chủ sở hữu — Magallan S1 (tầm các drone của cô), Ling S3 (x-5 của mỗi vật triệu hồi, mặt đất), Raidian S2 (tầm của Saiko, mặt đất) / S3 (tầm của Santalla): quy tắc tầm lớn hơn ngày 2026-10-06 của chủ sở hữu, `kits/shared/summoner.js summonTriggerArea`). Crimson Flame Ch'en S3 dùng một tầm content có thể đối không trên lưới mở rộng của cô cho cả `ACTIVE_RANGE` (§28.26): luồng sóng đánh được đơn vị bay, đòn đánh thường của cô vẫn chỉ đánh mặt đất. SilverAsh Phong Ấn S3 làm điều tương tự trên lưới kỹ năng của anh (§35.84) — PRTS 备注 ghi đòn đánh S3 của anh có thể đối không và giao cho 【丹增】 — với `targeting.canHitFly` cho các đòn đánh đó. [ASSUMED] Vùng kích hoạt này bao gồm mở rộng tầm vĩnh viễn nhưng không gồm tuyến di chuyển về sau của luồng sóng. Với `{ attackOnly: true }`, tầm bổ sung chỉ được kiểm tra tại cơ hội đánh thường, không kiểm tra mỗi tick: mục tiêu truy nã của chính Lemuen và mục tiêu bị chặn bởi vật triệu hồi còn sống của chính Eblana (S1/S2); tính khả chọn thông thường và tầm hiệu lực thực tế của kỹ năng giữ nguyên (§28.13). `SKILL_RANGE` — "不通过普通攻击/治疗触发技能，仅在技能范围内存在敌人（无视其不可选中）时释放技能": bất kỳ địch còn sống nào (kể cả ẩn thân, không thể chọn, đang bay) trên `trigger.customRangeGrid` (= `rangeGrid` của kỹ năng), kiểm tra mỗi tick, không cần đánh; `trigger.allies` (+ `hpAtMost`, mặc định 1) — do bộ kit đặt, hoặc do dữ liệu đặt cho một dòng đồng minh (`TRY_SEARCH_ALLY_SKILL` chính thức của Shu S3, "技能范围内存在可治疗的我方单位时释放技能": `tools/build-data.mjs TRIGGER_ALLY_RULES`, `simdata` truyền tiếp `allies`) — thay vào đó đòi hỏi một đồng minh bị thương, hồi máu được trong lưới có tỷ lệ HP bằng hoặc thấp hơn mức đó (kỹ năng hồi máu AUTO Gummy S1: PRTS 备注 "此技能在存在生命值不满的可治疗角色时可触发…直至古米完成一次普通攻击的治疗" — chế độ hồi máu của cô chờ pha hồi máu đó); `ACTIVE_RANGE` — quy tắc ngày 2026-10-05 của chủ sở hữu (sai lệch có chủ đích): kỹ năng MANUAL theo chiến lược cơ bản (gồm sai lệch DEFAULT của 深巡 S2) hoặc theo dòng SEARCH (Mint S1, Beeswax S1, Carnelian S3, Młynar S2, Angelina S3) mà tầm đánh khi chạy chứa hoàn toàn tầm riêng của đơn vị sẽ kiểm tra điều kiện DEFAULT — địch chọn được (hoặc địch nó chặn), kỹ năng hồi máu là đồng minh bị thương — trên `trigger.customRangeGrid` (= tầm khi chạy đó, mở rộng thêm `rangeExtend` vĩnh viễn của đơn vị trừ khi `targeting.noRangeExtend` của kỹ năng), mỗi tick, không cần đánh (cả Chiêu Phúc Âm Ân Cần của nhân vật bản đồ Y Tế Dã Chiến Touch trên 5-2 của cô: đặt bởi bộ kit của cô, `content/tokens.js touchKit` — bản ghi nhân vật bản đồ giữ DEFAULT, `build-data` chỉ mở rộng kỹ năng của cán viên; GitHub #260). Một kỹ năng hỗn hợp tấn công/hồi máu có thể đặt `trigger.enemies` để cũng mở khi có địch chọn được trong tầm đó (Kal'tsit Tư Hành Thác S2), giữ nguyên điều kiện đồng minh bị thương; `DEFAULT` kèm `trigger.allies` (+ `hpAtMost`, `grid`) = chu kỳ đánh sẵn sàng **và** có đồng minh như vậy trên lưới, không đòi hỏi phải có địch: lượt tung chiêu thay thế đòn đánh đó bằng một pha hồi máu (Saria / Shu S1, ≤ nửa HP). Phép kiểm tra diễn ra sau khi trừ hồi chiêu và kiểm tra khống chế/giải giáp, bảo toàn đúng nhịp bất kể có địch hay không; một lượt tung chiêu có điều kiện đồng minh bị hỏng trước đòn đánh đó sẽ bị rút lại và hoàn trả lượt nạp;
+  `TAKE_DAMAGE` — sẵn sàng và vừa trúng đòn (Hộ vệ: "不受技能范围影响，受到伤害时释放技能"; trong dữ liệu mọi kỹ năng MANUAL Hộ vệ trừ sáu kỹ năng của DESIGN §21.29 — 深巡 / Liskarm S2, Horn S2 / S3, Ashlock S1 / S2 — đều là `DEFAULT`, một sai lệch có chủ đích (深巡 S2 sau đó thành `ACTIVE_RANGE` trên 3-2), và Hậu Lễ Thượng Tân của Yu S2 là `SKILL_RANGE` trên x-1 của cậu từ DESIGN §22.10);
+  `SP_FULL` (`ALWAYS`) — ngay lập tức (`ALWAYS` của client không kiểm tra tầm, nhưng một `CastSkill` có prefab mang trigger kỹ năng và `_allowNoTarget` bằng 0 sẽ thất bại khi tung chiêu, không tốn gì, nếu trigger đó không tìm thấy mục tiêu: các bộ kit đó chờ với SP đầy thông qua `trigger` riêng của chúng — Passenger S3, Degenbrecher S3 và Irene S3 `CUSTOM_RANGE` trên tầm kỹ năng, Degenbrecher S2 `ACTIVE_RANGE` trên 1-4 (chỉ mặt đất), Irene S2 lớp canh mặt đất của cô; DESIGN §37.105);
+  `CUSTOM_RANGE` — có địch bên trong `trigger.customRangeGrid` (xoay theo hướng đơn vị như mọi lưới); `SEARCH` — có địch bên trong tầm BAN ĐẦU, kiểm tra mỗi tick (không cần đánh: "不受基础策略影响，在初始攻击范围内存在敌人时释放技能");
+  `GDGLOW_SKILL_2` — "全场存在可选目标时释放技能": có địch chọn được ở bất kỳ đâu (kỹ năng hồi máu: đồng minh cần hồi máu), mỗi tick; `NEVER` (bí danh `MANUAL`) — không bao giờ tự tung chiêu: bộ kit tự gọi `unit.skill.activate(reason)`;
+  `MLYSS_WTRMAN` và bất kỳ quy tắc lạ nào đều hành xử như DEFAULT. Đơn vị không bao giờ tấn công (bard, phalanx, librator) kiểm tra DEFAULT mỗi tick. Trong mọi điều kiện địch ở trên, một mục tiêu đồng minh đã đăng ký (`setAllyTarget`: Thiết Kiềm Hào · Nguyên Mẫu của Stainless, vật triệu hồi phe địch) tính như địch cho kỹ năng tác động lên nó (`_allyTargetIn`, `allyTargetsOk` — quy tắc ngày 2026-10-08 của chủ sở hữu: khi chỉ có một mình thiết bị trong tầm, kỹ năng đó vẫn mở và tiêu dùng chính nó, kể cả đạn, lên thiết bị): kỹ năng tác động qua đòn đánh của chính đơn vị, hoặc được bộ kit gắn cờ `allyTargets`; [ASSUMED] kỹ năng chỉ chọn địch sẽ chờ.
+  Câm lặng chặn kích hoạt. Các thao tác tự động có thời gian hồi (`constants.js AUTO_OP_COOLDOWN` 3 s, "自动操作具有3s冷却，在完成一次操作或作战开始时部署的单位将进入冷却"): một kỹ năng MANUAL chỉ được tự tung sớm nhất 3 s sau lần tung trước (kỹ năng tích trữ tiêu thụ các lần nạp cách nhau 3 s) hoặc sau đợt triển khai lúc bắt đầu trận (`Battle._deploy` ban đầu; `battle.flags.startOpCooldown`, mặc định 3 — bộ công cụ test đặt 0 trừ khi có yêu cầu khác); kỹ năng AUTO được miễn; các bộ kit tự thực hiện thao tác tự tung cho một kỹ năng MANUAL phải kiểm tra `skill.opCooling` (Podenco S1, đạn đặc biệt của Snowsant/Tuyết Liệp, bản sao Hình Thể Dòng Chảy). Trong khi một pha tung "đòn đánh kế tiếp" (tức thời / tích trữ có ghi đè đòn đánh) đang chờ đòn đánh của nó, không có lượt nạp nào nữa được tung ra. Một kỹ năng tức thời / tích trữ không có ghi đè đòn đánh riêng (ném, hồi máu, buff, tăng DP …) được tung từ tick (các quy tắc ở trên, DEFAULT của đơn vị không bao giờ đánh, tầm kích hoạt của content) tối đa một lần mỗi chu kỳ đánh của đơn vị — `skill.nextCastAt`, đặt bởi một lần tung như vậy, đặt lại khi triển khai —: tốc độ đánh điều tiết nhịp của nó, và một pha hoàn trả SP làm đầy thanh ngay lập tức (Tấn Tiệp) không còn tung lại nó ở mọi tick nữa (GitHub #298, Thorns the Lodestar S1; [ASSUMED] một chu kỳ đánh: PRTS không ghi tiền hậu trễ cho các lần tung như vậy). Lần tung đó không phải một đòn đánh: đòn đánh và hồi máu của đơn vị giữ nhịp riêng, và lần tung đầu tiên đến ngay khi sẵn sàng (#124). `gainSp` bị bỏ qua khi kỹ năng có thời lượng/đạn dược/bật tắt đang chạy (thanh của nó hiện kỹ năng), và khi đơn vị có `noSp` (Chặn hồi SP; bùng nổ Hoại Tử trên cán viên, §3), ngoại trừ khi khởi tạo lúc triển khai (`reason: 'init'`) và các trường hợp bỏ qua khóa có tài liệu rõ ràng.
+  `gainSp(n, reason, silent, { ignoreLock: true })` bỏ qua cả hai khóa trong khi vẫn giữ nguyên lý do nguồn, trần nạp tích trữ và hook `spGain`; được dùng bởi La Bàn Cát Vàng (PRTS ghi toàn bộ SP của nó bỏ qua Chặn hồi SP), gồm cả +3 SP cho chính người thi triển.
+- Tấn công liên tục (profile `permanentAttack(battle, unit)` kèm `fireNotes`, chỉ Togawa Sakiko): khi không có mục tiêu, vòng lặp tấn công vẫn đánh khi profile cho phép (`performAttack` không có nạn nhân: không `beforeAttack`, SP tấn công như mọi đòn đánh); một đòn đánh của profile `fireNotes` phóng ra các nốt nhạc (`notes.js`) thay vì đánh trúng — `projKind` của sự kiện `'atk'` là `note`.
+- Các loại (Kinds): `duration` (mod trong `duration` s), `ammo` (mod cho tới khi thực hiện đủ `ammo` đòn đánh, có thể có trần thời lượng), `instant` (`onStart` + tùy chọn ghi đè đòn đánh một lần lên đòn tiếp theo), `charges` (tức thời có tích trữ), `passive` (luôn bật từ lúc triển khai, không SP), `toggle` (luôn bật tới khi chết sau khi kích hoạt).
+  Swire the Elegant Wit S3 (`skchr_swire2_3`, §34.32) không bao giờ tự đóng ở ngưỡng 10 xu: nó giữ đòn đánh đôi và thu xu, không nổ xu / đẩy / tiêu xu. Kỹ năng chính thức chỉ tiêu xu khi chủ động tắt; chế độ này không có thao tác tắt chủ động như vậy (PRTS 卫戍协议/帮助 技能操作; người bảo trì ngày 2026-10-17 rút lại sai lệch đóng-khi-đầy-trần của §23.34).
+- Các kỹ năng triển khai có thời hạn dùng `duration`, `activateOnDeploy: true`, `spCost: 0`, `spType: 'none'`, `trigger: 'NEVER'`. Trạng thái đáp được đặt trước khi `reset()` gọi đồng bộ `activate('deploy')`; `skillStart` đi trước các hook `deploy`. Mỗi lần triển khai cấp và tiêu thụ một lượt nạp. Hết thời lượng sẽ xóa hiệu ứng và phát `skillEnd('duration')`; việc ở lại trên sân hay nhận SP không bao giờ nạp lại lượt đó. Rời sân sớm kết thúc cửa sổ đang chạy với lý do `death`; xóa một kỹ năng đã hết hạn không phát sự kiện kết thúc thứ hai. `activations` tích lũy qua các lần triển khai.
+- `end()`: `active` chuyển thành false, sau đó **`onEnd` chạy khi các mod / tầm của kỹ năng vẫn đang được áp dụng** (đòn kết liễu và vụ nổ cuối chiêu dùng chỉ số và tầm của kỹ năng), rồi chúng mới bị gỡ bỏ (giữ lại nếu `onEnd` kích hoạt lại kỹ năng), rồi phát `skillEnd`. `ctx` của `onAttack` mang `noAmmo` (đặt bằng true: đòn đánh này không tốn đạn, không phát `ammoUsed` — các pha hồi máu miễn phí của Lumen).
+- Các hàm hỗ trợ lúc chạy trên `unit.skill`: `activate(reason, {free})`, `end(reason)`, `stop()`, `addAmmo(n)`, `extend(s)`, `addCharge(n)`, `gainSp(n, reason)`, `addTriggerRange(fn, { attackOnly?: boolean })`, `setTrigger(rule, grid)` (thay đổi quy tắc của riêng bộ kit giữa trận — `ACTIVE_RANGE` trên 3-2 của Viviana S3 sau lần tung đầu tiên; 0.2.0); các trường `sp, spCost (= floor(base×spCostMul + spCostFlat)), spCostMul, charges, maxCharges, active, timeLeft, ammoLeft, ammoMax, activations, kind, rule, bb` (`ammoMax`: số đạn nhiều nhất mà kỹ năng đạn dược đang chạy từng nắm giữ — đặt khi kích hoạt, tăng lên bởi bổ sung ở `skillStart` và `addAmmo` vượt qua nó; 0 khi không kích hoạt).
 
-### Historical version execution (M2)
+### Thực thi phiên bản lịch sử (M2)
 
-`DataSource.raw.config.version.rules` selects historical deployment ordering and boss mirror behavior. A non-default
-`BattleSpec` carries `version`; an explicit version must match the supplied data. Default specs omit it to preserve
-existing replay/digest bytes. One official data set belongs to one process/worker; the tools bootstrap it before
-importing content. First-season `AUTO_STOP` manually closes after half duration with an in-range enemy, subject to
-operation cooldown and silence. `costMul` multiplies paid deployment costs (neutral 1).
+`DataSource.raw.config.version.rules` chọn thứ tự triển khai và hành vi lật gương thủ lĩnh theo lịch sử. Một `BattleSpec` không mặc định mang theo `version`; một phiên bản tường minh phải khớp với dữ liệu được cung cấp. Các spec mặc định bỏ qua nó để bảo toàn các byte phát lại/digest hiện có. Một bộ dữ liệu chính thức thuộc về một tiến trình/worker; các công cụ nạp sẵn nó trước khi import content. `AUTO_STOP` của mùa đầu tiên tự đóng thủ công sau một nửa thời lượng khi có địch trong tầm, chịu sự chi phối của thời gian hồi thao tác và câm lặng. `costMul` nhân các chi phí triển khai phải trả (trung tính là 1).
 
 ```bash
 node tools/golden.mjs --version act1autochess --update --twice
@@ -1243,223 +479,84 @@ node tools/botbench.mjs --version act1autochess@V1_1 --seeds 1 --rehearsal 1
 node tools/bb-audit.mjs --strict
 ```
 
-Goldens are stored in `test/golden/<slug>/`. The audit still reports intentional differences; every surviving entry
-has a reason in [blackboard-review.json](research/versions/blackboard-review.json), enforced by a test. Unknown rules
-and unhandled version-only keys must be empty. The earlier M0 inventory below is superseded by
-[history §35.22.7–8](history/0.3.2.md#35227-historical-core-rules-m2); operator kits remain a separate workstream.
+Các bản golden được lưu trong `test/golden/<slug>/`. Công cụ kiểm toán vẫn báo cáo các khác biệt có chủ đích; mọi mục còn tồn tại đều có lý do trong [blackboard-review.json](research/versions/blackboard-review.json), được ép buộc bởi một bài kiểm thử. Các quy tắc lạ và khóa chỉ có ở phiên bản chưa được xử lý phải trống. Bản kiểm kê M0 trước đây bên dưới đã được thay thế bởi [history §35.22.7–8](history/0.3.2.md#35227-historical-core-rules-m2); bộ kit cán viên vẫn là một nhánh công việc riêng.
 
-### 7.2 Kits
+### 7.2 Bộ kit (Kits)
 
 ```js
-// server/sim/content/kits/ops/<chessId>-<codename>.js — one kit per file, listed in kits/index.js (kits/README.md)
+// server/sim/content/kits/ops/<chessId>-<codename>.js — mỗi kit một tệp, liệt kê trong kits/index.js (kits/README.md)
 export default {
-  [baseChessId]: (bb, chess, def) => Kit,   // bb = flattened blackboard of the SELECTED skill (normal Lv4 / elite Lv7)
-};                                           // chess = the record as the unit's loadout makes it (simdata loadoutRecord),
-                                             // def = normalised def (def.skill = selected skill, def.talents[].bb, def.loadout)
+  [baseChessId]: (bb, chess, def) => Kit,   // bb = blackboard đã làm phẳng của kỹ năng ĐÃ CHỌN (thường Lv4 / tinh anh Lv7)
+};                                           // chess = bản ghi theo loadout của đơn vị (simdata loadoutRecord),
+                                             // def = định nghĩa đã chuẩn hóa (def.skill = kỹ năng đã chọn, def.talents[].bb, def.loadout)
 Kit = {
-  skill: SkillSpec | null,      // the chess's DEFAULT skill; null ⇒ unit never casts
-  skills: { [skillId]: SkillSpec },          // optional: specs of the other selectable skills (DESIGN §16 operator loadout)
-  talents: [{ install(battle, unit) {} }],   // hooks with { owner: unit }; check unit.alive in handlers
-  trait: { ...profile overrides },           // e.g. { priority: 'lowDef', maxTargets: 2, splashRadius: 1.2 }
-  install(battle, unit) {},                  // optional extra per-unit setup (runs under EVERY selected skill)
+  skill: SkillSpec | null,      // kỹ năng MẶC ĐỊNH của quân cờ; null ⇒ đơn vị không bao giờ tung chiêu
+  skills: { [skillId]: SkillSpec },          // tùy chọn: spec của các kỹ năng chọn được khác (DESIGN §16 trang bị cán viên)
+  talents: [{ install(battle, unit) {} }],   // hook có { owner: unit }; kiểm tra unit.alive trong các trình xử lý
+  trait: { ...profile overrides },           // ví dụ { priority: 'lowDef', maxTargets: 2, splashRadius: 1.2 }
+  install(battle, unit) {},                  // thiết lập riêng thêm cho mỗi đơn vị (chạy dưới MỌI kỹ năng đã chọn)
 }
 ```
-Keys: the data `baseId` (`chess_char_1_01_a`, also used for the elite `_b`), the exact chess id, or the suffix-less id of the
-DESIGN §5.6 example (`chess_char_1_01`) — all three are looked up.
-The operator is checked too (official versions M0, 0.3.2, DESIGN §35.22): another official version reuses chess ids for
-other operators — in 第一期 (盟约·上半, `act1autochess`) 50 of the 100 shop chess ids name another operator than today, e.g.
-`chess_char_1_02_a` is 讯使 (`char_198_blackd`), not 角峰. `kits/index.js` `KIT_CHAR_IDS` names the charId each tier kit was
-written for (the first line of every kit file names the same one). On a version's build (data whose `config.json` carries
-`version`, support `isVersionData`) `content/index.js officialKitKey` uses the by-id kit only when it was written for the
-record's charId; otherwise it takes that operator's tier kit (the one of the
-record's tier when the operator has several: 锡人, 耶拉, 华法琳 …), else a kit registered under the charId (a 自选
-`op-*` kit), else none — the generic kit. Only official records with a real charId take that path: test fixtures (whose
-charId defaults to the chess id) and plugin chess (`chess_x_` ids; Forge imports leave out `kitRef` on purpose to keep
-the generic kit) keep the by-id lookup, and stand-ins / 自选 pieces keep theirs (`KITS[def.charId]`). 第一期's owned
-自选 pool holds 24 operators that 第二期下半 (today's data) sells as shop chess (星熊, 莫斯提马, 夕, 玛恩纳 …), and 第二期上半's (V2_1) holds 4 that V2_2 made
-shop chess (银灰, 空弦, 卡涅利安, 伺夜). 银灰 is not in 第一期's pool. Those 25 borrow the tier kit under the charId
-(`kits/ops/ver-diy.js`, DESIGN §35.22.9), are in `KITTED_CHARS` and are not keys of `OPERATOR_KITS`. `PENDING_DIY_KIT_CHARS`
-is empty. A shop chess of the same operator still takes the tier key. The default data
-and the plugin content sets built on it carry no `config.version` and keep the by-id lookup of before M0, so the kit
-lookup does not change there, not even for a plugin that patches an official record's `charId`. Two M0 fixes do reach
-those content sets: 蒸汽之心's hammers per data object and the map-character shape check of `auto_chess_change_map`
-(below; DESIGN §35.22.3). On the 上半 data (measured on a dry build of
-`@21b1f240`, 96 normal shop records): 46 keep their id with the same operator, 19 resolve to a tier kit by charId, 12 to a
-自选 `op-*` kit (菲亚梅塔, 森蚺, 煌, 左乐, 涤火杰西卡, 林, 提丰, 娜仁图亚, 澄闪, 死芒, 伊芙利特, 淬羽赫默 — written for 自选 and
-reviewed as shop chess in §35.22.9), and 19 have a charId kit (`ops/ver-*.js`): 讯使, 梅, 远山, 狮蝎, 暴行, 布丁, 万顷, 暴雨, 锡兰, 芳汀, 极光, 槐琥, 海蒂, 蜜莓, 安哲拉,
-伊桑, 星源, 桑葚, 亚叶. `PENDING_KIT_CHARS` is empty. The pinned split counts those 31 charId kits as `op` (own 46, tier 19, op 31, pending 0). V2_1 reuses no id for another operator: its 116 normal
-records (the 115 shop chess and 盟约·辅助干员) all keep their own kit. `test/versions-keying.test.js` checks every data directory
-(`data/`, each `data/versions/*/`, and `SP_VERSION_DATA_DIRS`): each chess resolves to a kit of its own charId or is
-pending, each 自选 pick and 补位 stand-in to its charId's kit or is a 预备干员 (generic) or a pending 自选 pick that the
-kitted gate drops, each directory matches its pinned resolution counts, and the default data keeps exactly the old lookup. The same
-gate and test cover the other id-keyed behaviour, which a version's build finds by what the record is: equipment by the
-normal record's `effectId` (`items/battle.js` `BY_EFFECT`, `items/meta.js` — each override also needs the buff it reads,
-so 上半's 寻呼模块, the same effectId with another buff, binds nothing —, 蒸汽之心 and its hammers, 凯瑟琳's cell at the prep's
-pick and in her later offers), 远牙's granted trait (the traits 远牙's own traits grant, by charId), 夕's generic-kit dragon (by charId), and
-`bonds/core.js reached()` (a threshold the record lacks is not reached: 上半's 炎 has no 9-member tier). `node tools/bb-audit.mjs --data <dir>` lists
-the blackboard fields a version lacks that the code reads with a default (e.g. 上半's 突袭 has no `no_attack_duration`,
-read with 10 in `bonds/addon/battle.js`), the buff keys the code names that the version lacks, the skill trigger rules
-the engine does not implement (上半's 斩业星熊 S3: `AUTO_STOP`), and the keys the version carries that the default data
-lacks and no code under `server/` or `shared/` names (buff keys and `bbStr.key` of bands, bonds, items and effects;
-garrison `effectType` / `effectKey` / `battleRuneKey` / `bbStr.key`), each with its records, and the fields a version
-carries under a key and buff the default data also has (a neutral default for a missing field is harmless only when the
-version lacks the mechanic: 第一期's 维多利亚 6-member `power_atk`, 精准's 3-member `silence` and 突袭's 30-layer
-`power_respawn_time` / `power_cost_scale` sit beside 下半 fields the code reads, so the three clauses are inert, as is
-坚守 `garrison_69`'s row gate `check_count` under `SERVER_ADD_BOND`, which `garrisons/meta.js` does not check). Those mechanics are
-silently inert until M2 (DESIGN §35.22.5): in 上半, the traits of 煌 (`SERVER_GAIN_CHAR`, 售出时 → 烛煌, both 炎 and 维多利亚),
-蜜莓 (`SERVER_ADD_BOND_ACTIVATED_RANDOM`), 伊芙利特 (`SERVER_ADD_BOND_FRONT_ALL_LAYER`) and 极光
-(`act1autochess_gar_event_recoverhp_enemy_abflag_inrange`); 华法琳 / 寒芒克洛丝's grant to the operator in front (上半
-spells the field `give_garrion_id`; `garrisons/battle.js` reads `give_garrison_id`); the 标准模拟 band clause
-`act1autochess_band31_buff` on four bandIds 下半 also has; 灵巧's 20-layer award `bond_layer_refresh_shop_award_equip`
-and 远见's 100-layer discount; and six 上半 equipment keys (商业包装方案, 信标, 寻呼模块, `act1autochess_equip_acarm055` /
-`078` / `102_global_buff`); in V2_1, 远见's two discount keys, which the code does not read: `bond_layer_char_goods_price_bond_discount` (V2_1 only)
-and `bond_layer_char_goods_price_discount` (also 上半's 100-layer key), not V2_2's
-`bond_multi_layer_char_goods_price_bond_discount`. No class sees a changed text under the same keys: V2_1's 陈 以己之长
-reaches 高台 operators only, `bands/battle.js` every operator as in V2_2 (DESIGN §35.22.5). Nor does any class report 上半's 森蚺 (`band_zumama`): it carries Touch's key `auto_chess_change_map`, which the default data has (same key, different meaning: the M2 audit), with device aliases
-(`trap_1104_aclasert#1`…`#4`, one 双眼皮 on every field). `bands/battle.js isMapCharBuff` accepts only Touch's
-map-character shape, so 森蚺 has no battle part (nor the AI's team-support class) until M2 builds its device switch. The
-shape check is not gated on `config.version`: it applies to every data set, so a plugin band on the default data
-whose `auto_chess_change_map` names device aliases has no battle part and no team-support class either (it spawns
-nothing in battle; at db8e226d the key alone made it team support). The audit does not compare the talents of
-`enemies.json` / `tokens.json`: V1_1's 炎佑 (`enemy_9012_acloon`) has `2.ep_damage_scale` 1.15 instead of `2.damage_scale`
-1.2, which `content/tokens.js` reads with 1, so its 元素脆弱 aura is off on V1_1 (an M2 item, DESIGN §35.22.5). The kits'
-group lists are hand-written (no built record carries character_table's `groupId`). On a version's build the 深海猎人
-lists of 斯卡蒂, 歌蕾蒂娅, 浊心斯卡蒂 and `shared/tier5.js` (归溟幽灵鲨, 乌尔比安) name all six members, 安哲拉 included (shop
-chess in 第一期), and 缪尔赛思's 莱茵生命 list names the shop members (today's five and 第一期's 星源); data without
-`config.version` keeps the lists of before M0 (斯卡蒂's already named 安哲拉), so a Forge pack or plugin official operator
-fielding 安哲拉 or 星源 on the default data counts as before (`abyssalOf` in `shared/tier5.js`, the one list of 歌蕾蒂娅,
-浊心斯卡蒂 and the tier-5 kits; `rhineOf`; the test asserts the predicate each kit calls). 缪尔赛思's list leaves out
-伊芙利特 and 淬羽赫默 (shop chess in 第一期, 自选 picks today) and today's other 自选 members (麦哲伦, 多萝西, 娜斯提), while 淬羽赫默's own list (`op-slent2.js`) counts every member; whether 自选
-members count for 缪尔赛思 is an M2 question. `test/versions-keying.test.js` pins, per data directory, the members each
-list sees.
-Plugin dispatch (DESIGN §32.5, C2): extension registry → `def.raw.dsl` → `def.raw.skillSpec` → `def.raw.kitRef` → official registry → generic; explicit Battle test kits still take precedence. The extension registry stays empty for vanilla; P3a script compositions register SDK kits, enemy installs and battle modules (PLUGINS §13). `kitOf` calls `compileDsl` when the record carries `dsl`. The content-set builder stamps `pluginId`. A bad spec is refused at build. If compilation still throws (`PLUGIN_DSL_*`, or any throw while `raw.dsl` is set), the battle ends `forced` with `content:dsl` and does not field an empty or generic kit (DESIGN §32.7). Any other kit throw still falls back to generic. A one-skill DSL kit binds that default spec for a 自选 piece and a 补位 stand-in. The JSON SkillSpec allowlist is §7.3 without functions (validated by `shared/plugins/skillSpec.js`); `talentMods` adds permanent numeric mods. `kitRef` accepts an official key or file stem, never an import path.
+Khóa: `baseId` trong dữ liệu (`chess_char_1_01_a`, cũng dùng cho bản tinh anh `_b`), `chess id` chính xác, hoặc id bỏ hậu tố trong ví dụ DESIGN §5.6 (`chess_char_1_01`) — cả ba đều được tra cứu.
+Cán viên cũng được kiểm tra (phiên bản chính thức M0, 0.3.2, DESIGN §35.22): một phiên bản chính thức khác dùng lại các chess id cho các cán viên khác — ở Giai đoạn 1 (盟约·上半, `act1autochess`) 50 trên 100 chess id cửa hàng gọi tên một cán viên khác với hiện tại, ví dụ `chess_char_1_02_a` là Courier (`char_198_blackd`) chứ không phải Matterhorn. `kits/index.js KIT_CHAR_IDS` nêu tên `charId` mà mỗi kit theo bậc được viết cho (dòng đầu tiên của mọi tệp kit đều ghi cùng tên đó). Trên bản dựng của một phiên bản (dữ liệu có `config.json` mang `version`, hỗ trợ `isVersionData`), `content/index.js officialKitKey` chỉ dùng kit theo id khi nó được viết cho `charId` của bản ghi; ngược lại nó lấy kit theo bậc của cán viên đó (bộ kit thuộc bậc của bản ghi nếu cán viên có nhiều bậc: Tin Man, Kjera, Warfarin …), nếu không có thì lấy kit đăng ký theo `charId` (một kit `op-*` Tự chọn), nếu không có nữa thì không có — dùng kit chung. Chỉ các bản ghi chính thức có `charId` thật mới đi theo đường đó: các fixture kiểm thử (có `charId` mặc định bằng `chess id`) và quân cờ plugin (id `chess_x_`; Forge import cố tình bỏ qua `kitRef` để giữ kit chung) giữ cách tra cứu theo id, và người thay thế / quân Tự chọn giữ cách của chúng (`KITS[def.charId]`). Bể Tự chọn sở hữu của Giai đoạn 1 giữ 24 cán viên mà Giai đoạn 2 - Nửa sau (dữ liệu hôm nay) bán làm quân cờ cửa hàng (Hoshiguma, Mostima, Dusk, Młynar …), và bể của Giai đoạn 2 - Nửa đầu (V2_1) giữ 4 người mà V2_2 chuyển thành quân cờ cửa hàng (SilverAsh, Archetto, Carnelian, Vigil). SilverAsh không có trong bể của Giai đoạn 1. 25 người đó mượn kit theo bậc dưới `charId` (`kits/ops/ver-diy.js`, DESIGN §35.22.9), nằm trong `KITTED_CHARS` và không phải khóa của `OPERATOR_KITS`. `PENDING_DIY_KIT_CHARS` đang rỗng. Một quân cờ cửa hàng của cùng cán viên vẫn lấy khóa theo bậc. Dữ liệu mặc định và các tổ hợp nội dung plugin dựng trên nó không mang `config.version` và giữ nguyên cách tra cứu theo id như trước M0, nên cách tra cứu kit không đổi ở đó, kể cả với plugin vá `charId` của một bản ghi chính thức. Có hai bản sửa lỗi M0 chạm tới các tổ hợp nội dung đó: các chiếc búa của Trái Tim Hơi Nước theo đối tượng dữ liệu và phép kiểm tra hình dạng nhân vật bản đồ của `auto_chess_change_map` (bên dưới; DESIGN §35.22.3). Trên dữ liệu Nửa đầu (đo trên bản dựng nháp của `@21b1f240`, 96 bản ghi cửa hàng thường): 46 giữ id với cùng cán viên, 19 phân giải sang kit theo bậc theo `charId`, 12 sang kit `op-*` Tự chọn (Fiammetta, Eunectes, Blaze, Zuo Le, Jessica the Liberated, Lin, Typhon, Narantuya, Goldenglow, Eblana, Ifrit, Silence the Paradigmatic — được viết cho Tự chọn và rà soát dưới dạng quân cờ cửa hàng ở §35.22.9), và 19 có kit theo `charId` (`ops/ver-*.js`): Courier, May, Gitano, Manticore, Savage, Pudding, Wanqing, Heavyrain, Ceylon, Arene, Aurora, Waai Fu, Heidi, Honeyberry, Andreana, Ethan, Astgenne, Mulberry, Folinic. `PENDING_KIT_CHARS` đang rỗng. Phép tách đã ghim đếm 31 kit theo `charId` đó là `op` (own 46, tier 19, op 31, pending 0). V2_1 không dùng lại id nào cho cán viên khác: 116 bản ghi thường của nó (115 quân cờ cửa hàng và 盟约·辅助干员) đều giữ kit riêng. `test/versions-keying.test.js` kiểm tra mọi thư mục dữ liệu (`data/`, từng `data/versions/*/`, và `SP_VERSION_DATA_DIRS`): từng quân cờ phân giải về một kit của đúng `charId` của nó hoặc đang chờ, từng lựa chọn Tự chọn và người thay thế Bổ sung phân giải về kit theo `charId` của nó hoặc là Cán Viên Dự Bị (kit chung) hoặc lựa chọn Tự chọn đang chờ bị cổng `kitted` loại bỏ, từng thư mục khớp với số đếm phân giải đã ghim, và dữ liệu mặc định giữ nguyên vẹn cách tra cứu cũ. Cùng cổng và bài test đó bao phủ các hành vi đánh khóa theo id khác, thứ mà bản dựng của một phiên bản tìm theo bản chất của bản ghi: trang bị theo `effectId` của bản ghi thường (`items/battle.js BY_EFFECT`, `items/meta.js` — mỗi ghi đè cũng cần buff mà nó đọc, nên Module Tìm Gọi của Nửa đầu, cùng `effectId` với buff khác, không gắn gì —, Trái Tim Hơi Nước và các chiếc búa của nó, pin của Catherine lúc chọn ở chuẩn bị và trong các lần chào sau), đặc chất do Fartooth cấp (các đặc chất mà chính đặc chất của Fartooth ban cho, theo `charId`), rồng kit chung của Dusk (theo `charId`), và `bonds/core.js reached()` (một ngưỡng mà bản ghi thiếu sẽ không đạt được: Viêm của Nửa đầu không có bậc 9 thành viên). `node tools/bb-audit.mjs --data <dir>` liệt kê các trường blackboard mà một phiên bản thiếu nhưng code đọc với giá trị mặc định (ví dụ Đột Kích của Nửa đầu không có `no_attack_duration`, đọc với 10 trong `bonds/addon/battle.js`), các khóa buff mà code gọi tên nhưng phiên bản thiếu, các quy tắc trigger kỹ năng mà engine không cài đặt (Hoshiguma the Breacher S3 ở Nửa đầu: `AUTO_STOP`), và các khóa phiên bản mang theo nhưng dữ liệu mặc định thiếu và không có code nào dưới `server/` hoặc `shared/` gọi tên (khóa buff và `bbStr.key` của chiến lược, minh ước, vật phẩm và hiệu ứng; `effectType` / `effectKey` / `battleRuneKey` / `bbStr.key` của đặc chất), từng cái kèm bản ghi của nó, cùng các trường một phiên bản mang theo dưới một khóa và buff mà dữ liệu mặc định cũng có (một mặc định trung tính cho trường thiếu chỉ vô hại khi phiên bản thiếu cơ chế đó: `power_atk` 6-thành viên của Victoria, `silence` 3-thành viên của Tinh Chuẩn và `power_respawn_time` / `power_cost_scale` 30-lớp của Đột Kích ở Giai đoạn 1 nằm cạnh các trường Nửa sau mà code đọc, nên ba mệnh đề đó vô tác dụng, giống như cổng hàng `check_count` của Kiên Thủ `garrison_69` dưới `SERVER_ADD_BOND` mà `garrisons/meta.js` không kiểm tra). Những cơ chế đó âm thầm vô tác dụng cho tới M2 (DESIGN §35.22.5): ở Nửa đầu, các đặc chất của Blaze (`SERVER_GAIN_CHAR`, khi bán → Blaze the Igniting Spark, cả Viêm lẫn Victoria), Honeyberry (`SERVER_ADD_BOND_ACTIVATED_RANDOM`), Ifrit (`SERVER_ADD_BOND_FRONT_ALL_LAYER`) và Aurora (`act1autochess_gar_event_recoverhp_enemy_abflag_inrange`); phần ban cho cán viên phía trước của Warfarin / Kroos the Keen Glint (Nửa đầu viết sai chính tả trường là `give_garrion_id`; `garrisons/battle.js` đọc `give_garrison_id`); mệnh đề chiến lược Mô phỏng Tiêu chuẩn `act1autochess_band31_buff` trên bốn `bandId` mà Nửa sau cũng có; phần thưởng 20 lớp của Linh Xảo `bond_layer_refresh_shop_award_equip` và giảm giá 100 lớp của Viễn Kiến; và sáu khóa trang bị Nửa đầu (Phương Án Đóng Gói Thương Mại, Đèn Hiệu, Module Tìm Gọi, `act1autochess_equip_acarm055` / `078` / `102_global_buff`); ở V2_1, hai khóa giảm giá của Viễn Kiến mà code không đọc: `bond_layer_char_goods_price_bond_discount` (chỉ có ở V2_1) và `bond_layer_char_goods_price_discount` (cũng là khóa 100-lớp của Nửa đầu), không phải `bond_multi_layer_char_goods_price_bond_discount` của V2_2. Không lớp nào thấy văn bản bị đổi dưới cùng một khóa: Dĩ Kỷ Chi Trường của Ch'en ở V2_1 chỉ với tới cán viên ô cao, `bands/battle.js` áp dụng mọi cán viên như ở V2_2 (DESIGN §35.22.5). Cũng không lớp nào báo cáo Eunectes (`band_zumama`) của Nửa đầu: nó mang khóa `auto_chess_change_map` của Touch mà dữ liệu mặc định có (cùng khóa, khác nghĩa: bài kiểm toán M2), kèm bí danh thiết bị (`trap_1104_aclasert#1`…`#4`, một bệ pháo Hai Mí trên mọi sân). `bands/battle.js isMapCharBuff` chỉ chấp nhận hình dạng nhân vật bản đồ của Touch, nên Eunectes không có phần chiến đấu (cũng như lớp hỗ trợ đội của AI) cho tới khi M2 dựng công tắc thiết bị của nó. Phép kiểm tra hình dạng không khóa theo `config.version`: nó áp dụng cho mọi bộ dữ liệu, nên một chiến lược plugin trên dữ liệu mặc định có `auto_chess_change_map` gọi tên bí danh thiết bị cũng không có phần chiến đấu và không thuộc lớp hỗ trợ đội (nó không sinh gì trong trận; ở `db8e226d` chỉ riêng khóa đó đã biến nó thành hỗ trợ đội). Phép kiểm toán không so sánh thiên phú của `enemies.json` / `tokens.json`: Viêm Hựu (`enemy_9012_acloon`) của V1_1 có `2.ep_damage_scale` 1.15 thay vì `2.damage_scale` 1.2 mà `content/tokens.js` đọc với 1, nên hào quang Yếu Nguyên Tố của nó bị tắt trên V1_1 (một mục M2, DESIGN §35.22.5). Danh sách nhóm của các kit được viết tay (không bản ghi dựng sẵn nào mang `groupId` của `character_table`). Trên bản dựng của một phiên bản, các danh sách Thợ Săn Biển Sâu của Skadi, Gladiia, Skadi the Corrupting Heart và `shared/tier5.js` (Specter the Unchained, Ulpianus) liệt kê đủ cả sáu thành viên gồm cả Andreana (quân cờ cửa hàng ở Giai đoạn 1), và danh sách Rhine Lab của Muelsyse liệt kê các thành viên cửa hàng (năm người hiện nay và Astgenne của Giai đoạn 1); dữ liệu không có `config.version` giữ các danh sách trước M0 (của Skadi vốn đã nêu tên Andreana), nên một gói Forge hoặc cán viên chính thức của plugin đưa Andreana hoặc Astgenne ra sân trên dữ liệu mặc định vẫn đếm như trước (`abyssalOf` trong `shared/tier5.js`, danh sách duy nhất cho Gladiia, Skadi the Corrupting Heart và các kit bậc 5; `rhineOf`; bài kiểm thử khẳng định vị từ mà mỗi kit gọi). Danh sách của Muelsyse bỏ qua Ifrit và Silence the Paradigmatic (quân cờ cửa hàng ở Giai đoạn 1, lựa chọn Tự chọn hiện nay) cùng các thành viên Tự chọn khác hiện nay (Magallan, Dorothy, Nasti), trong khi danh sách riêng của Silence the Paradigmatic (`op-slent2.js`) đếm mọi thành viên; việc thành viên Tự chọn có tính cho Muelsyse hay không là một câu hỏi M2. `test/versions-keying.test.js` ghim theo từng thư mục dữ liệu những thành viên mà mỗi danh sách nhìn thấy.
+Điều phối plugin (DESIGN §32.5, C2): bảng đăng ký mở rộng → `def.raw.dsl` → `def.raw.skillSpec` → `def.raw.kitRef` → bảng đăng ký chính thức → chung; các kit kiểm thử truyền tường minh cho Battle vẫn được ưu tiên cao nhất. Bảng đăng ký mở rộng luôn trống với bản gốc; các tổ hợp script P3a đăng ký kit SDK, hàm cài đặt địch và module chiến đấu (PLUGINS §13). `kitOf` gọi `compileDsl` khi bản ghi mang `dsl`. Trình dựng tổ hợp nội dung đóng dấu `pluginId`. Spec lỗi bị từ chối lúc dựng. Nếu việc biên dịch vẫn ném lỗi (`PLUGIN_DSL_*`, hoặc bất kỳ lỗi nào khi `raw.dsl` được đặt), trận đấu kết thúc `forced` với `content:dsl` và không ra sân bộ kit rỗng hay kit chung (DESIGN §32.7). Mọi lỗi kit khác vẫn lùi về kit chung. Một kit DSL một kỹ năng gắn spec mặc định đó cho cả quân Tự chọn và người thay thế Bổ sung. Danh sách cho phép `SkillSpec` dạng JSON là §7.3 không có hàm (được xác thực bởi `shared/plugins/skillSpec.js`); `talentMods` thêm các mod số vĩnh viễn. `kitRef` chấp nhận một khóa chính thức hoặc tên tệp không đuôi, không bao giờ nhận đường dẫn import.
 
-Missing kit ⇒ `content/generic.js` builds one from the blackboard (§7.4), so every chess always fights.
-补位 stand-ins (DATA.md §18; a PlayerBattleInput entry with `standIn: true` ⇒ the def of `getChess(chessId, { standIn:
-true })`, §12): the def keeps the chess's ids, so `content/index.js kitOf` looks the kit up by `def.charId` only — the
-stand-in's own, `kits/ops/standin-<codename>.js` registered under that charId (kits/README.md "Stand-in kits") — never
-by the chess id, which names the replaced operator's kit. A stand-in has no default skill: its kit authors each skill in
-`skills` (`skill` is ignored); without a kit it gets the generic kit plus `genericTalents(def)` (§7.4).
-自选 pieces (DATA.md §18; a PlayerBattleInput entry of a DIY slot with `diy: { charId, skillIndex, uniEquipId }` ⇒ the def
-of `getChess(slotId, { diy })`, §12) take their kit the same way, `KITS[def.charId]` only (`content/index.js isDiyDef`): an
-owned 6★'s `kits/ops/op-<codename>.js` (kits/index.js `OPERATOR_KIT_FILES`, kits/README.md "How to add an operator
-(自选)"), a prototype's stand-in kit, a 预备干员's generic kit; no default skill either (the pick chooses any of the
-three). `KITTED_CHARS` lists who has one — shared/diy.js offers no other pick.
-Operator loadouts (DESIGN §16): the unit's def is `getChess(chessId, { skillIndex, moduleId })` of its PlayerBattleInput
-entry (no loadout fields = the default). The skill spec is `kit.skills[selectedSkillId]` when authored, else `kit.skill`
-only when the selected skill is the default one, else the GENERIC spec of the selected skill (its generic install is
-chained after the kit's; `kit.skillSource` = 'skills' | 'generic', absent for the default spec) — talents, trait and
-`install` always come from the kit, so keep default-skill logic inside `skill` (or check `unit.skill.id`). Under a
-non-default skill `spawnToken` refuses summons that skill does not make (琳琅诗怀雅 S1/S3: no 香槟炸弹), and the
-tokens.js skill-summon fallback (a table of skill summons, e.g. 迷迭香 S3's two 战术装备) runs while the selected skill
-has the generic spec. Summons: `battle.tokenDef(tokenId, unit)` / `battle.spawnToken(unit, …)` resolve the owner's loadout
-(token skill of that slot: `variants[owner].bySkill[i]`, module attributes: `.byModule[id]`). Coverage of the selectable
-skills: `node tools/kit-coverage.mjs --missing [--tier N] [--strict]`.
+Thiếu kit ⇒ `content/generic.js` dựng một bộ từ blackboard (§7.4), nhờ vậy mọi quân cờ luôn chiến đấu được.
+Người thay thế Bổ sung (DATA.md §18; một mục `PlayerBattleInput` có `standIn: true` ⇒ def của `getChess(chessId, { standIn: true })`, §12): def giữ nguyên các id của quân cờ, nên `content/index.js kitOf` chỉ tra cứu kit theo `def.charId` — của chính người thay thế, `kits/ops/standin-<codename>.js` đăng ký dưới charId đó (`kits/README.md` "Stand-in kits") — không bao giờ theo chess id, vì id đó gọi tên bộ kit của cán viên bị thay thế. Người thay thế không có kỹ năng mặc định: kit của nó viết từng kỹ năng trong `skills` (`skill` bị bỏ qua); khi không có kit, nó nhận kit chung cộng `genericTalents(def)` (§7.4).
+Quân Tự chọn (DATA.md §18; một mục `PlayerBattleInput` của ô DIY có `diy: { charId, skillIndex, uniEquipId }` ⇒ def của `getChess(slotId, { diy })`, §12) lấy kit theo đúng cách đó, chỉ `KITS[def.charId]` (`content/index.js isDiyDef`): `kits/ops/op-<codename>.js` của 6★ sở hữu (`kits/index.js OPERATOR_KIT_FILES`, `kits/README.md` "How to add an operator (自选)"), kit người thay thế của nguyên mẫu, hoặc kit chung của Cán Viên Dự Bị; cũng không có kỹ năng mặc định (lựa chọn chọn một trong ba kỹ năng). `KITTED_CHARS` liệt kê ai có kit — `shared/diy.js` không chào lựa chọn nào khác.
+Trang bị cán viên (DESIGN §16): def của đơn vị là `getChess(chessId, { skillIndex, moduleId })` từ mục `PlayerBattleInput` của nó (không có trường loadout = mặc định). `skill spec` là `kit.skills[selectedSkillId]` khi được viết, nếu không thì chỉ lấy `kit.skill` khi kỹ năng đã chọn là kỹ năng mặc định, nếu không thì lấy spec GENERIC của kỹ năng đã chọn (phần cài đặt chung của nó nối sau của bộ kit; `kit.skillSource = 'skills' | 'generic'`, vắng mặt cho spec mặc định) — thiên phú, đặc tính và `install` luôn lấy từ kit, nên hãy giữ logic riêng của kỹ năng mặc định bên trong `skill` (hoặc kiểm tra `unit.skill.id`). Dưới kỹ năng không mặc định, `spawnToken` từ chối các vật triệu hồi mà kỹ năng đó không tạo ra (Swire the Elegant Wit S1/S3: không có Bom Sâm-panh), và dự phòng vật triệu hồi kỹ năng của `tokens.js` (bảng vật triệu hồi kỹ năng, ví dụ hai Trang Bị Chiến Thuật ở S3 của Rosmontis) chỉ chạy khi kỹ năng đã chọn dùng spec chung. Vật triệu hồi: `battle.tokenDef(tokenId, unit)` / `battle.spawnToken(unit, …)` phân giải trang bị của chủ sở hữu (kỹ năng token của ô đó: `variants[owner].bySkill[i]`, thuộc tính module: `.byModule[id]`). Độ phủ của các kỹ năng chọn được: `node tools/kit-coverage.mjs --missing [--tier N] [--strict]`.
 
-忍冬's 追凶 records the per-enemy start time and applies its arts addition in the same `damaged` callback,
-including the first instance (PRTS talent remarks; DESIGN §30.3). It does not refresh the ten-second window on
-repeated hits. Its `vulpisHunt` / `addition` tags and re-entrancy guard prevent the rider from feeding itself.
-`test/content/vulpis-first-hit.test.js` checks actual HP loss and damage events with naturally ready skills.
+Truy Hung của Vulpisfoglia ghi lại thời điểm bắt đầu theo từng địch và áp dụng phần cộng thêm phép ngay trong cùng callback `damaged`, gồm cả thực thể đầu tiên (ghi chú thiên phú PRTS; DESIGN §30.3). Nó không làm mới cửa sổ mười giây khi đánh trúng lặp lại. Các tag `vulpisHunt` / `addition` và lớp bảo vệ tái nhập ngăn phần cộng thêm tự nuôi chính nó. `test/content/vulpis-first-hit.test.js` kiểm tra mất HP thực tế và sự kiện sát thương với các kỹ năng sẵn sàng tự nhiên.
 
-Timed deployment kits: 宴 S2 uses `bb.duration` and skill ATK mods, loses current HP once on landing, and converts normal
-physical attacks to arts only while S2 is active; S1 has no such conversion. 斯卡蒂 S2 uses its own record's
-`s.bb.duration` / `s.bb.atk`; DRE-Y revival in place does not restart it. 野鬃 S1 uses its record's `duration` /
-`bb.attack_speed`, with the existing deploy discount talent. 砾 S1/S2 retain their one-second DEF/barrier decay steps
-(damaged barrier scales with capacity); skill end removes the decay buff. 伊内丝 S3's first deployment places the sentry
-with zero effect time and retreats with a refreshed redeploy timer; later deployments recall it and open the full
-ATK/DP window, then stay deployed. 缄默德克萨斯 S1/S2/S3's first kill per deployment heals and explicitly ends/restarts
-the skill for a full duration, including a synchronous kill inside its deploy burst; S3 rain is cancelled on end,
-while enemy silence/DoT/RES cuts keep their own expiry. 耀骑士临光 S2 ends naturally by retreating with the preceding
-operator's faction-based redeploy multiplier; an early death only cleans the skill and shields.
+Các kit triển khai có thời hạn: Utage S2 dùng `bb.duration` và các mod ATK kỹ năng, mất một phần HP hiện tại một lần lúc đáp xuống và chỉ chuyển đòn đánh thường vật lý sang phép khi S2 đang bật; S1 không có chuyển đổi này. Skadi S2 dùng `s.bb.duration` / `s.bb.atk` của chính bản ghi của mình; hồi sinh tại chỗ từ DRE-Y không khởi động lại nó. Wild Mane S1 dùng `duration` / `bb.attack_speed` của bản ghi của mình, kèm thiên phú giảm chi phí triển khai sẵn có. Gravel S1/S2 giữ nguyên các bước suy giảm DEF/rào chắn mỗi một giây (rào chắn bị hư hại co giãn theo dung lượng); kết thúc kỹ năng xóa buff suy giảm. Lần triển khai đầu tiên của Ines S3 đặt trạm canh với thời gian hiệu lực bằng 0 và rút lui cùng bộ đếm tái triển khai được làm mới; các lần triển khai sau thu hồi nó và mở cửa sổ ATK/DP đầy đủ rồi đứng lại trên sân. Lần hạ gục đầu tiên mỗi lần triển khai ở S1/S2/S3 của Texas the Omertosa hồi máu và kết thúc/khởi động lại tường minh kỹ năng cho đủ toàn bộ thời lượng, kể cả một pha hạ gục đồng bộ ngay bên trong vụ nổ lúc triển khai; mưa kiếm S3 bị hủy khi kết thúc, trong khi câm lặng/DoT/giảm RES lên địch giữ nguyên thời hạn hết hạn của riêng chúng. Nearl the Radiant Knight S2 kết thúc tự nhiên bằng cách rút lui với hệ số tái triển khai theo phe của cán viên đứng trước; chết sớm chỉ dọn dẹp kỹ năng và khiên.
 
-Element conventions of the kits (user playtest #5 #3; official term dictionary: 元素损伤 = the gauge, 元素伤害 = HP damage):
-- **元素损伤 dealt** = `{ type: 'element', element, amount }` with the official base: "N%攻击力的…损伤" ⇒ `N × ATK` at that
-  moment, "伤害N%的…损伤" / "相当于法术伤害N%" ⇒ `N ×` the HP damage just dealt (post-mitigation, `damaged` ctx.amount).
-  No damage buff or 脆弱 scales it (the attached-to damage already carries them).
-- **"自身造成的元素损伤提升N%"** (菲莱 / 余 PRP-X while blocking, 塑心 RIT-X vs elite / leader) multiplies EVERY element fill
-  of the unit — kit talents, a carried 灼燃维式重锤 — in an `elementHit` handler (`ctx.source === unit` ⇒ `ctx.dmg.mul *=`);
-  a talent-ratio upgrade (盟约·辅助干员 RIT-X `ep_damage_ratio_boss`) touches its talent only (PRTS 备注).
-- **"受到的元素损伤±N%"** is also an `elementHit` multiplier (PRTS 元素 "…后续可应用元素损伤倍率提升/降低等效果") — not the
-  mod `elemTakenMul` (the gauge's generic 元素损伤倍率 in `elementIntake`, applied after every `elementHit` handler, so
-  after the 损伤屏障; 元素脆弱 is `elementalTakenMul`). On operators (菲莱 神河谕使, 哈洛德 我即军营, 纯烬艾雅法拉 火山灰疗愈,
-  and the host of 假想敌：淤困, "受到的元素损伤提高至130%") it runs at priority 20, before the 损伤屏障 (菲莱 S1, 纯烬 S2 at −50:
-  "损伤屏障于伤害计算前、第一天赋后处理"); the enemy-side amplifier 塑心 精神逆构 (×1.2 凋亡 in her range) has no ordering
-  constraint (priority 0 — enemies carry no 损伤屏障).
-- **Element attached to a damage** (a `damaged` hook: 迭代元素, 灼燃维式重锤, 炎佑, 妮芙 S2, 余 S3 火墙): the hook runs before
-  `battle.kill`, so a killing blow still sees the target `alive` at 0 HP — these riders check HP left (attack.js `hasHp`,
-  boss: pool HP; kits/shared/tier6.js `elementDmg`) and applyElement itself refuses such a target, so nothing bursts on the corpse.
-  塑心 S2 (安魂的弥撒) is the exception: PRTS "…凋亡损伤生效于当次触发的伤害之前，该造成的凋亡损伤的来源始终为塑心" — a late
-  `hit` handler (priority −1000, after any cancel), so its 凋亡 lands (and may burst) before the damage; a hit dodged or
-  absorbed after that still carried it [ASSUMED].
-- **盟约·辅助干员 迭代元素** (kits/ops/chess_char_1_15-pithst.js `pithst`): every damage she deals (HP damage > 0; "造成伤害时") attaches `ep_damage_ratio
-  × ATK` of 神经, then 灼燃, then 凋亡 (`PITHST_ELEMENTS`); the element applied first bursts, so alone she bursts 神经.
+Quy ước nguyên tố của các bộ kit (user playtest #5 #3; từ điển thuật ngữ chính thức: 元素损伤 = thanh đo, 元素伤害 = sát thương HP):
+- **Tổn thương nguyên tố (元素损伤) gây ra** = `{ type: 'element', element, amount }` với nền chính thức: "N%攻击力的…损伤" ⇒ `N × ATK` tại khoảnh khắc đó, "伤害N%的…损伤" / "相当于法术伤害N%" ⇒ `N ×` sát thương HP vừa gây ra (sau giảm trừ, `damaged ctx.amount`). Không có buff sát thương hay Yếu Đuối nào nhân thêm cho nó (sát thương mà nó bám theo vốn đã mang chúng rồi).
+- **"自身造成的元素损伤提升N%"** (Philae / Yu PRP-X khi đang chặn, Virtuosa RIT-X đánh tinh anh / thủ lĩnh) nhân lên MỌI lần nạp nguyên tố của đơn vị — thiên phú kit, một Búa Trọng Lực Victoria Thiêu Đốt đang mang — trong trình xử lý `elementHit` (`ctx.source === unit` ⇒ `ctx.dmg.mul *=`); một nâng cấp tỷ lệ thiên phú (盟约·辅助干员 RIT-X `ep_damage_ratio_boss`) chỉ chạm tới thiên phú của nó (PRTS 备注).
+- **"受到的元素损伤±N%"** cũng là một hệ số nhân trong `elementHit` (PRTS 元素 "…后续可应用元素损伤倍率提升/降低等效果") — không phải mod `elemTakenMul` (Hệ số tổn thương nguyên tố chung của thanh đo trong `elementIntake`, áp dụng sau mọi trình xử lý `elementHit`, nên nằm sau Rào Chắn Tổn Thương; Yếu Nguyên Tố là `elementalTakenMul`). Trên cán viên (Thần Hà Dụ Sứ của Philae, Ngã Tức Quân Doanh của Harold, Hỏa Sơn Hôi Liệu Dũ của Eyjafjalla the Hvít Aska, và vật chủ của Giả Tưởng Địch: Ứ Khốn, "受到的元素损伤提高至130%"), nó chạy ở độ ưu tiên 20, trước Rào Chắn Tổn Thương (Philae S1, Eyjafjalla S2 ở −50: "损伤屏障于伤害计算前、第一天赋后处理"); bộ khuếch đại phía địch Tinh Thần Nghịch Cấu của Virtuosa (×1.2 Hoại Tử trong tầm của cô) không có ràng buộc thứ tự (độ ưu tiên 0 — địch không mang Rào Chắn Tổn Thương).
+- **Nguyên tố đính kèm sát thương** (hook `damaged`: Điệt Đại Nguyên Tố, Búa Trọng Lực Victoria Thiêu Đốt, Viêm Hựu, Nymph S2, Tường Lửa S3 của Yu): hook chạy trước `battle.kill`, nên đòn kết liễu vẫn thấy mục tiêu `alive` ở 0 HP — các hiệu ứng đi kèm này kiểm tra HP còn lại (`attack.js hasHp`, thủ lĩnh: HP bể; `kits/shared/tier6.js elementDmg`) và bản thân `applyElement` từ chối mục tiêu như vậy, nên không có gì bùng nổ trên xác chết.
+  Virtuosa S2 (An Hồn Đích Di Tát) là ngoại lệ: PRTS "…凋亡损伤生效于当次触发的伤害之前，该造成的凋亡损伤的来源始终为塑心" — một trình xử lý `hit` chạy muộn (độ ưu tiên −1000, sau mọi lệnh hủy), nên Hoại Tử của cô đáp xuống (và có thể bùng nổ) trước sát thương; một đòn bị né hoặc hấp thụ sau đó vẫn mang theo nó [ASSUMED].
+- **Điệt Đại Nguyên Tố của 盟约·辅助干员** (`kits/ops/chess_char_1_15-pithst.js pithst`): mọi sát thương cô gây ra (sát thương HP > 0; "造成伤害时") đính kèm `ep_damage_ratio × ATK` của Thần Kinh, rồi Thiêu Đốt, rồi Hoại Tử (`PITHST_ELEMENTS`); nguyên tố áp dụng trước bùng nổ trước, nên khi đứng một mình cô làm bùng nổ Thần Kinh.
 
-### 7.3 SkillSpec schema
+### 7.3 Lược đồ `SkillSpec`
 
 ```js
 {
   kind: 'duration'|'ammo'|'instant'|'charges'|'passive'|'toggle',
-  activateOnDeploy: bool, // optional: reset activates synchronously and consumes a deployment charge
-  duration,              // s (duration kind; optional cap for ammo)
-  ammo,                  // attacks (ammo kind)
-  spCost, initSp, charges, spType: 'time'|'attack'|'hurt'|'none',   // optional overrides of the data values
-  trigger: 'DEFAULT' | { rule, grid, allies?, hpAtMost?, enemies? },     // optional override (allies / hpAtMost: an injured ally condition, §7.1)
-  heal: bool,            // heal-type skill for the DEFAULT trigger (default: unit is a healer); trigger.enemies also permits enemies
-  mods: { …mod keys },   // buff while active (instant: only during the pending attack)
+  activateOnDeploy: bool, // tùy chọn: reset kích hoạt đồng bộ và tiêu thụ một suất triển khai
+  duration,              // s (loại duration; trần thời lượng tùy chọn cho ammo)
+  ammo,                  // số đòn đánh (loại ammo)
+  spCost, initSp, charges, spType: 'time'|'attack'|'hurt'|'none',   // ghi đè tùy chọn lên giá trị dữ liệu
+  trigger: 'DEFAULT' | { rule, grid, allies?, hpAtMost?, enemies? },     // ghi đè tùy chọn (allies / hpAtMost: điều kiện đồng minh bị thương, §7.1)
+  heal: bool,            // kỹ năng loại hồi máu cho trigger DEFAULT (mặc định: đơn vị là healer); trigger.enemies cũng cho phép địch
+  mods: { …mod keys },   // buff khi đang bật (instant: chỉ trong đòn đánh đang chờ)
   flags: { …flags },
   targeting: { maxTargets, rangeGrid, rangeExtend, priority, allInRange, canHitFly,
-               noRangeExtend /* the skill's range ignores the unit's 攻击距离 (rangeExtend): 信仰搅拌机 S3, PRTS 备注 */,
-               showOwnRange /* rangeGrid only selects targets, no official range change: the card keeps the unit's own range */ },
+               noRangeExtend /* tầm kỹ năng bỏ qua Tầm đánh (rangeExtend) của đơn vị: Spuria S3, PRTS 备注 */,
+               showOwnRange /* rangeGrid chỉ chọn mục tiêu, không đổi tầm chính thức: thẻ giữ tầm riêng của đơn vị */ },
   attack: { dmgType, atkScale, healScale, splashRadius, splashScale, hits, funnelMul, funnelBodyHits, projectile, maxTargets, dmgMul,
-            chain: {count, falloff, radius, sluggish}, heal: {mode, count, falloff, hpAtMost /* targets at or below this HP ratio only */}, onHitStatus: {key, duration, value},
-            onHit(ctx),                           // once per attack (main target; target may be null for a splash landing)
-            onEachHit(ctx) },                     // per victim: main, every splash / chain victim — ctx += { dealt, kind:'main'|'splash'|'chain', isSplash, isChain, main, attackId }
-                                                  // (overrides the profession profile while active; profiles may define onEachHit(b, u, victim, hctx) too)
-  onStart(ctx), onEnd(ctx) /* mods & range still applied */, onHit(ctx), onAttack(ctx) /* ctx.noAmmo */, onTick(ctx),
+            chain: {count, falloff, radius, sluggish}, heal: {mode, count, falloff, hpAtMost /* chỉ mục tiêu có tỷ lệ HP bằng hoặc thấp hơn mức này */}, onHitStatus: {key, duration, value},
+            onHit(ctx),                           // một lần mỗi đòn đánh (mục tiêu chính; target có thể null cho nổ lan rơi xuống đất)
+            onEachHit(ctx) },                     // cho từng nạn nhân: chính, mọi nạn nhân nổ lan / chuỗi — ctx += { dealt, kind:'main'|'splash'|'chain', isSplash, isChain, main, attackId }
+                                                  // (ghi đè profile nghề khi đang bật; các profile cũng có thể định nghĩa onEachHit(b, u, victim, hctx))
+  onStart(ctx), onEnd(ctx) /* mod & tầm vẫn đang áp dụng */, onHit(ctx), onAttack(ctx) /* ctx.noAmmo */, onTick(ctx),
 }
 ctx = { battle, unit, skill, bb, target?, dealt?, heal?, targets?, dt?, reason?, x?, y? }
 ```
 
-### 7.4 Generic kit (content/generic.js)
-Kind: PASSIVE (or a free skill without duration/ammo) ⇒ passive; AMMO ⇒ ammo; duration > 0 ⇒ duration; duration < 0 ⇒
-ammo if an ammo key exists, **toggle only when the text says 持续时间无限** (史尔特尔) — the data also uses −1 for instant/charge
-skills (塑心, 妮芙, 夕, 流星, 莱恩哈特 …); else instant (charges when maxChargeTime > 1).
-Keys → spec (stat keys prefer the plain key, attack/targeting keys prefer `attack@`: 薄绿 hits for `attack@atk_scale` 1.1,
-its `atk_scale` 2.1 is the end burst): `atk→atkPct, def→defPct, max_hp→hpPct` (values > 5 are flat: 史尔特尔 +5000 HP),
-`attack_speed→aspd, base_attack_time→batPct, magic_resistance→resMul` (|v| < 1, "法术抗性+60%") or `resFlat`,
-`damage_scale→dmgDealtMul, block_cnt→blockCnt, taunt_level→taunt, damage_resistance→dmgTakenMul (1−v)`, positive
-`hp_recovery_per_sec(_by_max_hp_ratio)→hpRegen(Ratio)`, `sp_recovery_per_sec→spRecoveryFlat, magic_resist_penetrate_fixed→
-resIgnoreFlat, def_penetrate_fixed→defIgnoreFlat, ability_range_forward_extend→targeting.rangeExtend, max_target→
-targeting.maxTargets, atk_scale→attack.atkScale, heal_scale→attack.healScale, times→attack.hits, attack@range_radius→
-attack.splashRadius, trigger_time/ammo→ammo`.
-Text-aware rules: negative atk/def/RES described on enemies debuff the **targets** (aura over the range while a timed skill
-runs — 初雪; on hit for bb.duration otherwise — 流星, 莱恩哈特); statuses (`stun cold sleep fear sluggish root unmovable`, ×
-`prob`): `attack@` keys on hit, plain keys on hit for instant/charges but **once at start** on ≤ max_target enemies in range
-for timed skills (小满), a plain `stun` described "…结束后…晕眩" = self-stun at the end; "立即…造成…" / "技能结束时…造成…" =
-one AoE burst of the plain atk_scale at start / end (乌尔比安, 薄绿); "额外造成攻击力N%…" is bonus damage, never the attack
-scale (烛煌); "停止攻击…" (duration skills) ⇒ `attack.noAttack` (泡泡, 蛇屠箱, 凯瑟琳, 菲莱, 铃兰); "受到攻击时…攻击力/防御力N%的X伤害"
-⇒ counter-damage while the skill is active (星熊, 泡泡; 周围 ⇒ AoE, `aoe_cd` cooldown: 菲莱) via `kit.install`; a non-healer
-whose skill "恢复…友方/友军…生命" heals the most injured ally in range on each hit (古米, 瑕光; 所有友军 ⇒ all: 塞雷娅);
-`ep_damage_ratio` + "附带…凋亡/灼燃/神经损伤" ⇒ element damage on hit (凋亡 → `apoptosis`; × damage dealt when the text says
-"伤害N%的…损伤", else × ATK); "屏障" + `shield_max_hp_ratio`/`hp_ratio` ⇒ decaying self shield at start (砾, 新约能天使);
-"立即流失N%当前生命" ⇒ self HP loss at start (宴, 风丸); `hp_ratio` + "恢复/回复…生命" ⇒ self heal at start; `force` ⇒ on-hit
-displacement by the official 力度 − 重量 rules (拖拽/hookmaster: `pullToFront`; else `push`, directional for 往攻击方向 / 朝部署方向 /
-向前 / 身前方向 and 推击手, radial otherwise — §6; only a fallback: hand-written kits follow the client templates
-`knockback[dir]` / `knockback[relative]`; 琳琅诗怀雅 S3 never closes or pushes in this mode, §34.32). A passive with self stat mods,
-positive `bb.duration` and "N秒内" uses a deployment duration (宴 +65 % ATK for 14 s), and so does an ON_DEPLOY passive
-that says "部署后…" with no `duration` key, for the skill's own `duration` (一击即退, 10 s); its mods, targeting, arts
-conversion and attack/status overrides follow that window. Other **passive** skills apply permanent stat mods and
-self/counter effects — their scales describe procs that need a kit.
-"立即获得N点部署费用" + `cost` ⇒ +cost DP at the start (冲锋号令); such an AUTO skill with nothing else to do fires at full
-SP (`trigger: 'SP_FULL'`, as 德克萨斯's kit casts it). `genericTalents(def)` — for 补位 stand-ins without a kit only — applies
-every unconditional stat talent ("攻击力+8%", "防御力+10%", "攻击速度+9"; `statTalentMods`: only stat clauses whose numbers
-are the blackboard's) as a persistent `talent:generic:<i>` buff; any other talent is left to a kit. Instant skills with
-mods/targeting but no attack override apply them to the next attack (the skill range is switched in for that attack).
+### 7.4 Kit chung (`content/generic.js`)
+Loại (`Kind`): PASSIVE (hoặc kỹ năng miễn phí không có duration/ammo) ⇒ `passive`; AMMO ⇒ `ammo`; `duration > 0` ⇒ `duration`; `duration < 0` ⇒ `ammo` nếu tồn tại khóa đạn, **chỉ dùng `toggle` khi văn bản ghi 持续时间无限** (Surtr) — dữ liệu cũng dùng −1 cho kỹ năng tức thời/tích trữ (Virtuosa, Nymph, Dusk, Meteor, Leonhardt …); còn lại ⇒ `instant` (`charges` khi `maxChargeTime > 1`).
+Ánh xạ Khóa → spec (khóa chỉ số ưu tiên khóa trơn, khóa tấn công/nhắm mục tiêu ưu tiên `attack@`: Mint đánh với `attack@atk_scale` 1.1, `atk_scale` 2.1 của cô là vụ nổ cuối chiêu): `atk→atkPct, def→defPct, max_hp→hpPct` (giá trị > 5 là cộng thẳng: Surtr +5000 HP),
+`attack_speed→aspd, base_attack_time→batPct, magic_resistance→resMul` (`|v| < 1`, "法术抗性+60%") hoặc `resFlat`,
+`damage_scale→dmgDealtMul, block_cnt→blockCnt, taunt_level→taunt, damage_resistance→dmgTakenMul (1−v)`, dương
+`hp_recovery_per_sec(_by_max_hp_ratio)→hpRegen(Ratio)`, `sp_recovery_per_sec→spRecoveryFlat, magic_resist_penetrate_fixed→resIgnoreFlat, def_penetrate_fixed→defIgnoreFlat, ability_range_forward_extend→targeting.rangeExtend, max_target→targeting.maxTargets, atk_scale→attack.atkScale, heal_scale→attack.healScale, times→attack.hits, attack@range_radius→attack.splashRadius, trigger_time/ammo→ammo`.
+Quy tắc nhận diện văn bản: `atk/def/RES` âm mô tả lên địch sẽ debuff **các mục tiêu** (hào quang trên tầm khi kỹ năng có thời lượng chạy — Pramanix; khi trúng đòn trong `bb.duration` ở các trường hợp khác — Meteor, Leonhardt); trạng thái (`stun cold sleep fear sluggish root unmovable`, × `prob`): khóa `attack@` khi trúng đòn, khóa trơn khi trúng đòn với tức thời/tích trữ nhưng **một lần lúc bắt đầu** lên ≤ `max_target` địch trong tầm với kỹ năng có thời lượng (Poncirus/Tiểu Mãn), `stun` trơn mô tả "…结束后…晕眩" = tự làm choáng bản thân khi kết thúc; "立即…造成…" / "技能结束时…造成…" = một pha nổ diện rộng theo `atk_scale` trơn lúc bắt đầu / kết thúc (Ulpianus, Mint); "额外造成攻击力N%…" là sát thương cộng thêm, không bao giờ là hệ số đòn đánh (Blaze the Igniting Spark); "停止攻击…" (kỹ năng duration) ⇒ `attack.noAttack` (Bubble, Cuora, Catherine, Philae, Suzuran); "受到攻击时…攻击力/防御力N%的X伤害" ⇒ phản sát thương khi kỹ năng đang bật (Hoshiguma, Bubble; 周围 ⇒ AoE, hồi chiêu `aoe_cd`: Philae) qua `kit.install`; đơn vị không phải healer có kỹ năng "恢复…友方/友军…生命" hồi máu cho đồng minh bị thương nặng nhất trong tầm ở mỗi đòn đánh (Gummy, Blemishine; 所有友军 ⇒ tất cả: Saria); `ep_damage_ratio` + "附带…凋亡/灼燃/神经损伤" ⇒ tổn thương nguyên tố khi trúng đòn (Hoại Tử → `apoptosis`; × sát thương gây ra khi văn bản ghi "伤害N%的…损伤", ngược lại × ATK); "屏障" + `shield_max_hp_ratio`/`hp_ratio` ⇒ tự tạo khiên suy giảm dần lúc bắt đầu (Gravel, Exusiai the New Covenant); "立即流失N%当前生命" ⇒ tự mất HP lúc bắt đầu (Utage, Kazemaru); `hp_ratio` + "恢复/回复…生命" ⇒ tự hồi máu lúc bắt đầu; `force` ⇒ dịch chuyển khi trúng đòn theo quy tắc Lực − Trọng lượng chính thức (kéo/hookmaster: `pullToFront`; ngược lại `push`, có hướng cho 往攻击方向 / 朝部署方向 / 向前 / 身前方向 và Pusher, hướng tâm ở các trường hợp khác — §6; chỉ là phương án dự phòng: các bộ kit viết tay tuân theo mẫu của client `knockback[dir]` / `knockback[relative]`; Swire the Elegant Wit S3 không bao giờ đóng hay đẩy trong chế độ này, §34.32). Kỹ năng bị động có mod chỉ số bản thân, `bb.duration` dương và "N秒内" dùng thời lượng theo lần triển khai (Utage +65% ATK trong 14 s), và kỹ năng bị động `ON_DEPLOY` có ghi "部署后…" mà không có khóa `duration` cũng làm vậy theo `duration` của chính kỹ năng (Nhất Kích Tức Thoái, 10 s); các mod, nhắm mục tiêu, chuyển đổi phép và ghi đè tấn công/trạng thái của nó tuân theo cửa sổ đó. Các kỹ năng **passive** khác áp dụng các mod chỉ số vĩnh viễn và hiệu ứng bản thân/phản đòn — hệ số của chúng mô tả các kích hoạt cần có kit riêng.
+"立即获得N点部署费用" + `cost` ⇒ +cost DP lúc bắt đầu (Xung Phong Hiệu Lệnh); kỹ năng AUTO như vậy nếu không còn việc gì khác làm sẽ kích hoạt ngay khi đầy SP (`trigger: 'SP_FULL'`, như kit của Texas thi triển nó). `genericTalents(def)` — chỉ dành cho người thay thế Bổ sung chưa có kit — áp dụng mọi thiên phú chỉ số vô điều kiện ("攻击力+8%", "防御力+10%", "攻击速度+9"; `statTalentMods`: chỉ các mệnh đề chỉ số có con số lấy từ blackboard) dưới dạng buff bền vững `talent:generic:<i>`; mọi thiên phú khác để lại cho một kit. Kỹ năng tức thời có mod/nhắm mục tiêu nhưng không có ghi đè đòn đánh sẽ áp dụng chúng cho đòn đánh kế tiếp (tầm kỹ năng được chuyển vào cho đòn đánh đó).
 
-### 7.5 Worked examples (real operators, numbers from blackboards)
+### 7.5 Ví dụ thực tế (cán viên thật, số liệu từ blackboard)
 
-**1. Ammo sniper — 隐现 `chess_char_1_01_a` “解决麻烦”** (bb `atk 0.8, base_attack_time −0.3, attack@trigger_time 14`;
-text: prefers ranged enemies, less likely to be targeted; talent: +2 ammo after 20 s on field):
+**1. Xạ thủ đạn dược — Insider (`chess_char_1_01_a`) “解决麻烦”** (`bb atk 0.8, base_attack_time −0.3, attack@trigger_time 14`;
+văn bản: ưu tiên địch đánh xa, ít bị nhắm hơn; thiên phú: +2 đạn sau 20 s trên sân):
 ```js
 chess_char_1_01_a: (bb, chess, def) => ({
   skill: {
@@ -1476,12 +573,11 @@ chess_char_1_01_a: (bb, chess, def) => ({
 }),
 ```
 
-**2. Duration ATK buff guard — 幽灵鲨 `chess_char_2_07_a` 肉斩骨断** (bb `atk 0.7, stun 10`: HP never below 1 during the
-skill, self-stun 10 s afterwards):
+**2. Cận vệ tăng ATK theo thời lượng — Specter (`chess_char_2_07_a`) 肉斩骨断** (`bb atk 0.7, stun 10`: HP không bao giờ xuống dưới 1 trong lúc bật kỹ năng, tự choáng 10 s sau đó):
 ```js
 chess_char_2_07_a: (bb) => ({
   skill: {
-    kind: 'duration',                                     // duration comes from the data (11 s)
+    kind: 'duration',                                     // thời lượng lấy từ dữ liệu (11 s)
     mods: { atkPct: bb.atk },
     onStart({ battle, unit }) {
       unit.mem.undying = battle.on('fatal', (c) => { if (c.unit === unit) c.prevented = true; }, { owner: unit });
@@ -1494,15 +590,13 @@ chess_char_2_07_a: (bb) => ({
 }),
 ```
 
-**3. Instant burst caster — 至简 `chess_char_3_13_a` 神工意匠** (bb `atk_scale 1.3, ct 2`; next attack 130 % arts, hits
-twice; 2 charges; the funnel profile's unreleased drones are additional damage that ramps on the same target, and this
-charged attack sets two body hits):
+**3. Thuật sư nổ tức thời — Minimalist (`chess_char_3_13_a`) 神工意匠** (`bb atk_scale 1.3, ct 2`; đòn kế tiếp 130% phép, đánh hai lần; 2 lần tích trữ; các drone chưa phóng của profile funnel là sát thương cộng thêm tăng dần trên cùng mục tiêu, và đòn tích trữ này đặt hai đòn thân):
 ```js
 chess_char_3_13_a: (bb) => ({
   skill: { kind: 'charges', attack: { atkScale: bb.atk_scale, hits: 2, funnelBodyHits: 2, dmgType: 'arts' } },
 }),
 ```
-An AoE instant (德克萨斯 剑雨, bb `stun 2`: two hits of 120 % arts around her + stun) uses `onStart` instead:
+Một kỹ năng tức thời diện rộng (Kiếm Vũ của Texas, `bb stun 2`: hai đòn 120% phép quanh cô + choáng) thay vào đó dùng `onStart`:
 ```js
 onStart({ battle, unit, bb }) {
   for (const e of battle.enemiesInRadius(unit.x, unit.y, 1.5)) for (let i = 0; i < 2; i++) {
@@ -1513,21 +607,20 @@ onStart({ battle, unit, bb }) {
 }
 ```
 
-**4. Healer — 调香师 `chess_char_2_14_a` 精调** (bb `atk 1.8, attack_speed −50`, 30 s; the ringhealer profile heals 3 allies):
+**4. Người hồi máu — Perfumer (`chess_char_2_14_a`) 精调** (`bb atk 1.8, attack_speed −50`, 30 s; profile `ringhealer` hồi 3 đồng minh):
 ```js
 chess_char_2_14_a: (bb) => ({
   skill: { kind: 'duration', heal: true, mods: { atkPct: bb.atk, aspd: bb.attack_speed } },
 }),
 ```
-and 华法琳 紧急包扎 (charges, bb `hp_ratio 0.15`: next heal +15 % of the target's max HP if it is below half):
+và Băng Bó Khẩn Cấp của Warfarin (tích trữ, `bb hp_ratio 0.15`: lần hồi máu kế tiếp +15% HP tối đa của mục tiêu nếu nó dưới một nửa máu):
 ```js
 skill: { kind: 'charges', heal: true, attack: { onHit({ battle, unit, target, bb }) {
   if (target && target.hpRatio < 0.5) battle.heal(unit, target, target.s.maxHp * bb.hp_ratio);
 } } },
 ```
 
-**5. Summoner — 赫默 `chess_char_2_02_a` 医疗无人机** (bb `cnt 1`: "获得一个医疗无人机…10秒后自动销毁"; the drone is a hand
-piece the player placed — user playtest #6 —, so the skill only brings that piece onto its tile):
+**5. Triệu hồi sư — Silence (`chess_char_2_02_a`) 医疗无人机** (`bb cnt 1`: "获得一个医疗无人机…10秒后自动销毁"; drone là một quân bài tay do người chơi đặt — user playtest #6 —, nên kỹ năng chỉ đưa quân bài đó lên ô của nó):
 ```js
 import { releaseSkillSummon } from '../tokens.js';
 chess_char_2_02_a: (bb) => ({
@@ -1537,27 +630,21 @@ chess_char_2_02_a: (bb) => ({
   },
 }),
 ```
-(the placed piece deploys once with the board — `SKILL_SUMMON_START_DEPLOY` — and then waits on its tile for the
-skill; the drone's stats come from `tokens.json variants[chess_char_2_02_a]`; it is untargetable, uses the heal profile
-and its token kit withdraws it after 10 s. A kit whose summon is not a hand piece spawns it itself:
-`battle.spawnToken(unit, tokenId, r, c, { duration })`. A summon past its data `deployLimit` per owner withdraws the
-oldest one, except the skill summons of `tokens.js SKILL_SUMMON_UNCAPPED`, whose data limit is a hand count the skill
-ignores: 维娜 S3 places a 黄金盟誓 on every free deployable melee tile of her talent-1 area, fences included.)
+(quân bài đã đặt triển khai một lần cùng bàn cờ — `SKILL_SUMMON_START_DEPLOY` — rồi chờ trên ô của nó cho kỹ năng; chỉ số của drone lấy từ `tokens.json variants[chess_char_2_02_a]`; nó không thể bị chọn mục tiêu, dùng profile hồi máu và token kit của nó rút nó lui sau 10 s. Một kit có vật triệu hồi không phải quân bài tay tự sinh ra nó bằng: `battle.spawnToken(unit, tokenId, r, c, { duration })`. Một vật triệu hồi vượt quá `deployLimit` trong dữ liệu cho mỗi chủ sở hữu sẽ rút lui con cũ nhất, ngoại trừ các vật triệu hồi kỹ năng của `tokens.js SKILL_SUMMON_UNCAPPED`, vốn có giới hạn trong dữ liệu là số lượng bài tay mà kỹ năng bỏ qua: Vina Victoria S3 đặt một Hoàng Kim Minh Thệ lên mọi ô cận chiến triển khai được còn trống trong vùng thiên phú 1 của cô, kể cả ô hàng rào.)
 
-**6. AUTO heal skill — 古米 `chess_char_1_10_a` 备用军粮** (自动触发, bb `heal_scale 1.15`; PRTS 备注: cast once a
-healable ally of the skill range is injured — no enemy needed — then her next normal attack heals that ally):
+**6. Kỹ năng hồi máu AUTO — Gummy (`chess_char_1_10_a`) 备用军粮** (tự động kích hoạt, `bb heal_scale 1.15`; PRTS 备注: tung khi có đồng minh hồi máu được trong tầm kỹ năng bị thương — không cần địch — rồi đòn đánh thường kế tiếp của cô hồi máu cho đồng minh đó):
 ```js
 chess_char_1_10_a: (bb, chess, def) => ({
   skill: {
     kind: 'instant', heal: true,
-    trigger: { rule: 'SKILL_RANGE', grid: def.skill.rangeGrid, allies: true },   // an AUTO skill: its own rule
-    targeting: { rangeGrid: def.skill.rangeGrid },                               // the heal-mode attack: its skill range
+    trigger: { rule: 'SKILL_RANGE', grid: def.skill.rangeGrid, allies: true },   // kỹ năng AUTO: quy tắc riêng của nó
+    targeting: { rangeGrid: def.skill.rangeGrid },                               // đòn đánh chế độ hồi máu: tầm kỹ năng của nó
     attack: { dmgType: 'heal', heal: { mode: 'single' }, healScale: bb.heal_scale },
   },
 }),
 ```
 
-**7. Bond hook example — 精准 3-tier** (`bonds.js`): members + ranged ops ignore 30 % DEF/RES:
+**7. Ví dụ hook Minh Ước — Tinh Chuẩn bậc 3** (`bonds.js`): thành viên + cán viên tầm xa xuyên 30% DEF/RES:
 ```js
 export function install(battle) {
   battle.on('battleStart', () => {
@@ -1571,213 +658,121 @@ export function install(battle) {
 }
 ```
 
-**8. Timed follow-ups — 蕾缪安 `chess_char_6_01` S3 礼炮·强制追思** (user playtest #3; bb `attack@emit_offset 0.2`,
-`dist_1` / `dist_2`, `proj_atk_scale_1` / `_2`; PRTS S3 note: after the skill ends one bombardment every 0.3 s in lock
-order on a random point of the 0.4-side square around each lock mark, ATK cached at the end, ≤ 33 in 10 s). Content that
-unfolds over time chains `battle.after` callbacks owned by the unit (they run even if it dies later — check what the
-official text says and bail out yourself); random numbers come from `battle.rng`, drawn in the unit's facing frame
-(`dir.js rotateOffset`) so a turned board plays alike:
+**8. Chuỗi chiêu hẹn giờ kế tiếp — Lemuen `chess_char_6_01` S3 礼炮·强制追思** (user playtest #3; `bb attack@emit_offset 0.2`,
+`dist_1` / `dist_2`, `proj_atk_scale_1` / `_2`; ghi chú PRTS S3: sau khi kỹ năng kết thúc, cứ mỗi 0.3 s oanh tạc một lần theo thứ tự khóa mục tiêu tại một điểm ngẫu nhiên trong hình vuông cạnh 0.4 quanh mỗi dấu khóa, ATK chốt lúc kết thúc chiêu, ≤ 33 phát trong 10 s). Content diễn ra theo thời gian nối chuỗi các callback `battle.after` thuộc sở hữu của đơn vị (chúng vẫn chạy ngay cả khi đơn vị chết sau đó — hãy kiểm tra văn bản chính thức nói gì và tự thoát ra); số ngẫu nhiên lấy từ `battle.rng`, rút trong hệ quy chiếu hướng quay của đơn vị (`dir.js rotateOffset`) để một bàn cờ xoay hướng chơi giống hệt nhau:
 ```js
 const bombard = (battle, unit, locks) => {
-  const atk = unit.s.atk, seq = unit.deploySeq;                        // ATK cached at the skill's end
-  const n = Math.min(locks.length, Math.floor(10 / 0.3 + 1e-9));        // ≤ 33 shells
+  const atk = unit.s.atk, seq = unit.deploySeq;                        // ATK chốt lúc kỹ năng kết thúc
+  const n = Math.min(locks.length, Math.floor(10 / 0.3 + 1e-9));        // ≤ 33 phát đạn
   const fire = (i) => {
-    if (!(unit.alive && unit.deployed && unit.deploySeq === seq)) return;  // knocked out: no further shell
-    const L = markOf(locks[i]);                                         // follows the enemy / stays where it left
+    if (!(unit.alive && unit.deployed && unit.deploySeq === seq)) return;  // bị hạ: không bắn tiếp nữa
+    const L = markOf(locks[i]);                                         // bám theo địch / ở lại nơi nó rời đi
     const [oy, ox] = rotateOffset(battle.rng.range(-spread, spread), battle.rng.range(-spread, spread), unit.dir);
     const x = L.x + ox, y = L.y + oy;
-    battle.fx('bombardShell', { x, y, id: unit.id, r: d2, t: 0.3, i });  // the renderer drops a shell there
-    battle.after(0.3, () => blast(battle, unit, atk, x, y), { owner: unit });   // lands 0.3 s later [ASSUMED]
+    battle.fx('bombardShell', { x, y, id: unit.id, r: d2, t: 0.3, i });  // renderer thả một quả đạn tại đó
+    battle.after(0.3, () => blast(battle, unit, atk, x, y), { owner: unit });   // đáp xuống sau 0.3 s [ASSUMED]
     if (i + 1 < n) battle.after(0.3, () => fire(i + 1), { owner: unit });
   };
   if (n > 0) fire(0);
 };
 ```
-(`blast` emits fx `'bombard'` at (x, y) and deals `proj_atk_scale_1` / `_2` × the cached ATK to every enemy within
-`dist_2`, once each; the full kit is `content/kits/ops/chess_char_6_01-lemuen.js`.)
+(`blast` phát fx `'bombard'` tại `(x, y)` và gây `proj_atk_scale_1` / `_2` × ATK đã chốt lên mọi địch trong bán kính `dist_2`, mỗi con một lần; kit đầy đủ nằm ở `content/kits/ops/chess_char_6_01-lemuen.js`.)
 
 ---
 
-## 8. Professions (server/sim/professions.js)
+## 8. Nghề & Nhánh (`server/sim/professions.js`)
 
-Profile resolution: `PROFESSION_DEFAULTS[profession] → SUB[subProfessionId] → trait tunables (trait text + data
-trait.bb, elites include module upgrades) → data fields (dmgType / attackKind / projectile / canHitFly / targetPriority)
-→ kit.trait`. Defaults: SNIPER ranged phys arrow · CASTER ranged arts bolt · MEDIC ranged heal · SUPPORT ranged arts ·
-TANK/WARRIOR/PIONEER/SPECIAL melee phys (melee cannot hit air units: FLY, 近地悬浮, 浮空 — `Unit.isFlying`). Skill and
-talent effects that pick their own victims follow the skill's text and PRTS 备注 (the official per-ability `targetMotion`,
-PRTS 选择器, is not in the data): "地面敌人" / "不可对空" ⇒ `!e.isFlying` (e.g. 隐德来希 S2 血镰, 归溟幽灵鲨 拥抱自我,
-乌尔比安 S1 捕网 [ASSUMED like 雪雉's]); "可对空" or no note ⇒ air units too (no note = [ASSUMED]:
-风丸 折纸生花, 乌尔比安 S3, 缄默德克萨斯 S2, 余 S2, 见行者 S2, 耀骑士临光 不畏苦暗 and the token appear bursts — “耀阳”,
-沙之碑, 迷迭香的战术装备's stun, 纸偶). A melee skill whose attacks PRTS marks "可对空" sets `targeting.canHitFly` (玛恩纳
-S3 未照耀的荣光 — its CUSTOM_RANGE trigger also counts flyers). A stun / freeze / sleep from any of them drops a hovering 掠海漂移体 for good. Ranged attacks fly as projectiles
-(`constants.js PROJECTILE_SPEEDS`: arrow 14, bolt 11, bomb/lob 8, orb 10, drone 16, enemy 10 tiles/s; boomerang 15 out,
-3.75 back = `BOOMERANG_RETURN_SPEED`, PRTS 跃跃; droneBomb 5 = 暴鸰's bomb, the official projectile_bombd); melee/`none` hits are
-instant, and so are `'beam'` hits (a 锁定攻击范围 AoE without a projectile — `rangeAoe` profiles: "在攻击前摇结束时选取范围内的全体目标，同时造成伤害", PRTS 作战机制). Kit-settable profile flags beyond the
-table: `hitSleep` (targets and damages sleeping enemies — "可以攻击沉睡的敌人"), `onEachHit(b, u, victim, hctx)`, `dmgMul`,
-`afterHit`, `afterAttack`, `canAttack`, `hitsFn(b, u, info)`, `hitDmgMul` (the 伤害倍率 of each of the `hits` instances on the
-main target — DamageInfo `mul`, after DEF / RES; the later instances give no 受击回复: 砾's two 50 % hits, PRTS 砾 特性备注),
-`storeEnergy` / `releaseEnergy` (the 秘术师 store, below), `priority` (targeting.js PRIORITY_FNS — `'heaviest'`: the 攻城手 trait
-"优先攻击重量最重的敌人", the highest current 重量等级 first: 早露 / 提丰; `'elite'`: "优先攻击精英或领袖敌人", an ELITE / BOSS
-rank enemy or a leader first: 薇薇安娜 S3), `meleeShot` (a melee profile whose official attack still flies its `projectile`
-and deals the damage on reach: 予愿安洁莉娜's projectile_chr_aglna2*, kits/ops/op-aglna2.js), `projectileSpeed` (that
-profile's own speed in tiles/s in place of PROJECTILE_SPEEDS: her prefabs' `_speed` 10), `blockFly`, `noHeal`, `skipEnemy(e)` (an enemy the unit never
-selects — its attacks, the enemies it blocks and its skill-trigger targets: targeting.js canTargetEnemy; 嵯峨 "不攻击重伤
-单位"), `healThrough(healer, ally)` (a healer that selects and heals that ally through its 禁疗 — §4; 凯尔希's Mon3tr), `boomerang` (the projectile stays
-`'boomerang'` whatever the data's generic ranged projectile says), `boomerangOnward(ctx)` (a boomerang's flight after its
-first hit belongs to content: ctx `hit(target, x, y)` / `comeBack(x, y)` — 娜仁图亚 S1's bounces, S2's dash; the loopshooter
-row), `rangeAoe` (applied after every override: sets `allInRange` and, on a ranged profile, the instant `'beam'`) (see the
-header of professions.js).
+Thứ tự phân giải Profile: `PROFESSION_DEFAULTS[profession] → SUB[subProfessionId] → các tham số đặc tính (văn bản đặc tính + dữ liệu trait.bb, bản tinh anh bao gồm nâng cấp module) → các trường dữ liệu (dmgType / attackKind / projectile / canHitFly / targetPriority) → kit.trait`. Mặc định: SNIPER tầm xa vật lý `arrow` · CASTER tầm xa phép `bolt` · MEDIC tầm xa `heal` · SUPPORT tầm xa `arts` · TANK/WARRIOR/PIONEER/SPECIAL cận chiến vật lý (cận chiến không đánh được đơn vị trên không: FLY, Huyền Phù Gần Đất, Lơ Lửng — `Unit.isFlying`). Các hiệu ứng kỹ năng và thiên phú tự chọn nạn nhân tuân theo văn bản kỹ năng và PRTS 备注 (`targetMotion` riêng từng năng lực của bản chính thức, PRTS 选择器, không có trong dữ liệu): "地面敌人" / "不可对空" ⇒ `!e.isFlying` (ví dụ Entelechia S2 Huyết Liêm, Specter the Unchained Ủng Bão Tự Ngã, Ulpianus S1 Bổ Võng [ASSUMED giống của Snowsant]); "可对空" hoặc không có ghi chú ⇒ cả đơn vị trên không (không ghi chú = [ASSUMED]: Chiết Chỉ Sinh Hoa của Kazemaru, Ulpianus S3, Texas the Omertosa S2, Yu S2, Enforcer S2, Bất Úy Khổ Ám của Nearl the Radiant Knight và các vụ nổ lúc xuất hiện của token — “Diệu Dương”, Bia Cát, choáng của Trang Bị Chiến Thuật của Rosmontis, Búp Bê Giấy). Một kỹ năng cận chiến có đòn đánh được PRTS đánh dấu "可对空" đặt `targeting.canHitFly` (Vị Chiếu Diệu Đích Vinh Quang ở S3 của Młynar — trigger `CUSTOM_RANGE` của nó cũng đếm đơn vị bay). Choáng / đóng băng / ngủ từ bất kỳ chiêu nào trong số đó đều làm Lược Hải Phiêu Di Thể đang huyền phù rơi hẳn xuống. Đòn đánh tầm xa bay dưới dạng đạn đạo (`constants.js PROJECTILE_SPEEDS`: `arrow` 14, `bolt` 11, `bomb/lob` 8, `orb` 10, `drone` 16, `enemy` 10 ô/s; `boomerang` 15 đi, 3.75 về = `BOOMERANG_RETURN_SPEED`, PRTS 跃跃; `droneBomb` 5 = bom của Bộc Linh, `projectile_bombd` chính thức); đòn cận chiến/`none` trúng tức thời, và đòn `'beam'` cũng vậy (một AoE Khóa Tầm Đánh không có đạn đạo — các profile `rangeAoe`: "在攻击前摇结束时选取范围内的全体目标，同时造成伤害", PRTS 作战机制). Các cờ profile bộ kit đặt được ngoài bảng: `hitSleep` (nhắm và gây sát thương lên địch đang ngủ — "可以攻击沉睡的敌人"), `onEachHit(b, u, victim, hctx)`, `dmgMul`, `afterHit`, `afterAttack`, `canAttack`, `hitsFn(b, u, info)`, `hitDmgMul` (Hệ số sát thương của từng thực thể trong số `hits` thực thể lên mục tiêu chính — `DamageInfo mul`, sau DEF / RES; các thực thể sau không cho SP khi bị đánh: hai đòn 50% của Gravel, PRTS 砾 特性备注), `storeEnergy` / `releaseEnergy` (tích năng lượng của Mystic, bên dưới), `priority` (`targeting.js PRIORITY_FNS` — `'heaviest'`: đặc tính Besieger "优先攻击重量最重的敌人", cấp trọng lượng hiện tại cao nhất trước: Rosa / Typhon; `'elite'`: "优先攻击精英或领袖敌人", địch hạng ELITE / BOSS hoặc thủ lĩnh trước: Viviana S3), `meleeShot` (profile cận chiến có đòn đánh chính thức vẫn phóng `projectile` của nó và gây sát thương khi tới đích: `projectile_chr_aglna2*` của Angelina Nguyện Ước, `kits/ops/op-aglna2.js`), `projectileSpeed` (tốc độ riêng tính bằng ô/s của profile đó thay cho `PROJECTILE_SPEEDS`: `_speed` 10 của các prefab của cô), `blockFly`, `noHeal`, `skipEnemy(e)` (địch mà đơn vị không bao giờ chọn — đòn đánh, địch nó chặn và mục tiêu trigger kỹ năng của nó: `targeting.js canTargetEnemy`; Saga "不攻击重伤单位"), `healThrough(healer, ally)` (người hồi máu chọn và hồi được cho đồng minh đó xuyên qua Cấm hồi máu của nó — §4; Mon3tr của Kal'tsit), `boomerang` (đạn đạo giữ nguyên `'boomerang'` bất kể đạn đạo tầm xa chung của dữ liệu ghi gì), `boomerangOnward(ctx)` (đường bay của boomerang sau đòn trúng đầu tiên thuộc về content: `ctx hit(target, x, y)` / `comeBack(x, y)` — pha nảy S1, cú lướt S2 của Narantuya; dòng `loopshooter`), `rangeAoe` (áp dụng sau mọi ghi đè: đặt `allInRange` và, trên profile tầm xa, `'beam'` tức thời) (xem phần đầu của `professions.js`).
 
-| sub | behaviour |
+| nhánh (`sub`) | hành vi |
 |---|---|
-| fastshot | FLY first; module `atk_scale` vs FLY |
-| closerange, underminer, primcaster, corecaster, ritualist, summoner, counsellor, pioneer, fearless, fighter, protector, guardian, primprotector, executor, duelist | plain profile (numbers from data; skills/talents via kits). underminer module: weaken 10 % ATK 2 s on hit |
-| longrange | lowest DEF first |
-| aoesniper / splashcaster | splash 1.1 tiles around the struck target at full damage (PRTS 溅射半径一览: 扩散术师 1.1; Arknights Terra Wiki, Splash Caster); 格雷伊 1.0 (the same table's 特殊 row; TUNE.splashcaster, 1.1 until 0.1.1). The table's 炮手 1.0 has no chess in the pool; the 自选 炮手 kits (W `op-cqbw.js`, 菲亚梅塔 `op-phenxi.js`) set it in their kit trait |
-| blastcaster | `rangeAoe`: every selectable enemy on its line at once, the same damage near and far, instant (`'beam'`) — "超远距离的群体法术伤害" is the whole line, not a splash (primary: PRTS 作战机制 §AOE伤害判定 names 伊芙利特's 炎爆 a 锁定攻击范围 AoE, and 炎爆 is her next-attack skill "下次攻击造成…" (PRTS 伊芙利特 S2), so a 轰击术师 normal attack; secondary: Terra Wiki, Blast Caster; supporting: PRTS 溅射半径一览 documents no splash radius for it; community report E3). A stealthed enemy is not struck unless it is revealed or blocked (a 锁定范围 AoE cannot hit a 隐匿 unit, PRTS 作战机制) |
-| bombarder | ground-only splash 0.9 (PRTS 溅射半径一览: 投掷手 0.9; 1.0 until 0.1.1) + aftershock(s) at 50 % ATK (bb append_atk_scale / times); 迷迭香's S2 末梢阻断 1.5 (the same table) |
-| hunter | 8 bullets (bb value), ×1.2 ATK (bb atk_scale), reloads 1/s after 1 s without attacking; can't attack when empty |
-| loopshooter | 回环射手 (user playtest #3): every attack throws a boomerang (`ai.js throwBoomerang`, projectile `'boomerang'`) out to the target at 15 tiles/s — it hits on arrival — and back to the thrower's current position at 3.75 tiles/s without damage (PRTS 跃跃 "投射物飞行速度15，返回时飞行速度3.75"); attacks only while holding it (every boomerang thrown caught — "必须回收全部回旋投掷物才可以进行下一次攻击", `unit.trait.boomerangsOut`) and with the attack cooldown ready, so the real interval is the longer of the two; a target dead mid-flight is not hit (it still flies to the last position and back); knocked out / withdrawn ⇒ lost, a redeployed thrower holds a fresh one; 跃跃 S2's extra boomerangs share the one flight (cnt hits); each catch fires `boomerangCaught`, and an attack profile's `boomerangOnward(ctx)` flies it on after the first hit before it turns back — ctx `hit` (a hit of the same attack), `comeBack(x, y)` once (a content error sends it back from the hit point): 娜仁图亚 S1 bounces, S2 dashes on and hits on its way back (kits/ops/op-narant.js) |
-| reaperrange | hits every enemy in range; ×1.5 (bb atk_scale) on the trait front grid (or its own line ahead) — both along its direction |
-| chain | chain N (trait text/bb max_target) with −15 % per jump (bb chain.atk_scale), 1.7-tile jumps (constants.js CHAIN_RADIUS, PRTS 溅射半径一览: 链术师 1.7; 1.8 until 0.1.1), sluggish on each hit |
-| funnel | normal attack: one 100 % ATK body hit plus separate drone additional damage, 20 % → +15 %/hit on the same target → 110 % (bb init/delta/max; modules can change init/cap). `funnelMul` holds the drone ramp; `dmgMul` applies to both. Extra drones (`hits`) do not duplicate the body; an unreleased skill attack can set `funnelBodyHits` (至简 S2: two body hits and two additions). Body and additions share an `attackId`, but only the body is `isAttack`; additions carry `addition, funnel`. [ASSUMED] body instances first at the existing impact, one ramp per volley. A skill that only buffs or retargets the normal attack keeps the body; `isSkill` does not remove it. `funnelBodyHits: 0` is drone-only (荒芜拉普兰德 S2). 耶拉 S2 detaches `funnelMul`: one 100 % `isAttack` body in range, the unreleased addition off, and `1 + attack@cnt` arts skill drones (`kjera:drone`, `isSkill`, not `isAttack`) that keep the lock until the enemy dies or the skill ends. [ASSUMED] Those drones use the trait ramp; her blackboard has no drone scale. The base form continues the per-target ramp (one step per volley on a shared target) and writes it back; the hidden form restarts each drone at init and does not write the scales back. [ASSUMED] No flight delay; an untargetable lock is dropped and retargeted; stun and disarm do not pause the drones. 澄闪's skills and 荒芜拉普兰德 S3 stay on their own `dealDamage` paths. A normal deployment resets target, scale and any per-target ramp map to init, including revival against the same living target. A free move (`moveRedeploy`, the same carry as a 秘术师's stored energy and 乌尔比安 S3) keeps the ramp. An in-flight drone recomputes the ramp on impact. 洛洛 S2 detaches this multiplier from new body shots and inherits the trait ramp in an independent skill tick: `rockr:drone`, arts, `isSkill:true`, `isAttack:false`. Older projectiles cannot change its local ramp. A living selectable lock need not remain in body range; the drone returns on a kill or when the skill ends, and ending hands the ramp back and restores the normal multiplier (§30.26) |
-| mystic | 秘术师 (PRTS 分支特性信息 秘术师, GitHub #181): at its attack check (the attack ready, able to act, not disarmed) with no valid target — no target, or its kit's `canAttack` false (深靛 never picks a bound enemy) — it stores one energy (`storeEnergy`, up to bb times: 3, 深靛's MSC-X 4), an attack action: the attack interval restarts; a full store idles with the attack ready. The energies leave with its next attack that happens (`releaseEnergy` in `performAttack`, after `beforeAttack`: an attack cancelled before its shot keeps them) and land with the main hit, one arts attack hit each (`hitsFn` reads the hit's `info.energy`); a redeployment holds none [ASSUMED]. 维伊 / 黑键 plug their own `storeEnergy` (转置能量, elite energies) into the same check |
-| phalanx | no attack & DEF +200 %, RES +20 (bb) while the skill is off; while on, `rangeAoe`: each attack strikes every selectable enemy on its range at once (blocked enemies included; a stealthed one only when revealed or blocked), the same damage near and far, instant (`'beam'`) — "群体法术伤害" (secondary: Terra Wiki, Phalanx Caster: "attacks hit all enemies within their range"; supporting: PRTS 林 S3 备注 "单次普攻最多触发1次效果" — one normal attack can kill several — the same 锁定攻击范围 shape as the 轰击术师, and PRTS 溅射半径一览 documents no splash radius for it (it omits the 撼地者 too, so this is not proof); no primary source states a target cap; community report E3: it used to be one bolt + a 1.1 splash). 卡涅利安's charged S1 keeps the skill-off trait, 不攻击 included (kit `canAttack`, PRTS 备注) |
-| physician | heal the lowest HP% injured ally in range (a skill `targeting.maxTargets` widens any heal profile) |
-| ringhealer | heal 3 allies |
-| chainhealer | the heal jumps on to 3 units in all (−25 % per jump, bb chain.*), each jump inside the 3×3 of tiles around the last one healed (range x-4), never twice to one unit, the lowest HP ratio first — a full-HP ally too (healed for nothing, the chain goes on from it) — then the latest deployed; no 禁疗 / 孤立 unit (a healer's `healThrough` summon excepted) — PRTS 分支特性信息 链愈师 (`ai.js chainHealNext`, shared with Mon3tr's kit; until 0.2.0: the most injured ally within 2.5 tiles) |
-| healer (流明) | heal ×0.8 (bb heal_scale) beyond 2 tiles |
-| wandermedic | heal + reduce element gauges by 50 % ATK (bb ep_heal_ratio); also targets uninjured allies with gauge |
-| incantationmedic | arts attack; every successful ordinary HP damage instance heals the lowest ally in range for 50 % (bb scale) of its damage amount; HP loss and gauge intake are excluded — the official trait buff (`vendla_tr` / `reed2_tr` / `titi_tr`) is ON_AFTER_OUTPUT_DAMAGE, so skill and DoT damage heals too (缇缇's 凝固的时光 ticks, 焰影苇草's S2 fireballs while she is disarmed); a skill that triggers it for one named ally says so ("仅对该角色触发…特性") and the damage instance carries that ally (`DamageInfo.traitAlly`) |
-| slower | sluggish 0.8 s on hit (bb sluggish) |
-| bard | no attack; allies in range get 生命回复速度 +10 % ATK (bb atk_to_hp_recovery_ratio) — an hpRegen buff refreshed every 0.25 s (`bardRegen`), no heal |
-| craftsman | melee phys (support devices via kit) |
-| shotprotector | ranged phys, can hit FLY, blocks 3 |
-| fortress | melee single target while blocking, ranged 1.0 splash otherwise, ground only (never hits FLY) |
-| unyield / musha / reaper | cannot be healed by others. musha: one heal of 50 (bb value) per damage instance it deals to an enemy (PRTS 分支特性信息 武者 "特性治疗于干员每次输出伤害时触发（不局限于攻击）"; the official `utage_trait` / `helage_trait` / `zuole_trait` ON_OUTPUT_DAMAGE): every hit of a normal attack — a double strike heals twice, including hits later dodged or absorbed — and every skill / item / bond damage instance; not HP loss or element-gauge intake; source-less credit alone does not qualify. reaper: source output admits at most the block count of damage instances per 0.05 s window, with individual heals delivered 0.12 s apart. The profession accepts BUFF damage unless a kit filters it (隐德来希 does); HP loss, gauge intake and source-less credit do not qualify. Exact first delivery on the 30 Hz scheduler is [ASSUMED]. Both trait heals ignore 禁疗 (PRTS 分支特性信息 武者 / 收割者 "通过自身特性/天赋/技能产生的作用于自身的治疗效果会无视自身的禁疗") |
-| centurion / crusher / pusher | "同时攻击阻挡的所有敌人" (`hitAllBlocked`): each attack takes up to the block count of targets (never fewer than 1) from the range and the enemies it blocks, the blocked ones first — PRTS 分支特性信息 "普通攻击最大目标数等于阻挡数（不会低于1）", PRTS 作战机制 §AOE伤害判定 (强攻手: a 锁定人数 AoE taking the targets of its range up to its cap); the client's selector flag `_limitedMaxTargetNumToBlockedCnt`, carried by every skill worded so too (忍冬 S3, 左乐 S2, Mon3tr S3, 凯尔希's Mon3tr under S2 … — kits set `attack.hitAllBlocked`). Until 0.2.0 it struck the blocked enemies only |
-| hammer | 50 % splash (bb atk_scale_2) to others within 1 tile |
-| instructor | ×1.2 (bb atk_scale) vs enemies it doesn't block |
-| librator | no attack & block 0 while the skill is off; ATK +5 %/s up to +200 % (bb atk / max_stack_cnt), reset at skill end; elite module starts at +100 % (bb init_atk) |
-| lord | can hit FLY at range; ×0.8 (bb atk_scale) unless the target is on its tile / the tile in front (along its direction) or blocked by it |
-| sword / swordmaster | 2 hits per attack |
-| artsfghter | melee arts |
-| charger | +1 DP (bb cost) per kill |
-| tactician | spawns a 援军 token (70 % HP, 50 % ATK, block 1) on the nearest walkable tile in range at each deployment; ×1.5 vs enemies it blocks |
-| agent / hookmaster | can hit FLY (ranged reach); hook displacement comes from skills (generic: `force`) |
-| bearer | block 0 while the skill is active |
-| alchemist | ranged lob, can hit FLY |
-| dollkeeper | fatal damage (no 不死 — a running 坚固维式重锤 window comes first) ⇒ a 1 s switch animation [ASSUMED length, also on a direct switch] (无敌, 不死, 阻回, 禁疗, 孤立, 缴械, 眩晕 / 冻结 / 睡眠 immune; ends the running skill and removes the statuses; the HP is set to the max at its start and again at its end — PRTS "切换途中重设自身生命至最大值" —, so a lethal 流失 inside it, held at 1 HP, never outlasts it), then the <替身> for 20 s (bb duration): block 0 from the switch on, 阻回, HP = its own 替身 token's (风丸 纸偶), else its own max HP (归溟幽灵鲨: PRTS resets it "至最大值", the trait's 替身 HP bonus `max_hp` is 0, 风丸's 纸偶 has her HP); then the switch back (the same animation) at full HP; dies if the 替身 dies. Kit flag `dollNoAttack` (归溟幽灵鲨): the 替身 makes no normal attack and casts no skill. Hook `dollSwitch` switches it at once (归溟幽灵鲨 S2's end). Model form `'doll'` (PRTS 分支特性信息 傀儡师, DESIGN §22.11) |
-| geek | loses 1–3 % max HP per second (bb hp_ratio), never lethal on its own |
-| merchant | −3 DP every 3 s (bb cost/interval); retreats when DP runs out |
-| skywalker | can block FLY enemies (蒂比's and 予愿安洁莉娜's kits: only while airborne — 起飞, flag `liftoff`, which also releases the ground enemies she blocked) |
-| stalker | hits every enemy in range; 50 % dodge (bb prob), taunt −1 |
-| traper | ranged; the table's ground-only default never applies to a unit with data, whose `canHitFly` decides (PRTS 分支特性信息 陷阱师 "可对空": 望 and 多萝西 hit air units). Their pieces: 望's 棋子 / 跟子 in kits/ops/op-wang.js, 多萝西's 共振装置 in kits/ops/op-doroth.js |
+| `fastshot` | ưu tiên FLY trước; module tăng `atk_scale` lên FLY |
+| `closerange, underminer, primcaster, corecaster, ritualist, summoner, counsellor, pioneer, fearless, fighter, protector, guardian, primprotector, executor, duelist` | profile trơn (số liệu từ dữ liệu; kỹ năng/thiên phú qua kit). module underminer: suy yếu 10% ATK trong 2 s khi trúng đòn |
+| `longrange` | ưu tiên DEF thấp nhất trước |
+| `aoesniper / splashcaster` | nổ lan 1.1 ô quanh mục tiêu trúng đòn với 100% sát thương (PRTS 溅射半径一览: 扩散术师 1.1; Arknights Terra Wiki, Splash Caster); Greyy 1.0 (hàng Đặc biệt của cùng bảng; `TUNE.splashcaster`, 1.1 trước 0.1.1). Mức 1.0 của Artilleryman trong bảng không có quân cờ nào trong bể; các bộ kit Artilleryman Tự chọn (W `op-cqbw.js`, Fiammetta `op-phenxi.js`) tự đặt nó trong `trait` của bộ kit |
+| `blastcaster` | `rangeAoe`: mọi địch chọn được trên đường thẳng của nó cùng lúc, sát thương giống nhau gần và xa, tức thời (`'beam'`) — "超远距离的群体法术伤害" là toàn bộ đường thẳng chứ không phải nổ lan (chính: PRTS 作战机制 §AOE伤害判定 gọi Viêm Bộc của Ifrit là một AoE Khóa Tầm Đánh, và Viêm Bộc là kỹ năng đòn kế tiếp của cô "下次攻击造成…" (PRTS 伊芙利特 S2), tức một đòn đánh thường Blast Caster; phụ: Terra Wiki, Blast Caster; bổ trợ: PRTS 溅射半径一览 không ghi bán kính nổ lan cho nó; báo cáo cộng đồng E3). Địch đang Ẩn thân không bị trúng đòn trừ khi bị soi sáng hoặc bị chặn (một AoE Khóa Tầm không thể đánh trúng đơn vị Ẩn thân, PRTS 作战机制) |
+| `bombarder` | nổ lan chỉ mặt đất 0.9 (PRTS 溅射半径一览: 投掷手 0.9; 1.0 trước 0.1.1) + dư chấn ở 50% ATK (bb `append_atk_scale` / `times`); Mạt Sao Trở Đoạn S2 của Rosmontis 1.5 (cùng bảng đó) |
+| `hunter` | 8 viên đạn (bb `value`), ×1.2 ATK (bb `atk_scale`), nạp lại 1/s sau 1 s không tấn công; không thể đánh khi hết đạn |
+| `loopshooter` | Xạ Thủ Hồi Hoàn (user playtest #3): mỗi đòn đánh ném một chiếc boomerang (`ai.js throwBoomerang`, đạn đạo `'boomerang'`) bay tới mục tiêu ở tốc độ 15 ô/s — trúng khi tới nơi — và bay về vị trí hiện tại của người ném ở tốc độ 3.75 ô/s không gây sát thương (PRTS 跃跃 "投射物飞行速度15，返回时飞行速度3.75"); chỉ đánh khi đang cầm nó (đã thu hồi toàn bộ boomerang đã ném — "必须回收全部回旋投射物才可以进行下一次攻击", `unit.trait.boomerangsOut`) và hồi chiêu đánh đã sẵn sàng, nên chu kỳ thực là số lớn hơn giữa hai điều kiện; mục tiêu chết giữa đường bay sẽ không bị đánh trúng (nó vẫn bay tới vị trí cuối rồi quay về); bị hạ / rút lui ⇒ mất, người ném tái triển khai sẽ cầm lại một chiếc mới; các boomerang phụ ở S2 của Caper dùng chung một đường bay (`cnt` đòn); mỗi lần bắt lại phát `boomerangCaught`, và `boomerangOnward(ctx)` của profile tấn công tiếp tục cho nó bay sau đòn đầu trước khi quay đầu về — `ctx hit` (một đòn của cùng lượt đánh), `comeBack(x, y)` một lần (lỗi content tự động trả nó về từ điểm trúng): pha nảy S1 của Narantuya, cú lướt tiếp và đánh trên đường về ở S2 (`kits/ops/op-narant.js`) |
+| `reaperrange` | đánh mọi địch trong tầm; ×1.5 (bb `atk_scale`) trên lưới trước mặt của đặc tính (hoặc hàng thẳng phía trước của chính nó) — cả hai đều theo hướng quay của nó |
+| `chain` | nảy chuỗi N (văn bản/bb đặc tính `max_target`) với −15% mỗi lần nhảy (bb `chain.atk_scale`), bước nhảy 1.7 ô (`constants.js CHAIN_RADIUS`, PRTS 溅射半径一览: 链术师 1.7; 1.8 trước 0.1.1), gây Đình trệ 0.8 s ở mỗi đòn |
+| `funnel` | đòn đánh thường: một đòn thân 100% ATK cộng sát thương phụ riêng của drone, 20% → +15%/đòn trên cùng mục tiêu → 110% (bb `init/delta/max`; module có thể đổi `init/cap`). `funnelMul` giữ mức tăng của drone; `dmgMul` áp dụng cho cả hai. Drone phụ (`hits`) không nhân bản đòn thân; một đòn đánh kỹ năng chưa phóng drone có thể đặt `funnelBodyHits` (Minimalist S2: hai đòn thân và hai đòn phụ). Thân và đòn phụ dùng chung một `attackId`, nhưng chỉ đòn thân là `isAttack`; đòn phụ mang `addition, funnel`. [ASSUMED] các thực thể thân đi trước tại thời điểm va chạm sẵn có, mỗi loạt một bước tăng. Kỹ năng chỉ buff hoặc đổi mục tiêu cho đòn đánh thường vẫn giữ đòn thân; `isSkill` không xóa nó. `funnelBodyHits: 0` là chỉ có drone (Lappland the Decadenza S2). Kjera S2 tách rời `funnelMul`: một đòn thân `isAttack` 100% trong tầm, đòn phụ chưa phóng tắt đi, và `1 + attack@cnt` drone kỹ năng phép (`kjera:drone`, `isSkill`, không phải `isAttack`) giữ nguyên khóa mục tiêu cho tới khi địch chết hoặc kỹ năng kết thúc. [ASSUMED] Các drone đó dùng thang tăng của đặc tính; blackboard của cô không có hệ số drone. Dạng nền tiếp tục thang tăng theo từng mục tiêu (mỗi loạt trên mục tiêu dùng chung một bước) và ghi ngược lại; dạng ẩn khởi động lại từng drone ở `init` và không ghi ngược thang lại. [ASSUMED] Không có độ trễ bay; khóa mục tiêu không thể chọn bị hủy và chọn lại; choáng và giải giáp không làm dừng drone. Các kỹ năng của Goldenglow và Lappland the Decadenza S3 giữ luồng `dealDamage` riêng của chúng. Một lần triển khai thông thường đặt lại mục tiêu, hệ số và mọi bảng thang tăng theo mục tiêu về `init`, kể cả khi hồi sinh trước cùng mục tiêu còn sống. Di chuyển miễn phí (`moveRedeploy`, cùng quy tắc kế thừa như năng lượng tích trữ của Mystic và Ulpianus S3) giữ nguyên thang tăng. Drone đang bay tính lại thang tăng khi va chạm. Rockrock S2 tách hệ số này khỏi các phát bắn thân mới và kế thừa thang đặc tính trong một tick kỹ năng độc lập: `rockr:drone`, phép, `isSkill:true`, `isAttack:false`. Đạn đạo cũ không thể làm thay đổi thang cục bộ của nó. Một mục tiêu đang khóa còn sống và còn chọn được không cần phải ở lại trong tầm của thân; drone quay về khi hạ gục hoặc khi kỹ năng kết thúc, và khi kết thúc nó trả lại thang và khôi phục hệ số thông thường (§30.26) |
+| `mystic` | Bí Thuật Sư (PRTS 分支特性信息 秘术师, GitHub #181): tại lần kiểm tra đánh (đòn đánh sẵn sàng, có thể hành động, không bị giải giáp) khi không có mục tiêu hợp lệ — không có mục tiêu, hoặc `canAttack` của kit là false (Indigo không bao giờ chọn địch đang bị Trói buộc) — nó tích trữ một năng lượng (`storeEnergy`, tối đa `bb times`: 3, MSC-X của Indigo là 4), tính là một hành động tấn công: chu kỳ đánh khởi động lại; khi kho đầy thì đứng chờ với đòn đánh sẵn sàng. Các năng lượng rời đi cùng đòn đánh tiếp theo thực sự diễn ra (`releaseEnergy` trong `performAttack`, sau `beforeAttack`: một đòn bị hủy trước khi bắn vẫn giữ lại chúng) và đáp xuống cùng đòn chính, mỗi năng lượng là một đòn đánh phép (`hitsFn` đọc `info.energy` của đòn); tái triển khai không giữ lại viên nào [ASSUMED]. Vex / Ebenholz cắm `storeEnergy` riêng của họ (Năng lượng chuyển vị, năng lượng tinh anh) vào cùng phép kiểm tra đó |
+| `phalanx` | không đánh & DEF +200%, RES +20 (bb) khi kỹ năng tắt; khi bật, `rangeAoe`: mỗi đòn đánh trúng mọi địch chọn được trong tầm của mình cùng lúc (kể cả địch bị chặn; địch Ẩn thân chỉ khi bị soi sáng hoặc bị chặn), sát thương giống nhau gần và xa, tức thời (`'beam'`) — "群体法术伤害" (phụ: Terra Wiki, Phalanx Caster: "attacks hit all enemies within their range"; bổ trợ: PRTS 林 S3 备注 "单次普攻最多触发1次效果" — một đòn đánh thường có thể hạ nhiều địch — cùng hình dạng AoE Khóa Tầm Đánh như Blast Caster, và PRTS 溅射半径一览 không ghi bán kính nổ lan cho nó (nó cũng bỏ sót Earthshaker nên đây không phải bằng chứng); không có nguồn chính nào nêu giới hạn số mục tiêu; báo cáo cộng đồng E3: trước kia là một tia + nổ lan 1.1). S1 tích trữ của Carnelian giữ nguyên đặc tính lúc tắt kỹ năng, kể cả Không đánh (kit `canAttack`, PRTS 备注) |
+| `physician` | hồi máu cho đồng minh bị thương có %HP thấp nhất trong tầm (`targeting.maxTargets` của kỹ năng mở rộng mọi profile hồi máu) |
+| `ringhealer` | hồi máu 3 đồng minh |
+| `chainhealer` | tia hồi máu nhảy qua tổng cộng 3 đơn vị (−25% mỗi lần nhảy, bb `chain.*`), mỗi bước nhảy nằm trong vùng 3×3 ô quanh người vừa được hồi cuối cùng (tầm x-4), không bao giờ nhảy hai lần vào một đơn vị, ưu tiên tỷ lệ HP thấp nhất trước — kể cả đồng minh đầy HP (hồi 0 máu, chuỗi vẫn nhảy tiếp từ người đó) — rồi triển khai muộn nhất; không chọn đơn vị Cấm hồi máu / Cô lập (trừ vật triệu hồi `healThrough` của người hồi máu) — PRTS 分支特性信息 链愈师 (`ai.js chainHealNext`, dùng chung với bộ kit của Mon3tr; trước 0.2.0: đồng minh bị thương nặng nhất trong 2.5 ô) |
+| `healer` (Lumen) | hồi máu ×0.8 (bb `heal_scale`) ngoài khoảng cách 2 ô |
+| `wandermedic` | hồi máu + giảm thanh đo nguyên tố bằng 50% ATK (bb `ep_heal_ratio`); cũng nhắm cả đồng minh chưa mất máu nhưng có thanh nguyên tố |
+| `incantationmedic` | đánh phép; mọi thực thể sát thương HP thông thường thành công đều hồi máu cho đồng minh thấp máu nhất trong tầm bằng 50% (bb `scale`) lượng sát thương đó; mất HP và nạp thanh nguyên tố bị loại trừ — buff đặc tính chính thức (`vendla_tr` / `reed2_tr` / `titi_tr`) là `ON_AFTER_OUTPUT_DAMAGE`, nên sát thương kỹ năng và DoT cũng hồi máu (các tick Thời Gian Đông Cứng của Titi, quả cầu lửa S2 của Reed the Flame Shadow khi cô bị giải giáp); một kỹ năng chỉ kích hoạt nó cho một đồng minh được chỉ định sẽ nêu rõ ("仅对该角色触发…特性") và thực thể sát thương mang đồng minh đó (`DamageInfo.traitAlly`) |
+| `slower` | gây Đình trệ 0.8 s khi trúng đòn (bb `sluggish`) |
+| `bard` | không đánh; đồng minh trong tầm nhận Tốc độ hồi HP +10% ATK (bb `atk_to_hp_recovery_ratio`) — một buff `hpRegen` làm mới mỗi 0.25 s (`bardRegen`), không phải `heal` |
+| `craftsman` | cận chiến vật lý (thiết bị hỗ trợ qua kit) |
+| `shotprotector` | tầm xa vật lý, đánh được FLY, chặn 3 |
+| `fortress` | cận chiến đơn mục tiêu khi đang chặn, tầm xa nổ lan 1.0 trong trường hợp khác, chỉ mặt đất (không bao giờ đánh FLY) |
+| `unyield / musha / reaper` | không thể được người khác hồi máu. `musha`: hồi 50 HP (bb `value`) cho mỗi thực thể sát thương gây ra lên địch (PRTS 分支特性信息 武者 "特性治疗于干员每次输出伤害时触发（不局限于攻击）"; `utage_trait` / `helage_trait` / `zuole_trait` `ON_OUTPUT_DAMAGE` chính thức): mọi đòn của đòn đánh thường — đánh đôi hồi hai lần, gồm cả đòn sau đó bị né hoặc hấp thụ — và mọi thực thể sát thương của kỹ năng / trang bị / minh ước; không tính mất HP hay nạp thanh nguyên tố; chỉ ghi công vô nguồn thôi không đủ điều kiện. `reaper`: đầu ra từ nguồn tiếp nhận tối đa số thực thể sát thương bằng số chặn trong mỗi cửa sổ 0.05 s, với từng pha hồi máu giao cách nhau 0.12 s. Nghề chấp nhận sát thương BUFF trừ khi bộ kit lọc nó (Entelechia có lọc); mất HP, nạp thanh nguyên tố và chỉ ghi công vô nguồn không đủ điều kiện. Thời điểm giao lần đầu chính xác trên bộ lập lịch 30 Hz là [ASSUMED]. Cả hai pha hồi máu từ đặc tính đều bỏ qua Cấm hồi máu (PRTS 分支特性信息 武者 / 收割者 "通过自身特性/天赋/技能产生的作用于自身的治疗效果会无视自身的禁疗") |
+| `centurion / crusher / pusher` | "同时攻击阻挡的所有敌人" (`hitAllBlocked`): mỗi đòn đánh lấy tối đa số mục tiêu bằng số chặn (không bao giờ ít hơn 1) từ trong tầm và các địch nó đang chặn, ưu tiên địch đang chặn trước — PRTS 分支特性信息 "普通攻击最大目标数等于阻挡数（不会低于1）", PRTS 作战机制 §AOE伤害判定 (Centurion: một AoE Khóa Số Lượng lấy các mục tiêu trong tầm cho tới trần số lượng); cờ bộ chọn của client `_limitedMaxTargetNumToBlockedCnt`, cũng mang bởi mọi kỹ năng viết như vậy (Vulpisfoglia S3, Zuo Le S2, Mon3tr S3, Mon3tr của Kal'tsit dưới S2 … — các bộ kit đặt `attack.hitAllBlocked`). Trước 0.2.0 nó chỉ đánh các địch đang bị chặn |
+| `hammer` | nổ lan 50% (bb `atk_scale_2`) lên các địch khác trong bán kính 1 ô |
+| `instructor` | ×1.2 (bb `atk_scale`) lên địch mà nó không chặn |
+| `librator` | không đánh & chặn 0 khi kỹ năng tắt; ATK +5%/s lên tới +200% (bb `atk / max_stack_cnt`), đặt lại khi kết thúc kỹ năng; module tinh anh bắt đầu ở +100% (bb `init_atk`) |
+| `lord` | đánh được FLY ở tầm xa; ×0.8 (bb `atk_scale`) trừ khi mục tiêu nằm trên ô của nó / ô ngay phía trước (theo hướng quay) hoặc bị nó chặn |
+| `sword / swordmaster` | 2 đòn mỗi lần đánh |
+| `artsfghter` | cận chiến phép |
+| `charger` | +1 DP (bb `cost`) mỗi lần hạ gục |
+| `tactician` | sinh một token Viện Quân (70% HP, 50% ATK, chặn 1) trên ô đi được gần nhất trong tầm ở mỗi lần triển khai; ×1.5 lên địch nó đang chặn |
+| `agent / hookmaster` | đánh được FLY (tầm xa); dịch chuyển móc kéo đến từ kỹ năng (chung: `force`) |
+| `bearer` | chặn 0 khi kỹ năng đang bật |
+| `alchemist` | ném tầm xa, đánh được FLY |
+| `dollkeeper` | sát thương chí mạng (không có Bất Tử — cửa sổ Búa Trọng Lực Victoria Kiên Cố đang chạy được xét trước) ⇒ hoạt ảnh chuyển đổi 1 s [ASSUMED độ dài, cả khi chuyển trực tiếp] (miễn nhiễm Bất khả xâm phạm, Bất Tử, Chặn hồi SP, Câm lặng, Cô lập, Giải giáp, Choáng / Đóng băng / Ngủ; kết thúc kỹ năng đang chạy và xóa các trạng thái; HP được đặt về tối đa lúc bắt đầu và lại một lần nữa lúc kết thúc — PRTS "切换途中重设自身生命至最大值" —, nên một pha 流失 chí mạng bên trong nó, bị giữ ở 1 HP, không bao giờ sống sót qua nó), sau đó thành <Thế Thân> trong 20 s (bb `duration`): chặn 0 từ lúc chuyển trở đi, Chặn hồi SP, HP = của token Thế Thân của chính nó (Búp Bê Giấy của Kazemaru), ngược lại bằng HP tối đa của chính nó (Specter the Unchained: PRTS đặt lại "至最大值", phần thưởng HP Thế Thân `max_hp` của đặc tính là 0, Búp Bê Giấy của Kazemaru mang HP của cô); sau đó chuyển lại (cùng hoạt ảnh đó) với đầy HP; chết nếu Thế Thân chết. Cờ bộ kit `dollNoAttack` (Specter the Unchained): Thế Thân không đánh thường và không tung kỹ năng. Hook `dollSwitch` chuyển nó ngay lập tức (cuối S2 của Specter the Unchained). Dạng mô hình `'doll'` (PRTS 分支特性信息 傀儡师, DESIGN §22.11) |
+| `geek` | mất 1–3% HP tối đa mỗi giây (bb `hp_ratio`), tự nó không bao giờ gây chết |
+| `merchant` | −3 DP mỗi 3 s (bb `cost/interval`); rút lui khi hết DP |
+| `skywalker` | có thể chặn địch FLY (các bộ kit của Contrail và Angelina Nguyện Ước: chỉ khi đang trên không — Cất cánh, cờ `liftoff`, đồng thời nhả các địch mặt đất cô đang chặn) |
+| `stalker` | đánh mọi địch trong tầm; né 50% (bb `prob`), khiêu khích −1 |
+| `traper` | tầm xa; mặc định chỉ mặt đất của bảng không bao giờ áp dụng cho đơn vị có dữ liệu, vốn do `canHitFly` của nó quyết định (PRTS 分支特性信息 陷阱师 "可对空": Wang và Dorothy đánh được đơn vị trên không). Quân cờ của họ: Quân Cờ / Căn Tử của Wang trong `kits/ops/op-wang.js`, Thiết Bị Cộng Hưởng của Dorothy trong `kits/ops/op-doroth.js` |
 
-Unknown subprofessions fall back to the profession default (test `professions.test.js` checks every pool subprofession).
+Nhánh phụ không xác định lùi về mặc định của nghề (bài kiểm thử `professions.test.js` kiểm tra mọi nhánh phụ trong bể).
 
 ---
 
-## 9. Wire format (snapshot.js, DESIGN §8.2)
+## 9. Định dạng truyền tải (`snapshot.js`, DESIGN §8.2)
 
 - `snapshot()` → `{ fieldId, t, units: [[id, x, y, hp, maxHp, sp, spMax, flags, anim]], dp, killed, total, resolved, dps?, boss?, down?, elem?, ammo?, coins?, energy?, wolves?, neg?, st?, sh?, layers?, charges?, stand?, standCut?, face? }`.
-  `killed` counts every `counted` knock-out (§1.3) and `total` only the enemies this field scheduled (`inTotal`), so it may
-  exceed it; `resolved = min(total, killedInTotal + leakedInTotal)` is the HUD capsule's numerator (DESIGN §14 顶栏胶囊).
-  `sp/spMax` show remaining duration/ammo as a draining bar while a timed skill is active (ammo: `ammoLeft / ammoMax`, the
-  activation's real total — 拉特兰's and 逃犯引渡手续's extra bullets included, community report #35). Units in DIE state stay 0.8 s.
-  Active finite zero-SP duration skills display `timeLeft/duration` using `duration` as `spMax`; after end they show
-  `0/0`. This display capacity leaves runtime SP/cost unchanged; active skills carry `UF.SKILL`.
-  `down: [[id, respawnAt, respawnTime, state, row, col]]` (only when non-empty) = operators lying down waiting to redeploy
-  (`Battle.isDown(u)`: reason `'killed'` or `FORCED_EXIT` (§1.1 carryState `down`), or a forced exit `'retreat'` /
-  `'merchant'` (GitHub #60) — every removal but the 突袭 `'raid'` —, not removed for good, deployed at least once, a finite
-  respawn timer; `state` = constants.js
-  `DOWN_STATE`: 0 counting, 1 timer done / DP short, 2 timer done / its tile taken — a safeguard: no ally deploys on a
-  knocked-out operator's tile, §1; `row, col` = the tile it lies on and comes back on, `unit.body`); `elem: [[id, element, fill,
-  cooldownEnd, cooldown]]` (only when non-empty) = `elementView` of every unit with a gauge or a running 爆发冷却 (§3);
-  `ammo: [[id, left, magazine]]`, `wolves: [[id, left, max]]`, `neg: [[id, fill]]` and `motes: [[id, count, wide]]` (each only when
-  non-empty; display only) = the readouts of `snapshot.js` `ammoView` (an ally's running ammo skill: whole rounds, the magazine = `ammoMax`),
-  `wolfView` (伺夜's 狼群: `mem.shadows` of `mem.wolfCapacity`), `negView` (`unit.negFill()`, set by 斩业星熊's T1 业火: the 我执 pool as a
-  share of its cap) and `moteView` (`unit.moteRing()`, set by 魔王's T1 过往尘埃: the 「微尘」 still circling her and whether S2's
-  旋转半径扩大 is up — `render/motes.js` draws that many sprites of her model's own `C_Eff_Moire_B` region, §client);
-  UnitInfo `ammoSkill` marks an ally whose skill is an ammo magazine (DESIGN §8.2).
-  `layers: [[id, n]]` and `charges: [[id, stored, max]]` (each only when non-empty; display only, 0.3.0 round 46) =
-  `snapshot.js` `layerView` (the sum of a unit's buffs' `shieldHits`: 泥岩's 护盾 layers) and `chargeView` (an ally skill
-  with maxCharges > 1: `skill.charges`), read by the official effects (DESIGN §33.16).
-  (fork) `fxs: [[id, buff, src, look]]` (only when non-empty; display only, the golden canon leaves it out; the server
-  streams it on change, `shared/fxsDiff.js`) = `snapshot.js`
-  `fxStateView`: the official buffs (client keys) whose lasting effects a unit shows now. A kit signals them with
-  `battle.fxState(unit, buff, on, { src, look, dur })` (a moment the sim marks: a kill, a fired trigger effect, an
-  overload), `battle.fxProbe(unit, buff, (u) => false | true | look | { src, look })` (a state the kit already keeps, read only when a
-  snapshot is taken — nothing runs in the ticks) or a buff's `fx` / `fxSrc` / `fxLook` (shown while the buff lasts);
-  `content/fxStates.js` holds the skill-wide probes (charge-count glows, a skill's own buff while it runs) and
-  `TOKEN_FX_STATES` (a summon wears its owner's skill buffs while that skill runs: `fxProbe`'s 4th argument `src(u)`
-  names the owner). Marks on targets (audit item 5): the kit tags the buff it puts on the target with `fx` / `fxSrc`, or
-  calls `fxState(target, buff, true, { src: unit, dur })`. A state lasts the unit's deployment at most.
-  `notes: [[noteId, ownerId, x, y, hx, hy,
-  look, state]]` (only while notes fly; display only) = the free-flight notes of `notes.js` (丰川祥子): position, heading, the
-  owner's look key and 0 wander / 1 trace / 2 passby; `fever: [[memberId, fill, active]]` (only on a field with a gauge) = the
-  Fever gauge (`fever.js`) every Ave Mujica member shows, fill 0..1 of 450.
-  `st: [[id, status, endsAt, duration, value]]` (only when non-empty; display only) = `snapshot.js statusView`: per catalogue
-  status on a unit (buffs.js `STATUS`), the game time it runs out (`t + timeLeft`, null when it does not) and the length the
-  icon's ring is drawn against, and its value — the strength of a "同名效果取最高" (`valued`) status in force, or the stacks
-  of 麻痹. Same-name statuses never add up: only the strongest runs and a weaker one that outlasts it takes over when it
-  ends (`_applyValuedStatus`), so the row follows the one in force. A status with neither an end nor a value has no row.
-  `fieldMeta()` lists the knocked-out operators too (a client joining mid-battle shows them; DESIGN §18.3).
-  `stand: [[id, until]]` (only when non-empty) = the game time each enemy's attack recovery ends (`atkStandUntil`: it
-  stands for the rest of its attack clip, §1.2 `attackStand`) — enemies alive, deployed, visible, neither feared nor stunned;
-  display metadata the battle never reads (PR #381). When `until` falls between two snapshots the renderer holds the older
-  position until then and interpolates the rest of the interval (HP / SP keep the whole interval); a newer snapshot that
-  moved before `until` is interpolated linearly; while the newest snapshot still holds a stand nothing is extrapolated
-  (the next one confirms the move). A snapshot without the field interpolates over the whole interval, a teleport or a
-  redeploy still snaps first, and nothing is inferred from the attack animation. `standCut: [[id, at]]` (only when
-  non-empty) = the latest game time each enemy's recovery was cut or ignored (a displacement — 失衡 —, fear, a stun, hiding,
-  leaving the field), one per enemy: an interval whose newer snapshot carries a cut inside it is interpolated linearly even
-  when the older stand ended inside it too, and an older cut leaves a later stand alone. It covers the enemies listed in
-  `units` (the 0.8 s death window included), never a hidden or unlisted one. The newest snapshot showing a death, a stun
-  (freeze, sleep, 浮空 included) or a block is not extrapolated until a later snapshot shows it moving again; the
-  extrapolated velocity uses the same moving span as the interpolation (the stand is not in its denominator).
-  `face: [[id, ±1]]` (only when non-empty; display only, not in the golden tuple, #869) is the horizontal sign
-  心虚设计师 publishes (`mem.publishFacing`): the model applies the older snapshot's sign while it is not sliding.
-- `drainEvents()` tuples: `['spawn', UnitInfo]` (first appearance), `['deploy', id]` (every (re)deploy and 【移动】 — the
-  client plays the deploy and its interpolation snaps instead of sliding), `['atk', src, tgt, projKind]`
-  (`none|arrow|bolt|bomb|lob|orb|drone|enemy|boomerang|droneBomb|chain|chainHeal`; a boomerang's way back has no event —
-  the renderer flies it back to the thrower at `BOOMERANG_RETURN_SPEED`; an enemy's `profile.shot` may name another
-  kind, e.g. `mortar` for 帝国炮火先兆者, which the renderer does not draw — its fx `bombardShell` is the shell), `['dmg', tgt,
-  amount, type]` (`phys|arts|true|burn|neural|necrosis|apoptosis`), `['heal', tgt, amount]`, `['skill', id, 1|0]`
-  (a cast whose skill spec has a `cue` carries its object as a 4th element: (fork) 丰川祥子's `{ sting?, loop?, form? }`,
-  the client's skill sting, S3's held loop and S2's timbre ('piano' | 'organ': her official mode clips) — display only),
-  `['engage', id]` (an ally's first attack that hits an enemy — the client's 行动开始 voice, DESIGN §21.30), `['die', id,
-  reason]`, `['leak', id]`, `['status', id, key, 1|0]`, `['fx', kind, x, y, extra]` (`hitCap` `{ id, n }`: a leader's
-  hit cancelled by 限伤 — the renderer draws nothing; `extra.form` = the unit's model form from then on — an enemy's
-  `content/enemies/helpers.js setForm`, a 傀儡师's 替身 — `shared/protocol.js fxForm`), `['layer', playerId, bondId, n]` (n =
-  the layers actually added, capped at 999), `['bounty', playerId, coins]`, `['cast', id, slot, dur?, clip?]` (display only,
-  0.3.0: an enemy uses the skill of index `slot` of its data record's `skills[]` — data/enemies.json, the order the
-  client resolves its `prefabKey` by —, `dur` its blackboard `duration` when it has one; `content/enemies/helpers.js
-  castSlot`, from the ability engine's cooldown casts (an ability built with `skill()` or carrying `sk`), an SP skill's
-  attack (before its 'atk', from the attack's `before` hook) and the kits' own moments (a barrage, a self-destruct, a
-  form switch); no state, no random draw — golden counts it and nothing else moves; the client's skill clip and official
-  skill effects, DESIGN §9). Since §35.57 an attack-turn cast appends `clip` (seconds, ≥ 0), with `dur` 0 when absent:
-  the client plays that slot's clip once in place of the attack, or the attack clip when `clip` is 0 [ASSUMED: the
-  official ability names no clip]. Plain cooldown / SP casts keep their existing tuple.
-- `UnitInfo = { id, kind, side, ownerId, summonerId?, defId, name, tier, golden, spine, avatar, x, y, facing, dir, maxHp, motion?, boss?, uid?, form?, skillIndex?, moduleId?, items?, standInFor?, diy?, potential?, cultivate?, skin?, ownerCharId? }` (`skin`: the owner's skinId, display only — omitted when absent, no rule reads it, docs/SKINS.md; `ownerCharId`: a summon's owner operator charId — omitted when absent, display only; `potential` / `cultivate`: an ally operator's potential below 6 and its 练度 tier, 0.2.2 — a teammate's card composes its numbers from them) (`standInFor`: a 补位 stand-in's replaced operator charId — `spine` / `avatar` / `name` are the stand-in's, DATA.md §18; the prep scouting units of `Match.prepFieldMeta` carry it too, board and held pieces alike with the stand-in's art (the owner's recall of the official mode, 2026-10-06), and so do the m.result lineups; `diy`: a 自选 piece's pick `{ charId, skillIndex, uniEquipId }` — `defId` is its slot, `spine` / `avatar` / `name` the operator's; the prep scouting units of `Match.prepFieldMeta` and the m.result lineups carry it too (server/match/player/diy.js, the client composes the operator's card from it); `skillIndex`: an ally's equipped skill, DESIGN §16; `form`: the unit's current model form — `content/enemies/helpers.js setForm`: 掠海漂移体 `'crawl'`, 暴鸰 `'bombed'` after its drop, 转译基底·α's forms …; a 傀儡师 fighting as its 替身 `'doll'` — so a view built mid-battle from `fieldMeta()` starts on that clip set; `items`: an ally operator's equipped item ids — a 变形同构体 wearer is a member of the bond it grants on the client too, the bond popup and the detail card's chips)
-  (`dir` = the unit direction, allies meaningful, enemies 'RIGHT'; `facing` = its horizontal sign for sprite flipping)
-  (`spine`/`avatar` are asset ids from data).
-- flags: UF bits (blocked 1, stunned 2, frozen 4, stealth 8 — 隐匿 (an enemy's only while not blocked / revealed and not within 3 s of a block's end) or an ally's 迷彩 — skill 16, shield 32, invuln 64, cold 128, sleep 256, flying 512);
-  anim: ANIM codes (idle 0, move 1, attack 2, skill 3, die 4, stun 5, deploy 6).
+  `killed` đếm mọi pha hạ gục `counted` (§1.3) và `total` chỉ đếm các địch mà sân này đã lên lịch (`inTotal`), nên `killed` có thể
+  vượt quá nó; `resolved = min(total, killedInTotal + leakedInTotal)` là tử số của viên nang HUD (DESIGN §14 顶栏胶囊).
+  `sp/spMax` hiển thị thời lượng/đạn còn lại dưới dạng thanh đang rút dần khi kỹ năng có thời lượng đang bật (đạn: `ammoLeft / ammoMax`, tổng số thực sự của lần kích hoạt — gồm cả đạn thêm của Laterano và Thủ Tục Dẫn Độ Tội Phạm Bỏ Trốn, báo cáo cộng đồng #35). Đơn vị ở trạng thái DIE lưu lại 0.8 s.
+  Kỹ năng có thời lượng hữu hạn tốn 0 SP đang bật hiển thị `timeLeft/duration` dùng `duration` làm `spMax`; sau khi kết thúc hiển thị
+  `0/0`. Dung lượng hiển thị này giữ nguyên SP/chi phí lúc chạy không đổi; kỹ năng đang bật mang `UF.SKILL`.
+  `down: [[id, respawnAt, respawnTime, state, row, col]]` (chỉ khi không rỗng) = các cán viên đang nằm chờ tái triển khai
+  (`Battle.isDown(u)`: lý do `'killed'` hoặc `FORCED_EXIT` (§1.1 `carryState down`), hoặc một pha ép rút lui `'retreat'` / `'merchant'` (GitHub #60) — mọi trường hợp rời sân trừ `'raid'` của Đột Kích —, chưa bị xóa vĩnh viễn, đã triển khai ít nhất một lần, có bộ đếm hồi sinh hữu hạn; `state` = `constants.js DOWN_STATE`: 0 đang đếm, 1 hết giờ / thiếu DP, 2 hết giờ / ô bị chiếm — lớp bảo vệ: không đồng minh nào triển khai lên ô của cán viên bị hạ gục, §1; `row, col` = ô mà nó nằm và quay lại lên đó, `unit.body`); `elem: [[id, element, fill, cooldownEnd, cooldown]]` (chỉ khi không rỗng) = `elementView` của mọi đơn vị có thanh đo hoặc Hồi chiêu bùng nổ đang chạy (§3);
+  `ammo: [[id, left, magazine]]`, `wolves: [[id, left, max]]`, `neg: [[id, fill]]` và `motes: [[id, count, wide]]` (mỗi trường chỉ khi không rỗng; chỉ để hiển thị) = giá trị đọc ra của `snapshot.js ammoView` (kỹ năng đạn dược đang chạy của đồng minh: số viên nguyên, băng đạn = `ammoMax`), `wolfView` (Bầy Sói của Vigil: `mem.shadows` trên `mem.wolfCapacity`), `negView` (`unit.negFill()`, đặt bởi T1 Nghiệp Hỏa của Hoshiguma the Breacher: bể Ngã Chấp theo tỷ lệ của trần) và `moteView` (`unit.moteRing()`, đặt bởi T1 Quá Vãng Trần Ai của Civilight Eterna: các 「微尘」 còn quay quanh cô và liệu bán kính xoay mở rộng của S2 có đang bật không — `render/motes.js` vẽ đúng từng đó sprite từ vùng `C_Eff_Moire_B` của chính mô hình cô, §client);
+  `UnitInfo ammoSkill` đánh dấu đồng minh có kỹ năng là băng đạn (DESIGN §8.2).
+  `layers: [[id, n]]` và `charges: [[id, stored, max]]` (mỗi trường chỉ khi không rỗng; chỉ để hiển thị, vòng 46 bản 0.3.0) = `snapshot.js layerView` (tổng số `shieldHits` của các buff trên một đơn vị: số lớp khiên của Mudrock) và `chargeView` (kỹ năng đồng minh có `maxCharges > 1`: `skill.charges`), được các hiệu ứng chính thức đọc (DESIGN §33.16).
+  (fork) `fxs: [[id, buff, src, look]]` (chỉ khi không rỗng; chỉ để hiển thị, chuẩn golden bỏ qua nó; máy chủ truyền phát khi có thay đổi, `shared/fxsDiff.js`) = `snapshot.js fxStateView`: các buff chính thức (khóa client) mà hiệu ứng kéo dài của chúng hiện đang hiển thị trên một đơn vị. Một kit báo hiệu chúng bằng `battle.fxState(unit, buff, on, { src, look, dur })` (một khoảnh khắc sim đánh dấu: hạ gục, hiệu ứng kích hoạt vừa nổ, quá tải), `battle.fxProbe(unit, buff, (u) => false | true | look | { src, look })` (trạng thái kit vốn đã giữ, chỉ đọc khi chụp snapshot — không có gì chạy trong các tick) hoặc `fx` / `fxSrc` / `fxLook` của một buff (hiện trong khi buff tồn tại); `content/fxStates.js` giữ các probe toàn kỹ năng (ánh sáng số lần nạp, buff riêng của kỹ năng khi nó chạy) và `TOKEN_FX_STATES` (một vật triệu hồi đeo buff kỹ năng của chủ sở hữu trong khi kỹ năng đó chạy: tham số thứ 4 `src(u)` của `fxProbe` nêu tên chủ sở hữu). Dấu ấn lên mục tiêu (mục kiểm toán 5): kit gắn tag `fx` / `fxSrc` lên buff đặt vào mục tiêu, hoặc gọi `fxState(target, buff, true, { src: unit, dur })`. Trạng thái kéo dài tối đa hết lần triển khai đó của đơn vị.
+  `notes: [[noteId, ownerId, x, y, hx, hy, look, state]]` (chỉ khi có nốt nhạc đang bay; chỉ để hiển thị) = các nốt nhạc bay tự do của `notes.js` (Togawa Sakiko): vị trí, hướng bay, khóa ngoại hình của chủ sở hữu và 0 lang thang / 1 truy đuổi / 2 bay xuyên; `fever: [[memberId, fill, active]]` (chỉ trên sân có thanh Fever) = thanh Fever (`fever.js`) mà mọi thành viên Ave Mujica hiển thị, độ đầy 0..1 của 450.
+  `st: [[id, status, endsAt, duration, value]]` (chỉ khi không rỗng; chỉ để hiển thị) = `snapshot.js statusView`: cho từng trạng thái danh mục trên đơn vị (`buffs.js STATUS`), thời gian trong game nó hết hạn (`t + timeLeft`, null nếu không hết hạn) và độ dài để vẽ vòng tròn của icon, cùng giá trị của nó — độ mạnh của trạng thái "同名效果取最高" (`valued`) đang có hiệu lực, hoặc số tầng Tê liệt. Trạng thái cùng tên không bao giờ cộng dồn: chỉ cái mạnh nhất chạy và cái yếu hơn sống dai hơn sẽ tiếp quản khi nó kết thúc (`_applyValuedStatus`), nên hàng này đi theo trạng thái đang có hiệu lực. Trạng thái không có cả mốc kết thúc lẫn giá trị sẽ không có hàng nào.
+  `fieldMeta()` cũng liệt kê các cán viên bị hạ gục (client vào giữa trận vẫn thấy họ; DESIGN §18.3).
+  `stand: [[id, until]]` (chỉ khi không rỗng) = thời gian trong game khi pha thu hồi đòn đánh của từng địch kết thúc (`atkStandUntil`: nó đứng yên hết phần còn lại của clip đánh, §1.2 `attackStand`) — địch còn sống, đã triển khai, đang hiện hình, không bị hoảng sợ hay choáng; siêu dữ liệu hiển thị mà trận đấu không bao giờ đọc (PR #381). Khi `until` rơi vào giữa hai snapshot, trình kết xuất giữ nguyên vị trí cũ tới mốc đó rồi nội suy phần còn lại của khoảng thời gian (HP / SP giữ nguyên cả khoảng); một snapshot mới hơn đã di chuyển trước `until` được nội suy tuyến tính; trong khi snapshot mới nhất vẫn giữ trạng thái đứng yên thì không ngoại suy gì cả (snapshot tiếp theo xác nhận bước di chuyển). Snapshot không có trường này nội suy trên toàn khoảng, dịch chuyển tức thời hoặc tái triển khai vẫn cắt thẳng trước, và không suy đoán gì từ hoạt ảnh tấn công. `standCut: [[id, at]]` (chỉ khi không rỗng) = thời gian trong game mới nhất mà pha thu hồi của từng địch bị cắt hoặc bỏ qua (dịch chuyển — Mất cân bằng —, hoảng sợ, choáng, ẩn thân, rời sân), mỗi địch một mục: một khoảng mà snapshot mới hơn mang theo một lệnh cắt bên trong nó được nội suy tuyến tính ngay cả khi `stand` cũ hơn cũng kết thúc trong khoảng đó, và một lệnh cắt cũ hơn để yên cho `stand` muộn hơn. Nó bao phủ các địch liệt kê trong `units` (gồm cả cửa sổ tử trận 0.8 s), không bao giờ cho địch ẩn hay không liệt kê. Snapshot mới nhất cho thấy cái chết, choáng (gồm đóng băng, ngủ, lơ lửng) hoặc bị chặn sẽ không được ngoại suy cho tới khi một snapshot sau đó cho thấy nó di chuyển lại; vận tốc ngoại suy dùng cùng khoảng thời gian di chuyển như phép nội suy (thời gian đứng yên không nằm ở mẫu số).
+  `face: [[id, ±1]]` (chỉ khi không rỗng; chỉ để hiển thị, không có trong tuple golden, #869) là dấu ngang mà Công Bố Dữ Liệu Tâm Hư Thiết Kế Sư (`mem.publishFacing`) phát đi: mô hình áp dụng dấu của snapshot cũ hơn khi không đang trượt.
+- Các tuple `drainEvents()`: `['spawn', UnitInfo]` (lần xuất hiện đầu), `['deploy', id]` (mỗi lần (tái) triển khai và 【移动】 — client phát hoạt ảnh triển khai và phép nội suy cắt thẳng thay vì trượt), `['atk', src, tgt, projKind]` (`none|arrow|bolt|bomb|lob|orb|drone|enemy|boomerang|droneBomb|chain|chainHeal`; đường bay về của boomerang không có sự kiện — trình kết xuất tự cho nó bay về người ném ở tốc độ `BOOMERANG_RETURN_SPEED`; `profile.shot` của địch có thể nêu loại khác, ví dụ `mortar` cho Đế Quốc Pháo Hỏa Tiên Triệu Giả, thứ trình kết xuất không vẽ — fx `bombardShell` là quả đạn), `['dmg', tgt, amount, type]` (`phys|arts|true|burn|neural|necrosis|apoptosis`), `['heal', tgt, amount]`, `['skill', id, 1|0]` (lượt tung chiêu có spec kỹ năng mang `cue` sẽ kèm đối tượng đó làm phần tử thứ 4: (fork) `{ sting?, loop?, form? }` của Togawa Sakiko, âm thanh tung chiêu của client, vòng lặp giữ của S3 và âm sắc S2 (`'piano' | 'organ'`: clip chế độ chính thức của cô) — chỉ để hiển thị), `['engage', id]` (đòn đánh đầu tiên trúng địch của đồng minh — lời thoại Bắt đầu hành động của client, DESIGN §21.30), `['die', id, reason]`, `['leak', id]`, `['status', id, key, 1|0]`, `['fx', kind, x, y, extra]` (`hitCap { id, n }`: đòn đánh thủ lĩnh bị hủy bởi giới hạn sát thương — trình kết xuất không vẽ gì; `extra.form` = dạng mô hình của đơn vị từ lúc đó trở đi — `content/enemies/helpers.js setForm` của địch, Thế Thân của Dollkeeper — `shared/protocol.js fxForm`), `['layer', playerId, bondId, n]` (`n` = số lớp thực sự cộng thêm, kẹp ở 999), `['bounty', playerId, coins]`, `['cast', id, slot, dur?, clip?]` (chỉ để hiển thị, 0.3.0: địch dùng kỹ năng ở chỉ số `slot` trong `skills[]` của bản ghi dữ liệu — `data/enemies.json`, thứ tự mà client dùng để phân giải `prefabKey` —, `dur` là `duration` trong blackboard của nó nếu có; `content/enemies/helpers.js castSlot`, từ engine năng lực theo hồi chiêu (năng lực dựng bằng `skill()` hoặc mang `sk`), đòn đánh của kỹ năng SP (trước `'atk'` của nó, từ hook `before` của đòn đánh) và khoảnh khắc riêng của các bộ kit (loạt bắn, tự nổ, chuyển dạng); không trạng thái, không rút ngẫu nhiên — golden đếm nó và không có gì khác dịch chuyển; clip kỹ năng của client và hiệu ứng kỹ năng chính thức, DESIGN §9). Từ §35.57, một lượt tung chiêu thuộc lượt đánh nối thêm `clip` (giây, ≥ 0), với `dur` bằng 0 khi vắng mặt: client phát clip của slot đó một lần thay cho đòn đánh, hoặc phát clip đánh khi `clip` bằng 0 [ASSUMED: năng lực chính thức không nêu tên clip]. Các lượt tung chiêu theo hồi chiêu / SP thông thường giữ nguyên tuple cũ.
+- `UnitInfo = { id, kind, side, ownerId, summonerId?, defId, name, tier, golden, spine, avatar, x, y, facing, dir, maxHp, motion?, boss?, uid?, form?, skillIndex?, moduleId?, items?, standInFor?, diy?, potential?, cultivate?, skin?, ownerCharId? }` (`skin`: `skinId` của chủ sở hữu, chỉ để hiển thị — lược bỏ khi vắng mặt, không quy tắc nào đọc tới, `docs/SKINS.md`; `ownerCharId`: `charId` của cán viên chủ sở hữu vật triệu hồi — lược bỏ khi vắng mặt, chỉ để hiển thị; `potential` / `cultivate`: tiềm năng dưới 6 và bậc luyện độ của cán viên đồng minh, 0.2.2 — thẻ của đồng đội tự ghép các con số của nó từ chúng) (`standInFor`: `charId` của cán viên bị thay thế bởi người thay thế Bổ sung — `spine` / `avatar` / `name` là của người thay thế, `DATA.md §18`; các đơn vị trinh sát chuẩn bị của `Match.prepFieldMeta` cũng mang nó, cả quân trên bàn và quân giữ tay đều dùng mỹ thuật của người thay thế (ký ức về chế độ chính thức của chủ sở hữu, 2026-10-06), và đội hình `m.result` cũng vậy; `diy`: lựa chọn của quân Tự chọn `{ charId, skillIndex, uniEquipId }` — `defId` là ô của nó, `spine` / `avatar` / `name` là của cán viên; các đơn vị trinh sát chuẩn bị của `Match.prepFieldMeta` và đội hình `m.result` cũng mang nó (`server/match/player/diy.js`, client tự ghép thẻ cán viên từ đó); `skillIndex`: kỹ năng đã trang bị của đồng minh, DESIGN §16; `form`: dạng mô hình hiện tại của đơn vị — `content/enemies/helpers.js setForm`: Lược Hải Phiêu Di Thể `'crawl'`, Bộc Linh `'bombed'` sau khi thả bom, các dạng của Chuyển Dịch Cơ Đế · α …; Dollkeeper chiến đấu dưới dạng Thế Thân `'doll'` — nhờ vậy góc nhìn dựng giữa trận từ `fieldMeta()` bắt đầu đúng bộ clip đó; `items`: danh sách id trang bị đang gắn của cán viên đồng minh — người mang Thể Đồng Cấu Biến Hình là thành viên của minh ước mà nó cấp trên cả phía client, cửa sổ minh ước và các chip của thẻ chi tiết)
+  (`dir` = hướng đơn vị, có ý nghĩa với đồng minh, địch luôn `'RIGHT'`; `facing` = dấu ngang của nó để lật sprite)
+  (`spine`/`avatar` là id tài nguyên từ dữ liệu).
+- flags: các bit UF (`blocked 1, stunned 2, frozen 4, stealth 8` — Ẩn thân (trên địch chỉ khi không bị chặn / soi sáng và không trong vòng 3 s sau lần chặn cuối) hoặc Ngụy trang của đồng minh — `skill 16, shield 32, invuln 64, cold 128, sleep 256, flying 512`);
+  anim: mã ANIM (`idle 0, move 1, attack 2, skill 3, die 4, stun 5, deploy 6`).
 
 ---
 
-## 10. Testing content (test/helpers/battleHarness.js)
+## 10. Kiểm thử content (`test/helpers/battleHarness.js`)
 
 ```js
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { makeBattle, chessRec, enemyRec, checkInvariants } from '../helpers/battleHarness.js';
 
-test('隐现 S2: 14 shots then the skill ends', () => {
+test('Insider S2: 14 phát bắn rồi kỹ năng kết thúc', () => {
   const h = makeBattle({
-    defs: { enemies: { enemy_dummy: enemyRec({ key: 'enemy_dummy', hp: 1e7, speed: 0 }) } },  // synthetic target
-    units: [{ chessId: 'chess_char_1_01_a', row: 10, col: 4 }],                                // board coords
+    defs: { enemies: { enemy_dummy: enemyRec({ key: 'enemy_dummy', hp: 1e7, speed: 0 }) } },  // mục tiêu tổng hợp
+    units: [{ chessId: 'chess_char_1_01_a', row: 10, col: 4 }],                                // tọa độ bàn cờ
     enemies: [{ key: 'enemy_dummy', pos: [10, 6] }],
     hooks: ['ammoUsed', 'skillEnd'],
   });
@@ -1788,219 +783,83 @@ test('隐现 S2: 14 shots then the skill ends', () => {
   checkInvariants(h.b);
 });
 ```
-`makeBattle(opts)` options: `stageId` (default `'flat'`: synthetic open lanes, gates (9,10)/(12,10), goal (9,2); `flat:
-{ rows, crates }` to customise) or `stage`; `kind`; `seed`; `units` (board coords, player `p1`; each may carry
-`dir: 'UP'|'RIGHT'|'DOWN'|'LEFT'`, default RIGHT — facing tests: test/sim/facing.test.js, test/sim/facing-invariance.test.js,
-test/content/facing.test.js)
-or `players`; `enemies:
-[{ key, time, route (index | RouteSpec), pos, count, interval, mods, tag, bounty, sourcePlayerId }]` or `waveTemplate`
-(id or object ⇒ routes, spawns, time limit); `routes` (flat defaults: 0 walk low gate, 1 walk high gate, 2/3 fly);
-`timeLimit`; `content` (`'full'|'generic'|'none'`); `kits` (inject `{ baseId: kitFn }`; a stand-in's by its charId); a unit's
-`standIn: true` fields a NORMAL chess as its 补位 stand-in (the production path, the chess's backup skill / module; `_a` =
-normal, `_b` = elite), `standIn: { skillIndex?, moduleId? }` another skill / module of it (the composed record `standInRec(chessId,
-sel)` replaces that chess's record for the battle; kits/README.md "How to test a stand-in kit"); a unit `{ diy: { slot,
-charId, skillIndex?, uniEquipId? }, elite?, row, col }` fields a 自选 piece the production way (`slot` = a DIY slot's base
-id or its tier 5 / 6, `elite` = its `_b` form; `getChess(slotId, { diy })`, kits/README.md "How to add an operator
-(自选)"); `defs: { chess, enemies, tokens }`
-(extra/override records; build them with `chessRec({...})` / `enemyRec({...})`); `bonds`, `bandId`, `playerEffects`,
-`flags`, `sharedBoss`, `setup(battle)`, `hooks` (names to capture; `captureNoisy` to keep tick/hit/damaged/heal/spGain/
-attack contexts), `autoFinish` (default: true when enemies are scheduled).
-Harness API: `battle`/`b`, `step(n)`, `run(seconds)`, `runUntil(pred | seconds, maxSeconds)`, `runToEnd(max)`,
-`unit(uid | chessId | baseId | id)`, `allies()`, `enemies()`, `enemy(key)`, `spawn(key, opts)`, `events` /
-`eventsOf(kind)` (client tuples), `hooks` / `hooksOf(name)` (captured ctx copies with `t`), `result()`, `snapshot()`,
-`invariants()`. `checkInvariants(b)` (no NaN, hp ∈ [0, maxHp], positions inside the rect, SP/charge bounds, finite skill
-timers, occupancy map in sync with deployed allies, block links, DP, finite projectiles and per-player result counters,
-no open hook emit between steps), `hashOf(v)`, `flatStage()`, `flatRoutes(kind)`, `standInRec(chessId, sel)` are exported too.
+Tùy chọn của `makeBattle(opts)`: `stageId` (mặc định `'flat'`: các làn trống tổng hợp, cổng (9,10)/(12,10), đích (9,2); `flat: { rows, crates }` để tùy chỉnh) hoặc `stage`; `kind`; `seed`; `units` (tọa độ bàn cờ, người chơi `p1`; mỗi đơn vị có thể mang `dir: 'UP'|'RIGHT'|'DOWN'|'LEFT'`, mặc định RIGHT — các bài test hướng quay: `test/sim/facing.test.js`, `test/sim/facing-invariance.test.js`, `test/content/facing.test.js`) hoặc `players`; `enemies: [{ key, time, route (index | RouteSpec), pos, count, interval, mods, tag, bounty, sourcePlayerId }]` hoặc `waveTemplate` (id hoặc đối tượng ⇒ routes, spawns, giới hạn thời gian); `routes` (mặc định flat: 0 cổng thấp đi bộ, 1 cổng cao đi bộ, 2/3 bay); `timeLimit`; `content` (`'full'|'generic'|'none'`); `kits` (tiêm `{ baseId: kitFn }`; của người thay thế thì theo `charId`); `standIn: true` của đơn vị đưa một quân cờ NORMAL ra sân dưới dạng người thay thế Bổ sung của nó (luồng sản xuất, kỹ năng / module dự phòng của quân cờ; `_a` = thường, `_b` = tinh anh), `standIn: { skillIndex?, moduleId? }` chọn kỹ năng / module khác của nó (bản ghi đã ghép `standInRec(chessId, sel)` thay thế bản ghi của quân cờ đó cho trận đấu; `kits/README.md` "How to test a stand-in kit"); đơn vị `{ diy: { slot, charId, skillIndex?, uniEquipId? }, elite?, row, col }` đưa một quân Tự chọn ra sân theo đúng cách sản xuất (`slot` = base id của một ô DIY hoặc bậc 5 / 6 của nó, `elite` = dạng `_b` của nó; `getChess(slotId, { diy })`, `kits/README.md` "How to add an operator (自选)"); `defs: { chess, enemies, tokens }` (bản ghi bổ sung/ghi đè; dựng chúng bằng `chessRec({...})` / `enemyRec({...})`); `bonds`, `bandId`, `playerEffects`, `flags`, `sharedBoss`, `setup(battle)`, `hooks` (các tên cần bắt; `captureNoisy` để giữ lại các ngữ cảnh `tick/hit/damaged/heal/spGain/attack`), `autoFinish` (mặc định: true khi có lịch sinh địch).
+API của Harness: `battle`/`b`, `step(n)`, `run(seconds)`, `runUntil(pred | seconds, maxSeconds)`, `runToEnd(max)`, `unit(uid | chessId | baseId | id)`, `allies()`, `enemies()`, `enemy(key)`, `spawn(key, opts)`, `events` / `eventsOf(kind)` (các tuple client), `hooks` / `hooksOf(name)` (bản sao `ctx` đã bắt kèm `t`), `result()`, `snapshot()`, `invariants()`. `checkInvariants(b)` (không NaN, `hp ∈ [0, maxHp]`, vị trí nằm trong `rect`, biên SP/tích trữ, bộ đếm kỹ năng hữu hạn, bản đồ chiếm chỗ đồng bộ với đồng minh đã triển khai, liên kết chặn, DP, đạn đạo hữu hạn và bộ đếm kết quả theo người chơi, không có phát hook nào còn mở giữa các bước), `hashOf(v)`, `flatStage()`, `flatRoutes(kind)`, `standInRec(chessId, sel)` cũng được export.
 
-Soaks: `SIM_FUZZ_N=3000 SIM_FUZZ_CHECK_EVERY=3 node --test test/sim/fuzz.test.js` (random real battles) and
-`SIM_CHAOS_N=500 SIM_CHAOS_SEED=<n> node --test --test-name-pattern="chaos fuzz" test/sim/robustness.test.js` (content that
-abuses every helper from every hook with junk numbers; asserts invariants and zero engine errors).
-Normalised defs from `battle.data` are **deep-frozen** (shared by every battle in the process): never mutate `bb`, `def`,
-`def.stats` or range grids in a kit — copy them (`{ ...bb }`, `grid.map(…)`).
+Kiểm thử sức bền (Soaks): `SIM_FUZZ_N=3000 SIM_FUZZ_CHECK_EVERY=3 node --test test/sim/fuzz.test.js` (các trận thật ngẫu nhiên) và
+`SIM_CHAOS_N=500 SIM_CHAOS_SEED=<n> node --test --test-name-pattern="chaos fuzz" test/sim/robustness.test.js` (content
+lạm dụng mọi hàm hỗ trợ từ mọi hook với các con số rác; khẳng định bất biến và không có lỗi engine).
+Các định nghĩa đã chuẩn hóa từ `battle.data` được **đóng băng sâu** (dùng chung cho mọi trận đấu trong tiến trình): không bao giờ sửa đổi trực tiếp `bb`, `def`, `def.stats` hay lưới tầm đánh trong một kit — hãy sao chép chúng (`{ ...bb }`, `grid.map(…)`).
 
-Rules for content tests: seed everything, prefer synthetic `enemyRec` targets for exact numbers, assert on ids (not unit
-objects), and call `checkInvariants` at the end. Run: `node --test test/sim/*.test.js test/content/*.test.js`.
+Quy tắc cho bài test content: đặt seed cho mọi thứ, ưu tiên các mục tiêu `enemyRec` tổng hợp để lấy con số chính xác, khẳng định trên các id (không trên đối tượng unit), và gọi `checkInvariants` ở cuối. Chạy: `node --test test/sim/*.test.js test/content/*.test.js`.
 
-## 11. Tools
+## 11. Công cụ
 
-For interactive vanilla reproduction, open the studio's `/studio/console.html` with its key. The server validates
-`shared/studio/scenario.js` scenes through `server/studio/console.js`; the page runs `createBattleFromSpec` with the
-real browser sim and renderer. Start paused, step one/thirty ticks, inspect units and damage/heal/effect logs, or save
-the seeded setup as JSON. Empty custom waves remain open until the console cap. This single-field tool does not
-run prep economy, settle a match or submit results; [the console reference](PLUGINS.md#test-console) lists input
-fields and unsupported cases. Tests: `test/studio/console.test.js` (no listener/browser needed).
+Để tái hiện bản gốc một cách tương tác, mở `/studio/console.html` của xưởng cùng khóa của nó. Máy chủ xác thực các cảnh
+`shared/studio/scenario.js` qua `server/studio/console.js`; trang web chạy `createBattleFromSpec` bằng sim và trình kết xuất thật trên trình duyệt. Bắt đầu ở trạng thái tạm dừng, bước một/ba mươi tick, soi đơn vị và nhật ký sát thương/hồi máu/hiệu ứng, hoặc lưu thiết lập có seed dưới dạng JSON. Các đợt quái tùy chỉnh rỗng vẫn mở cho tới trần của console. Công cụ một-sân này không chạy kinh tế chuẩn bị, tổng kết trận đấu hay gửi kết quả; [tài liệu tham chiếu console](PLUGINS.md#test-console) liệt kê các trường đầu vào và những trường hợp chưa hỗ trợ. Kiểm thử: `test/studio/console.test.js` (không cần listener/trình duyệt).
 
-Equipment/fortress corrections (§30.3): Kjerag Ice and Tear Gas use actual enemy damage events, including DoT,
-not attack declarations or element-gauge/HP-loss events. Fortress fallback targeting and skill automation include
-the operator's own tile after blocked/ranged candidates; only explicitly enabled skills retain melee splash.
-`performAttack` captures each shot's `fortressMelee` flag for impact resolution, independent of later target changes.
+Sửa đổi Trang bị/Pháo đài (§30.3): Kjerag Ice và Lựu Đạn Hơi Cay dùng các sự kiện sát thương địch thực tế, gồm cả DoT, không dùng khai báo tấn công hay sự kiện thanh nguyên tố/mất HP. Nhắm mục tiêu dự phòng và tự động bật kỹ năng của Pháo đài bao gồm chính ô của cán viên sau các ứng viên bị chặn/tầm xa; chỉ các kỹ năng được bật tường minh mới giữ nổ lan cận chiến. `performAttack` chụp lại cờ `fortressMelee` của từng phát bắn cho lúc giải quyết va chạm, độc lập với các thay đổi mục tiêu sau đó.
 
 `node tools/simrun.mjs --mode mode_multi_normal --round 5 --stage act2autochess_m01 --lineup "角峰@9,7 隐现@10,4 艾丝黛尔*@12,5" --ascii 10`
-prints a per-unit damage/DPS/kills/heal table (+ ASCII frames: letters = operators, digits = ground enemies per tile,
-`^` = flyers, `■` = crates). `--wave <template>`, `--seed`, `--content generic`, `--hpMul/--atkMul/--speedMul`,
-`--time`, `--bossHp`, `--json`, `--events`, or a scenario JSON file (see the file header).
+in ra bảng sát thương/DPS/hạ gục/hồi máu theo từng đơn vị (+ các khung hình ASCII: chữ cái = cán viên, chữ số = địch mặt đất trên mỗi ô, `^` = đơn vị bay, `■` = thùng gỗ). `--wave <template>`, `--seed`, `--content generic`, `--hpMul/--atkMul/--speedMul`, `--time`, `--bossHp`, `--json`, `--events`, hoặc một tệp JSON kịch bản (xem phần đầu tệp).
 
-Golden results (`tools/golden.mjs`, `test/golden/README.md`): a fixed corpus of seeded battles — every chess record ×
-skill × module, every bond at its threshold and at 999 layers, every leader field, 联防 — and bot-only matches,
-reduced to digests in `test/golden/*.json`; `test/golden.test.js` fails, naming the scenario and the field, when a
-digest moves. A refactor must leave them unchanged; `npm run golden:update` records an intended gameplay change.
+Kết quả Golden (`tools/golden.mjs`, `test/golden/README.md`): một kho cố định các trận đấu đã đặt seed — mọi bản ghi quân cờ × kỹ năng × module, mọi minh ước ở ngưỡng kích hoạt và ở 999 lớp, mọi sân thủ lĩnh, Liên phòng — và các trận chỉ toàn bot, rút gọn thành các digest trong `test/golden/*.json`; `test/golden.test.js` thất bại, nêu tên kịch bản và trường dữ liệu, khi có bất kỳ digest nào dịch chuyển. Một đợt refactor phải giữ chúng không đổi; `npm run golden:update` ghi nhận một thay đổi gameplay có chủ đích.
 
-Cross-engine check (`tools/sim-check.mjs`, `public/dev/sim-check.html`): a browser simulates its battles and the server
-re-simulates them (SP_VERIFY, takeovers), so every engine must give the bits Node gives. `node tools/sim-check.mjs`
-builds the golden battle corpus (roster, bonds, fields, standins, diy — 267 BattleSpecs) and traces it in Node into
-`public/dev/simcheck/data/` (git-ignored, about a minute): after every tick the state (battle time, RNG state and per
-unit alive / removed / deployed, x, y, hp, atkCd, SP, the five element gauges, damage dealt / taken, healing, blocking
-count) hashed to the exact IEEE-754 bits, one hash per 30 ticks; every 30 ticks `b.snapshot()` (what viewers are sent);
-every 150 ticks a bounded traversal of unit-reachable state (depth 8; definitions, profile/kit, battle pointers, functions,
-accessors and `seq` left out); and `resultDigest(b.result())`. `/dev/sim-check.html` — on any device that reaches the server, a phone
-included — runs the corpus (or its fast subset, or a family) with the client's own loader (`loadBrowserSim`) and
-compares block by block: a battle that parts is reported with the first interval where a difference was detected, the level (the outcome, the
-snapshot, the state, or the hidden state only), and a download of that block's state vectors;
-`node tools/sim-check.mjs --diff <file>` replays the same ticks in Node and names differing recorded vector entries
-(with both values' bits). It cannot locate view-only/deep-only differences absent from those vectors.
-Special float values, including negative zero, survive JSON export. `--engines chromium,firefox,webkit [--subset fast|all|<family>]` runs the page headless after
-the trace (Firefox and WebKit through the `playwright` package when it is installed, `npx playwright install firefox
-webkit`; Chrome through puppeteer-core otherwise) and exits 1 on a difference. The tracing, comparison and page
-(`public/dev/simcheck/core.js`, `ui.js`, `node.mjs`) have no dependency on this repository; `stronghold.js` is the part
-that knows the sim. `--engines chrome` uses the local executable selected by `CHROME_PATH` (including Edge).
-The reference, corpus and dump share a content identity over scenarios, served sim/shared code and data. Dirty changes
-invalidate the reference. The page rechecks inputs before runs/dumps; `--diff` rejects stale or mismatched inputs.
-An empty/unknown selection, max-tick truncation or runtime exception is an error, never a zero-battle success.
-All-green means the recorded fields, sampled snapshots and result hashes agree: it does not prove equality of every
-internal field, event, projectile queue or rendered frame. Verification results belong to the tested revision.
+Kiểm tra chéo giữa các engine (`tools/sim-check.mjs`, `public/dev/sim-check.html`): trình duyệt tự mô phỏng trận đấu của nó và máy chủ mô phỏng lại chúng (`SP_VERIFY`, tiếp quản), nên mọi engine phải cho ra từng bit giống Node. `node tools/sim-check.mjs` dựng kho trận đấu golden (dàn nhân vật, minh ước, các sân, người thay thế, diy — 267 `BattleSpec`) và ghi dấu vết trong Node vào `public/dev/simcheck/data/` (bị git-ignore, mất khoảng một phút): sau mỗi tick, trạng thái (thời gian trận, trạng thái RNG và theo từng đơn vị: `alive / removed / deployed, x, y, hp, atkCd, SP`, năm thanh nguyên tố, sát thương gây ra / nhận vào, hồi máu, số đang chặn) được băm thành đúng các bit IEEE-754, mỗi 30 tick một mã băm; mỗi 30 tick gọi `b.snapshot()` (thứ gửi cho người xem); mỗi 150 tick duyệt có giới hạn trạng thái truy cập được từ đơn vị (độ sâu 8; bỏ qua định nghĩa, profile/kit, con trỏ battle, hàm, accessor và `seq`); và `resultDigest(b.result())`. `/dev/sim-check.html` — trên mọi thiết bị kết nối được tới máy chủ, kể cả điện thoại — chạy kho dữ liệu đó (hoặc tập con nhanh, hoặc một họ) bằng bộ nạp riêng của client (`loadBrowserSim`) và so sánh từng khối: một trận bị phân kỳ được báo cáo kèm khoảng đầu tiên phát hiện sai khác, mức độ (kết quả chung cuộc, snapshot, trạng thái, hay chỉ trạng thái ẩn), và liên kết tải vector trạng thái của khối đó; `node tools/sim-check.mjs --diff <file>` phát lại đúng các tick đó trong Node và nêu tên các mục vector đã ghi bị khác nhau (kèm từng bit của cả hai giá trị). Nó không thể định vị các sai khác chỉ thuộc phần nhìn/tầng sâu không có mặt trong các vector đó. Các giá trị float đặc biệt, gồm cả số 0 âm, vẫn sống sót qua bước xuất JSON. `--engines chromium,firefox,webkit [--subset fast|all|<family>]` chạy trang web ở chế độ headless sau khi ghi dấu vết (Firefox và WebKit qua gói `playwright` nếu đã cài, `npx playwright install firefox webkit`; Chrome qua `puppeteer-core` nếu không có) và thoát với mã 1 khi có sai khác. Phần ghi dấu vết, so sánh và trang web (`public/dev/simcheck/core.js`, `ui.js`, `node.mjs`) không phụ thuộc vào kho mã nguồn này; `stronghold.js` là phần hiểu về sim. `--engines chrome` dùng tệp thực thi cục bộ được chọn bởi `CHROME_PATH` (kể cả Edge). Tham chiếu, kho dữ liệu và tệp kết xuất dùng chung một danh tính nội dung trên các kịch bản, mã `sim/shared` được phục vụ và dữ liệu. Thay đổi chưa sạch sẽ làm vô hiệu tham chiếu. Trang web kiểm tra lại đầu vào trước khi chạy/xuất; `--diff` từ chối đầu vào cũ hoặc không khớp. Lựa chọn rỗng/không xác định, cắt cụt do chạm trần tick hoặc ngoại lệ lúc chạy đều là lỗi, không bao giờ là thành công 0-trận. Toàn bộ màu xanh có nghĩa là các trường đã ghi, snapshot lấy mẫu và mã băm kết quả khớp nhau: nó không chứng minh sự bằng nhau của mọi trường nội bộ, sự kiện, hàng đợi đạn đạo hay khung hình đã kết xuất. Kết quả xác minh thuộc về bản sửa đổi đã kiểm thử.
 
-## 12. Data notes (simdata.js)
+## 12. Ghi chú dữ liệu (`simdata.js`)
 
-Defs are normalised from data/*.json (DATA.md) with research JSON as a fallback. Chess: `stats {maxHp, atk, def, res, aspd,
-bat, blockCnt, cost, respawnTime, spRecovery, tauntLevel, massLevel, hpRecoveryPerSec}`, `rangeGrid`, `dmgType`,
-`attackKind`, `projectile`, `canHitFly`, `targetPriority`, `trait` (text), `traitBb`, `immune` (Set), `skill {id, name,
-skillType, durationType, duration, spType, spCost, initSp, maxCharges, rangeGrid, trigger {rule, grid}, bb, description}`,
-`talents [{name, description, bb, bbStr, rangeGrid, tokenKey}]`, `raw`. Enemy: `maxHp, atk, def, res, aspd, bat,
-rangeRadius, moveSpeed, massLevel, lpr, motion, applyWay, dmgType, immune, tauntLevel, blockCnt, epResistance,
-epDamageResistance, hpRecoveryPerSec, notCountInTotal, hitArea (huge units only, §2; else null), staticBody (静态刚体:
-never displaced, §6), tags, abilities, skills, talent, raw`. Tokens use `variants[ownerChessId]` (owner-level stats).
-`skcom_withdraw` token skills are ignored.
-Operator loadouts (DESIGN §16, DATA.md §2.2 / §14): `getChess(id, { skillIndex, moduleId })` = the def with the selected
-skill (`def.skill`, its bb / SP / trigger) and, for elites, the module's stats / trait / talents; `def.loadout` = the
-resolved loadout `{ skillIndex, moduleId, potential, skillIsDefault, moduleIsDefault, potentialIsDefault, isDefault }`
-(illegal choices fall back to the default; cached per loadout; the default loadout is the same object as `getChess(id)`).
-Potential (0.2.2, DATA.md §2.3, shared/potential.js): a loadout's `potential` (潜能 1–6; default 6 = the data's full
-potential) composes the record at it first (`loadoutRecord` → `atPotential`: stats, statsBase, talents, module talent
-changes); `getToken` composes the owner variant at the owner's `loadout.potential` (talents; a 自选 summon's deploy
-limit / holding / count) and `getDiy(slotId, pick, potential)` an owned pick's form (a prototype has none: `diyProto`);
-the kits that read a summon variant raw (content/tokens.js `ownVariant`, `kits/shared/summoner.js tokenStat`, 多萝西,
-麦克尼斯特) compose it the same way. `getToken(id, ownerChessId,
-ownerLoadout)` = the summon for that owner loadout (`bySkill` / `byModule` merged; `def.sources` ⊆ ['talent', 'skill',
-'display'] and `def.count` of that loadout — `[]` / `['display']`: the owner does not make it). Every Battle gets a
-per-battle view (`withUnitLoadouts`: id-only `getChess(id)` / `getToken(id, owner)` use the loadout the inputs give that
-chess id — the first player's when two players of one field differ, `view.loadoutConflicts`); Battle itself always passes
-the unit's own loadout (`_createAllyFromInput`, `tokenDef` / `spawnToken`, the dollkeeper substitute), so it is exact.
-补位 (DATA.md §18): `getChess(id, { standIn: true })` = `getStandIn(id)` — shared/standIn.js `standInRecord` of the chess over
-the source's `backups` (data/backups.json; `rawBackups()` follows the fallback chain), normalised: `id` / `baseId` / `golden` /
-`tier` / `bonds` / `raw.garrisonIds` of the chess, every combat field of the stand-in, `charId` the stand-in's, `standInFor`
-the replaced operator's, `loadout` the backup selection (`standIn: true`); its skill / module ignore the loadout's
-("对于补位干员其技能不可更改", shared/standIn.js). A PRESET / DIY chess or a source without backups (a browser that did not
-fetch backups.json) gives the chess's own def. A PlayerBattleInput entry carries it as `standIn: true` (spec.js keeps
-nothing else — no `potential` / `cultivate`: a stand-in has neither); the per-battle view maps id-only lookups of that
-chess id to the stand-in.
-潜能 / 练度 in a PlayerBattleInput operator entry (0.2.2; the owner's decision of 2026-10-08 — the player's 干员调配 settings,
-PlayerState.battleInput states both for every owned operator, bots the defaults 6 / 3): `potential` (1–6) → the def of
-`getChess(chessId, { …, potential })`; `cultivate` (0–3) → `unit.cultivate` and `unit.cultMul` = `data.cultivateMul(n)`,
-the effects.json CHAR_MAP `aceffect_char_<n+1>` `char_attribute_mul` (×ATK / ×DEF / ×max HP: 1 / 1.05·1.05·1 / 1.1·1.05·1.05
-/ 1.1 each), a multiplier of its own in the Πmul of §2 (never summed with the 直接乘算 percentages: PRTS 盟约记录
-「…与自持有干员的属性加成独立」); a stand-in or a prototype 自选 def never takes it, summons neither [ASSUMED: the official
-buff names the operator]. spec.js keeps each only when well-formed (never on a stand-in or a summon); absent = full
-potential and no 练度 (a raw unit: tests, tools). `unitStatsEntry` counts the 练度 in the unit's own numbers (`base`), as
-the record cards do; UnitInfo carries `potential` (below 6) and `cultivate`.
-自选 (DATA.md §18): `getChess(slotId, { diy })` = `getDiy(slotId, pick)` — shared/diy.js `diyRecordOf` of the DIY slot
-record (`_a` normal, `_b` elite) with the pick over this source, normalised: `id` / `baseId` / `golden` / `tier` of the
-slot, `bonds` the pick's derived ones, `raw.garrisonIds` `[]` (no 特质), every combat field of the operator at the slot's
-status with the pick's skill and module (a prototype's locked ones), `charId` the operator's, `diyFor` the slot's base
-id, `loadout` the selection with `diy` = the checked pick `{ charId, skillIndex, uniEquipId }`, `tokenOwner` =
-`<charId>@<statusKey>`; null for an illegal pick (shared/diy.js `checkDiyPick`); cached per (id, pick). Its summons:
-`getToken(id, slotId, def.loadout)` reads `rawBackups().tokens[id].variants[tokenOwner]` with `bySkill[skillIndex]` /
-`byModule[uniEquipId]` merged (`getDiyToken`); `rawToken(id)` falls back to `backups.tokens`, and content/tokens.js /
-`Battle.producesToken` key a 自选 owner's variant by `def.tokenOwner`. A PlayerBattleInput entry carries the pick as
-`diy` (spec.js keeps `charId` / `skillIndex` / `uniEquipId` when well-formed); Battle fields a DIY slot only with a legal
-pick (none ⇒ no unit), and each unit resolves its own pick — two players filling one slot id differently are exact.
-Assumptions taken here (documented choices): element burst numbers for necrosis/apoptosis; unspawned enemies at timeout
-are dropped (not leaks); geek drain is non-lethal; tactician reinforcement stats; displacement is instantaneous, followed by the 失衡 hold (push: the 位移时间 table; pull: the force
-window — `push` / `pull`; a wall-shortened slide keeps its row time, a wall at the first step gets the 0.1 s floor); pushes PRTS does not classify use the 弹道 distance column (`PUSH_TILES`);
-platforms/mounds are ground obstacles that elevate operators; the generic kit maps 凋亡 to `apoptosis` (侵蚀 has no element key
-yet — enemy content must pick one); 抵抗 covers the control statuses of `RESIST_STATUSES` (the official term lists 晕眩/寒冷/
-冻结/恐惧/诱导…, the rest follow the operator kits that grant it) and caps at 0.95; tactical points prefer enemy path tiles.
+Các định nghĩa được chuẩn hóa từ `data/*.json` (DATA.md) với research JSON làm dự phòng. Chess: `stats {maxHp, atk, def, res, aspd, bat, blockCnt, cost, respawnTime, spRecovery, tauntLevel, massLevel, hpRecoveryPerSec}`, `rangeGrid`, `dmgType`, `attackKind`, `projectile`, `canHitFly`, `targetPriority`, `trait` (văn bản), `traitBb`, `immune` (`Set`), `skill {id, name, skillType, durationType, duration, spType, spCost, initSp, maxCharges, rangeGrid, trigger {rule, grid}, bb, description}`, `talents [{name, description, bb, bbStr, rangeGrid, tokenKey}]`, `raw`. Enemy: `maxHp, atk, def, res, aspd, bat, rangeRadius, moveSpeed, massLevel, lpr, motion, applyWay, dmgType, immune, tauntLevel, blockCnt, epResistance, epDamageResistance, hpRecoveryPerSec, notCountInTotal, hitArea (chỉ đơn vị khổng lồ, §2; nếu không thì null), staticBody (Vật thể tĩnh: không bao giờ bị dịch chuyển, §6), tags, abilities, skills, talent, raw`. Token dùng `variants[ownerChessId]` (chỉ số theo cấp chủ sở hữu). Kỹ năng `skcom_withdraw` của token bị bỏ qua.
+Trang bị cán viên (DESIGN §16, DATA.md §2.2 / §14): `getChess(id, { skillIndex, moduleId })` = bản định nghĩa với kỹ năng đã chọn (`def.skill`, `bb` / `SP` / `trigger` của nó) và, với bản tinh anh, chỉ số / đặc tính / thiên phú của module; `def.loadout` = trang bị đã phân giải `{ skillIndex, moduleId, potential, skillIsDefault, moduleIsDefault, potentialIsDefault, isDefault }` (lựa chọn bất hợp pháp lùi về mặc định; được cache theo từng trang bị; trang bị mặc định chính là cùng một đối tượng với `getChess(id)`).
+Tiềm năng (0.2.2, DATA.md §2.3, `shared/potential.js`): `potential` của một trang bị (Tiềm năng 1–6; mặc định 6 = tiềm năng tối đa của dữ liệu) tổng hợp bản ghi tại mức đó trước (`loadoutRecord` → `atPotential`: `stats`, `statsBase`, `talents`, thay đổi thiên phú module); `getToken` tổng hợp biến thể chủ sở hữu tại `loadout.potential` của chủ sở hữu (`talents`; giới hạn triển khai / nắm giữ / số lượng của vật triệu hồi Tự chọn) và `getDiy(slotId, pick, potential)` tổng hợp dạng của một lựa chọn sở hữu (nguyên mẫu không có: `diyProto`); các bộ kit đọc thô biến thể vật triệu hồi (`content/tokens.js ownVariant`, `kits/shared/summoner.js tokenStat`, Dorothy, Mechanist) tổng hợp nó theo cùng cách đó. `getToken(id, ownerChessId, ownerLoadout)` = vật triệu hồi cho trang bị đó của chủ sở hữu (`bySkill` / `byModule` đã gộp; `def.sources ⊆ ['talent', 'skill', 'display']` và `def.count` của trang bị đó — `[]` / `['display']`: chủ sở hữu không tạo ra nó). Mỗi `Battle` nhận một góc nhìn theo từng trận (`withUnitLoadouts`: `getChess(id)` / `getToken(id, owner)` chỉ theo id dùng trang bị mà đầu vào cấp cho chess id đó — của người chơi đầu tiên khi hai người chơi cùng một sân khác nhau, `view.loadoutConflicts`); bản thân `Battle` luôn truyền trang bị riêng của từng đơn vị (`_createAllyFromInput`, `tokenDef` / `spawnToken`, thế thân dollkeeper), nên nó luôn chính xác.
+Bổ sung (`DATA.md §18`): `getChess(id, { standIn: true })` = `getStandIn(id)` — `shared/standIn.js standInRecord` của quân cờ trên `backups` của nguồn (`data/backups.json`; `rawBackups()` theo chuỗi dự phòng), đã chuẩn hóa: `id` / `baseId` / `golden` / `tier` / `bonds` / `raw.garrisonIds` của quân cờ, mọi trường chiến đấu của người thay thế, `charId` của người thay thế, `standInFor` của cán viên bị thay thế, `loadout` là lựa chọn dự phòng (`standIn: true`); kỹ năng / module của nó bỏ qua lựa chọn loadout ("对于补位干员其技能不可更改", `shared/standIn.js`). Một quân cờ PRESET / DIY hoặc một nguồn không có `backups` (trình duyệt không tải `backups.json`) trả về def riêng của quân cờ. Một mục `PlayerBattleInput` mang nó dưới dạng `standIn: true` (`spec.js` không giữ gì thêm — không có `potential` / `cultivate`: người thay thế không có cả hai); góc nhìn theo từng trận ánh xạ các tra cứu chỉ theo id của chess id đó sang người thay thế.
+Tiềm năng / Luyện độ trong một mục cán viên `PlayerBattleInput` (0.2.2; quyết định ngày 2026-10-08 của chủ sở hữu — thiết lập Điều phối cán viên của người chơi, `PlayerState.battleInput` nêu cả hai cho mọi cán viên sở hữu, bot dùng mặc định 6 / 3): `potential` (1–6) → def của `getChess(chessId, { …, potential })`; `cultivate` (0–3) → `unit.cultivate` và `unit.cultMul = data.cultivateMul(n)`, tức `char_attribute_mul` của `aceffect_char_<n+1>` trong `CHAR_MAP` của `effects.json` (`×ATK / ×DEF / ×max HP`: 1 / 1.05·1.05·1 / 1.1·1.05·1.05 / 1.1 cho mỗi chỉ số), một hệ số nhân riêng nằm trong `Πmul` ở §2 (không bao giờ cộng dồn với các phần trăm Nhân cộng trực tiếp: PRTS 盟约记录 「…与自持有干员的属性加成独立」); một người thay thế hay def Tự chọn nguyên mẫu không bao giờ nhận nó, vật triệu hồi cũng không [ASSUMED: buff chính thức gọi tên cán viên]. `spec.js` chỉ giữ từng trường khi hợp lệ (không bao giờ trên người thay thế hoặc vật triệu hồi); vắng mặt = tiềm năng tối đa và không luyện độ (đơn vị thô: bài kiểm thử, công cụ). `unitStatsEntry` tính luyện độ vào các con số riêng của đơn vị (`base`), như các thẻ bản ghi vẫn làm; `UnitInfo` mang `potential` (khi dưới 6) và `cultivate`.
+Tự chọn (`DATA.md §18`): `getChess(slotId, { diy })` = `getDiy(slotId, pick)` — `shared/diy.js diyRecordOf` của bản ghi ô DIY (`_a` thường, `_b` tinh anh) với lựa chọn trên nguồn này, đã chuẩn hóa: `id` / `baseId` / `golden` / `tier` của ô, `bonds` suy xuất của lựa chọn, `raw.garrisonIds` `[]` (không Đặc chất), mọi trường chiến đấu của cán viên ở trạng thái của ô với kỹ năng và module của lựa chọn (các mục bị khóa của nguyên mẫu), `charId` của cán viên, `diyFor` là base id của ô, `loadout` là lựa chọn kèm `diy` = lựa chọn đã kiểm tra `{ charId, skillIndex, uniEquipId }`, `tokenOwner = <charId>@<statusKey>`; null nếu lựa chọn bất hợp pháp (`shared/diy.js checkDiyPick`); được cache theo `(id, pick)`. Vật triệu hồi của nó: `getToken(id, slotId, def.loadout)` đọc `rawBackups().tokens[id].variants[tokenOwner]` đã gộp `bySkill[skillIndex]` / `byModule[uniEquipId]` (`getDiyToken`); `rawToken(id)` lùi về `backups.tokens`, và `content/tokens.js` / `Battle.producesToken` đánh khóa biến thể của chủ sở hữu Tự chọn theo `def.tokenOwner`. Một mục `PlayerBattleInput` mang lựa chọn dưới dạng `diy` (`spec.js` giữ `charId` / `skillIndex` / `uniEquipId` khi hợp lệ); `Battle` chỉ đưa ô DIY ra sân khi có lựa chọn hợp lệ (không có ⇒ không có đơn vị), và mỗi đơn vị tự phân giải lựa chọn của riêng mình — hai người chơi điền một id ô khác nhau vẫn chính xác.
+Các giả định được chọn ở đây (lựa chọn đã ghi tài liệu): con số bùng nổ nguyên tố cho `necrosis`/`apoptosis`; địch chưa xuất hiện khi hết giờ bị loại bỏ (không tính lọt cổng); rút máu của Geek không gây chết; chỉ số Viện Quân Tactician; dịch chuyển là tức thời, tiếp nối bởi trạng thái giữ Mất cân bằng (đẩy: bảng Thời Gian Dịch Chuyển; kéo: cửa sổ tác dụng lực — `push` / `pull`; pha trượt bị tường rút ngắn giữ thời lượng của hàng, gặp tường ngay bước đầu nhận sàn 0.1 s); các cú đẩy PRTS không phân loại dùng cột khoảng cách Đạn đạo (`PUSH_TILES`); bệ/ụ đất là vật cản mặt đất nâng cao cán viên; kit chung ánh xạ Hoại Tử sang `apoptosis` (Ăn Mòn chưa có khóa nguyên tố — content địch phải tự chọn một); Kháng cự bao phủ các trạng thái khống chế của `RESIST_STATUSES` (thuật ngữ chính thức liệt kê Choáng/Lạnh/Đóng băng/Hoảng sợ/Dẫn dụ…, phần còn lại theo các bộ kit cán viên ban phát nó) và chạm trần ở 0.95; điểm chiến thuật ưu tiên ô đường đi của địch.
 
 
-“余音” owns a same-call pulse queue (DESIGN §28.24): reflected hits enqueue their earned pulses instead of recursively
-entering another pulse. This retains the lethal-hit pulse and prevents valid high hit-count chains from tripping the
-general hook guard. The queue is emptied in `finally`; it introduces no timer or simulation RNG.
+“Dư Âm” sở hữu một hàng đợi xung chấn trong cùng lời gọi (DESIGN §28.24): các đòn phản lại đưa các xung chấn kiếm được vào hàng đợi thay vì gọi đệ quy vào một xung chấn khác. Điều này giữ lại xung chấn ở đòn kết liễu và ngăn các chuỗi số đòn cao hợp lệ làm sập lớp bảo vệ hook chung. Hàng đợi được làm trống trong `finally`; nó không đưa vào bộ đếm giờ hay RNG mô phỏng nào.
 
-### Player kill credit
+### Công hạ gục của người chơi
 
-`BattleResult.perPlayer[playerId].creditedKills` totals that player's operator and summon kill counters before
-compacting unitStats. The compact report preserves this number, including teammates' leaked enemies killed during
-联防; the verification digest (`resultDigest`) leaves it out — statistics only, it must not split a client's and the
-server's digests (DESIGN §32.14.16). The match adds phase credits into its single-match total; combat rules and wave-owned
-`killed` remain unchanged.
+`BattleResult.perPlayer[playerId].creditedKills` cộng tổng bộ đếm hạ gục của các cán viên và vật triệu hồi thuộc người chơi đó trước khi nén `unitStats`. Báo cáo rút gọn bảo toàn con số này, bao gồm cả địch bị đồng đội để lọt được hạ gục trong Liên phòng; digest xác minh (`resultDigest`) bỏ qua nó — chỉ phục vụ thống kê, nó không được làm lệch digest giữa client và máy chủ (DESIGN §32.14.16). Trận đấu cộng các công trạng theo giai đoạn vào tổng của một ván đấu; quy tắc chiến đấu và `killed` thuộc về đợt quái vẫn không đổi.
 
-### Community follow-up contracts (DESIGN §29)
+### Các hợp đồng bổ sung từ cộng đồng (DESIGN §29)
 
-- Optional snapshot `bondTimers: [[unitId, [{ id, count, remaining }]]]` (#746, DESIGN §35.3) carries declared timed
-  bond effects for living, deployed, visible allies. `remaining` is the next independent stack's remaining simulation
-  seconds, rounded upward to 0.1; `count` is the number of active instances. `shared/bondTimers.js` declares buff keys
-  or a recorded end-time plus data-defined window; `content/bonds/timers.js` only reads them. Siracusa's post-stealth
-  duration uses the same bond blackboard as `core.js`, not a UI constant. No state or event mutation; omitted when
-  empty and excluded by the existing golden snapshot canon. [ASSUMED] Optional numeric presentation absent from
-  the official HUD, approved by the maintainer 2026-10-18; the underlying durations are official bond rules.
-- Optional snapshot `coins: [[id, balance, cap]]` comes from `snapshot.js coinView`: a live allied Swire skill's nonnegative integer balance and blackboard cap, including zero. Invalid/missing entries are omitted; interpolation clears absent values.
-- Optional snapshot `energy: [[id, stored, cap]]` comes from `snapshot.js mysticView` (GitHub #633): a 秘术师's stored attack energies — the trait's `trait.stored` against its `profile.storeMax` (3 by default, 4 with 深靛's MSC-X module) — including zero. Invalid/missing entries are omitted; interpolation clears absent values. A kit whose store is its own (维伊's 转置能量, 黑键's elite energies) keeps no `trait.stored` and reports no row.
-- Raid's one reselect after a revive orders by taunt, then remaining route distance, then id, and jumps while the operator is not blocking (contact on the current tile is refreshed first). Ordinary polls keep remaining-distance order and the empty-range prerequisite.
-- Healing skill activation includes elemental-only injury when the operator's heal profile can cure it. Pinecone S2 growth is deployment-local. Skadi S1 and Stead preserve redirect ancestry and reserve shares from one post-barrier amount. Skadi receives HP loss; Stead recipients receive resolved true damage. The mixed sharing and Stead/barrier order are [ASSUMED] (DESIGN §35.32).
+- Snapshot tùy chọn `bondTimers: [[unitId, [{ id, count, remaining }]]]` (#746, DESIGN §35.3) mang các hiệu ứng minh ước tính giờ đã khai báo cho các đồng minh còn sống, đã triển khai và đang hiện hình. `remaining` là số giây mô phỏng còn lại của tầng độc lập tiếp theo, làm tròn lên tới 0.1; `count` là số thực thể đang bật. `shared/bondTimers.js` khai báo các khóa buff hoặc một mốc kết thúc đã ghi cộng cửa sổ xác định theo dữ liệu; `content/bonds/timers.js` chỉ đọc chúng. Thời lượng sau khi mất Ẩn thân của Syracuse dùng cùng blackboard minh ước với `core.js`, không phải hằng số UI. Không làm thay đổi trạng thái hay sự kiện; lược bỏ khi rỗng và bị loại khỏi chuẩn snapshot golden hiện có. [ASSUMED] Phần trình bày số học tùy chọn vốn vắng mặt trên HUD chính thức, được người bảo trì phê duyệt ngày 2026-10-18; các thời lượng nền là quy tắc minh ước chính thức.
+- Snapshot tùy chọn `coins: [[id, balance, cap]]` đến từ `snapshot.js coinView`: số dư nguyên không âm và trần blackboard của kỹ năng Swire đồng minh đang sống, gồm cả số 0. Các mục không hợp lệ/thiếu bị lược bỏ; phép nội suy xóa các giá trị vắng mặt.
+- Snapshot tùy chọn `energy: [[id, stored, cap]]` đến từ `snapshot.js mysticView` (GitHub #633): năng lượng đánh tích trữ của một Bí Thuật Sư — `trait.stored` của đặc tính trên `profile.storeMax` của nó (mặc định 3, 4 với module MSC-X của Indigo) — gồm cả số 0. Các mục không hợp lệ/thiếu bị lược bỏ; phép nội suy xóa các giá trị vắng mặt. Một kit có kho riêng của mình (Năng lượng chuyển vị của Vex/Wey, năng lượng tinh anh của Ebenholz) không giữ `trait.stored` và không báo cáo hàng nào.
+- Lần chọn lại duy nhất của Đột Kích sau khi hồi sinh sắp xếp theo khiêu khích, rồi quãng đường còn lại trên tuyến, rồi id, và nhảy khi cán viên đang không chặn (tiếp xúc trên ô hiện tại được làm mới trước). Các lần thăm dò thông thường giữ thứ tự quãng đường còn lại và điều kiện tiên quyết tầm đánh trống.
+- Kích hoạt kỹ năng hồi máu bao gồm cả tổn thương thuần nguyên tố khi profile hồi máu của cán viên có thể chữa trị nó. Tăng trưởng của Pinecone S2 mang tính cục bộ theo lần triển khai. Skadi S1 và Stead bảo toàn gốc tích chuyển hướng và dành phần chia sẻ từ một lượng sau khiên. Skadi nhận mất HP; người nhận Stead nhận sát thương chuẩn đã phân giải. Thứ tự chia sẻ hỗn hợp và Stead/khiên là [ASSUMED] (DESIGN §35.32).
 
-`champagneHold` includes the internal `isolated` ally-selection flag (§29.11): device-type champagne bombs are excluded from ordinary allied auras/inspiration in both creation paths. Other unhealable summons retain their own selection behavior.
+`champagneHold` bao gồm cờ chọn đồng minh nội bộ `isolated` (§29.11): các quả bom sâm-panh loại thiết bị bị loại khỏi hào quang/cảm hứng đồng minh thông thường ở cả hai đường tạo lập. Các vật triệu hồi không thể hồi máu khác giữ hành vi chọn riêng của chúng.
 
-维什戴尔's `shadowTile` requires `Battle.onFieldBoard` before ranking summon candidates: a board of this field (a
-teammate's half), never a boss field's hand / 临时整备区 rows or an empty half (§31.10). `grid.inRect` alone also admits
-those bench rows. See [DESIGN §3](design/geometry-time.md#3-coordinates-fields-and-geometry) for the deployment boundary.
+`shadowTile` của Wiš'adel yêu cầu `Battle.onFieldBoard` trước khi xếp hạng ứng viên triệu hồi: một bàn cờ thuộc sân này (nửa của đồng đội), không bao giờ là các hàng bài tay / khu chuẩn bị tạm của sân thủ lĩnh hay một nửa sân trống (§31.10). Chỉ riêng `grid.inRect` cũng cho phép các hàng dự bị đó. Xem [DESIGN §3](design/geometry-time.md#3-coordinates-fields-and-geometry) để biết ranh giới triển khai.
 
 
-### Browser simulation hosts (DESIGN §32.11)
+### Máy chủ mô phỏng trên trình duyệt (DESIGN §32.11)
 
-`public/js/battle/simHost.js` is C4: `load(cs, content?)`, `start(spec, opts)`,
+`public/js/battle/simHost.js` là C4: `load(cs, content?)`, `start(spec, opts)`,
 `step(n, opts?) → { snap, ev, state }`, `unitStats(id)`, `ownerOps(pid)`, `stop()`.
-Worker methods return Promises; the runner preserves a synchronous cached stats/read API for UI consumers.
-The original content runs in-page. Every gameplay content set runs in a dedicated Worker with its checked data and
-`bounds` snapshot. Worker steps are capped at 600 ticks per RPC; only the main-thread runner controls pacing.
-A 2 s configurable watchdog [ASSUMED] covers blocked hooks and construction; no watchdog clock enters sim state.
-Only sandbox script Workers/children run SES lockdown, before engine import. Both native and sandbox paths verify
-`@script` descriptors and use `createSDK(plugin, { settings, log })` plus the production extension registry/budget.
-SDK-owned return records are immutable copies; live Battle/Unit callback objects remain mutable.
+Các phương thức Worker trả về Promise; runner vẫn giữ một API đọc/thống kê đồng bộ có cache cho các thành phần UI tiêu thụ.
+Nội dung bản gốc chạy ngay trong trang. Mọi tổ hợp nội dung gameplay chạy trong một Worker riêng với dữ liệu đã kiểm tra và snapshot `bounds` của nó. Mỗi bước Worker bị giới hạn ở 600 tick mỗi lượt RPC; chỉ runner trên luồng chính điều khiển nhịp độ.
+Một bộ giám sát treo cấu hình được mặc định 2 s [ASSUMED] bao phủ các hook bị kẹt và khâu khởi tạo; không có đồng hồ watchdog nào đi vào trạng thái sim.
+Chỉ các Worker/tiến trình con script sandbox mới chạy khóa SES lockdown, trước khi import engine. Cả hai luồng nguyên bản và sandbox đều xác minh bộ mô tả `@script` và dùng `createSDK(plugin, { settings, log })` cộng thêm bảng đăng ký mở rộng và ngân sách sản xuất.
+Các bản ghi trả về thuộc sở hữu SDK là bản sao bất biến; các đối tượng `Battle`/`Unit` trực tiếp trong callback vẫn có thể thay đổi.
 
-### Declarative operator traits (0.3.1, #671)
+### Đặc tính cán viên khai báo (0.3.1, #671)
 
-The optional `public/js/battle/operatorTraits.js` loader adapter attaches operator-owned DSL after unit setup, using existing trigger/action helpers and the existing `elementBurst` event. Its fingerprint is pinned only in participating content sets; vanilla sim/shared bytes are unchanged. Server match hosts, studio trials and the browser loader install it; direct harness battles must call `installServerOperatorTraits(data)` from `server/plugins/operatorTraits.js` first and restore with vanilla data afterward. [ASSUMED] Layer caps are per holder/action/bond across redeploy, reset per battle. See [PLUGIN-DSL §10](PLUGIN-DSL.md#10-干员特质031671) for the fixed element vocabulary and filters.
+Bộ chuyển đổi nạp tùy chọn `public/js/battle/operatorTraits.js` gắn DSL thuộc sở hữu cán viên sau khi thiết lập đơn vị, dùng các hàm hỗ trợ trigger/action sẵn có và sự kiện `elementBurst` sẵn có. Dấu vân tay của nó chỉ được ghim trong các tổ hợp nội dung có tham gia; các byte `sim/shared` bản gốc không thay đổi. Các match host máy chủ, thử nghiệm studio và trình nạp trình duyệt tự cài đặt nó; các trận chạy trực tiếp qua harness phải gọi `installServerOperatorTraits(data)` từ `server/plugins/operatorTraits.js` trước và khôi phục lại bằng dữ liệu bản gốc sau đó. [ASSUMED] Trần số lớp tính theo từng người giữ/hành động/minh ước qua các lần tái triển khai, đặt lại sau mỗi trận. Xem [PLUGIN-DSL §10](PLUGIN-DSL.md#10-干员特质031671) để biết bộ từ vựng nguyên tố cố định và các bộ lọc.
 
-Attack pacing (PR #729): UnitInfo carries the actual attack interval in game seconds. A `rate` event after the ally
-phase and before projectiles carries changes; its baseline is seeded by birth info. The renderer looks ahead through
-the attack tick, including a rate later in that tick, without borrowing a later tick’s value. Its 0.2–6 second display
-window is [ASSUMED]; damage, attack timing and targeting are unchanged.
+Nhịp độ tấn công (PR #729): `UnitInfo` mang chu kỳ đánh thực tế tính bằng giây trong game. Sự kiện `rate` sau pha đồng minh và trước đạn đạo mang theo các thay đổi; đường cơ sở của nó được gieo bởi thông tin lúc sinh. Trình kết xuất nhìn trước xuyên qua tick tấn công, gồm cả một `rate` muộn hơn trong tick đó, mà không vay mượn giá trị của một tick sau. Cửa sổ hiển thị 0.2–6 giây của nó là [ASSUMED]; sát thương, thời điểm đánh và chọn mục tiêu không thay đổi.
 
-### Adaptive rehearsal limits
+### Giới hạn thử nghiệm đội hình thích ứng (Adaptive rehearsal)
 
-The opt-in adaptive strategy passes `{ stage: 3, tickBudget: 6 * cap }` into RehearsalRun. Total ticks are
-separate from per-call `spent` replay counts; Node and Worker apply identical strict tick limits. Initial candidates
-retain order, followed by extension up to eight. Zero-leak stopping requires a completed, error-free `cleared`
-result for the evaluated player. Truncated candidates never certify zero or displace completed candidates.
-Default runs have no adaptive limits. See [BOT_STRATEGIES](BOT_STRATEGIES.md) for candidate and takeover details.
+Chiến lược thích ứng tùy chọn truyền `{ stage: 3, tickBudget: 6 * cap }` vào `RehearsalRun`. Tổng số tick tách biệt với bộ đếm phát lại `spent` theo từng lần gọi; Node và Worker áp dụng giới hạn tick nghiêm ngặt giống hệt nhau. Các ứng viên ban đầu giữ nguyên thứ tự, nối tiếp bởi phần mở rộng lên tới tám. Dừng sớm khi 0 lọt cổng đòi hỏi một kết quả `cleared` hoàn chỉnh, không lỗi cho người chơi đang đánh giá. Các ứng viên bị cắt cụt không bao giờ chứng nhận 0 lọt hay thay thế các ứng viên đã hoàn thành. Các lượt chạy mặc định không có giới hạn thích ứng. Xem [BOT_STRATEGIES](BOT_STRATEGIES.md) để biết chi tiết ứng viên và tiếp quản.
 
-Blemishine S3 (§35.91): kit trigger DEFAULT overrides the guardian class condition, while rawRule retains TAKE_DAMAGE.
-No damage/heal settlement or other guardian trigger changes.
+Blemishine S3 (§35.91): trigger bộ kit `DEFAULT` ghi đè điều kiện lớp hộ vệ, trong khi `rawRule` vẫn giữ `TAKE_DAMAGE`.
+Không thay đổi thanh toán sát thương/hồi máu hay trigger của hộ vệ khác.
 
-### Optional resource receipts (#657)
+### Biên nhận tài nguyên tùy chọn (#657)
 
-`Battle({ resourceNumbers: true })` / `createBattleFromSpec(..., { resourceNumbers: true })` enables display-only
-`resource` events for live viewers; default false preserves headless/golden observation. `addDp(playerId, n, source?)`
-still returns the resulting DP balance; an attributed agent/charger/pioneer gain or merchant deduction emits only
-the actual signed change. `gainSp` keeps its original return contract and emits actual `spTotal` gained after the
-mutable hook and charge/cap normalization for `bond`, `talent`, `skill` only. The event is not a settlement hook.
-Browser hosts (including the worker) and server live battles enable it; previews do not. [§37.3](history/0.3.4.md).
+`Battle({ resourceNumbers: true })` / `createBattleFromSpec(..., { resourceNumbers: true })` bật các sự kiện `resource` chỉ để hiển thị cho người xem trực tiếp; mặc định false bảo toàn quan sát headless/golden. `addDp(playerId, n, source?)` vẫn trả về số dư DP kết quả; một khoản tăng có ghi nguồn từ Agent/Charger/Pioneer hoặc khoản khấu trừ của Thương Nhân chỉ phát đúng lượng thay đổi có dấu thực tế. `gainSp` giữ nguyên hợp đồng trả về ban đầu và chỉ phát `spTotal` thực tế nhận được sau hook có thể sửa đổi và chuẩn hóa nạp tích trữ/trần cho `bond`, `talent`, `skill`. Sự kiện này không phải hook thanh toán. Trình duyệt (gồm cả worker) và các trận trực tiếp trên máy chủ bật nó; bản xem trước thì không. [§37.3](history/0.3.4.md).

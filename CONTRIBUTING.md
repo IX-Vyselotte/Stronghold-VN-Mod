@@ -1,222 +1,148 @@
-# 参与贡献
+# Hướng dẫn đóng góp
 
-欢迎提 Issue 和 Pull Request：bug、和官方规则不一致的地方、新干员的战斗逻辑、翻译、文档都可以。动手之前先看一眼
-[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)（代码地图：哪个规则在哪个文件）。English summary at the end.
+Rất hoan nghênh các Issue và Pull Request: sửa lỗi, điểm chưa khớp với quy tắc chính thức, logic chiến đấu cho Cán viên mới, bản dịch, hoặc tài liệu. Trước khi bắt tay vào làm, hãy xem qua [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) (bản đồ mã nguồn: quy tắc nào nằm ở tệp nào). Có bản tóm tắt tiếng Anh (đã dịch) ở cuối tài liệu.
 
-## 1. 准备环境
+## 1. Chuẩn bị môi trường
 
-需要 Node.js 22 或 24（CI 在这两个版本上跑）。
+Cần Node.js 22 hoặc 24 (CI chạy trên hai phiên bản này).
 
 ```bash
 git clone https://github.com/sganggs/Stronghold-Protocol.git
 cd Stronghold-Protocol
-npm install        # postinstall 把 pixi / preact / three 复制到 public/vendor
-npm run setup      # 下载美术 / 音频（只跑测试可以不下载，缺素材的用例会自动跳过）
-npm run dev        # 启动服务器（node --watch，改了服务器代码自动重启）：http://localhost:3000
+npm install        # postinstall sao chép pixi / preact / three vào public/vendor
+npm run setup      # tải mỹ thuật / âm thanh (chỉ chạy test thì có thể bỏ qua, các case thiếu tài nguyên sẽ tự động bỏ qua)
+npm run dev        # khởi động server (node --watch, tự động khởi động lại khi sửa code server): http://localhost:3000
 ```
 
-`npm run doctor` 检查 Node 版本、素材、端口。官方数据表由 `tools/build-data.mjs` 下载到 `.cache/gamedata/`，改数据时才需要。
+`npm run doctor` kiểm tra phiên bản Node, tài nguyên và cổng. Các bảng dữ liệu chính thức được `tools/build-data.mjs` tải về `.cache/gamedata/`, chỉ cần khi chỉnh sửa dữ liệu.
 
-## 2. 运行测试
+## 2. Chạy kiểm thử (Test)
 
-只跑和改动相关的测试，提交 PR 前再跑一次全部：
+Chỉ chạy các bài kiểm thử liên quan đến phần bạn sửa, rồi chạy toàn bộ trước khi gửi PR:
 
 ```bash
-node --test test/content/op_siege.test.js                        # 一个文件
-node --test --test-name-pattern="S3" test/content/op_siege.test.js  # 文件里的部分用例
-npm test                                                         # 全部（需要浏览器 / 素材的用例自动跳过；不带文件的 node --test 还会跑 test/ 下的辅助模块和夹具）
-npm run golden                                                   # 黄金结果：整套固定种子的战斗和对局
-GOLDEN_FULL=1 node --test test/golden.test.js                    # 同上，node:test 形式
-npm run golden:update                                            # 有意改变玩法时重新生成
-npm run lint && npm run check:imports && npm run typecheck       # 代码检查、导入边界、类型
+node --test test/content/op_siege.test.js                        # một tệp
+node --test --test-name-pattern="S3" test/content/op_siege.test.js  # một phần các case trong tệp
+npm test                                                         # toàn bộ (các case cần trình duyệt / tài nguyên tự động bỏ qua; chạy node --test không kèm tệp còn chạy cả các helper và fixture trong test/)
+npm run golden                                                   # kết quả chuẩn (Golden): toàn bộ trận chiến và ván đấu với seed cố định
+GOLDEN_FULL=1 node --test test/golden.test.js                    # tương tự, ở dạng node:test
+npm run golden:update                                            # tạo lại khi cố ý thay đổi gameplay
+npm run lint && npm run check:imports && npm run typecheck       # kiểm tra code style, ranh giới import, kiểu dữ liệu
 ```
 
-提交 PR 前可以一条命令跑一遍 GitHub CI（`.github/workflows/ci.yml`）的 test、node24 守卫和 tooling 检查：`npm run ci`（或 `node tools/ci.mjs`）。
-依次是 setup 检查、`npm test`、服务器冒烟测试（在空闲端口启动、请求 `/healthz` 和首页、运行 doctor，然后关掉）、CI 守卫、lint、导入边界、
-类型；第一步失败就停下并打印每步结果和耗时。`--keep-going` 失败后继续，`--only lint,test` 只跑指定步骤，`--list` 列出步骤。
-不包含 `npm ci`（依赖请自己装），也不跑 Node 版本 × 系统的矩阵。
-全量 Golden 在独立的 Ubuntu / Node 22 job 中运行，本地另跑 `npm run golden`。发现差异直接失败并列出场景和字段，CI 不更新期望结果。
+Trước khi gửi PR, bạn có thể dùng một lệnh để chạy toàn bộ các bước kiểm tra test, guard cho node24 và tooling của GitHub CI (`.github/workflows/ci.yml`): `npm run ci` (hoặc `node tools/ci.mjs`).
+Thứ tự gồm kiểm tra setup, `npm test`, smoke test cho server (khởi động trên cổng trống, gọi `/healthz` và trang chủ, chạy doctor rồi tắt), CI guard, lint, ranh giới import và kiểm tra kiểu; nếu bước đầu tiên thất bại sẽ dừng lại và in kết quả cùng thời gian từng bước. `--keep-going` tiếp tục chạy sau khi lỗi, `--only lint,test` chỉ chạy các bước chỉ định, `--list` liệt kê các bước.
+Lệnh này không bao gồm `npm ci` (hãy tự cài phụ thuộc) và không chạy ma trận phiên bản Node × hệ điều hành.
+Toàn bộ bộ kiểm thử Golden chạy trong một job Ubuntu / Node 22 riêng; ở máy cục bộ hãy chạy riêng `npm run golden`. Nếu phát hiện sai khác sẽ báo lỗi ngay và liệt kê kịch bản cùng trường bị lệch; CI không bao giờ tự cập nhật kết quả kỳ vọng.
 
-另有独立检查 `local-extract (Python 3.8 syntax)`（`.github/workflows/local-extract-python.yml`）：用 setup 接受的最低 Python 3.8 执行 `python -m compileall -q -f tools/local-extract`，不安装提取依赖、不需要官方素材。
+Ngoài ra còn có bước kiểm tra độc lập `local-extract (Python 3.8 syntax)` (`.github/workflows/local-extract-python.yml`): dùng phiên bản Python 3.8 tối thiểu mà setup chấp nhận để chạy `python -m compileall -q -f tools/local-extract`, không cài đặt phụ thuộc trích xuất và không cần tài nguyên chính thức.
 
-`ci-shards.json` 是把 `npm test` 的全量切成 4 片的权重表，每个测试文件恰好属于一片，按测到的耗时均衡：`npm run shards -- --check`
-打印每片的负载和偏差，`--print 0` 列出某片的文件，`--run 0` 只跑那一片。新增测试文件不用重新测量，按默认权重落进最轻的一片；
-一个文件明显变慢之后用 `node tools/ci-shards.mjs --write --timings report.xml` 重新计权（report 由
-`node --test --test-reporter=junit --test-reporter-destination=report.xml …` 生成）。`test/ci-shards.test.js` 守着
-「每个文件恰好一片」和「偏差不超过 1.3×」。权重来源、超时口径与测量上的坑见 [docs/CI.md](docs/CI.md)。
+`ci-shards.json` là bảng trọng số chia toàn bộ `npm test` thành 4 shard; mỗi tệp test thuộc về đúng một shard và được cân bằng theo thời gian đo đạc: `npm run shards -- --check` in tải và độ lệch của từng shard, `--print 0` liệt kê các tệp của một shard, `--run 0` chỉ chạy shard đó. Khi thêm tệp test mới không cần đo lại, nó sẽ rơi vào shard nhẹ nhất theo trọng số mặc định; sau khi một tệp chậm đi rõ rệt, dùng `node tools/ci-shards.mjs --write --timings report.xml` để tính lại trọng số (`report.xml` được tạo bằng `node --test --test-reporter=junit --test-reporter-destination=report.xml …`). `test/ci-shards.test.js` bảo đảm quy tắc «mỗi tệp thuộc đúng một shard» và «độ lệch không vượt quá 1.3×». Nguồn trọng số, cách tính timeout và các bẫy khi đo lường xem tại [docs/CI.md](docs/CI.md).
 
-CI 测试矩阵为 Ubuntu/Windows × Node 22 × 四片（8 个任务），Node 24 只跑 `test:guards`。本地 `npm run ci` 的测试步骤清掉继承的 `SHARD`/`JUNIT`，仍跑全量；`SHARD=2 npm test` 可手动复现一片。
+Ma trận kiểm thử CI là Ubuntu/Windows × Node 22 × bốn shard (8 job), còn Node 24 chỉ chạy `test:guards`. Ở máy cục bộ, bước test của `npm run ci` sẽ xóa các biến `SHARD`/`JUNIT` kế thừa và vẫn chạy toàn bộ; có thể dùng `SHARD=2 npm test` để tái hiện thủ công một shard.
 
-浏览器测试默认不跑，需要本机 Chrome（路径不标准时设置 `CHROME_PATH`），用环境变量打开：
+Các bộ kiểm thử trình duyệt mặc định không chạy, cần Chrome cài sẵn trên máy (đặt `CHROME_PATH` nếu nằm ở đường dẫn không chuẩn) và bật bằng biến môi trường:
 
 ```bash
-SP_E2E=1 node --test test/ui/mock.e2e.test.js                    # 界面端到端（不需要素材）
-SP_REAL_E2E=1 node --test test/ui/real.e2e.test.js               # 真实对局（需要已下载的素材）
-RENDER_E2E=1 node --test 'test/render/*.browser.test.js'         # 渲染
-SIM_E2E=1 node --test 'test/sim/*.browser.test.js'               # 浏览器里的战斗模拟
-npm run test:browser                                             # 全部浏览器测试，最慢的先跑（--gate：修复用的快速子集；--list：只列文件）
-RENDER_E2E=1 npm run test:perf                                   # 帧率与每帧耗时门槛：单独运行（全部浏览器测试里不检查）；不设 RENDER_E2E 时只跑模拟测速和人机备战的 CPU 上限
+SP_E2E=1 node --test test/ui/mock.e2e.test.js                    # end-to-end giao diện (không cần tài nguyên)
+SP_REAL_E2E=1 node --test test/ui/real.e2e.test.js               # ván đấu thật (cần đã tải tài nguyên)
+RENDER_E2E=1 node --test 'test/render/*.browser.test.js'         # kết xuất đồ họa (render)
+SIM_E2E=1 node --test 'test/sim/*.browser.test.js'               # mô phỏng chiến đấu trong trình duyệt
+npm run test:browser                                             # toàn bộ test trình duyệt, tệp chậm nhất chạy trước (--gate: tập con nhanh để sửa lỗi; --list: chỉ liệt kê tệp)
+RENDER_E2E=1 npm run test:perf                                   # ngưỡng FPS và thời gian mỗi khung hình: chạy riêng (không kiểm tra trong toàn bộ test trình duyệt); khi không đặt RENDER_E2E chỉ chạy đo tốc độ mô phỏng và giới hạn CPU chuẩn bị của bot
 ```
 
-多个浏览器测试同时在一台机器上跑时，按"车道"计算：每个同时运行的测试文件占一个车道，启动真实服务器或同时驱动两名玩家浏览器的文件占两个（`node tools/browser-suite.mjs --slots <文件>` 输出 1 或 2）。车道总数不要超过这台机器实测能承受的数量：在 8 核台式机上是 2（3 条车道时，渲染测试慢了约四分之一，脚本插件的 5 秒预检超时）。
+Khi nhiều test trình duyệt chạy đồng thời trên cùng một máy, cần tính theo «làn» (lane): mỗi tệp test đang chạy đồng thời chiếm 1 làn, còn tệp nào khởi động server thật hoặc điều khiển đồng thời trình duyệt của hai người chơi chiếm 2 làn (`node tools/browser-suite.mjs --slots <tệp>` in ra 1 hoặc 2). Tổng số làn không được vượt quá mức máy thực tế chịu được: trên máy bàn 8 nhân con số này là 2 (ở mức 3 làn, test render chậm đi khoảng một phần tư và bước preflight 5 giây của plugin script bị timeout).
 
-某个浏览器测试失败时，先用 `node tools/test-repro.mjs <文件> --test "<测试名>"` 在一两分钟内复现，不要整个文件反复跑：它把这条测试单独跑 N 次（`--runs`，默认 5），再在文件里排在它前面的测试之后各跑 N 次（`--before "<测试名>"` 指定，`--orders` 取前面的全部），用的是同一个文件进程（文件自己的 before 钩子、服务器和浏览器，顺序和整文件运行时一样，只是跳过中间的测试）。单独通过不能证明是机器负载：前一条测试留下的状态（缓存、页面、全局变量）只有按同样顺序才会出现。`--cpu 4` 让 Chrome 的 CPU 慢四倍来模拟负载；Chrome 默认加上 `tools/perfbench.mjs` 的 GPU 参数（`--own-flags` 只用文件自己的参数，和 `npm run test:browser` 一样）。结果是一张表（情形 / 次数 / 通过 / 失败 / 第一次失败的信息），每次运行的 spec 输出、页面控制台和失败时的截图放在 `test/e2e/out/repro/`；有失败时退出码非 0。`--list` 列出文件里的测试。设置 `SP_LANE_DIR`（车道锁所在的文件夹）时它占 `fix-browser-3.lock`（两车道的文件再占 `fix-browser-2.lock`），`perf-quiet` 存在时等待。
+Khi một test trình duyệt bị lỗi, trước tiên hãy dùng `node tools/test-repro.mjs <tệp> --test "<tên test>"` để tái hiện trong vòng một hai phút, đừng chạy đi chạy lại cả tệp: công cụ này chạy riêng test đó N lần (`--runs`, mặc định 5), rồi chạy lại N lần ngay sau các test đứng trước nó trong tệp (`--before "<tên test>"` để chỉ định, `--orders` để lấy toàn bộ các test phía trước), sử dụng cùng một tiến trình của tệp đó (các hook `before`, server và trình duyệt riêng của tệp, giữ đúng thứ tự như khi chạy toàn tệp, chỉ bỏ qua các test ở giữa). Việc chạy một mình mà qua chưa chắc là do tải máy: trạng thái do test trước để lại (cache, trang, biến toàn cục) chỉ xuất hiện khi chạy đúng thứ tự. `--cpu 4` làm chậm CPU của Chrome đi 4 lần để giả lập tải nặng; Chrome mặc định dùng tham số GPU của `tools/perfbench.mjs` (`--own-flags` chỉ dùng tham số riêng của tệp, giống `npm run test:browser`). Kết quả là một bảng (trường hợp / số lần / đạt / lỗi / thông báo lỗi đầu tiên); đầu ra spec, console của trang và ảnh chụp màn hình khi lỗi của từng lần chạy được lưu vào `test/e2e/out/repro/`; có lỗi thì mã thoát khác 0. `--list` liệt kê các test trong tệp. Khi đặt `SP_LANE_DIR` (thư mục chứa khóa làn), công cụ chiếm `fix-browser-3.lock` (tệp 2 làn chiếm thêm `fix-browser-2.lock`), và sẽ chờ nếu `perf-quiet` đang tồn tại.
 
-每次运行（`test-repro`、`npm run test:browser`，以及任何带 JUnit 文件的 `node --test` 运行：`node tools/test-repro.mjs --report <junit.xml>`）之后都有一张失败报告和 `failures.json`：每条失败的测试写明文件、完整测试名、第一行错误、它从文件开始算起第几秒开始（有钩子记录时是准确值，只有 JUnit 时是前面测试时间之和，标 ≈）、它自己跑了多久、整个文件的总时间、文件里在它之前跑过的测试，以及截图和控制台。`tools/browser-suite.json` 也保存每条测试的时间（`--weigh`），运行前按所选的测试算出预计时间，运行后打印实际时间。`--rerun-failed <failures.json>` 只重跑失败的测试：先单独跑；单独通过就说明“依赖前面的测试”，再只在它之前实际跑过的那些测试之后跑一次；开跑前先打印要花的时间。`--changed <git 范围>`（`HEAD` 表示工作区相对 HEAD）只跑改动可能影响的测试：测试文件里改的是哪个 `test()` 就跑哪个；改的是辅助函数或常量，就跑实际执行过改动那几行（或用到那个名字）的测试；改的是页面代码（`public/js`、CSS）或进程内服务器的代码，就跑覆盖率图里用到改动那几行（CSS 是匹配到改动的规则）的测试。覆盖率图在每次运行时由钩子更新（`test/e2e/out/coverage/`，测试进程按代码块、页面脚本按函数、样式按匹配的规则记录）。还没有覆盖记录的文件、改了 before / after 钩子等公共准备、或者启动独立服务器进程的文件，都会说明原因并整文件运行；改了 tools、data 等无法对应到测试的文件时什么也不启动，并说明原因。从不悄悄跳过。`--budget K` 给每条有测量时间的测试设超时 max(下限, K × 测量时间)（`--budget-floor`，默认 20 秒）；超时在报告里写成“stopped by budget after N s (expected M s)”，和真正的失败分开。
+Sau mỗi lần chạy (`test-repro`, `npm run test:browser`, và bất kỳ lần chạy `node --test` nào có tệp JUnit thông qua `node tools/test-repro.mjs --report <junit.xml>`), sẽ có một bảng báo cáo lỗi và `failures.json`: mỗi test lỗi ghi rõ tệp, tên đầy đủ, dòng lỗi đầu tiên, thời điểm bắt đầu tính từ lúc khởi chạy tệp (giá trị chính xác khi có bản ghi từ hook; khi chỉ có JUnit thì là tổng thời gian các test trước đó, đánh dấu ≈), thời lượng tự chạy của nó, tổng thời gian cả tệp, các test đã chạy trước nó trong tệp, cùng ảnh chụp màn hình và console. `tools/browser-suite.json` cũng lưu thời gian của từng test (`--weigh`): trước khi chạy sẽ ước tính thời gian theo các test đã chọn, sau khi chạy sẽ in thời gian thực tế. `--rerun-failed <failures.json>` chỉ chạy lại các test đã lỗi: chạy riêng từng test trước; nếu chạy riêng mà đạt thì kết luận là «phụ thuộc các test trước», sau đó chạy lại một lần nữa ngay sau đúng các test đã chạy trước nó; trước khi bắt đầu sẽ in ra thời gian dự kiến. `--changed <phạm vi git>` (`HEAD` biểu thị cây làm việc so với HEAD) chỉ chạy các test có thể bị ảnh hưởng bởi thay đổi: trong tệp test sửa block `test()` nào thì chạy block đó; sửa hàm phụ trợ hoặc hằng số thì chạy các test thực sự đã thực thi những dòng bị sửa (hoặc dùng tên đó); sửa mã trang (`public/js`, CSS) hoặc mã server chạy cùng tiến trình thì chạy các test có dùng những dòng bị sửa trong bản đồ độ phủ (với CSS là rule khớp được). Bản đồ độ phủ được hook cập nhật sau mỗi lần chạy (`test/e2e/out/coverage/`: tiến trình test ghi theo block mã, script trang ghi theo hàm, stylesheet ghi theo rule khớp). Tệp chưa có dữ liệu độ phủ, sửa phần thiết lập chung như hook before / after, hoặc tệp khởi động tiến trình server độc lập sẽ đều nêu rõ lý do và chạy cả tệp; khi chỉ sửa các tệp như tools, data không ánh xạ tới test nào thì sẽ không khởi chạy gì và giải thích lý do. Không bao giờ âm thầm bỏ qua. `--budget K` đặt timeout cho mỗi test đã có thời gian đo là max(mức sàn, K × thời gian đo) (`--budget-floor`, mặc định 20 giây); nếu quá giờ trong báo cáo sẽ ghi “stopped by budget after N s (expected M s)”, tách biệt với lỗi thật.
 
-真实服务器的浏览器测试不必按游戏计时器的速度等待：`startRealServer({ fast })` 启动的测试服务器（`test/e2e/fastServer.mjs`）接受两种只供测试工具使用的控制（`test/e2e/harnessControl.mjs`，经测试进程的 IPC 通道，任何网络连接都够不到）：`srv.endPhase(房间码, 阶段)` 让当前有时限的阶段立刻到时（走的就是到时的那个回调），`srv.hold(房间码)` / `srv.release(房间码)` 冻结 / 恢复正在进行的战斗（服务器和页面的战斗时钟一起停，和单人暂停是同一条路径，但不显示「暂停中」）。在检查之间结束固定的过场阶段，在战斗中检查时先冻结，就可以把 `combatSpeed` 调高。正式服务器（`server/index.js`）不加载它们（`test/match/harness-control.test.js`）。同盟流程的四段真实服务器测试拆成 `test/e2e/coop-{facing,coop,solo,result}.e2e.test.js` 四个文件，可以并行跑。
+Các test trình duyệt dùng server thật không cần phải chờ theo tốc độ đồng hồ trong game: server test được khởi động bởi `startRealServer({ fast })` (`test/e2e/fastServer.mjs`) hỗ trợ hai điều khiển chỉ dành riêng cho công cụ kiểm thử (`test/e2e/harnessControl.mjs`, đi qua kênh IPC của tiến trình test, mọi kết nối mạng đều không chạm tới được): `srv.endPhase(mã phòng, giai đoạn)` làm giai đoạn có giới hạn thời gian hiện tại hết hạn ngay lập tức (đi qua đúng callback hết giờ của nó), và `srv.hold(mã phòng)` / `srv.release(mã phòng)` đóng băng / tiếp tục trận chiến đang diễn ra (đồng hồ chiến đấu của server và trang web cùng dừng lại, đi cùng đường dẫn với tạm dừng chơi đơn nhưng không hiện nhãn «暂停中»). Khi hoàn tất kiểm tra ở các giai đoạn chuyển cảnh cố định thì kết thúc giai đoạn đó, còn khi kiểm tra trong lúc chiến đấu thì đóng băng trước; nhờ vậy có thể đẩy `combatSpeed` lên cao. Điểm vào của server chính thức (`server/index.js`) không nạp chúng (`test/match/harness-control.test.js`). Bốn luồng test server thật của chế độ đồng minh (co-op) được tách thành bốn tệp `test/e2e/coop-{facing,coop,solo,result}.e2e.test.js` để có thể chạy song song.
 
-无头 Chrome 默认就用真实 GPU，不要在测试里写死某个平台的图形参数（Windows 上的 `--use-angle=metal` 会退回软件渲染）。需要指定时用 `tools/perfbench.mjs` 的 `gpuArgs()`，它在没有可用 GPU 的机器上也能拿到 WebGL；对用它启动的测试，设置 `SP_E2E_SOFTWARE_GL=1` 可强制软件渲染。`RENDER_E2E=1 node --test test/render/gpu-renderer.browser.test.js` 会打印实际使用的渲染器。
+Chrome chạy không giao diện (headless) mặc định đã dùng GPU thật; đừng ghi cứng tham số đồ họa của một nền tảng cụ thể trong test (`--use-angle=metal` trên Windows sẽ tụt về render bằng phần mềm). Khi cần chỉ định, hãy dùng `gpuArgs()` từ `tools/perfbench.mjs`, hàm này vẫn lấy được WebGL trên máy không có GPU khả dụng; đối với các test khởi chạy bằng hàm này, đặt `SP_E2E_SOFTWARE_GL=1` để ép render bằng phần mềm. `RENDER_E2E=1 node --test test/render/gpu-renderer.browser.test.js` sẽ in ra trình kết xuất thực tế đang dùng.
 
-布局适配测试（语言 × 文字大小 × 界面大小 × 窗口或设备的矩阵）平时只跑固定的抽样：每种语言、每档文字大小、每个窗口和设备至少一次，任意两项的取值至少同测一次（每种语言和文字大小都新开页面的测试：每个取值一次，另加每种语言的特大），再加上风险组合（最小的手机配特大、最长的语言配特大）。`test/helpers/matrix.js` 会打印 `# matrix <名字>: …`，列出跑了哪些组合，失败可按原样重现（`SP_MATRIX_SEED=<n>` 换一组抽样）。开发周期结束时的完整浏览器测试设置 `SP_FULL_MATRIX=1`，跑全部组合。
+Các test thích ứng bố cục (ma trận ngôn ngữ × 文字大小 × 界面大小 × cửa sổ hoặc thiết bị) bình thường chỉ chạy một tập mẫu cố định: mỗi ngôn ngữ, mỗi mức cỡ chữ, mỗi cửa sổ và thiết bị ít nhất một lần, bất kỳ cặp giá trị nào cũng được thử cùng nhau ít nhất một lần (với test mở trang mới cho từng ngôn ngữ và cỡ chữ: mỗi giá trị một lần, cộng thêm cỡ chữ `特大` ở mọi ngôn ngữ), cùng với các tổ hợp rủi ro (điện thoại nhỏ nhất với cỡ `特大`, ngôn ngữ dài nhất với cỡ `特大`). `test/helpers/matrix.js` sẽ in `# matrix <tên>: …` liệt kê các tổ hợp đã chạy, giúp tái hiện nguyên trạng khi có lỗi (`SP_MATRIX_SEED=<n>` đổi sang tập mẫu khác). Lần chạy test trình duyệt đầy đủ vào cuối chu kỳ phát triển đặt `SP_FULL_MATRIX=1` để chạy toàn bộ tổ hợp.
 
-改了模拟（`server/sim/`）之后，可以检查各浏览器算出的战斗和服务器是否仍然逐位一致：`node tools/sim-check.mjs`
-在 Node 里记录黄金结果的整套战斗，然后在任意设备（包括手机）的浏览器里打开服务器的 `/dev/sim-check.html` 重放比较；
-加 `--engines chromium,firefox,webkit` 直接在无界面的浏览器里跑（Firefox 和 WebKit 需要先装 playwright）。不一致时
-页面指出首次检测到差异的区间，以及结果、抽样快照或已记录状态的差别。`--diff` 可定位导出的状态向量字段；仅快照或深层状态差异不保证能定位字段。
-参考数据含运行代码、数据与场景内容指纹，修改后必须重新生成；空筛选、未完成或运行异常均不算通过。细节见 docs/SIM.md
-「11. Tools」。
+Sau khi sửa phần mô phỏng (`server/sim/`), bạn có thể kiểm tra xem kết quả chiến đấu mà các trình duyệt tính ra có còn khớp từng bit với server hay không: `node tools/sim-check.mjs`
+ghi lại toàn bộ bộ trận chiến kết quả chuẩn (golden) trên Node, sau đó mở `/dev/sim-check.html` của server trên trình duyệt ở bất kỳ thiết bị nào (kể cả điện thoại) để phát lại và đối chiếu;
+thêm `--engines chromium,firefox,webkit` để chạy trực tiếp trên trình duyệt headless (Firefox và WebKit cần cài sẵn playwright). Khi có sai khác,
+trang sẽ chỉ ra khoảng thời gian phát hiện lệch đầu tiên, cũng như khác biệt về kết quả, snapshot lấy mẫu hoặc trạng thái đã ghi lại. `--diff` có thể định vị trường của vector trạng thái được xuất ra; riêng sai lệch chỉ ở snapshot hoặc trạng thái sâu thì không đảm bảo định vị được trường.
+Dữ liệu tham chiếu chứa dấu vân tay (fingerprint) của mã chạy, dữ liệu và nội dung kịch bản, nên sau khi sửa bắt buộc phải tạo lại; lọc rỗng, chưa chạy xong hoặc chạy lỗi đều không tính là đạt. Chi tiết xem docs/SIM.md
+mục «11. Tools».
 
-**黄金结果**（[test/golden/README.md](test/golden/README.md)）：只重构、不改玩法的提交不能改变
-`test/golden/*.json`；有意改变玩法时运行 `npm run golden:update`，把新文件和改动放在同一个提交里，并在提交说明里写清
-哪些场景变了、为什么。
+**Kết quả chuẩn (Golden)** ([test/golden/README.md](test/golden/README.md)): các commit chỉ tái cấu trúc, không đổi gameplay không được phép làm thay đổi `test/golden/*.json`; khi cố ý thay đổi gameplay, chạy `npm run golden:update`, đưa các tệp mới và thay đổi vào cùng một commit, đồng thời ghi rõ trong mô tả commit kịch bản nào đã thay đổi và vì sao.
 
-## 3. 忠实原则
+## 3. Nguyên tắc trung thực với bản gốc
 
-这是官方玩法的复刻，规则以官方为准：
+Đây là bản tái hiện chế độ chơi chính thức, nên mọi quy tắc đều lấy bản chính thức làm chuẩn:
 
-- **出处**：官方数据表（`.cache/gamedata/excel/`：character_table、skill_table、uniequip_table / battle_equip_table、
-  activity_table 的 act2autochess、enemy_database、关卡文件）和 [PRTS](https://prts.wiki/)（干员页、技能和天赋的「备注」、
-  卫戍协议相关页面）。数值尽量取 blackboard，不要凭记忆写数字。官方实测的截图或录像也很有价值，请附在 Issue / PR 里。
-- **查不到出处**的细节按最简单、最接近官方的方式实现，在代码注释和 PR 描述里标 `[ASSUMED]`。维护者拍板的写成
-  “the owner's decision of YYYY-MM-DD”。有意和官方不同的规则只能由维护者决定，并写进设计文档（[docs/DESIGN.md](docs/DESIGN.md)
-  是索引：现行规则在 `docs/design/`，各版本的修订与依据在 `docs/history/`）。
-- **版权**：不要把技能描述、剧情等受版权保护的文本大段复制进代码、文档或 PR，引一小句并注明出处即可。不要提交任何游戏
-  素材文件（`public/assets/` 已被 `.gitignore` 排除）。
-- **数据**：不要手改 `data/*.json`。改 `tools/build-data.mjs`，用 `node tools/build-data.mjs --offline` 重新生成，再比较
-  JSON，确认只变了想改的部分。
+- **Nguồn dẫn**: Các bảng dữ liệu chính thức (`.cache/gamedata/excel/`: `character_table`, `skill_table`, `uniequip_table` / `battle_equip_table`, phần `act2autochess` của `activity_table`, `enemy_database`, các tệp màn chơi) và [PRTS](https://prts.wiki/) (trang Cán viên, mục «备注» của kỹ năng và thiên phú, các trang liên quan đến 卫戍协议). Chỉ số cố gắng lấy từ `blackboard`, đừng viết số theo trí nhớ. Ảnh chụp màn hình hoặc video thực nghiệm từ bản chính thức cũng rất giá trị, hãy đính kèm vào Issue / PR.
+- **Chi tiết không tìm được nguồn** được triển khai theo cách đơn giản nhất và sát bản chính thức nhất, đánh dấu `[ASSUMED]` trong chú thích mã nguồn và mô tả PR. Quy tắc do người bảo trì chốt được ghi là “the owner's decision of YYYY-MM-DD”. Các quy tắc cố ý khác với bản chính thức chỉ có người bảo trì mới được quyết định và phải ghi vào tài liệu thiết kế ([docs/DESIGN.md](docs/DESIGN.md) là mục lục: quy tắc hiện hành nằm ở `docs/design/`, các lần sửa đổi và căn cứ từng phiên bản nằm ở `docs/history/`).
+- **Bản quyền**: Không sao chép từng đoạn dài văn bản có bản quyền như mô tả kỹ năng, cốt truyện vào mã nguồn, tài liệu hay PR; chỉ trích dẫn một câu ngắn và ghi rõ nguồn. Không commit bất kỳ tệp tài nguyên trò chơi nào (`public/assets/` đã được loại trừ trong `.gitignore`).
+- **Dữ liệu**: Không sửa tay `data/*.json`. Hãy sửa `tools/build-data.mjs`, tạo lại bằng `node tools/build-data.mjs --offline`, rồi đối chiếu JSON để bảo đảm chỉ thay đổi đúng phần dự định.
 
-## 4. 提交与 PR
+## 4. Commit và PR
 
-- 一个 PR 只做一件事；干员的 kit 一个 PR 只放一名，便于审阅。
-- 提交信息一行写清改了什么（中文或英文都可以），相关的 Issue 写上编号，例如 `余 S2 casts with an enemy on its x-1 (#32)`。
-  只写改动本身，不加 `Co-Authored-By:`、`Generated with …` 这类署名尾行（维护者的约定）。合并的 PR 会在 CHANGELOG
-  里写明并致谢作者。
-- PR 描述写：改了什么、为什么、出处（数据表字段、PRTS 链接）、`[ASSUMED]` 的地方、跑了哪些测试、黄金结果里哪些场景变了。
-  界面改动附截图。
-- 规则改了，相关文档一起改：`docs/design/` 里对应的规则（章节号与文件见 docs/DESIGN.md 的索引）、`docs/history/` 里当前版本的
-  修订记录、docs/SIM.md、docs/META.md、docs/DATA.md 等。
-  `test/docs-consistency.test.js` 固定了文档里的一些句子，改文档后跑一下。
-- JavaScript 用两个空格缩进，不要引入 Tab。
-- 战斗结算：内容代码调用 `battle` 上的操作（`dealDamage`、`dealElementDamage`、`dealHPLose`、`heal`、`healElement`），
-  公共辅助函数只从 `server/sim/attack.js` 导入，不直接引用 `server/sim/attack/` 的内部文件（ESLint 会报错）。简短示例见
-  [server/sim/AGENTS.md](server/sim/AGENTS.md)，阶段与钩子的完整约定见 docs/SIM.md §4。
-- 代码和注释用英文；玩家文档（README、PLAYING、DEPLOY）用简体中文，技术文档用英文。界面上的文字写中文并用 `t('…')`
-  包起来，英文放进 `public/i18n/en.json`（[docs/I18N.md](docs/I18N.md)）。
-- 翻译成新的语言：一个语言就是 `public/i18n/` 里的一个文件，不用改代码。`node tools/i18n.mjs template <语言代码>` 生成骨架，
-  翻译后用 `node tools/i18n.mjs check <语言代码>` 检查，步骤见 [docs/I18N.md](docs/I18N.md)「Adding a language」；语言包是
-  内容包的第一种，格式见 [docs/PACKS.md](docs/PACKS.md)。
-- 提交的代码以 GPL-3.0-or-later 发布。本项目坚持非商业，请不要加入广告、付费、打赏等任何变现功能。
+- Mỗi PR chỉ làm một việc; kit của Cán viên thì mỗi PR chỉ thêm một người để dễ duyệt.
+- Thông điệp commit viết gọn trong một dòng nêu rõ đã sửa gì (tiếng Trung hoặc tiếng Anh đều được), gắn kèm mã Issue liên quan, ví dụ `余 S2 casts with an enemy on its x-1 (#32)`.
+  Chỉ ghi bản thân thay đổi, không thêm các dòng đuôi ghi công như `Co-Authored-By:`, `Generated with …` (quy ước của người bảo trì). Các PR được gộp sẽ được ghi tên và tri ân tác giả trong CHANGELOG.
+- Mô tả PR cần ghi: đã sửa gì, lý do, nguồn dẫn (trường trong bảng dữ liệu, liên kết PRTS), những điểm `[ASSUMED]`, đã chạy những test nào, và kịch bản nào trong kết quả chuẩn (golden) đã thay đổi.
+  Thay đổi giao diện phải đính kèm ảnh chụp màn hình.
+- Khi quy tắc thay đổi, phải cập nhật đồng bộ tài liệu liên quan: quy tắc tương ứng trong `docs/design/` (xem mục lục của docs/DESIGN.md để biết số chương và tệp), nhật ký sửa đổi của phiên bản hiện tại trong `docs/history/`, docs/SIM.md, docs/META.md, docs/DATA.md, v.v.
+  `test/docs-consistency.test.js` khóa một số câu trong tài liệu, hãy chạy thử sau khi sửa tài liệu.
+- JavaScript thụt lề 2 dấu cách, không dùng Tab.
+- Kết toán chiến đấu: mã nội dung gọi các thao tác trên `battle` (`dealDamage`, `dealElementDamage`, `dealHPLose`, `heal`, `healElement`),
+  các hàm phụ trợ dùng chung chỉ nhập từ `server/sim/attack.js`, không tham chiếu trực tiếp các tệp nội bộ trong `server/sim/attack/` (ESLint sẽ báo lỗi). Xem ví dụ ngắn tại
+  [server/sim/AGENTS.md](server/sim/AGENTS.md), và quy ước đầy đủ về giai đoạn cùng hook tại docs/SIM.md §4.
+- Mã nguồn và chú thích dùng tiếng Anh; tài liệu cho người chơi (README, PLAYING, DEPLOY) dùng tiếng Trung giản thể, tài liệu kỹ thuật dùng tiếng Anh. Chữ trên giao diện viết tiếng Trung và bọc trong `t('…')`, bản tiếng Anh đặt vào `public/i18n/en.json` ([docs/I18N.md](docs/I18N.md)).
+- Dịch sang ngôn ngữ mới: mỗi ngôn ngữ là một tệp trong `public/i18n/`, không cần sửa code. Chạy `node tools/i18n.mjs template <mã ngôn ngữ>` để tạo khung,
+  sau khi dịch dùng `node tools/i18n.mjs check <mã ngôn ngữ>` để kiểm tra; xem các bước tại [docs/I18N.md](docs/I18N.md) mục «Adding a language»; gói ngôn ngữ là loại đầu tiên của gói nội dung, định dạng xem tại [docs/PACKS.md](docs/PACKS.md).
+- Mã nguồn đóng góp được phát hành theo giấy phép GPL-3.0-or-later. Dự án kiên trì mục tiêu phi thương mại, vui lòng không thêm quảng cáo, thanh toán, ủng hộ hay bất kỳ tính năng kiếm tiền nào.
 
-## 5. 添加干员（自选编队）
+## 5. Thêm Cán viên (Tự chọn đội hình / 自选编队)
 
-自选编队里的每名 6★ 干员都需要一个自己的战斗文件（kit），写法见
-[server/sim/content/kits/README.md](server/sim/content/kits/README.md) 的「How to add an operator (自选)」。简要步骤：
+Mỗi Cán viên 6★ trong chế độ Tự chọn đội hình (自选编队) đều cần một tệp chiến đấu riêng (kit); cách viết xem mục «How to add an operator (自选)» trong
+[server/sim/content/kits/README.md](server/sim/content/kits/README.md). Các bước tóm tắt:
 
-1. 数据已经生成好：`data/backups.json` 的 `units[charId]`（各形态的数值、技能、天赋、模组）和 `tokens`（召唤物）。
-   先对照官方数据表和 PRTS 核对。
-2. 新建 `server/sim/content/kits/ops/op-<codename>.js`（codename 是 charId 去掉 `char_<n>_`），默认导出只有一个键：charId。
-3. 把文件名加进 `server/sim/content/kits/index.js` 的 `OPERATOR_KIT_FILES`，这名干员就能在自选编队里选了。
-4. 写测试 `test/content/op_<codename>.test.js`（照 `test/content/op_siege.test.js` 的写法：每个形态、每个模组、每个技能），
-   跑 `node --test test/content/kits_layout.test.js`，再 `npm run golden:update`（只应新增 `test/golden/diy.json` 的场景）。
-5. PR 里逐项勾选 README 里的「Fidelity checklist」。
+1. Dữ liệu đã được tạo sẵn: `units[charId]` (chỉ số, kỹ năng, thiên phú, mô-đun ở từng hình thái) và `tokens` (vật triệu hồi) trong `data/backups.json`.
+   Hãy đối chiếu trước với bảng dữ liệu chính thức và PRTS.
+2. Tạo mới `server/sim/content/kits/ops/op-<codename>.js` (`codename` là `charId` bỏ phần `char_<n>_`), export mặc định chỉ có một khóa: `charId`.
+3. Thêm tên tệp vào `OPERATOR_KIT_FILES` trong `server/sim/content/kits/index.js` để Cán viên này có thể được chọn trong Tự chọn đội hình.
+4. Viết test `test/content/op_<codename>.test.js` (theo mẫu `test/content/op_siege.test.js`: từng hình thái, từng mô-đun, từng kỹ năng),
+   chạy `node --test test/content/kits_layout.test.js`, sau đó `npm run golden:update` (chỉ nên phát sinh thêm kịch bản trong `test/golden/diy.json`).
+5. Trong PR, tích kiểm tra từng mục trong «Fidelity checklist» của README.
 
-目前池子里的 71 名干员都已经有 kit；改进现有的 kit 也按同样的清单来。相关讨论见 GitHub issue #136。
+Hiện tại toàn bộ 71 Cán viên trong bể hiện hành đều đã có kit; việc cải tiến các kit hiện có cũng tuân theo cùng danh sách kiểm tra này. Thảo luận liên quan xem GitHub issue #136.
 
 ---
 
-## English summary
+## Tóm tắt (từ bản tiếng Anh)
 
-- **Setup**: Node.js 22 or 24; `npm install`, `npm run setup` (art and audio — optional for tests), `npm run dev`.
-  The code map is [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
-- **Tests**: run the targeted files (`node --test <file>`, `--test-name-pattern`), then `npm test` and
-  `npm run golden` before a pull request (a bare `node --test` also runs the helpers and fixtures under test/);
+- **Thiết lập**: Node.js 22 hoặc 24; `npm install`, `npm run setup` (mỹ thuật và âm thanh — tùy chọn khi chạy test), `npm run dev`.
+  Bản đồ mã nguồn nằm tại [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+- **Kiểm thử**: chạy các tệp liên quan (`node --test <file>`, `--test-name-pattern`), sau đó chạy `npm test` và
+  `npm run golden` trước khi tạo pull request (chạy `node --test` không tham số cũng chạy cả các helper và fixture trong `test/`);
   `npm run lint`, `npm run check:imports`, `npm run typecheck`.
-  `npm run ci` (or `node tools/ci.mjs`) runs the test and tooling checks of `.github/workflows/ci.yml` in one go and stops at the first
-  failure (`--keep-going`, `--only <steps>`, `--list`); it does not run `npm ci`. The full Golden corpus runs in a separate
-  Ubuntu / Node 22 job; run `npm run golden` separately locally. Differences fail with scenario and field details;
-  CI never updates expected results. Browser suites
-  are opt-in: `SP_E2E=1`, `SP_REAL_E2E=1` (needs downloaded art), `RENDER_E2E=1`, `SIM_E2E=1` (a local Chrome,
-  `CHROME_PATH`). `npm run test:browser` (tools/browser-suite.mjs) runs every browser file in one go, slowest first
-  (`--gate` for a short smoke set, `--list` to print the order); the fps floors and per-frame budgets are checked only by
-  `RENDER_E2E=1 npm run test:perf`, alone, since side by side Chrome's frame rate follows the machine's load (without
-  `RENDER_E2E` it runs the sim speed benchmarks and the bot prep CPU guard of `test/match/bot-smarter.test.js`). When
-  several browser runs share a machine, count lanes: one per test file running at once, two for a file that starts a real
-  server or drives two players' browsers (`node tools/browser-suite.mjs --slots <file>` prints 1 or 2), and keep the total
-  at what the machine was measured to take: 2 on an 8-core desktop (at 3, render tests ran about a quarter slower and a
-  script plugin's 5 s preflight timed out).
-  To reproduce a failing browser test, run `node tools/test-repro.mjs <file> --test "<name>"` instead of whole-file reruns:
-  it runs that test alone N times (`--runs`, default 5), then N times right after each earlier test of the file you name
-  (`--before "<name>"`, or `--orders` for all of them), in the file's own process (its before hooks, server and browser,
-  in file order, minus the tests in between), and prints case / runs / pass / fail / first failure. Passing alone does
-  not prove load: state an earlier test leaves behind (a warm cache, a page, a global) only shows in the same order.
-  `--cpu 4` throttles Chrome's CPU to imitate load; Chrome gets the GPU flags of `tools/perfbench.mjs` unless
-  `--own-flags` (the file's own flags only, as `npm run test:browser` starts it). Each run's spec output, page console
-  and failure screenshots go to `test/e2e/out/repro/`; `--list` prints the file's tests. With `SP_LANE_DIR` (the lane
-  locks' folder) it takes `fix-browser-3.lock` (plus `fix-browser-2.lock` for a two-lane file) and waits while
-  `perf-quiet` exists.
-  After every run (`test-repro`, `npm run test:browser`, and any `node --test` run's JUnit file through
-  `node tools/test-repro.mjs --report <junit.xml>`) there is a failure table plus `failures.json`: per failed test its
-  file, full name, first error line, when it started counted from the file's start (exact from the hook's records; from a
-  JUnit file alone the sum of the tests before it, marked ≈), how long it ran, the file's total, the tests that ran before
-  it in that file, and its screenshots and console. `tools/browser-suite.json` keeps per-test times too (`--weigh`): the
-  expected time of a run is printed from exactly the selected tests before it starts, the actual time after it.
-  `--rerun-failed <failures.json>` reruns only the failed tests: each alone first; one that passes alone is reported as
-  depending on earlier tests and runs again after exactly the tests that ran before it; the cost is printed first.
-  `--changed <git range>` (`HEAD`: the working tree against HEAD) runs only what a change can affect: a test file's
-  edited `test()` blocks; for a helper or a constant, the tests that ran the changed lines (or a line using the name);
-  for app code (`public/js`, CSS) and in-process server code, the tests whose recorded coverage used the changed lines
-  (for CSS, matched the changed rule). The hook refreshes that coverage map on every run (`test/e2e/out/coverage/`: the
-  test process by block, the pages' scripts by function, style sheets by matched rule). A file with no record yet, a
-  change to shared setup (a before / after hook) or a file that starts a separate server process runs whole, with the
-  reason printed; a change to files no test maps (tools, data) starts nothing and says why. Nothing is skipped
-  silently. `--budget K` gives each test with a measured time the timeout max(floor, K x that time) (`--budget-floor`,
-  default 20 s); the report says "stopped by budget after N s (expected M s)", apart from real failures.
-  Real-server browser tests need not wait at game-timer speed: the test server of `startRealServer({ fast })`
-  (`test/e2e/fastServer.mjs`) answers two harness-only controls (`test/e2e/harnessControl.mjs`, over the test process's
-  IPC channel; no socket reaches them): `srv.endPhase(room, phase)` expires the current timed phase through its own
-  deadline callback, and `srv.hold(room)` / `srv.release(room)` freeze and resume a running battle (server and page
-  clocks, the solo pause's path without its plate). End the fixed steps once their checks are done and hold a battle
-  around in-battle checks, so `combatSpeed` can go up. The production entry never loads them
-  (`test/match/harness-control.test.js`). The four co-op flows are four files, `test/e2e/coop-{facing,coop,solo,result}.e2e.test.js`. A refactor never changes `test/golden/*.json`; an intended gameplay change runs
-  `npm run golden:update` and commits the digests with the change, naming the scenarios that moved.
-  After a sim change, `node tools/sim-check.mjs` checks that browsers still give the server's bits: it traces the golden
-  battle corpus in Node; `/dev/sim-check.html` replays it on any device (`--engines chromium,firefox,webkit` headless).
-  The layout-fit browser tests (language × 文字大小 × 界面大小 × window or device matrices) check a fixed sample by
-  default: every language, text size, window and device at least once, every pair of values together at least once (a
-  test that opens a fresh page per language and text size: each value once, plus 特大 in every language), plus the risky
-  corners (the smallest phone at 特大, the longest language at 特大). `test/helpers/matrix.js` prints `# matrix <name>: …`
-  with the combinations it ran, so a failure replays as is (`SP_MATRIX_SEED=<n>` picks another sample). The end-of-cycle
-  browser run sets `SP_FULL_MATRIX=1` to check every combination.
-- **Fidelity**: the official tables (`.cache/gamedata/excel/`) and PRTS (including the 备注 notes) are the sources;
-  numbers come from the blackboards. Anything no source settles is marked `[ASSUMED]` in the code and the pull
-  request; owner decisions are cited with their date; deliberate deviations are the owner's call and go into the design
-  document (docs/DESIGN.md is its index: the rules in `docs/design/`, the per-release revisions in `docs/history/`).
-  Do not paste copyrighted game text at length (quote briefly, cite) and never commit game assets.
-  Never hand-edit `data/*.json`: change `tools/build-data.mjs`, rebuild with `--offline`, compare the JSON.
-- **Code**: two-space indentation, no tabs. Battle content calls the settlement operations on `battle` (`dealDamage`,
-  `dealElementDamage`, `dealHPLose`, `heal`, `healElement`) and imports helpers only from `server/sim/attack.js`, never
-  from `server/sim/attack/` (ESLint refuses it); short examples in [server/sim/AGENTS.md](server/sim/AGENTS.md), the
-  stages and hooks in docs/SIM.md §4.
-- **Commits and pull requests**: one change per pull request, one operator per kit pull request. A one-line commit
-  message saying what changed, with the issue number; no attribution trailers such as `Co-Authored-By:` or
-  `Generated with …` (the maintainers' convention) — merged pull requests are credited in the CHANGELOG. Describe the
-  sources, the `[ASSUMED]` items, the tests and the golden scenarios that moved; update the docs a rule change makes
-  wrong. Code and comments in English; player-facing text in Chinese through `t('…')` with the English in
-  `public/i18n/en.json`. A new language is one file in `public/i18n/` and no code: `node tools/i18n.mjs template <code>`,
-  translate, `node tools/i18n.mjs check <code>` (docs/I18N.md "Adding a language"; packs in general: docs/PACKS.md).
-  Code is GPL-3.0-or-later; no monetisation features.
-- **Adding an operator (自选)**: follow "How to add an operator (自选)" in
-  [server/sim/content/kits/README.md](server/sim/content/kits/README.md): `op-<codename>.js` keyed by the charId,
-  registered in `OPERATOR_KIT_FILES`, a test `test/content/op_<codename>.test.js`, the fidelity checklist in the pull
-  request. All 71 operators of the current pool have kits; improvements follow the same checklist (GitHub issue #136).
+  `npm run ci` (hoặc `node tools/ci.mjs`) chạy toàn bộ các bước kiểm tra test và tooling của `.github/workflows/ci.yml` trong một lần và dừng ngay ở lỗi đầu tiên
+  (`--keep-going`, `--only <steps>`, `--list`); lệnh này không chạy `npm ci`. Toàn bộ kho kiểm thử Golden chạy trong một job Ubuntu / Node 22 riêng; ở máy cục bộ chạy riêng `npm run golden`. Mọi sai khác sẽ báo lỗi kèm chi tiết kịch bản và trường dữ liệu;
+  CI không bao giờ tự cập nhật kết quả kỳ vọng. Các bộ kiểm thử trình duyệt cần bật thủ công: `SP_E2E=1`, `SP_REAL_E2E=1` (cần tài nguyên mỹ thuật đã tải), `RENDER_E2E=1`, `SIM_E2E=1` (cần Chrome cục bộ, `CHROME_PATH`). `npm run test:browser` (`tools/browser-suite.mjs`) chạy mọi tệp trình duyệt trong một lần, tệp chậm nhất trước
+  (`--gate` cho tập smoke ngắn, `--list` để in thứ tự); ngưỡng FPS và ngân sách mỗi khung hình chỉ được kiểm tra bởi
+  `RENDER_E2E=1 npm run test:perf` chạy độc lập, vì khi chạy song song tốc độ khung hình của Chrome phụ thuộc vào tải máy (khi không có
+  `RENDER_E2E` thì lệnh chạy benchmark tốc độ mô phỏng và ngưỡng CPU giai đoạn chuẩn bị của bot trong `test/match/bot-smarter.test.js`). Khi
+  nhiều lượt chạy trình duyệt dùng chung một máy, hãy tính số làn (lane): một làn cho mỗi tệp test chạy cùng lúc, hai làn cho tệp khởi động server thật hoặc điều khiển trình duyệt của hai người chơi (`node tools/browser-suite.mjs --slots <file>` in ra 1 hoặc 2), và giữ tổng số làn trong giới hạn máy đã đo được: 2 trên máy bàn 8 nhân (ở mức 3, test render chạy chậm hơn khoảng một phần tư và bước preflight 5 giây của một plugin script bị timeout).
+  Để tái hiện một test trình duyệt bị lỗi, hãy chạy `node tools/test-repro.mjs <file> --test "<name>"` thay vì chạy lại cả tệp:
+  công cụ chạy riêng test đó N lần (`--runs`, mặc định 5), rồi chạy N lần ngay sau từng test đứng trước nó mà bạn chỉ định
+  (`--before "<name>"`, hoặc `--orders` cho toàn bộ), trong chính tiến trình của tệp đó (các hook `before`, server và trình duyệt theo đúng thứ tự trong tệp, bỏ qua các test ở giữa), và in ra bảng case / runs / pass / fail / first failure. Chạy một mình mà đạt chưa chứng minh được do tải máy: trạng thái mà test trước để lại (cache đã làm ấm, trang, biến toàn cục) chỉ bộc lộ khi giữ đúng thứ tự.
+  `--cpu 4` bóp băng thông CPU của Chrome để giả lập tải nặng; Chrome nhận các cờ GPU của `tools/perfbench.mjs` trừ khi truyền
+  `--own-flags` (chỉ dùng cờ riêng của tệp, giống cách `npm run test:browser` khởi chạy). Kết quả spec, console của trang và ảnh chụp màn hình khi lỗi của từng lần chạy được lưu vào `test/e2e/out/repro/`; `--list` in các test của tệp. Khi có `SP_LANE_DIR` (thư mục chứa khóa làn), công cụ chiếm `fix-browser-3.lock` (cộng thêm `fix-browser-2.lock` với tệp hai làn) và chờ khi `perf-quiet` đang tồn tại.
+  Sau mỗi lần chạy (`test-repro`, `npm run test:browser`, và mọi tệp JUnit từ `node --test` qua `node tools/test-repro.mjs --report <junit.xml>`) đều có bảng lỗi kèm `failures.json`: với từng test lỗi sẽ có tệp, tên đầy đủ, dòng lỗi đầu tiên, thời điểm bắt đầu tính từ lúc khởi chạy tệp (chính xác từ bản ghi của hook; nếu chỉ từ tệp JUnit thì là tổng các test trước đó, đánh dấu ≈), thời lượng nó đã chạy, tổng thời gian của tệp, các test đã chạy trước nó trong tệp đó, cùng ảnh chụp màn hình và console. `tools/browser-suite.json` cũng lưu thời gian từng test (`--weigh`): thời gian dự kiến của một lượt chạy được in ra từ chính xác các test đã chọn trước khi bắt đầu, và thời gian thực tế sau khi xong.
+  `--rerun-failed <failures.json>` chỉ chạy lại các test đã lỗi: chạy riêng từng test trước; test nào chạy riêng mà đạt sẽ được báo cáo là phụ thuộc các test trước đó và được chạy lại sau đúng các test đã chạy trước nó; chi phí thời gian được in ra trước.
+  `--changed <git range>` (`HEAD`: cây làm việc so với HEAD) chỉ chạy những gì thay đổi có thể tác động: các block `test()` bị sửa của một tệp test; với một helper hoặc hằng số, các test đã chạy qua các dòng bị sửa (hoặc dòng dùng tên đó); với mã ứng dụng (`public/js`, CSS) và mã server cùng tiến trình, các test có độ phủ được ghi nhận đã dùng các dòng bị sửa (với CSS là khớp rule bị sửa). Hook làm mới bản đồ độ phủ đó sau mỗi lần chạy (`test/e2e/out/coverage/`: tiến trình test theo block, script của trang theo hàm, style sheet theo rule khớp). Tệp chưa có bản ghi, thay đổi ở thiết lập chung (hook before / after) hoặc tệp khởi động tiến trình server riêng sẽ chạy toàn bộ và in ra lý do; thay đổi các tệp không có test ánh xạ tới (tools, data) sẽ không chạy gì và giải thích vì sao. Không gì bị bỏ qua một cách âm thầm. `--budget K` đặt cho mỗi test đã có thời gian đo mức timeout max(floor, K × thời gian đó) (`--budget-floor`, mặc định 20 giây); báo cáo sẽ ghi "stopped by budget after N s (expected M s)", tách biệt khỏi lỗi thật.
+  Các test trình duyệt dùng server thật không cần chờ theo tốc độ đồng hồ game: server test của `startRealServer({ fast })` (`test/e2e/fastServer.mjs`) phản hồi hai điều khiển chỉ dành cho harness (`test/e2e/harnessControl.mjs`, qua kênh IPC của tiến trình test; không socket nào chạm tới được): `srv.endPhase(room, phase)` làm hết hạn giai đoạn có tính giờ hiện tại thông qua chính callback hạn chót của nó, và `srv.hold(room)` / `srv.release(room)` đóng băng và tiếp tục trận chiến đang chạy (đồng hồ server và trang, cùng đường dẫn tạm dừng chơi đơn nhưng không hiện bảng thông báo). Hãy kết thúc các bước cố định ngay sau khi kiểm tra xong và đóng băng trận chiến quanh các bước kiểm tra trong trận để có thể tăng `combatSpeed`. Điểm vào production không bao giờ nạp chúng (`test/match/harness-control.test.js`). Bốn luồng đồng minh (co-op) được tách thành bốn tệp `test/e2e/coop-{facing,coop,solo,result}.e2e.test.js`. Tái cấu trúc không bao giờ làm thay đổi `test/golden/*.json`; thay đổi gameplay có chủ đích phải chạy `npm run golden:update` và commit các giá trị digest cùng thay đổi đó, nêu rõ các kịch bản đã dịch chuyển.
+  Sau khi sửa phần mô phỏng, `node tools/sim-check.mjs` kiểm tra xem các trình duyệt có vẫn cho ra từng bit giống server hay không: công cụ chạy trace kho trận chiến golden trong Node; `/dev/sim-check.html` phát lại trên bất kỳ thiết bị nào (`--engines chromium,firefox,webkit` headless).
+  Các test trình duyệt kiểm tra độ vừa vặn bố cục (ma trận language × 文字大小 × 界面大小 × window hoặc device) mặc định chỉ kiểm tra một tập mẫu cố định: mỗi ngôn ngữ, cỡ chữ, cửa sổ và thiết bị ít nhất một lần, mỗi cặp giá trị đi cùng nhau ít nhất một lần (test mở trang mới cho từng ngôn ngữ và cỡ chữ: mỗi giá trị một lần, cộng thêm `特大` ở mọi ngôn ngữ), cộng các góc rủi ro (điện thoại nhỏ nhất ở cỡ `特大`, ngôn ngữ dài nhất ở cỡ `特大`). `test/helpers/matrix.js` in `# matrix <name>: …` với các tổ hợp đã chạy để có thể phát lại nguyên trạng khi lỗi (`SP_MATRIX_SEED=<n>` chọn mẫu khác). Lần chạy trình duyệt cuối chu kỳ đặt `SP_FULL_MATRIX=1` để kiểm tra mọi tổ hợp.
+- **Tính trung thực**: các bảng dữ liệu chính thức (`.cache/gamedata/excel/`) và PRTS (bao gồm các ghi chú `备注`) là nguồn chuẩn; mọi con số lấy từ `blackboard`. Bất kỳ chi tiết nào không có nguồn xác nhận đều được đánh dấu `[ASSUMED]` trong mã nguồn và pull request; quyết định của chủ sở hữu được trích dẫn kèm ngày tháng; các sai khác có chủ đích do chủ sở hữu quyết định và đưa vào tài liệu thiết kế (docs/DESIGN.md là mục lục: quy tắc trong `docs/design/`, sửa đổi theo từng phiên bản trong `docs/history/`). Không dán nguyên văn dài dòng các đoạn văn bản trò chơi có bản quyền (chỉ trích dẫn ngắn và ghi nguồn) và không bao giờ commit tài nguyên trò chơi. Không bao giờ sửa tay `data/*.json`: hãy sửa `tools/build-data.mjs`, tạo lại bằng `--offline`, đối chiếu JSON.
+- **Mã nguồn**: thụt lề hai dấu cách, không dùng tab. Nội dung chiến đấu gọi các thao tác kết toán trên `battle` (`dealDamage`, `dealElementDamage`, `dealHPLose`, `heal`, `healElement`) và chỉ nhập hàm phụ trợ từ `server/sim/attack.js`, tuyệt đối không nhập từ `server/sim/attack/` (ESLint sẽ từ chối); xem ví dụ ngắn trong [server/sim/AGENTS.md](server/sim/AGENTS.md), các giai đoạn và hook trong docs/SIM.md §4.
+- **Commit và pull request**: mỗi pull request một thay đổi, mỗi kit pull request một Cán viên. Thông điệp commit một dòng nêu rõ đã thay đổi gì, kèm mã issue; không thêm các dòng đuôi ghi công như `Co-Authored-By:` hay `Generated with …` (quy ước của các người bảo trì) — các pull request được gộp sẽ được ghi công trong CHANGELOG. Mô tả các nguồn dẫn, các mục `[ASSUMED]`, các test đã chạy và các kịch bản golden đã thay đổi; cập nhật mọi tài liệu bị sai lệch do thay đổi quy tắc. Mã nguồn và chú thích viết bằng tiếng Anh; văn bản hướng tới người chơi viết bằng tiếng Trung qua `t('…')` với bản tiếng Anh nằm trong `public/i18n/en.json`. Ngôn ngữ mới chỉ là một tệp trong `public/i18n/` và không cần sửa code: `node tools/i18n.mjs template <code>`, dịch, `node tools/i18n.mjs check <code>` (docs/I18N.md mục "Adding a language"; về gói nội dung nói chung: docs/PACKS.md). Mã nguồn theo giấy phép GPL-3.0-or-later; không có tính năng kiếm tiền.
+- **Thêm Cán viên (自选)**: làm theo mục "How to add an operator (自选)" trong [server/sim/content/kits/README.md](server/sim/content/kits/README.md): `op-<codename>.js` lấy khóa theo `charId`, đăng ký trong `OPERATOR_KIT_FILES`, một test `test/content/op_<codename>.test.js`, kèm bảng kiểm tra độ trung thực (fidelity checklist) trong pull request. Toàn bộ 71 Cán viên trong bể hiện hành đều đã có kit; mọi cải tiến tuân theo cùng danh sách kiểm tra này (GitHub issue #136).

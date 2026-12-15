@@ -1,3 +1,3 @@
 # CLAUDE.md
 
-Read [AGENTS.md](AGENTS.md) — the entry point for AI coding assistants (what to read first, the hard rules, how to verify).
+Đọc [AGENTS.md](AGENTS.md) — điểm khởi đầu cho các trợ lý lập trình AI (nên đọc gì trước, các quy tắc cứng, cách xác minh).

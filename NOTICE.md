@@ -1,24 +1,24 @@
-# 版权与使用声明（NOTICE）
+# Thông báo bản quyền và sử dụng (NOTICE)
 
-**卫戍协议：盟约 · Stronghold Protocol** 是《明日方舟》限时玩法「卫戍协议：盟约」的**非官方同人复刻**，与上海鹰角网络科技有限公司（Hypergryph）、Yostar 及其关联方**没有任何关联**，也未获得其授权或认可。
+**Stronghold Protocol: Alliance (卫戍协议：盟约)** là **bản tái hiện phi thương mại do người hâm mộ thực hiện** của chế độ chơi giới hạn thời gian «卫戍协议：盟约» trong *Arknights*, **không có bất kỳ mối liên hệ nào** với Shanghai Hypergryph Network Technology Co., Ltd. (Hypergryph), Yostar hoặc các bên liên kết, đồng thời cũng không được các bên này ủy quyền hay chứng thực.
 
-## 1. 代码许可证：GPL-3.0-or-later
+## 1. Giấy phép mã nguồn: GPL-3.0-or-later
 
 Copyright (C) 2026 Stronghold-Protocol contributors
 
-本项目自己编写的源代码与文档文字（`server/`、`shared/`、`public/` 下的 JS / CSS / HTML、`tools/`、`scripts/`、`test/`、`docs/` 等）以 **GNU 通用公共许可证第 3 版或（由你选择）任何更新版本**（GPL-3.0-or-later）发布，全文见 [LICENSE](LICENSE)。你可以在该许可证的条件下使用、修改和再分发这些代码。
+Mã nguồn và văn bản tài liệu do dự án tự biên soạn (`server/`, `shared/`, JS / CSS / HTML trong `public/`, `tools/`, `scripts/`, `test/`, `docs/`, v.v.) được phát hành theo **Giấy phép Công cộng GNU phiên bản 3 hoặc (tùy bạn chọn) bất kỳ phiên bản mới hơn nào** (GPL-3.0-or-later); xem toàn văn tại [LICENSE](LICENSE). Bạn có thể sử dụng, chỉnh sửa và phân phối lại phần mã nguồn này theo các điều khoản của giấy phép đó.
 
-例外：
+Ngoại lệ:
 
-- `tools/local-extract/aklz4.py` 来自 [isHarryh/Ark-Unpacker](https://github.com/isHarryh/Ark-Unpacker)，保持 BSD-3-Clause 许可（见 `tools/local-extract/LICENSE-Ark-Unpacker.txt`）。
-- 通过 npm 安装的第三方库（PixiJS、pixi-spine、Preact、htm、three.js、ws 等）和字体各自保留原许可证，见 [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md)。
+- `tools/local-extract/aklz4.py` có nguồn từ [isHarryh/Ark-Unpacker](https://github.com/isHarryh/Ark-Unpacker), giữ nguyên giấy phép BSD-3-Clause (xem `tools/local-extract/LICENSE-Ark-Unpacker.txt`).
+- Các thư viện bên thứ ba cài đặt qua npm (PixiJS, pixi-spine, Preact, htm, three.js, ws, v.v.) và các phông chữ giữ nguyên giấy phép gốc tương ứng; xem [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
 
-**英文翻译致谢**：界面英文文本 `public/i18n/en.json` 与游戏文本的补充译文 `tools/i18n/fallback-pr70.json` 以 GitHub PR #70（分支 `en-translation`）中 **@YuriRestia** 的翻译为基础，经项目所有者决定（2026-10-05）署名沿用，随本项目一同以 GPL-3.0-or-later 发布；PR #70 中取自 ak-spa-database.pages.dev（未声明许可）的文本未被采用。英文游戏文本 `data/i18n/en.json` 本身是官方英文服数据（见第 2 节）。
+**Ghi nhận đóng góp bản dịch tiếng Anh**: Văn bản giao diện tiếng Anh `public/i18n/en.json` và bản dịch bổ sung cho văn bản trong game `tools/i18n/fallback-pr70.json` dựa trên bản dịch của **@YuriRestia** trong GitHub PR #70 (nhánh `en-translation`), được chủ sở hữu dự án quyết định (2026-10-05) giữ nguyên ghi công tác giả và phát hành cùng dự án theo GPL-3.0-or-later; các văn bản lấy từ ak-spa-database.pages.dev (không nêu rõ giấy phép) trong PR #70 không được sử dụng. Văn bản game tiếng Anh `data/i18n/en.json` là dữ liệu từ máy chủ tiếng Anh chính thức (xem Mục 2).
 
-**资源预载致谢 / Asset preload credit**：「设置 ▸ 预载资源」（`public/resource-sw.js`、`public/js/resources/`、`shared/resources.js`、`server/resources.js`）基于 [xinhai-ai/Stronghold-Protocol](https://github.com/xinhai-ai/Stronghold-Protocol) 的资源预载模块（`public/resource-sw.js`、`public/js/resources/`、`server/resources.js`，GPL-3.0-or-later），版权归其贡献者，随本项目一同以 GPL-3.0-or-later 发布。
-The asset preload (Settings ▸ Preload Assets) is based on the preloader of xinhai-ai/Stronghold-Protocol (GPL-3.0-or-later); copyright its contributors, distributed under the same license.
+**Ghi nhận đóng góp tải trước tài nguyên (Asset preload credit)**: Tính năng «Cài đặt ▸ Tải trước tài nguyên» (`public/resource-sw.js`, `public/js/resources/`, `shared/resources.js`, `server/resources.js`) được xây dựng dựa trên mô-đun tải trước tài nguyên của [xinhai-ai/Stronghold-Protocol](https://github.com/xinhai-ai/Stronghold-Protocol) (`public/resource-sw.js`, `public/js/resources/`, `server/resources.js`, GPL-3.0-or-later); bản quyền thuộc về các cộng tác viên của dự án đó và được phát hành cùng dự án này theo GPL-3.0-or-later.
+Phần tải trước tài nguyên (Settings ▸ Preload Assets) dựa trên trình tải trước của xinhai-ai/Stronghold-Protocol (GPL-3.0-or-later); bản quyền thuộc về các cộng tác viên của dự án đó và được phân phối theo cùng giấy phép.
 
-**附加许可（GPL-3.0 第 7 条）** — Additional permission under GNU GPL version 3 section 7:
+**Quyền bổ sung (GPL-3.0 Mục 7)** — Additional permission under GNU GPL version 3 section 7:
 
 > If you modify this Program, or any covered work, by linking or combining it with the Spine Runtimes (as shipped in
 > pixi-spine, or a modified version of them), containing parts covered by the terms of the Spine Runtimes License
@@ -26,56 +26,47 @@ The asset preload (Settings ▸ Preload Assets) is based on the preloader of xin
 > Corresponding Source for a non-source form of such a combination shall include the source code for the parts of
 > the Spine Runtimes used as well as that of the covered work.
 
-（大意：允许把本项目与 pixi-spine 中的 Spine Runtimes 组合后再分发；Spine Runtimes 本身仍受其自己的许可证约束。）
+(Ý chính: cho phép kết hợp dự án này với Spine Runtimes trong pixi-spine rồi phân phối lại; bản thân Spine Runtimes vẫn chịu sự ràng buộc của giấy phép riêng.)
 
-## 2. 不属于本项目、不受 GPL 约束的内容
+## 2. Nội dung không thuộc dự án và không chịu sự điều chỉnh của GPL
 
-《明日方舟》及「卫戍协议」相关的全部**名称、角色、美术、Spine 模型、界面图、音乐音效、文本与游戏数据**，版权归上海鹰角网络科技有限公司及其授权方（Yostar 等）所有。具体包括：
+Toàn bộ **tên gọi, nhân vật, mỹ thuật, mô hình Spine, hình ảnh giao diện, âm nhạc, hiệu ứng âm thanh, văn bản và dữ liệu trò chơi** liên quan đến *Arknights* và «卫戍协议» đều thuộc bản quyền của Shanghai Hypergryph Network Technology Co., Ltd. và các bên được cấp phép (Yostar, v.v.). Cụ thể bao gồm:
 
-- Release 完整包中的 `public/assets/**`（含从官方客户端本地提取的 3D 棋盘模型与贴图、官方战斗特效 `public/assets/local/**`）和 `public/fonts/**`（字体归各自作者）；
-- 由官方数据表生成的 `data/*.json` 与 `data/i18n/*.json`（官方英文服文本），以及含有或派生自游戏数据的 `docs/research/*.json`、`test/fixtures/official-waves.json`、`public/dev/recordings/*.json`；
-- `docs/img/` 中的游戏截图；
-- `docs/` 中引用的 PRTS、BWIKI、NGA、巴哈姆特等社区页面的文字（仍按其来源的许可，维基文本为 CC BY-NC-SA）；
-- `public/icons/result-alt.jpg`：画师 **3e46** 绘制的插画（匿名委托，原帖：https://x.com/Gan3E_CSL/status/2030836795823231164），经画师许可使用（全部权利归画师所有）。
+- `public/assets/**` trong gói phát hành đầy đủ (bao gồm mô hình bàn cờ 3D, texture và hiệu ứng chiến đấu chính thức `public/assets/local/**` được trích xuất cục bộ từ client chính thức) và `public/fonts/**` (phông chữ thuộc về tác giả tương ứng);
+- `data/*.json` và `data/i18n/*.json` (văn bản máy chủ tiếng Anh chính thức) được tạo từ bảng dữ liệu chính thức, cũng như `docs/research/*.json`, `test/fixtures/official-waves.json`, `public/dev/recordings/*.json` có chứa hoặc được suy xuất từ dữ liệu trò chơi;
+- Ảnh chụp màn hình trò chơi trong `docs/img/`;
+- Văn bản từ các trang cộng đồng như PRTS, BWIKI, NGA, Bahamut, v.v. được trích dẫn trong `docs/` (vẫn tuân theo giấy phép của nguồn gốc; văn bản wiki theo CC BY-NC-SA);
+- `public/icons/result-alt.jpg`: Tranh minh họa do họa sĩ **3e46** vẽ (ủy thác ẩn danh, bài đăng gốc: https://x.com/Gan3E_CSL/status/2030836795823231164), được sử dụng với sự cho phép của họa sĩ (toàn bộ quyền thuộc về họa sĩ).
 
-这些内容**不在 GPL-3.0 授权范围内**，本项目也无权就它们向任何人授予任何权利。
+Những nội dung này **không nằm trong phạm vi cấp phép của GPL-3.0** và dự án này cũng không có quyền cấp bất kỳ quyền nào đối với chúng cho bất kỳ ai.
 
-官方战斗特效（0.3.0「官方特效」）：特效的粒子系统、网格、贴图和动画从《明日方舟》官方客户端本地提取（`tools/local-extract`，完整包附带一份），同样属于上面所说、不受 GPL 约束的内容；播放它们的着色器（`public/js/render/vfx/glsl.js`）是本项目按官方客户端着色器的计算自己重写的 GLSL 代码，仓库里不含官方着色器源码。
+Hiệu ứng chiến đấu chính thức (0.3.0 «官方特效» / Official VFX): Hệ thống hạt, lưới (mesh), texture và hoạt ảnh của hiệu ứng được trích xuất cục bộ từ client chính thức của *Arknights* (`tools/local-extract`, có kèm một bản trong gói đầy đủ), cũng thuộc nhóm nội dung nêu trên và không chịu sự điều chỉnh của GPL; các shader dùng để phát chúng (`public/js/render/vfx/glsl.js`) là mã GLSL do dự án tự viết lại dựa trên phép tính của shader trong client chính thức — kho lưu trữ không chứa mã nguồn shader chính thức.
 
-## 3. 仅限非商业用途
+## 3. Chỉ dành cho mục đích phi thương mại
 
-- 本项目仅供**学习、研究和个人非商业娱乐**。
-- 游戏素材与数据的权利人没有授权本项目或其使用者进行任何商业使用，因此包含或依赖这些素材的一切内容——Release 完整包、架设的服务器、截图、录像与直播等——都**不得用于任何形式的盈利**。包括但不限于：
-  - 出售或付费分发；
-  - 收费开服、付费房间或会员；
-  - 植入广告；
-  - 与本项目挂钩的打赏、赞助或众筹；
-  - 打包进任何收费产品或服务。
-- 再分发完整包时，请保留本声明、[LICENSE](LICENSE) 和 [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md)，并同样注明非官方、非商业。
-- GPL 本身允许商业使用**代码**，上述限制针对的是不属于本项目的游戏素材与数据。
+- Dự án này chỉ phục vụ cho **học tập, nghiên cứu và giải trí cá nhân phi thương mại**.
+- Chủ sở hữu quyền đối với tài nguyên và dữ liệu trò chơi không cấp phép cho dự án này hay người dùng thực hiện bất kỳ hoạt động thương mại nào; do đó mọi thứ chứa hoặc phụ thuộc vào các tài nguyên này — bao gồm gói phát hành đầy đủ, máy chủ dựng lên, ảnh chụp màn hình, video quay lại và livestream, v.v. — đều **không được sử dụng để kiếm lợi dưới bất kỳ hình thức nào**. Bao gồm nhưng không giới hạn ở:
+  - Bán hoặc phân phối có thu phí;
+  - Mở máy chủ thu phí, phòng chơi thu phí hoặc gói hội viên;
+  - Chèn quảng cáo;
+  - Nhận tiền thưởng, tài trợ hoặc gọi vốn cộng đồng gắn với dự án này;
+  - Đóng gói vào bất kỳ sản phẩm hoặc dịch vụ có thu phí nào.
+- Khi phân phối lại gói đầy đủ, vui lòng giữ nguyên thông báo này, [LICENSE](LICENSE) và [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md), đồng thời ghi rõ tính chất phi chính thức và phi thương mại.
+- Bản thân giấy phép GPL cho phép sử dụng **mã nguồn** cho mục đích thương mại; các hạn chế nêu trên áp dụng đối với tài nguyên và dữ liệu trò chơi không thuộc dự án này.
 
-## 4. 权利人通知与删除
+## 4. Thông báo từ chủ sở hữu quyền và gỡ bỏ nội dung
 
-如果你是相关权利人，认为本项目的任何内容不妥，请在本仓库提交 Issue（或通过 GitHub 联系仓库所有者），我们会尽快删除相关内容，或下架完整包乃至整个仓库。
+Nếu bạn là chủ sở hữu quyền liên quan và cho rằng bất kỳ nội dung nào của dự án là không phù hợp, vui lòng mở Issue tại kho lưu trữ này (hoặc liên hệ với chủ sở hữu kho lưu trữ qua GitHub); chúng tôi sẽ xóa nội dung liên quan, hoặc gỡ bỏ gói phát hành đầy đủ hay thậm chí toàn bộ kho lưu trữ trong thời gian sớm nhất.
 
-## 5. 免责声明
+## 5. Tuyên bố miễn trừ trách nhiệm
 
-- 本项目按「原样」提供，**不附带任何明示或暗示的担保**（见 LICENSE 第 15、16 条）。
-- 使用、架设或公开本项目的风险，包括网络安全、第三方联机工具与服务、当地法律法规，由使用者自行承担。
-- 本项目不需要也不会索取任何游戏账号；可选的本地提取只读取你本机已安装的客户端文件。
+- Dự án này được cung cấp theo nguyên trạng («as-is»), **không kèm theo bất kỳ bảo đảm nào, dù rõ ràng hay ngụ ý** (xem Điều 15, 16 của LICENSE).
+- Người dùng tự chịu mọi rủi ro khi sử dụng, vận hành hoặc công khai dự án này, bao gồm an toàn mạng, công cụ và dịch vụ chơi trực tuyến của bên thứ ba, cũng như quy định pháp luật tại địa phương.
+- Dự án này không yêu cầu và cũng không bao giờ hỏi bất kỳ tài khoản trò chơi nào; tính năng trích xuất cục bộ tùy chọn chỉ đọc các tệp client đã được cài đặt trên máy của bạn.
 
 ---
 
-**English summary.** Unofficial, non-commercial fan remake; not affiliated with or endorsed by Hypergryph or Yostar.
-The project's own code is GPL-3.0-or-later (with the Spine Runtimes linking permission above). All Arknights names,
-art, models, audio and data — including everything under `public/assets/` in the release bundle — are © Hypergryph /
-Yostar and their licensors, are **not** covered by the GPL, and may be used for study and personal non-commercial
-purposes only: no selling, paid distribution, paid hosting, ads, donations or any other monetisation. Rights holders
-can request removal through a GitHub issue and the content will be taken down. No warranty of any kind.
-The English UI strings were seeded from GitHub PR #70 by @YuriRestia (credited, released with the project under
-GPL-3.0-or-later); the English game texts (`data/i18n/en.json`) are official EN client data like `data/*.json`.
-The English names, skills, talents and modules of the operators the EN client does not have yet (可露希尔, 予愿安洁莉娜,
-凯尔希·思衡托, 机械师, 维伊, 谬因, 珊比, 克莱门莎; in `tools/i18n/fallback-pr70.json`) follow the wording of arknights.wiki.gg
-(https://arknights.wiki.gg/wiki/Operator/List#CN_Operators, CC BY-SA 4.0), with the remake's numbers. The wiki has no
-English for the CN-only modules 好时节 (Shu, GUA-Y) and “前路” (Ulpianus, CRU-Y), or for the GUA-Y upgrade of Shu's
-天有四时 talent; those are this fork's own wording until the EN client adds them.
+**Tóm tắt (bản tiếng Anh).** Bản tái hiện phi chính thức, phi thương mại do người hâm mộ thực hiện; không liên kết với hay được Hypergryph hoặc Yostar chứng thực.
+Mã nguồn riêng của dự án sử dụng giấy phép GPL-3.0-or-later (kèm quyền bổ sung cho phép liên kết với Spine Runtimes nêu trên). Toàn bộ tên gọi, mỹ thuật, mô hình, âm thanh và dữ liệu của *Arknights* — bao gồm mọi thứ trong `public/assets/` ở gói phát hành — thuộc bản quyền © Hypergryph / Yostar và các bên cấp phép, **không** nằm trong phạm vi GPL, và chỉ được sử dụng cho mục đích học tập và cá nhân phi thương mại: nghiêm cấm bán, phân phối thu phí, mở máy chủ thu phí, quảng cáo, quyên góp hay bất kỳ hình thức kiếm tiền nào khác. Chủ sở hữu quyền có thể yêu cầu gỡ bỏ thông qua GitHub Issue và nội dung sẽ được hạ xuống. Không có bất kỳ bảo đảm nào dưới mọi hình thức.
+Các chuỗi giao diện tiếng Anh được khởi tạo từ GitHub PR #70 của @YuriRestia (được ghi công và phát hành cùng dự án theo GPL-3.0-or-later); văn bản trò chơi tiếng Anh (`data/i18n/en.json`) là dữ liệu chính thức từ client EN tương tự như `data/*.json`.
+Tên tiếng Anh, kỹ năng, thiên phú và mô-đun của các Cán viên mà client EN chưa có (可露希尔, 予愿安洁莉娜, 凯尔希·思衡托, 机械师, 维伊, 谬因, 珊比, 克莱门莎; trong `tools/i18n/fallback-pr70.json`) tuân theo cách dùng từ của arknights.wiki.gg (https://arknights.wiki.gg/wiki/Operator/List#CN_Operators, CC BY-SA 4.0), kèm theo các chỉ số của bản tái hiện. Trang wiki chưa có tên tiếng Anh cho các mô-đun chỉ có ở máy chủ CN là 好时节 (Shu, GUA-Y) và “前路” (Ulpianus, CRU-Y), hoặc cho phần nâng cấp GUA-Y của thiên phú 天有四时 của Shu; các tên đó là cách diễn đạt riêng của fork này cho đến khi client EN bổ sung.

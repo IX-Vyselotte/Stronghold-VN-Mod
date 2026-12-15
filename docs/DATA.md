@@ -1,1217 +1,892 @@
-# DATA.md — generated game data (`data/*.json`)
+# DATA.md — Dữ liệu trò chơi được tạo tự động (`data/*.json`)
 
-All files in `data/` except `data/assets.json` and `data/i18n/` are produced by **`node tools/build-data.mjs`** (task F1) from the
-official zh_CN client data ([Kengxxiao/ArknightsGameData](https://github.com/Kengxxiao/ArknightsGameData)) joined
-with `docs/research/*.json`. Do not edit them by hand — change the build script and rebuild.
-`data/i18n/en.json` (the official English texts of these files by record id and field) is written by
-`node tools/build-i18n.mjs` — rerun it after a build that changes a text (docs/I18N.md §2; `test/i18n-data.test.js`
-fails while it is stale).
-`data/assets.json` is written by `tools/fetch-assets.mjs`, which keeps the current file rather than drop entries whose
-downloads failed on this machine unless `--allow-shrink` (or `--prune`) is passed (docs/ASSETS.md, DESIGN §21.25).
+Tất cả các tệp trong `data/` ngoại trừ `data/assets.json` và `data/i18n/` đều được tạo bởi **`node tools/build-data.mjs`** (tác vụ F1) từ
+dữ liệu client `zh_CN` chính thức ([Kengxxiao/ArknightsGameData](https://github.com/Kengxxiao/ArknightsGameData)) kết hợp
+với `docs/research/*.json`. Không chỉnh sửa thủ công các tệp này — hãy sửa script dựng dữ liệu rồi dựng lại.
+`data/i18n/en.json` (văn bản tiếng Anh chính thức của các tệp này theo id bản ghi và trường) được ghi bởi
+`node tools/build-i18n.mjs` — chạy lại lệnh này sau mỗi lần dựng làm thay đổi văn bản (docs/I18N.md §2; `test/i18n-data.test.js`
+sẽ thất bại khi tệp bị cũ).
+`data/assets.json` được ghi bởi `tools/fetch-assets.mjs`, giữ nguyên tệp hiện tại thay vì loại bỏ các mục có
+lượt tải thất bại trên máy này trừ khi truyền `--allow-shrink` (hoặc `--prune`) (docs/ASSETS.md, DESIGN §21.25).
 
 ```
-node tools/build-data.mjs              # build (downloads missing official files into .cache/gamedata@<commit>/, the profile's pins)
-node tools/build-data.mjs --offline    # never download; fail if a cached file is missing
-node tools/build-data.mjs --refresh    # re-download every official file; fail if any download fails
-node tools/build-data.mjs --no-research --out /tmp/x   # research-free build (fallback defaults), other dir
-node tools/build-data.mjs --cache <dir> --report <file> # other cache dir / report file (tests, CI)
-node tools/build-data.mjs --force      # write data/ even when integrity checks fail (debugging only)
-node tools/build-data.mjs --version act1autochess   # another official version → data/versions/<slug>/ (see "Official versions (M0)")
-node --test test/data.test.js          # integrity tests (+ raw-data cross-check and rebuild check when the pinned official files are cached)
+node tools/build-data.mjs              # dựng dữ liệu (tải các tệp chính thức còn thiếu vào .cache/gamedata@<commit>/, theo mã ghim của hồ sơ)
+node tools/build-data.mjs --offline    # không bao giờ tải; báo lỗi nếu thiếu tệp trong cache
+node tools/build-data.mjs --refresh    # tải lại toàn bộ tệp chính thức; báo lỗi nếu có bất kỳ lượt tải nào thất bại
+node tools/build-data.mjs --no-research --out /tmp/x   # dựng không cần research (dùng mặc định dự phòng), xuất ra thư mục khác
+node tools/build-data.mjs --cache <dir> --report <file> # chỉ định thư mục cache / tệp báo cáo khác (test, CI)
+node tools/build-data.mjs --force      # vẫn ghi data/ ngay cả khi kiểm tra toàn vẹn thất bại (chỉ dùng để debug)
+node tools/build-data.mjs --version act1autochess   # một phiên bản chính thức khác → data/versions/<slug>/ (xem "Các phiên bản chính thức (M0)")
+node --test test/data.test.js          # kiểm tra toàn vẹn (+ đối chiếu chéo dữ liệu thô và kiểm tra dựng lại khi các tệp chính thức đã ghim có trong cache)
 ```
-Unknown options or a missing option value are errors (exit code 2); `--refresh` and `--offline` are exclusive.
+Tùy chọn không xác định hoặc thiếu giá trị tùy chọn là lỗi (mã thoát 2); `--refresh` và `--offline` loại trừ lẫn nhau.
 
-- **Cache.** Official files live under `.cache/gamedata/<repo path>` (`excel/activity_table.json`,
-  `levels/enemydata/enemy_database.json`, `levels/activities/act1autochess/level_*.json`, …) and are fetched from
-  `https://raw.githubusercontent.com/Kengxxiao/ArknightsGameData/master/zh_CN/gamedata/<path>` when missing.
-  Downloads are validated (must parse as JSON) and written atomically. With `--refresh`, a download that still fails
-  after four attempts aborts the build (exit code 1), even if an older cached file exists. Generated files and the
-  previous report remain untouched, including with `--force`; successfully downloaded cache entries are not rolled
-  back. Retry `--refresh` to complete the refresh; cached files are not verified to share an upstream revision.
-- **Report.** A run that reaches integrity validation writes `.cache/build-data-report.json` (counts, byte sizes, warnings (each once), errors, `written`).
-  Integrity errors (see §17) make the exit code 1 **and leave the previous output untouched** (unless `--force`);
-  warnings never do. Each output file is written atomically (temp file + rename).
-- **Determinism.** Same inputs ⇒ byte-identical outputs (stable key order, no timestamps, no randomness).
-- **Size.** ≈5.8 MB for the 15 built files (limit 6 MB; `chess.json` ≈1.88 MB with the loadout choices, `backups.json` ≈2.06 MB), compact JSON (no indentation).
-- **Plugin compositions (0.3.0).** Generated files stay official and unchanged. P1b applies patches and compact records to immutable in-memory copies (PLUGINS.md §10); `shared/plugins/validate.js` checks their references without the official quantity assertions. New modes inherit an official base; mode-level economy, DP, timers and other global keys override those defaults. Plugin translations retain the existing i18n overlay format and receive source hashes (`_h`) from the final merged records. A content selection's `cs` also includes the sha256 of each served `i18n/<lang>.json`; the vanilla P0 hash still excludes `data/i18n/`.
-- **Derived paths.** `stages.json groundPaths*` come from `server/sim/groundPaths.js`, using the sim's own `server/sim/grid.js` pathing: a change there
-  needs a rebuild (the offline-rebuild test catches a stale `data/`).
+- **Cache.** Các tệp chính thức nằm dưới `.cache/gamedata/<repo path>` (`excel/activity_table.json`,
+  `levels/enemydata/enemy_database.json`, `levels/activities/act1autochess/level_*.json`, …) và được tải từ
+  `https://raw.githubusercontent.com/Kengxxiao/ArknightsGameData/master/zh_CN/gamedata/<path>` khi bị thiếu.
+  Tệp tải về được xác thực (phải phân tích được thành JSON) và ghi nguyên tử. Với `--refresh`, một lượt tải vẫn thất bại
+  sau bốn lần thử sẽ hủy bỏ quá trình dựng (mã thoát 1), ngay cả khi đã có tệp cũ trong cache. Các tệp được tạo và
+  báo cáo trước đó vẫn giữ nguyên không đổi, kể cả khi có `--force`; các mục cache đã tải thành công sẽ không bị khôi phục
+  lại. Chạy lại `--refresh` để hoàn tất việc làm mới; các tệp trong cache không được kiểm tra xem có cùng một bản sửa đổi nguồn hay không.
+- **Báo cáo.** Lần chạy đạt tới bước xác thực toàn vẹn sẽ ghi `.cache/build-data-report.json` (số lượng, kích thước byte, cảnh báo (mỗi loại một lần), lỗi, `written`).
+  Lỗi toàn vẹn (xem §17) làm mã thoát bằng 1 **và giữ nguyên đầu ra trước đó không thay đổi** (trừ khi có `--force`);
+  cảnh báo không bao giờ làm vậy. Mỗi tệp đầu ra đều được ghi nguyên tử (tệp tạm + đổi tên).
+- **Tính tất định (Determinism).** Cùng đầu vào ⇒ đầu ra giống hệt từng byte (thứ tự khóa ổn định, không dấu thời gian, không ngẫu nhiên).
+- **Kích thước.** ≈5.8 MB cho 15 tệp được dựng (giới hạn 6 MB; `chess.json` ≈1.88 MB kèm lựa chọn trang bị/kỹ năng, `backups.json` ≈2.06 MB), JSON nén gọn (không thụt lề).
+- **Tổ hợp plugin (0.3.0).** Các tệp được dựng giữ nguyên bản chính thức không đổi. P1b áp dụng các bản vá và bản ghi rút gọn lên các bản sao bất biến trong bộ nhớ (PLUGINS.md §10); `shared/plugins/validate.js` kiểm tra các tham chiếu của chúng mà không áp đặt các khẳng định số lượng chính thức. Các chế độ mới kế thừa một bản nền chính thức; kinh tế, DP, bộ đếm giờ cấp chế độ và các khóa toàn cục khác sẽ ghi đè các mặc định đó. Bản dịch plugin giữ nguyên định dạng lớp phủ i18n hiện có và nhận mã băm nguồn (`_h`) từ các bản ghi sau khi gộp cuối cùng. `cs` của một lựa chọn nội dung cũng bao gồm sha256 của từng `i18n/<lang>.json` được phục vụ; mã băm P0 bản gốc vẫn loại trừ `data/i18n/`.
+- **Đường đi suy xuất.** `stages.json groundPaths*` đến từ `server/sim/groundPaths.js`, sử dụng chính thuật toán tìm đường `server/sim/grid.js` của bộ mô phỏng: thay đổi ở đó
+  cần dựng lại dữ liệu (bài kiểm thử dựng lại ngoại tuyến sẽ bắt được `data/` bị cũ).
 
-## 0. Conventions used by every file
+## 0. Quy ước dùng cho mọi tệp
 
-Promotion indicators read the resolved record's `status.phase` and `status.level` (chess or a backup form), not
-`isGolden` or tier. `status.phase` is the numeric suffix of official `status.evolvePhase`; the UI uses the matching
-`assets.ui[elite/elite_<phase>]`. The four shipped versions agree: tiers I/II normal E1 Lv.55/60, elite E2 Lv.50/55;
-tiers III–VI normal E2 Lv.1, elite E2 Lv.60. This is a data observation, not a substitute UI lookup (§35.18).
+Chỉ báo thăng cấp đọc `status.phase` và `status.level` của bản ghi đã phân giải (quân cờ hoặc dạng dự phòng), không đọc
+`isGolden` hay bậc (tier). `status.phase` là hậu tố số của `status.evolvePhase` chính thức; UI dùng
+`assets.ui[elite/elite_<phase>]` tương ứng. Bốn phiên bản được phát hành đều thống nhất: bậc I/II thường E1 Lv.55/60, tinh anh E2 Lv.50/55;
+bậc III–VI thường E2 Lv.1, tinh anh E2 Lv.60. Đây là quan sát từ dữ liệu, không phải tra cứu UI thay thế (§35.18).
 
-| Convention | Meaning |
+| Quy ước | Ý nghĩa |
 |---|---|
-| ids | Always the official ids: `chess_char_1_01_a` (normal) / `_b` (精锐 golden), `chess_item_1_01_e_a`, `garrison_16_a`, `bondeffect_yan`, `enemy_1422_lrsldr`, `band_bldsk`, `boss_1`, `act1autochess_03` (wave template = level file name, lower-case), `act2autochess_m01` (stage). |
-| `desc` / `descRaw` | `descRaw` keeps the official rich-text markup (`<@ba.vup>+15%</>`, `<$ba.sluggish>停顿</>`), `desc` is plain text. Literal trigger labels such as `<获得时>`, `<在场6名不同【炎】干员>` are part of the text and kept in both. `\n` escapes are real newlines. Placeholders (`{atk:0%}`, `{-x}`, `{x:0.0}`) are already **resolved** at the record's level, except bond `effectDesc` (see bonds). |
-| `bb` / `bbStr` | Flattened official blackboard. `bb[key]` = number; `bbStr[key]` = the official `valueStr` when present. A string-valued entry (value 0 + valueStr) appears **only** in `bbStr`. Duplicate keys get `_1`, `_2` suffixes. Numbers are float-noise-cleaned (6 decimals). |
-| `params` | Effects/items/bands: `{…bb, …bbStr}` of all buffs merged, first occurrence wins (convenience; use `buffs` for exact semantics). |
-| positions | `[row, col]`, **row 0 = bottom**, col 0 = left, 19 × 21 grid (DESIGN §3). |
-| `rangeGrid` | `[[dRow, dCol], …]` relative to the unit facing **right** (`[0,0]` = own tile). Rotated for the unit's direction (DESIGN §3, `server/sim/dir.js rotateOffset`): RIGHT `(dr,dc)`, UP `(dc,−dr)`, LEFT `(−dr,−dc)`, DOWN `(−dc,dr)`; `rangeExtend` grows +dCol before rotating. (Every grid in the data is symmetric top-to-bottom, so LEFT equals mirroring `dCol`.) |
-| round-keyed maps | JSON object keys are strings: `rounds["14"]`. |
-| `[ASSUMED]` / `assumed: true` | Value is a documented reconstruction (research), not client data. Keep it tunable. |
+| id | Luôn dùng id chính thức: `chess_char_1_01_a` (thường) / `_b` (Tinh anh / golden), `chess_item_1_01_e_a`, `garrison_16_a`, `bondeffect_yan`, `enemy_1422_lrsldr`, `band_bldsk`, `boss_1`, `act1autochess_03` (mẫu đợt quái = tên tệp màn chơi, viết thường), `act2autochess_m01` (chiến trường / stage). |
+| `desc` / `descRaw` | `descRaw` giữ nguyên thẻ định dạng văn bản giàu (rich-text) chính thức (`<@ba.vup>+15%</>`, `<$ba.sluggish>停顿</>`), `desc` là văn bản thuần. Các nhãn kích hoạt nguyên văn như `<获得时>`, `<在场6名不同【炎】干员>` là một phần của văn bản và được giữ trong cả hai. Ký tự thoát `\n` là xuống dòng thật. Các placeholder (`{atk:0%}`, `{-x}`, `{x:0.0}`) đều đã được **phân giải** theo cấp của bản ghi, ngoại trừ `effectDesc` của minh ước (xem mục Minh Ước). |
+| `bb` / `bbStr` | Bảng blackboard chính thức đã làm phẳng. `bb[key]` = số; `bbStr[key]` = `valueStr` chính thức khi có mặt. Mục mang giá trị chuỗi (value 0 + valueStr) **chỉ** xuất hiện trong `bbStr`. Khóa trùng nhận hậu tố `_1`, `_2`. Số được làm sạch nhiễu dấu phẩy động (6 chữ số thập phân). |
+| `params` | Hiệu ứng/vật phẩm/chiến lược: `{…bb, …bbStr}` của toàn bộ buff gộp lại, lần xuất hiện đầu thắng (dùng cho tiện; hãy dùng `buffs` để có ngữ nghĩa chính xác). |
+| vị trí | `[row, col]`, **hàng 0 = dưới cùng**, cột 0 = bên trái, lưới 19 × 21 (DESIGN §3). |
+| `rangeGrid` | `[[dRow, dCol], …]` tương đối với đơn vị quay mặt sang **phải** (`[0,0]` = ô của chính nó). Xoay theo hướng của đơn vị (DESIGN §3, `server/sim/dir.js rotateOffset`): RIGHT `(dr,dc)`, UP `(dc,−dr)`, LEFT `(−dr,−dc)`, DOWN `(−dc,dr)`; `rangeExtend` mở rộng +dCol trước khi xoay. (Mọi lưới trong dữ liệu đều đối xứng trên-dưới, nên LEFT tương đương lật gương `dCol`.) |
+| map khóa theo vòng | Khóa đối tượng JSON là chuỗi: `rounds["14"]`. |
+| `[ASSUMED]` / `assumed: true` | Giá trị là kết quả tái dựng có tài liệu (nghiên cứu), không phải dữ liệu client. Giữ khả năng tinh chỉnh được. |
 
 ---
 
-## 1. `config.json` — modes, economy and all global tunables
+## 1. `config.json` — các chế độ, kinh tế và toàn bộ thông số tinh chỉnh toàn cục
 
-Top level: `{ season, seasonName, modes, economy, lpCapPerRound, bossOvertimeAfter, bossOvertimeDrainPerSec, bossHpScale, hiddenCore, dp, unite, finalAssault, timers, bans, bandDraft, titles, titleRule, tips, broadcasts, trophies, roundScores, rewards, constants }`.
+Cấp cao nhất: `{ season, seasonName, modes, economy, lpCapPerRound, bossOvertimeAfter, bossOvertimeDrainPerSec, bossHpScale, hiddenCore, dp, unite, finalAssault, timers, bans, bandDraft, titles, titleRule, tips, broadcasts, trophies, roundScores, rewards, constants }`.
 
-### 1.1 `modes[modeId]` (9 modes; `modeId = mode_${single|multi}_${difficulty}` + `mode_training_1`)
+### 1.1 `modes[modeId]` (9 chế độ; `modeId = mode_${single|multi}_${difficulty}` + `mode_training_1`)
 
-| Field | Example | Meaning |
+| Trường | Ví dụ | Ý nghĩa |
 |---|---|---|
-| `modeId`, `name`, `code`, `sortId` | `"mode_multi_abyss"`, `"终极模拟"`, `"AC-4"`, `5` | official |
-| `type` | `"MULTI"` | `SINGLE` 独立 / `MULTI` 同盟 / `LOCAL` training |
+| `modeId`, `name`, `code`, `sortId` | `"mode_multi_abyss"`, `"终极模拟"`, `"AC-4"`, `5` | chính thức |
+| `type` | `"MULTI"` | `SINGLE` Độc lập / `MULTI` Đồng minh / `LOCAL` huấn luyện |
 | `difficulty` | `"ABYSS"` | `FUNNY` `NORMAL` `HARD` `ABYSS` (`TRAINING`) |
-| `inScope` | `true` | false for training (out of scope v1) |
+| `inScope` | `true` | false cho huấn luyện (ngoài phạm vi v1) |
 | `color`, `iconId`, `backgroundId` | `"#ff0024"`, `"mode_abyss_icon"` | UI |
-| `desc`, `effectDescList`, `unlockText` | | official texts |
-| `specialPhaseTime` | `16` | official 机变 phase time field (multi 16 s per picker, solo 150) |
-| `activeBondIds` / `inactiveBondIds` | FUNNY: 13 / 10 | static bond availability |
-| `inactiveEnemyKeys` | 18 keys (FUNNY/NORMAL) | enemies never used in this mode |
-| `lastRound` | `14` (solo FUNNY `9`) | last regular round (boss round) |
-| `bossRound` | `14` | round of the Final Assault |
-| `hiddenRound` | `15` or `null` | 隐秘核心 round (NORMAL+) |
-| `rounds[r]` | see below | per-round schedule |
-| `spRounds` | `[3,9,11]` | rounds whose prep opens with a 机变 draft |
-| `combatTimeLimit[r]` | `{"1":45,…,"14":null}` | = `rounds[r].combatTimeLimit`: **real** seconds of the forced-2× battle (DESIGN §4) |
-| `enemyScale[r]` | `{"atk":1.1,"hp":1.2,"speed":1,"kAtk":1,"kHp":1}` | non-boss enemy multipliers (research 01 A3): `atk = atkBase·1.1^kAtk`, `hp = hpBase·1.2^kHp·extra`, `speed` 1.15 on ABYSS from R3; `supplyHp` (only when ≠ 1, co-op 终极 R5–R15) = the share of `hp` from 补给线 / 补给线II (1.2^(kHp − kAtk) · extra), which the 14 器物 hit-count keys do not take (their `enemy_exclude`). Apply to level-0 stats after special-enemy replacement, also to bounty/special enemies and to the leaders' mid-fight summons. **Leader HP pools excluded.** |
-| `bossHpScale` | `{"bloodPointKey":"bloodPointAbyss","unaffectedByEnemyScale":true}` | which `bloodPoint` column the mode reads; the pool rule's keys live in the global `bossHpScale` below — one set here would override it for this mode (`gamedata.js bossPoolShareOf`) |
-| `upgradePrices` | `[5,8,11,12,13]` | base price L1→2 … L5→6 (−1 per round start, floor 0, reset after upgrade) |
+| `desc`, `effectDescList`, `unlockText` | | văn bản chính thức |
+| `specialPhaseTime` | `16` | trường thời gian giai đoạn Cơ biến chính thức (đồng minh 16 s mỗi người chọn, độc lập 150) |
+| `activeBondIds` / `inactiveBondIds` | FUNNY: 13 / 10 | tính khả dụng tĩnh của minh ước |
+| `inactiveEnemyKeys` | 18 khóa (FUNNY/NORMAL) | các địch không bao giờ xuất hiện trong chế độ này |
+| `lastRound` | `14` (độc lập FUNNY `9`) | vòng thường cuối cùng (vòng thủ lĩnh) |
+| `bossRound` | `14` | vòng Đợt tấn công cuối |
+| `hiddenRound` | `15` hoặc `null` | vòng Lõi Bí Ẩn (NORMAL+) |
+| `rounds[r]` | xem bên dưới | lịch trình theo từng vòng |
+| `spRounds` | `[3,9,11]` | các vòng có Giai đoạn chuẩn bị mở đầu bằng lượt chọn Cơ biến |
+| `combatTimeLimit[r]` | `{"1":45,…,"14":null}` | = `rounds[r].combatTimeLimit`: giây **thực** của trận đấu ép tốc độ 2× (DESIGN §4) |
+| `enemyScale[r]` | `{"atk":1.1,"hp":1.2,"speed":1,"kAtk":1,"kHp":1}` | hệ số nhân địch không phải thủ lĩnh (research 01 A3): `atk = atkBase·1.1^kAtk`, `hp = hpBase·1.2^kHp·extra`, `speed` 1.15 ở ABYSS từ R3; `supplyHp` (chỉ khi ≠ 1, đồng minh Tối Thượng R5–R15) = phần của `hp` đến từ 补给线 / 补给线II (1.2^(kHp − kAtk) · extra), phần mà 14 khóa đếm số đòn của Tạo vật không nhận (mục `enemy_exclude` của chúng). Áp dụng lên chỉ số cấp 0 sau khi thay thế địch đặc biệt, cũng áp dụng cho địch treo thưởng/đặc biệt và các vật triệu hồi giữa trận của thủ lĩnh. **Bể máu thủ lĩnh không bị nhân theo.** |
+| `bossHpScale` | `{"bloodPointKey":"bloodPointAbyss","unaffectedByEnemyScale":true}` | cột `bloodPoint` mà chế độ này đọc; các khóa quy tắc bể máu nằm trong `bossHpScale` toàn cục bên dưới — một khóa đặt ở đây sẽ ghi đè cho chế độ này (`gamedata.js bossPoolShareOf`) |
+| `upgradePrices` | `[5,8,11,12,13]` | giá gốc L1→2 … L5→6 (−1 mỗi khi bắt đầu vòng, tối thiểu 0, đặt lại sau khi nâng cấp) |
 | `maxShopLevel` | `6` | |
-| `shopSlots[level]` | `{"1":{"chess":3,"item":1},…}` | operator + item slots per shop level, from the selected snapshot's `activity.AUTOCHESS_SEASON[season].shopLevelDataDict[modeId][level].charChessCount` / `itemCount`; 第一期: equipment at 5–6, 第二期: 1–6 (lobby modes; §36.1) |
+| `shopSlots[level]` | `{"1":{"chess":3,"item":1},…}` | số ô cán viên + vật phẩm mỗi cấp cửa hàng, lấy từ `activity.AUTOCHESS_SEASON[season].shopLevelDataDict[modeId][level].charChessCount` / `itemCount` của bản snapshot được chọn; Giai đoạn 1: trang bị ở cấp 5–6, Giai đoạn 2: 1–6 (chế độ sảnh; §36.1) |
 | `levelTagColors[level]` | `"#434343"` | UI |
-| `stages` | `["act1autochess_m02",…]` | active stages allowed (pick by `stages[id].weight`, 50 each): 标准 FUNNY (and training) = `act1autochess_m01` 战场#01 only; 险境 NORMAL = the 8 active stages; 绝境 HARD / 终极 ABYSS = 7 (no 战场#01) — official mode data |
-| `bossWeights` / `hiddenBossWeights` | `{"boss_1":6,…}` / `{"boss_8":50,…}` | weighted boss picks |
+| `stages` | `["act1autochess_m02",…]` | các chiến trường hoạt động được phép (chọn theo `stages[id].weight`, mỗi cái 50): Tiêu chuẩn FUNNY (và huấn luyện) = chỉ `act1autochess_m01` Chiến trường#01; Hiểm cảnh NORMAL = 8 chiến trường hoạt động; Tuyệt cảnh HARD / Tối thượng ABYSS = 7 (không có Chiến trường#01) — dữ liệu chế độ chính thức |
+| `bossWeights` / `hiddenBossWeights` | `{"boss_1":6,…}` / `{"boss_8":50,…}` | trọng số chọn thủ lĩnh |
 
 `rounds[r]`:
 
-| Field | Example | Meaning |
+| Trường | Ví dụ | Ý nghĩa |
 |---|---|---|
-| `template` | `"act1autochess_03"` | wave template (`waves.json`) for non-boss rounds; `null` for boss rounds |
-| `bossTemplates` | `{"boss_1":"act1autochess_h07_01",…}` | boss rounds: template per bossId (solo uses `_s`) |
-| `combatTimeLimit` | `55` | **real** seconds (= template `maxPlayTime`) of the forced-2× battle: the Battle / 联防 limit is 2 × this in game seconds (`gamedata.js combatTimeLimit`, `config.combatTimeScale` default 2; docs/BALANCE.md §2.1); `null` for boss rounds (no hard stop) |
-| `levelMaxPlayTime` | `120` | raw `maxPlayTime` of the (first) template in real seconds; boss rounds: the Final Assault / Hidden Core countdown (`m.public.deadline`, `gamedata.js bossLevelTime`) — not a hard stop, the battle goes on |
-| `prepTime` | `65` | multi/training prep timer (real seconds); **`null` for solo** (untimed in 下半) |
-| `prepTimeData` | `300` | official `normalPhaseTime` (optional "timed solo") |
-| `isSpPrepare`, `isBoss`, `isHidden` | | 机变 before prep / leader round / 隐秘核心 |
-| `bossOvertimeAfter` | `150` | boss rounds: team LP −1 per **real** second after this many real seconds (= 300 game s on the 2× field clock; `m.public.overtimeAt`) |
+| `template` | `"act1autochess_03"` | mẫu đợt quái (`waves.json`) cho vòng không phải thủ lĩnh; `null` cho vòng thủ lĩnh |
+| `bossTemplates` | `{"boss_1":"act1autochess_h07_01",…}` | vòng thủ lĩnh: mẫu theo từng bossId (độc lập dùng `_s`) |
+| `combatTimeLimit` | `55` | giây **thực** (= `maxPlayTime` của mẫu) của trận đấu ép 2×: giới hạn Battle / Liên phòng tính bằng 2 × giá trị này theo giây trong game (`gamedata.js combatTimeLimit`, `config.combatTimeScale` mặc định 2; docs/BALANCE.md §2.1); `null` cho vòng thủ lĩnh (không dừng cứng) |
+| `levelMaxPlayTime` | `120` | `maxPlayTime` thô của mẫu (đầu tiên) tính bằng giây thực; vòng thủ lĩnh: đồng hồ đếm ngược Đợt tấn công cuối / Lõi Bí Ẩn (`m.public.deadline`, `gamedata.js bossLevelTime`) — không phải điểm dừng cứng, trận đấu vẫn tiếp tục |
+| `prepTime` | `65` | bộ đếm Giai đoạn chuẩn bị chế độ đồng minh/huấn luyện (giây thực); **`null` cho độc lập** (không tính giờ ở Nửa sau) |
+| `prepTimeData` | `300` | `normalPhaseTime` chính thức (tùy chọn "độc lập tính giờ") |
+| `isSpPrepare`, `isBoss`, `isHidden` | | Cơ biến trước chuẩn bị / vòng thủ lĩnh / Lõi Bí Ẩn |
+| `bossOvertimeAfter` | `150` | vòng thủ lĩnh: LP đội −1 mỗi giây **thực** sau chừng này giây thực (= 300 giây trong game trên đồng hồ chiến trường 2×; `m.public.overtimeAt`) |
 
 ### 1.2 `economy`
 
-| Field | Example | Meaning |
+| Trường | Ví dụ | Ý nghĩa |
 |---|---|---|
-| `income` | `[0,4,5,6,…,12]` | index = round (index 0 unused): `min(3+r, 12)`; `incomeCap` 12, `incomeCapAlternative` 10, `incomeAssumedAfterRound` 3 |
+| `income` | `[0,4,5,6,…,12]` | chỉ số = vòng (chỉ số 0 không dùng): `min(3+r, 12)`; `incomeCap` 12, `incomeCapAlternative` 10, `incomeAssumedAfterRound` 3 |
 | `leftoverFundsLost`, `leftoverFundsKeptByBands` | `true`, `["band_cannot"]` | |
 | `chessPrice[tier]` / `chessSell[tier]` | `{"normal":2,"golden":2}` / `{"normal":1,"golden":1}` | |
-| `chessStatus[tier]` | `{"normal":{"phase":1,"level":55,"skillLevel":4,"equipLevel":0,…},"golden":{…}}` | training status per tier |
+| `chessStatus[tier]` | `{"normal":{"phase":1,"level":55,"skillLevel":4,"equipLevel":0,…},"golden":{…}}` | trạng thái bồi dưỡng theo bậc |
 | `refreshPrice` | `1` | |
-| `freeze` | `{"scope":"allUnsoldSlots","price":0,"consumedAtRoundStart":true,"refreshWhileFrozenRerollsAll":true,…}` | one toggle freezes all unsold slots |
+| `freeze` | `{"scope":"allUnsoldSlots","price":0,"consumedAtRoundStart":true,"refreshWhileFrozenRerollsAll":true,…}` | một công tắc đóng băng toàn bộ các ô chưa bán |
 | `shopClearedAtCombatStart` | `"unfrozenSlots"` | |
-| `itemSellable`, `itemDestroyRefund` | `false`, `0` | items can only be destroyed |
+| `itemSellable`, `itemDestroyRefund` | `false`, `0` | vật phẩm chỉ có thể tiêu hủy |
 | `benchSize`, `tempSize`, `deployCap`, `storeCntMax` | `10`, `5`, `8`, `6` | |
 | `equipPerChess`, `maxArtsPerRound` | `2`, `2` | |
-| `poolCopies[tier]` + `poolCopiesOverrides` | 12/14/18/16/8/5 plus measured low-tier identity exceptions (DESIGN §29.8) | single-player copies; `coopPoolMultiplier: 2` doubles them in co-op: the shared operators and each player's private 自选 stock alike (the maintainer's decision of 2026-10-15, GitHub #650, DESIGN §32.14.31; before 0.3.0 the 自选 stock stayed 8 / 5) |
-| `itemPoolCopies[tier]` + `itemPoolCopiesOverrides` | 4/6/7/8/7/3 plus eight measured exceptions (DESIGN §29.8) | shared shop-equipment ownership: normal 1, upgraded 2; non-shop effect-only equipment unlimited |
-| `goldenCopies`, `mergeCount`, `mergeCountOverrides`, `itemMergeCount` | `3`, `3`, `{"chess_char_2_11_a":2}` (风丸), `2` | |
-| `rewardOffer` | `{"count":3,"tierOffset":1,"maxTier":6,"price":0,…}` | merge reward: 3 **different** free chess of tier `min(shopLevel+1,6)` (a short tier tops up from the tier below; the player's stocked 自选 of that tier joins the roll, DESIGN §30.23; `PlayerState.pushRewardOffer`, user playtest #6 item 19) |
+| `poolCopies[tier]` + `poolCopiesOverrides` | 12/14/18/16/8/5 cộng các ngoại lệ danh tính bậc thấp đã đo đạc (DESIGN §29.8) | số bản sao chơi đơn; `coopPoolMultiplier: 2` nhân đôi trong đồng minh: áp dụng như nhau cho cán viên dùng chung và kho Tự chọn riêng của từng người chơi (quyết định ngày 2026-10-15 của người bảo trì, GitHub #650, DESIGN §32.14.31; trước 0.3.0 kho Tự chọn vẫn là 8 / 5) |
+| `itemPoolCopies[tier]` + `itemPoolCopiesOverrides` | 4/6/7/8/7/3 cộng tám ngoại lệ đã đo đạc (DESIGN §29.8) | mức chiếm dụng chung của trang bị cửa hàng: thường 1, nâng cấp 2; trang bị chỉ kích hoạt hiệu ứng không bán ở cửa hàng không giới hạn |
+| `goldenCopies`, `mergeCount`, `mergeCountOverrides`, `itemMergeCount` | `3`, `3`, `{"chess_char_2_11_a":2}` (Kazemaru / 风丸), `2` | |
+| `rewardOffer` | `{"count":3,"tierOffset":1,"maxTier":6,"price":0,…}` | phần thưởng hợp nhất: 3 quân cờ miễn phí **khác nhau** ở bậc `min(shopLevel+1,6)` (nếu bậc thiếu sẽ bù từ bậc dưới; Tự chọn có trong kho ở bậc đó của người chơi cũng tham gia quay, DESIGN §30.23; `PlayerState.pushRewardOffer`, user playtest #6 mục 19) |
 | `handFillOrder` | `"rightToLeft"` | |
-| `shopOdds` | `{"model":"copyWeighted",…}` | [ASSUMED] roll model |
+| `shopOdds` | `{"model":"copyWeighted",…}` | [ASSUMED] mô hình quay |
 | `borrowCount`, `fallbackBondId`, `defaultBandId`, `defaultStartLp` | `20`, `"emptyShip"`, `"band_bldsk"`, `28` | |
 
-### 1.3 Other global keys
+### 1.3 Các khóa toàn cục khác
 
-| Key | Example | Meaning |
+| Khóa | Ví dụ | Ý nghĩa |
 |---|---|---|
-| `lpCapPerRound` | `10` | max LP lost per player per normal round |
-| `bossOvertimeAfter`, `bossOvertimeDrainPerSec` | `150`, `1` | official `bossTurnHpReduceTime`: from 150 **real** s of a boss round the merged team LP loses 1 per whole real second (`gamedata.js bossOvertimeDue`; first point at 151 s) |
-| `bossHpScale` | `{"formula":"one pool for every boss field …","perPlayer":true,"coop":1,"solo":1,"aliveFull":4,"aliveScaling":false,"aliveAssumed":true,…}` | the leader pool (one for every boss field) = `bosses[id].bloodPoint[difficulty]` × share: `perPlayer` true (the owner's decision of 2026-10-06, adopting PR #209 — it replaces the fixed pool of 「保持固定血量」) — co-op share = `coop` × the players alive when the fight starts (bots and AI 托管 seats count, eliminated and departed seats do not; at most `aliveFull`), solo share = `solo` (1). `perPlayer: false` with `solo: 0.25` restores the fixed pool of 0.1.x (co-op × `coop` whatever the count; `aliveScaling: true` would make it × alive / `aliveFull`, the proportion [ASSUMED, flagged `aliveAssumed`]). `GameData.bossPoolHp(bossId, aliveCount)` / `bossPoolShare` implement it (DESIGN §20.10, §25.13.4) |
-| `hiddenCore` | `{"single":350,"multi":1200,"minTeamLpExclusive":1,"difficulties":["NORMAL","HARD","ABYSS"],"checkedAfterRound":14}` | Σ activated layers must be **>** threshold and LP **>** 1 (PRTS; the community's measurement 路标月报#2, GitHub #645) |
+| `lpCapPerRound` | `10` | LP tối đa mỗi người chơi bị mất trong một vòng thường |
+| `bossOvertimeAfter`, `bossOvertimeDrainPerSec` | `150`, `1` | `bossTurnHpReduceTime` chính thức: từ giây **thực** thứ 150 của vòng thủ lĩnh, LP đội gộp mất 1 mỗi giây thực trọn vẹn (`gamedata.js bossOvertimeDue`; điểm đầu tiên ở giây 151) |
+| `bossHpScale` | `{"formula":"one pool for every boss field …","perPlayer":true,"coop":1,"solo":1,"aliveFull":4,"aliveScaling":false,"aliveAssumed":true,…}` | bể máu thủ lĩnh (chung một bể cho mọi chiến trường thủ lĩnh) = `bosses[id].bloodPoint[difficulty]` × hệ số chia: `perPlayer` true (quyết định ngày 2026-10-06 của chủ sở hữu, tiếp nhận PR #209 — thay thế bể cố định của 「保持固定血量」) — phần chia đồng minh = `coop` × số người chơi còn sống khi trận bắt đầu (ghế bot và AI ủy thác được tính, ghế bị loại và đã rời không tính; tối đa `aliveFull`), phần chia độc lập = `solo` (1). `perPlayer: false` với `solo: 0.25` khôi phục bể cố định của 0.1.x (đồng minh × `coop` bất kể số lượng; `aliveScaling: true` sẽ nhân thêm alive / `aliveFull`, theo tỷ lệ [ASSUMED, đánh dấu `aliveAssumed`]). `GameData.bossPoolHp(bossId, aliveCount)` / `bossPoolShare` cài đặt quy tắc này (DESIGN §20.10, §25.13.4) |
+| `hiddenCore` | `{"single":350,"multi":1200,"minTeamLpExclusive":1,"difficulties":["NORMAL","HARD","ABYSS"],"checkedAfterRound":14}` | tổng Σ số lớp đã kích hoạt phải **>** ngưỡng và LP **>** 1 (PRTS; số đo cộng đồng 路标月报#2, GitHub #645) |
 | `dp` | `{"init":10,"perSec":1,"max":99}` | |
-| `unite` | `{"maxHelpers":2,"helperOrder":"unitsOnField>activeBond>undownedUnits; pair: unitsOnField>activeBond>activeLayers>undownedUnits, first = right field (PRTS 帮助)","layerGainsEnabled":false,"templates":{"1":"act1autochess_escaped_single","2":"act1autochess_escaped_multi"},…}` | 联防; `helperOrder` documents the rule `server/match/unite.js helperOrder` implements (research 08 §5; ties → seat) |
+| `unite` | `{"maxHelpers":2,"helperOrder":"unitsOnField>activeBond>undownedUnits; pair: unitsOnField>activeBond>activeLayers>undownedUnits, first = right field (PRTS 帮助)","layerGainsEnabled":false,"templates":{"1":"act1autochess_escaped_single","2":"act1autochess_escaped_multi"},…}` | Liên phòng; `helperOrder` ghi lại quy tắc được `server/match/unite.js helperOrder` cài đặt (research 08 §5; bằng nhau → theo số ghế) |
 | `finalAssault` | `{"pairing":"seatOrderPairs","oddPlayerAlone":true,"movableBossPerAlivePlayerSide":true,"layerGainsEnabled":false}` | |
-| `timers` | `{"infoCheck":45,"infoCheckHint":5,"bandDraft":50,"bandDraftHint":15,"bandTurn":50,"battleCheck":3,"spFirst":30,"spTurn":16,"soloPrepTimeData":300,"soloSpTimeData":150,"chatCd":1,"chatBubble":3,"broadcastDelay":1,"enterSteps":[…]}` | seconds |
-| `bans[difficulty]` | `{"core":3,"addon":4}` (FUNNY `{0,1}`) + `rule` | per-match disabled-bond draw (research 01 A2) |
+| `timers` | `{"infoCheck":45,"infoCheckHint":5,"bandDraft":50,"bandDraftHint":15,"bandTurn":50,"battleCheck":3,"spFirst":30,"spTurn":16,"soloPrepTimeData":300,"soloSpTimeData":150,"chatCd":1,"chatBubble":3,"broadcastDelay":1,"enterSteps":[…]}` | giây |
+| `bans[difficulty]` | `{"core":3,"addon":4}` (FUNNY `{0,1}`) + `rule` | bốc thăm cấm minh ước mỗi trận (research 01 A2) |
 | `bandDraft` | `{"skipsPerPlayer":1,"order":"random","duplicatesAllowed":true,"timeoutBandId":"band_bldsk"}` | |
-| `titles[]` | `{"id":"comment_1","picId":"comment_icon_1","name":"卫戍之星","stat":"bossDamage","rule":"max","onlyOnWin":true,"text":"…"}` | 评语 + [ASSUMED] criteria; `titleRule` explains assignment |
+| `titles[]` | `{"id":"comment_1","picId":"comment_icon_1","name":"卫戍之星","stat":"bossDamage","rule":"max","onlyOnWin":true,"text":"…"}` | Danh hiệu tổng kết + tiêu chí [ASSUMED]; `titleRule` giải thích cách gán |
 | `tips[]` | `{"tip":"只有在联合模拟中才能获得奖杯","weight":50}` | gameTipsList |
-| `broadcasts[]` | `{"id":"comment_boss_hit_1","type":"BOSS_HIT","priority":30,"text":"{0}博士对敌方领袖造成的伤害超过20%!","textRaw":"<@ba.vup>{0}博士</>…","params":["0.2"]}` | `{0}` player, `{1}` operator/level, `{2}` amount |
+| `broadcasts[]` | `{"id":"comment_boss_hit_1","type":"BOSS_HIT","priority":30,"text":"{0}博士对敌方领袖造成的伤害超过20%!","textRaw":"<@ba.vup>{0}博士</>…","params":["0.2"]}` | `{0}` người chơi, `{1}` cán viên/cấp, `{2}` lượng |
 | `trophies` | `{"byRoundsPassed":[{"maxRound":4,"FUNNY":0,…},…],"hiddenCore":{…},"multiOnly":true,"medals":[{"count":0,"iconId":"trophy_level1_icon"},…]}` | |
 | `roundScores[]` | `{"round":4,"score":50}` | |
-| `rewards` | `{"itemId":"act2autochess_token_chess","baseByRoundsPassed":[{"round":1,"count":10,"dailyPoint":10},…],"formula":"…","difficultyFactor":{…},"modeFactor":{…},"milestones":[{"level":1,"tokens":100},…],"daily":{"name":"每日防卫目标","need":200,"bonus":300,"resetHour":4,"rule":"…"}}` | 卫戍认证; `milestones`: the 60 levels of the settlement's LV (milestoneList, cumulative tokens; 35 in a version at its launch, "Official versions (M0)"); `daily`: 每日防卫目标 (constData dailyMission*; the bonus and the reset hour read from its rule text) |
-| `constants` | `{"maxLevelCnt":15,"bossTrailerStartRound":3,"singleReconnectTime":86400,…,"pingConds":[…]}` | misc official constData; `singleReconnectTime` (s) = how long a dropped **solo** run stays resumable (server/lobby.js; co-op keeps the 10-minute window; `null` in a version whose constData lacks it, "Official versions (M0)") |
+| `rewards` | `{"itemId":"act2autochess_token_chess","baseByRoundsPassed":[{"round":1,"count":10,"dailyPoint":10},…],"formula":"…","difficultyFactor":{…},"modeFactor":{…},"milestones":[{"level":1,"tokens":100},…],"daily":{"name":"每日防卫目标","need":200,"bonus":300,"resetHour":4,"rule":"…"}}` | Chứng nhận phòng thủ; `milestones`: 60 cấp của LV tổng kết (milestoneList, token tích lũy; 35 ở phiên bản lúc mới ra mắt, "Các phiên bản chính thức (M0)"); `daily`: Mục tiêu phòng thủ hằng ngày (constData dailyMission*; phần thưởng thêm và giờ reset đọc từ văn bản quy tắc của nó) |
+| `constants` | `{"maxLevelCnt":15,"bossTrailerStartRound":3,"singleReconnectTime":86400,…,"pingConds":[…]}` | các hằng số constData chính thức khác; `singleReconnectTime` (s) = thời gian giữ khả năng quay lại cho một trận **độc lập** bị rớt mạng (server/lobby.js; đồng minh giữ cửa sổ 10 phút; `null` ở phiên bản mà constData không có trường này, "Các phiên bản chính thức (M0)") |
 
 ---
 
-## 2. `chess.json` — `{ [chessId]: Chess }` (266 = 133 normal + 133 golden)
+## 2. `chess.json` — `{ [chessId]: Chess }` (266 = 133 thường + 133 tinh anh)
 
-112 are `visible` (non-hidden, non-DIY) normal chess: per tier 16/17/19/22/19/19. 17 are `isHidden` (retired
-上半 entries or effect-only such as `chess_char_1_15_a` 盟约·辅助干员 from band Pith); 4 are DIY (甄选) slots.
+112 quân cờ thường là `visible` (không ẩn, không DIY): theo từng bậc 16/17/19/22/19/19. 17 quân là `isHidden` (các mục đã nghỉ từ
+Nửa đầu hoặc chỉ dùng cho hiệu ứng như `chess_char_1_15_a` 盟约·辅助干员 từ chiến lược Pith); 4 quân là ô DIY (Tuyển chọn).
 
-| Field | Example | Meaning |
+| Trường | Ví dụ | Ý nghĩa |
 |---|---|---|
-| `chessId`, `baseId`, `goldenId`, `isGolden` | `"chess_char_1_01_b"`, `"chess_char_1_01_a"`, `"chess_char_1_01_b"`, `true` | normal/golden pair |
-| `tier` | `1` | 阶 I–VI (shop tier) |
-| `identifier`, `shopSortId` | `133`, `1` | official ordering |
-| `isHidden`, `isDiy`, `visible` | | `visible = !isHidden && !isDiy` (only visible chess enter the shop pool) |
+| `chessId`, `baseId`, `goldenId`, `isGolden` | `"chess_char_1_01_b"`, `"chess_char_1_01_a"`, `"chess_char_1_01_b"`, `true` | cặp thường/tinh anh |
+| `tier` | `1` | Bậc I–VI (bậc cửa hàng) |
+| `identifier`, `shopSortId` | `133`, `1` | thứ tự chính thức |
+| `isHidden`, `isDiy`, `visible` | | `visible = !isHidden && !isDiy` (chỉ quân cờ visible mới vào bể cửa hàng) |
 | `chessType` | `"PRESET"` | `PRESET` / `NORMAL` / `DIY` |
-| `backup` | `{"charId":"char_611_acnipe","tmplId":null,"skillIndex":2,"uniEquipId":"uniequip_002_acnipe","potRank":0}` (`chess_char_5_22_a/_b`, 妮芙) | the shop row's official stand-in fields, verbatim (`backupCharId`, `backupTmplId`, `backupCharSkillIndex`, `backupCharUniEquipId`, `backupCharPotRank`), the same on both forms: PRESET (特许) = itself, NORMAL = the 补位 stand-in fielded when the player marked the operator as not owned (干员持有, §18), DIY = none (`charId` null) |
-| `charId` | `"char_498_inside"` | operator (null for DIY) |
+| `backup` | `{"charId":"char_611_acnipe","tmplId":null,"skillIndex":2,"uniEquipId":"uniequip_002_acnipe","potRank":0}` (`chess_char_5_22_a/_b`, Nymph / 妮芙) | các trường thay thế chính thức của hàng cửa hàng, nguyên văn (`backupCharId`, `backupTmplId`, `backupCharSkillIndex`, `backupCharUniEquipId`, `backupCharPotRank`), giống nhau ở cả hai dạng: PRESET (Đặc phép) = chính nó, NORMAL = người thay thế Bổ sung (补位) được ra sân khi người chơi đánh dấu chưa sở hữu cán viên đó (Sở hữu cán viên, §18), DIY = không có (`charId` null) |
+| `charId` | `"char_498_inside"` | cán viên (null cho DIY) |
 | `name`, `appellation` | `"隐现"`, `"Insider"` | |
-| `rarity` | `5` | stars 1–6 |
+| `rarity` | `5` | số sao 1–6 |
 | `profession`, `subProfessionId`, `subProfessionName`, `position` | `"SNIPER"`, `"fastshot"`, `"速射手"`, `"RANGED"` | |
-| `placeOnRanged` | `true` (present only then) | a MELEE chess whose Chinese trait without a module (`traitBase`, else `trait`) contains 「可以放置于远程位」 — the 钩索师 / 推击手 branch trait: 歌蕾蒂娅, 崖心, 见行者, normal and elite; the module does not matter (every module of the three keeps the line). Stored at build time so a localized record still places: the overlay replaces the trait text, and en / ja / ko / zh-TW (於) no longer contain the Simplified line (GitHub #676). Read at place time (`shared/highGround.js meleeOnHighGround`, which also matches that line when the flag is absent — a Chinese or plugin record — `board.js positionClass`); the owner's decision of 2026-10-05, following PRTS (it reverses the 2026-10-04 one: elite 歌蕾蒂娅 with HOK-Y only). A compact MELEE plugin form may set the same boolean [ASSUMED]; `expandRecords` copies only `true` onto the chess and the 自选 form (`shared/plugins/records.js`). `position` stays MELEE for the battle. The old `placement` string is not stored |
+| `placeOnRanged` | `true` (chỉ có mặt khi thỏa) | quân cờ MELEE có đặc tính tiếng Trung khi không gắn module (`traitBase`, nếu không có thì `trait`) chứa 「可以放置于远程位」 — đặc tính nhánh Hookmaster / Pusher: Gladiia, Cliffheart, Enforcer, cả thường lẫn tinh anh; module không ảnh hưởng (mọi module của ba người này đều giữ dòng đó). Lưu tại thời điểm dựng dữ liệu để bản ghi đã bản địa hóa vẫn đặt được: lớp phủ thay thế văn bản đặc tính, và en / ja / ko / zh-TW (於) không còn chứa dòng Giản thể (GitHub #676). Đọc tại thời điểm đặt quân (`shared/highGround.js meleeOnHighGround`, cũng khớp dòng đó khi thiếu cờ — bản ghi tiếng Trung hoặc plugin — `board.js positionClass`); quyết định ngày 2026-10-05 của chủ sở hữu theo PRTS (đảo ngược quyết định ngày 2026-10-04: chỉ Gladiia tinh anh với HOK-Y). Một dạng plugin MELEE rút gọn có thể đặt cùng giá trị boolean này [ASSUMED]; `expandRecords` chỉ chép `true` sang quân cờ và dạng Tự chọn (`shared/plugins/records.js`). `position` vẫn giữ MELEE trong trận. Chuỗi `placement` cũ không còn được lưu |
 | `nationId` | `"laterano"` | |
-| `bonds[]` | `["lateranoShip","swiftShip"]` | bondIds (→ `bonds.json`) |
-| `garrisonIds[]` | `["garrison_16_b"]` | 特质 (→ `garrisons.json`); first = displayed trait |
+| `bonds[]` | `["lateranoShip","swiftShip"]` | các bondId (→ `bonds.json`) |
+| `garrisonIds[]` | `["garrison_16_b"]` | Đặc chất (→ `garrisons.json`); phần tử đầu = đặc chất hiển thị |
 | `price`, `sellPrice` | `2`, `1` | |
-| `upgradeNum`, `upgradeChessId` | `3`, `"chess_char_1_01_b"` | copies needed to merge (风丸 2; golden 0) |
-| `status` | `{"phase":2,"level":50,"skillLevel":7,"equipLevel":1}` | training status used for all numbers |
-| `stats` | `{"maxHp":1421,"atk":531,"def":167,"res":0,"cost":12,"blockCnt":1,"bat":1,"aspd":100,"respawnTime":70,"spRecovery":1,"hpRecoveryPerSec":0,"moveSpeed":1,"tauntLevel":0,"massLevel":0,"deployLimit":1,"deckStack":0}` | keyframes linearly interpolated at `status` **plus every potential attribute modifier** (full potential, 潜能 6 — the default; character_table `potentialRanks` 1–5 — 「攻击力+N」, 「部署费用-1」, 「再部署时间-N秒」, 生命 / 防御 / 法抗 / 攻速 — added to the raw values: the official records carry no potential, a tournament video shows 刺玫 at ATK 435 / cost 15 = her E1 Lv55 413 / 17 + 攻击力+22 and two 部署费用-1; a lower potential — the player's 干员调配 setting since 0.2.2 — reads `potDown`, §2.3), hp/atk/def/cost/block/respawn rounded; **golden includes the module attribute bonus**. `aspd` 100 = base (module attack_speed added). Talent stat boosts are NOT folded in. |
+| `upgradeNum`, `upgradeChessId` | `3`, `"chess_char_1_01_b"` | số bản sao cần để hợp nhất (Kazemaru / 风丸 2; tinh anh 0) |
+| `status` | `{"phase":2,"level":50,"skillLevel":7,"equipLevel":1}` | trạng thái bồi dưỡng dùng cho mọi con số |
+| `stats` | `{"maxHp":1421,"atk":531,"def":167,"res":0,"cost":12,"blockCnt":1,"bat":1,"aspd":100,"respawnTime":70,"spRecovery":1,"hpRecoveryPerSec":0,"moveSpeed":1,"tauntLevel":0,"massLevel":0,"deployLimit":1,"deckStack":0}` | nội suy tuyến tính các khung hình chính tại `status` **cộng thêm toàn bộ bổ chính thuộc tính tiềm năng** (tiềm năng tối đa, Tiềm năng 6 — mặc định; `character_table` `potentialRanks` 1–5 — 「攻击力+N」, 「部署费用-1」, 「再部署时间-N秒」, Máu / Phòng thủ / Kháng phép / Tốc đánh — cộng vào giá trị thô: bản ghi chính thức không mang tiềm năng, một video giải đấu cho thấy Thornstar / 刺玫 có ATK 435 / chi phí 15 = mức E1 Lv55 413 / 17 của cô + 攻击力+22 và hai lần 部署费用-1; tiềm năng thấp hơn — thiết lập Điều phối cán viên của người chơi từ 0.2.2 — đọc `potDown`, §2.3), làm tròn hp/atk/def/cost/block/respawn; **tinh anh bao gồm cả phần cộng thuộc tính từ module**. `aspd` 100 = cơ bản (cộng `attack_speed` của module). Tăng chỉ số từ thiên phú KHÔNG được gộp vào đây. |
 | `immunities` | `{"stun":false,"silence":false,"sleep":false,"frozen":false,"levitate":false}` | |
-| `rangeId`, `rangeGrid` | `"3-3"`, `[[1,0],[1,1],…]` | attack range at `status` |
-| `dmgType` | `"phys"` | `phys` / `arts` / `heal` (derived, see §2.1) |
+| `rangeId`, `rangeGrid` | `"3-3"`, `[[1,0],[1,1],…]` | tầm đánh ở `status` |
+| `dmgType` | `"phys"` | `phys` / `arts` / `heal` (suy xuất, xem §2.1) |
 | `attackKind` | `"ranged"` | `melee` / `ranged` / `heal` / `none` |
-| `projectile` | `"arrow"` | `arrow` (phys ranged) / `bolt` (arts ranged) / `orb` (heal) / `none` |
+| `projectile` | `"arrow"` | `arrow` (vật lý tầm xa) / `bolt` (phép tầm xa) / `orb` (hồi máu) / `none` |
 | `canHitFly` | `true` | |
-| `targetPriority` | `"fly"` | from trait text: `fly` (优先攻击空中单位), `lowestDef` (防御力最低), else `null` |
-| `skill.beginAnim` / `skills[].beginAnim` | `{"clip":"Skill_2_Start","dur":1}` (`chess_char_4_09_a` 水月 S3) | (fork) the begin clip the client plays before the skill starts — only the skills it marks `_playSkillBeginAnim` (tools/assets/skill-begin-anims.mjs, from `[uc]skills.ab`) —, its length (s) in the default front model: the sim starts the skill when it ends (SIM.md "Skills with a begin clip"). Also on backups.json forms' skills. Default version only. `tools/build-data.mjs operatorBeginAnims` |
-| `attackAnim` | `{"clip":"Attack","dur":1.3,"hit":0.4,"maxScale":-1}` (`chess_char_5_07_a` 史尔特尔) | (fork) the operator's attack clip — data/assets.json `anims.attack.loop` of its default front model —, its length (s) and strike frame (`hits`), as the enemies' `attackAnim`, and `maxScale`: its attack ability's `_maxAnimScale` from the client (docs/research/15-attack-anim-scale.json, `tools/anim_scale.py`; −1 = no cap; absent = not in the client data): the sim casts each attack and lands it `hit × clamp(interval / dur, 0.1, maxScale)` later (SIM.md "Operator attacks: cast → hit"). Also on backups.json units (stand-ins and 自选 picks compose it in, shared/standIn.js) and tokens.json records with a model in the manifest (6 of 22; the summons of backups.json have none). Default version only: the older versions' data has none (the old timing). `tools/build-data.mjs operatorAttackAnims` |
-| `trait` | `{"desc":"优先攻击空中单位","descRaw":"…","bb":{"atk_scale":1.1},"bbStr":{},"rangeGrid":null,"moduleDesc":"攻击空中单位时攻击力提升至110%","moduleDescRaw":"…"}` | profession trait (+ golden module trait upgrade merged into `bb`; `rangeGrid` = trait-effect area, e.g. 散射手 front row — **not** the attack range). `desc` = the class trait, or the module's rewrite of it (official `overrideDescripton`); `moduleDesc` = the module's added line (official `additionalDescription`, PRTS 「特性追加」), which the client shows after `desc`, never alone (0.2.0, community report item 16.2). A module part that only adds a display line (official target `DISPLAY`, no rewrite) fills that line with its blackboard and leaves `desc` at the class trait's numbers — 圣约送葬人 REA-Y: `desc` heals 50, `moduleDesc` 攻击速度+12 (0.2.2, GitHub #400); `bb` still merges every part (what the kits read). `rangeExpand` (present only then) is the Chinese `moduleDesc` matching 「攻击范围扩大」; `modeOnly` (present only then) matches 「集成战略」. The preview reads those booleans (`shared/loadoutRecord.js`, GitHub #700) and still matches the Simplified line when the flag is absent. The battle kits still read the Chinese text |
-| `skill` | see below | default skill at `status.skillLevel` (normal 4, golden 7) |
-| `skills[]` | `[{…skill record…, "index":0, "isDefault":false}, {…, "index":1, "isDefault":true}]` | **loadout choices** (DESIGN §16): every skill unlocked at `status` (E1 ⇒ S1–S2, E2 ⇒ S1–S3; the default is always listed), same shape as `skill` + `isDefault`, at the chess skill level, `trigger` resolved **for that skill index** (§2.2). The `isDefault` entry equals `skill` |
-| `modules[]`, `statsBase`, `traitBase`, `talentsBase` | see §2.2 | golden chess with `equipLevel > 0` only: selectable modules + the no-module base they apply to |
-| `talents[]` | `{"index":0,"name":"火力支援","desc":"…","descRaw":"…","bb":{"self_ammo":3,"duration":20,"ally_ammo":1},"bbStr":{},"rangeGrid":null,"tokenKey":null,"hidden":false,"fromModule":false}` | best unlocked candidate at `status` at full potential (candidates up to `requiredPotentialRank` 5: the 「天赋效果增强」 steps; module talent candidates the same — an entry a lower potential changes chains its lower candidates, `potMin` / `potBelow`, §2.3); golden: module talent upgrades applied (`fromModule`); module data-only talents have `name:null, hidden:true`. A module upgrade of an existing talent **merges** blackboards (module keys win, base keys it does not restate are kept — e.g. 宴 keeps `min_attack_speed`; 仇白's upgrade adds `atk_scale_t` next to the old `atk_scale`: prefer the key the text uses). Module parts flagged `isToken` are **not** applied to the operator; they upgrade its summons (tokens.json variants). `containerTokenKey`: the official talent token id when it is a container missing from character_table (凛御银灰), `tokenKey` then holds the default skill's token |
-| `tokens[]` | `["token_10028_vigil_wolf"]` | summons (→ `tokens.json`): displayTokenDict + default-skill `overrideTokenKey` + talent `tokenKey`; `tokens.json → variants[chessId].sources` tells which (a `display`-only token is not produced by this chess's default skill or talents) |
-| `module` | `{"id":"uniequip_002_inside","name":"“最初的惊喜”","type":"MAR-X","level":1,"active":true}` | active only on golden chess |
-| `assets` | `{"avatar":"char_498_inside_2","portrait":"char_498_inside_2","spine":"char_498_inside","skillIcon":"skchr_inside_2","subProfIcon":"sub_fastshot_icon"}` | asset **ids** (URLs in `data/assets.json`); golden uses the E2 art when it exists |
-| `diyRequirement` | `"TIER_6"` | DIY only |
-| `potDown` | `{"0":{"stats.cost":17},"1":{"stats.respawnTime":70},"2":{"stats.atk":413},"4":{"stats.cost":16}}` (`chess_char_1_06_a`, 刺玫) | what a lower potential changes (§2.3; absent when nothing does: the DIY slots, 盟约·辅助干员) |
+| `targetPriority` | `"fly"` | từ văn bản đặc tính: `fly` (优先攻击空中单位), `lowestDef` (防御力最低), else `null` |
+| `skill.beginAnim` / `skills[].beginAnim` | `{"clip":"Skill_2_Start","dur":1}` (`chess_char_4_09_a` Mizuki S3) | (fork) clip mở đầu mà client phát trước khi kỹ năng bắt đầu — chỉ những kỹ năng được đánh dấu `_playSkillBeginAnim` (tools/assets/skill-begin-anims.mjs, từ `[uc]skills.ab`) —, thời lượng của nó (s) trên mô hình chính diện mặc định: bộ mô phỏng bắt đầu kỹ năng khi clip kết thúc (SIM.md "Skills with a begin clip"). Cũng có trên kỹ năng của các dạng trong backups.json. Chỉ bản mặc định. `tools/build-data.mjs operatorBeginAnims` |
+| `attackAnim` | `{"clip":"Attack","dur":1.3,"hit":0.4,"maxScale":-1}` (`chess_char_5_07_a` Surtr) | (fork) clip đánh thường của cán viên — `anims.attack.loop` trong data/assets.json của mô hình chính diện mặc định —, thời lượng (s) và khung ra đòn (`hits`), giống `attackAnim` của địch, và `maxScale`: `_maxAnimScale` của kỹ năng đánh thường từ client (docs/research/15-attack-anim-scale.json, `tools/anim_scale.py`; −1 = không giới hạn; vắng mặt = không có trong dữ liệu client): bộ mô phỏng xuất chiêu mỗi đòn đánh và cho trúng đích sau `hit × clamp(interval / dur, 0.1, maxScale)` (SIM.md "Operator attacks: cast → hit"). Cũng có trên các đơn vị backups.json (người thay thế và lựa chọn Tự chọn tự ghép vào, shared/standIn.js) và các bản ghi tokens.json có mô hình trong manifest (6 trên 22; vật triệu hồi của backups.json không có). Chỉ bản mặc định: dữ liệu các phiên bản cũ hơn không có (dùng timing cũ). `tools/build-data.mjs operatorAttackAnims` |
+| `trait` | `{"desc":"优先攻击空中单位","descRaw":"…","bb":{"atk_scale":1.1},"bbStr":{},"rangeGrid":null,"moduleDesc":"攻击空中单位时攻击力提升至110%","moduleDescRaw":"…"}` | đặc tính nghề (+ nâng cấp đặc tính từ module tinh anh gộp vào `bb`; `rangeGrid` = vùng hiệu lực đặc tính, ví dụ hàng trước của Spreadshooter — **không phải** tầm đánh). `desc` = đặc tính nhánh, hoặc bản viết lại của module (`overrideDescripton` chính thức); `moduleDesc` = dòng cộng thêm của module (`additionalDescription` chính thức, PRTS 「特性追加」), được client hiện sau `desc`, không bao giờ hiện đơn lẻ (0.2.0, báo cáo cộng đồng mục 16.2). Một phần module chỉ thêm dòng hiển thị (mục tiêu chính thức `DISPLAY`, không viết lại) sẽ điền dòng đó bằng blackboard của nó và giữ nguyên các con số của đặc tính nhánh trong `desc` — Executor the Ex Foedere REA-Y: `desc` hồi 50, `moduleDesc` 攻击速度+12 (0.2.2, GitHub #400); `bb` vẫn gộp mọi phần (thứ bộ kit đọc). `rangeExpand` (chỉ có mặt khi thỏa) là `moduleDesc` tiếng Trung khớp 「攻击范围扩大」; `modeOnly` (chỉ có mặt khi thỏa) khớp 「集成战略」. Bản xem trước đọc các boolean đó (`shared/loadoutRecord.js`, GitHub #700) và vẫn khớp dòng Giản thể khi thiếu cờ. Bộ kit chiến đấu vẫn đọc văn bản tiếng Trung |
+| `skill` | xem bên dưới | kỹ năng mặc định ở `status.skillLevel` (thường 4, tinh anh 7) |
+| `skills[]` | `[{…bản ghi kỹ năng…, "index":0, "isDefault":false}, {…, "index":1, "isDefault":true}]` | **lựa chọn trang bị kỹ năng** (DESIGN §16): mọi kỹ năng mở khóa ở `status` (E1 ⇒ S1–S2, E2 ⇒ S1–S3; mặc định luôn được liệt kê), cùng cấu trúc với `skill` + `isDefault`, ở cấp kỹ năng của quân cờ, `trigger` được phân giải **cho đúng chỉ số kỹ năng đó** (§2.2). Mục có `isDefault` bằng `skill` |
+| `modules[]`, `statsBase`, `traitBase`, `talentsBase` | xem §2.2 | chỉ quân cờ tinh anh có `equipLevel > 0`: các module chọn được + bản nền không module mà chúng áp dụng lên |
+| `talents[]` | `{"index":0,"name":"火力支援","desc":"…","descRaw":"…","bb":{"self_ammo":3,"duration":20,"ally_ammo":1},"bbStr":{},"rangeGrid":null,"tokenKey":null,"hidden":false,"fromModule":false}` | ứng viên tốt nhất đã mở khóa ở `status` tại tiềm năng tối đa (các ứng viên tới `requiredPotentialRank` 5: các bước 「天赋效果增强」; ứng viên thiên phú module tương tự — mục bị tiềm năng thấp hơn làm thay đổi sẽ nối chuỗi các ứng viên thấp hơn của nó, `potMin` / `potBelow`, §2.3); tinh anh: đã áp dụng nâng cấp thiên phú module (`fromModule`); thiên phú chỉ có dữ liệu của module có `name:null, hidden:true`. Nâng cấp module lên một thiên phú sẵn có sẽ **gộp** blackboard (khóa của module thắng, khóa nền không nêu lại được giữ — ví dụ Utage giữ `min_attack_speed`; nâng cấp của Qiu Bai thêm `atk_scale_t` bên cạnh `atk_scale` cũ: ưu tiên khóa mà văn bản sử dụng). Phần module gắn cờ `isToken` **không** áp dụng lên cán viên; chúng nâng cấp vật triệu hồi của người đó (biến thể `tokens.json`). `containerTokenKey`: id vật triệu hồi thiên phú chính thức khi nó là một container bị thiếu trong character_table (SilverAsh Phong Ấn / 凛御银灰), khi đó `tokenKey` giữ vật triệu hồi của kỹ năng mặc định |
+| `tokens[]` | `["token_10028_vigil_wolf"]` | vật triệu hồi (→ `tokens.json`): displayTokenDict + `overrideTokenKey` kỹ năng mặc định + `tokenKey` thiên phú; `tokens.json → variants[chessId].sources` cho biết nguồn nào (một vật triệu hồi chỉ có `display` không được sinh ra bởi kỹ năng mặc định hoặc thiên phú của quân cờ này) |
+| `module` | `{"id":"uniequip_002_inside","name":"“最初的惊喜”","type":"MAR-X","level":1,"active":true}` | chỉ kích hoạt trên quân cờ tinh anh |
+| `assets` | `{"avatar":"char_498_inside_2","portrait":"char_498_inside_2","spine":"char_498_inside","skillIcon":"skchr_inside_2","subProfIcon":"sub_fastshot_icon"}` | các **id** tài nguyên (URL trong `data/assets.json`); tinh anh dùng ảnh E2 khi có |
+| `diyRequirement` | `"TIER_6"` | chỉ dành cho DIY |
+| `potDown` | `{"0":{"stats.cost":17},"1":{"stats.respawnTime":70},"2":{"stats.atk":413},"4":{"stats.cost":16}}` (`chess_char_1_06_a`, Thornstar / 刺玫) | những gì tiềm năng thấp hơn làm thay đổi (§2.3; vắng mặt khi không có gì đổi: các ô DIY, 盟约·辅助干员) |
 
 `skill`:
 
-| Field | Example | Meaning |
+| Trường | Ví dụ | Ý nghĩa |
 |---|---|---|
-| `skillId`, `iconId`, `name`, `level`, `index` | `"skchr_inside_2"`, `"skchr_inside_2"`, `"“解决麻烦”"`, `7`, `1` | `index` = character skill slot |
-| `desc`, `descRaw` | `"攻击力+100%，…攻击装有14发弹药…"` | placeholders resolved |
+| `skillId`, `iconId`, `name`, `level`, `index` | `"skchr_inside_2"`, `"skchr_inside_2"`, `"“解决麻烦”"`, `7`, `1` | `index` = ô kỹ năng của nhân vật |
+| `desc`, `descRaw` | `"攻击力+100%，…攻击装有14发弹药…"` | đã phân giải placeholder |
 | `skillType` | `"MANUAL"` | `MANUAL` / `AUTO` / `PASSIVE` |
 | `durationType` | `"AMMO"` | `NONE` / `AMMO` |
-| `duration` | `0` | seconds (0 = instant/ammo) |
-| `spType` | `"INCREASE_WITH_TIME"` | also `INCREASE_WHEN_ATTACK`, `INCREASE_WHEN_TAKEN_DAMAGE`, `ON_DEPLOY` (passive, no SP) |
-| `spCost`, `initSp`, `maxChargeTime`, `increment` | `20`, `10`, `1`, `1` | `maxChargeTime > 1` ⇒ charges |
-| `bb`, `bbStr` | `{"atk":1,"base_attack_time":-0.3,"attack@trigger_time":14}` | kit input (DESIGN §5.6) |
-| `rangeId`, `rangeGrid` | `null` | skill range override |
-| `activeRange` | `true` (present only then) | (fork) the Chinese `desc` changes the attack range (build-data's ATTACK_RANGE_CHANGE, not 「被动效果：攻击范围扩大」) and `rangeGrid` is non-empty: that grid is the range while the skill runs — the card's 技能 range preview (shared/loadoutRecord.js skillAttackRangeGrid) |
-| `activeExtend` | integer ≥ 1 (present only then) | (fork) the same text without a grid, with `ability_range_forward_extend` N (空弦 S3 "攻击距离+1"): the operator's range grown by N while the skill runs |
-| `passiveRange` | `true` (present only then) | the Chinese `desc` matches 「被动效果：攻击范围扩大」 and `rangeGrid` is non-empty (引星棘刺 S3). The preview uses this skill's grid (GitHub #700). Absent: the same Simplified line still selects it. A localized `desc` does not |
+| `duration` | `0` | giây (0 = tức thời/đạn dược) |
+| `spType` | `"INCREASE_WITH_TIME"` | còn có `INCREASE_WHEN_ATTACK`, `INCREASE_WHEN_TAKEN_DAMAGE`, `ON_DEPLOY` (bị động, không SP) |
+| `spCost`, `initSp`, `maxChargeTime`, `increment` | `20`, `10`, `1`, `1` | `maxChargeTime > 1` ⇒ nạp tích trữ |
+| `bb`, `bbStr` | `{"atk":1,"base_attack_time":-0.3,"attack@trigger_time":14}` | đầu vào bộ kit (DESIGN §5.6) |
+| `rangeId`, `rangeGrid` | `null` | ghi đè tầm kỹ năng |
+| `activeRange` | `true` (chỉ có mặt khi thỏa) | (fork) `desc` tiếng Trung thay đổi tầm đánh (ATTACK_RANGE_CHANGE của build-data, không phải 「被动效果：攻击范围扩大」) và `rangeGrid` không rỗng: lưới đó là tầm đánh khi kỹ năng đang bật — phần xem trước tầm Kỹ năng của thẻ (`shared/loadoutRecord.js skillAttackRangeGrid`) |
+| `activeExtend` | số nguyên ≥ 1 (chỉ có mặt khi thỏa) | (fork) cùng văn bản nhưng không có lưới, kèm `ability_range_forward_extend` N (Archetto S3 "攻击距离+1"): tầm đánh của cán viên mở rộng thêm N khi kỹ năng đang bật |
+| `passiveRange` | `true` (chỉ có mặt khi thỏa) | `desc` tiếng Trung khớp 「被动效果：攻击范围扩大」 và `rangeGrid` không rỗng (Thorns the Lodestar S3). Phần xem trước dùng lưới của kỹ năng này (GitHub #700). Khi vắng mặt: cùng dòng Giản thể đó vẫn chọn nó. `desc` đã bản địa hóa thì không |
 | `prefabId`, `overrideTokenKey` | | |
-| `trigger` | `{"rule":"DEFAULT","rawRule":"DEFAULT","customRangeGrid":null}` | auto-cast rule (the official 技能策略, PRTS 卫戍协议/帮助 §作战阶段 技能操作; §2.2). The default version carries the live client's list (§2.2: `official`, and `also` = the list's further rules, tried after `rule`; no deviation); the rest of this cell describes the other versions. `rule` ∈ `DEFAULT` (basic strategy), `SKILL_RANGE` (a MANUAL skill with a 技能范围 of its own: `customRangeGrid` = its `rangeGrid`, `rawRule` `DEFAULT` — no official row), `ACTIVE_RANGE` (the owner's deliberate deviation of 2026-10-05: a MANUAL skill on the basic strategy — 深巡 S2's deviation included — or on the `SEARCH` row whose attack range while it runs strictly contains the operator's own range: `customRangeGrid` = that running range, `rawRule` the official row, `DEFAULT` / `SEARCH` / 深巡's `TAKE_DAMAGE`), `TAKE_DAMAGE` (every MANUAL 重装 skill but seven: 深巡 / 雷蛇 S2, 号角 S2 / S3 and 灰毫 S1 / S2 are `DEFAULT` with `rawRule` `TAKE_DAMAGE` — a deliberate deviation, `tools/build-data.mjs TRIGGER_DEVIATIONS`, DESIGN §21.29; 深巡 S2 then `ACTIVE_RANGE` on its 3-2 — and 余 S2 is `SKILL_RANGE` with `rawRule` `TAKE_DAMAGE` and `customRangeGrid` its x-1, DESIGN §22.10), `SP_FULL` (official `ALWAYS`: 执旗手 / 战术家 / 吟游者 MANUAL skills), `CUSTOM_RANGE` (official `CUSTOM_RANGE_SEARCH_ENEMY`, uses `customRangeGrid`), `SEARCH` (解放者 / 阵法术师 MANUAL skills, 安洁莉娜 S2/S3 — but those whose running range is larger, `ACTIVE_RANGE`: 薄绿 S1, 蜜蜡 S1, 卡涅利安 S3, 玛恩纳 S2, 安洁莉娜 S3), `MLYSS_WTRMAN` (缪尔赛思), `GDGLOW_SKILL_2` (荒芜拉普兰德, 纯烬艾雅法拉 S3: "全场存在可选目标时释放技能"). `allies: true` (only then present): an ally row the engine plays as one of its rules on an injured, healable ally of `customRangeGrid` — 黍 S3 (data/backups.json): official `TRY_SEARCH_ALLY_SKILL` ("技能范围内存在可治疗的我方单位时释放技能") → `SKILL_RANGE` on its x-2 (`tools/build-data.mjs TRIGGER_ALLY_RULES`). |
+| `trigger` | `{"rule":"DEFAULT","rawRule":"DEFAULT","customRangeGrid":null}` | quy tắc tự động tung chiêu (Chiến lược kỹ năng chính thức, PRTS 卫戍协议/帮助 §作战阶段 技能操作; §2.2). Phiên bản mặc định mang danh sách của client thực tế (§2.2: `official`, và `also` = các quy tắc tiếp theo của danh sách, thử sau `rule`; không sai lệch); phần còn lại của ô này mô tả các phiên bản khác. `rule` ∈ `DEFAULT` (chiến lược cơ bản), `SKILL_RANGE` (kỹ năng MANUAL có 技能范围 riêng: `customRangeGrid` = `rangeGrid` của nó, `rawRule` `DEFAULT` — không có dòng chính thức), `ACTIVE_RANGE` (sai lệch có chủ đích ngày 2026-10-05 của chủ sở hữu: kỹ năng MANUAL theo chiến lược cơ bản — gồm cả sai lệch của Deepcolor / 深巡 S2 — hoặc theo dòng `SEARCH` có tầm đánh khi chạy chứa hoàn toàn tầm riêng của cán viên: `customRangeGrid` = tầm khi chạy đó, `rawRule` là dòng chính thức, `DEFAULT` / `SEARCH` / `TAKE_DAMAGE` của 深巡), `TAKE_DAMAGE` (mọi kỹ năng MANUAL Hộ vệ trừ bảy kỹ năng: 深巡 / Liskarm S2, Horn S2 / S3 và Ashlock S1 / S2 là `DEFAULT` với `rawRule` `TAKE_DAMAGE` — sai lệch có chủ đích, `tools/build-data.mjs TRIGGER_DEVIATIONS`, DESIGN §21.29; 深巡 S2 sau đó thành `ACTIVE_RANGE` trên 3-2 — và Yu / 余 S2 là `SKILL_RANGE` với `rawRule` `TAKE_DAMAGE` và `customRangeGrid` là x-1 của cậu, DESIGN §22.10), `SP_FULL` (`ALWAYS` chính thức: các kỹ năng MANUAL của Flagbearer / Tactician / Bard), `CUSTOM_RANGE` (`CUSTOM_RANGE_SEARCH_ENEMY` chính thức, dùng `customRangeGrid`), `SEARCH` (kỹ năng MANUAL của Liberator / Phalanx Caster, Angelina S2/S3 — trừ những kỹ năng có tầm khi chạy lớn hơn thành `ACTIVE_RANGE`: Mint S1, Beeswax S1, Carnelian S3, Młynar S2, Angelina S3), `MLYSS_WTRMAN` (Muelsyse), `GDGLOW_SKILL_2` (Lappland the Decadenza, Eyjafjalla the Hvít Aska S3: "全场存在可选目标时释放技能"). `allies: true` (chỉ có mặt khi thỏa): một dòng đồng minh mà engine chơi như một trong các quy tắc của nó lên đồng minh bị thương, hồi máu được trong `customRangeGrid` — Shu S3 (`data/backups.json`): `TRY_SEARCH_ALLY_SKILL` chính thức ("技能范围内存在可治疗的我方单位时释放技能") → `SKILL_RANGE` trên x-2 (`tools/build-data.mjs TRIGGER_ALLY_RULES`). |
 
-### 2.1 Combat classification heuristic (`dmgType` / `attackKind` / `projectile` / `canHitFly`)
-- `dmgType`: MEDIC (except `incantationmedic`) and `bard` → `heal`; trait text containing 法术伤害 or profession CASTER → `arts` — but a trait whose 法术伤害 comes only with a running skill ("技能开启时普通攻击会造成法术伤害": 驭法铁卫, 斩业星熊) keeps the normal attack's `phys` (display / the bot; the kit switches to arts while a skill runs; 0.2.0); else `phys`.
-- `attackKind`: `bard`, `phalanx`, `librator` → `none` (no normal attack); heal → `heal`; position RANGED or melee sub-professions with a ranged normal attack (`lord`, `fortress`, `shotprotector`, `agent`, `hookmaster`) → `ranged`; else `melee`.
-- `canHitFly`: ranged attackers unless the trait says 地面敌人 (投掷手) or the sub-profession is `fortress` (要塞: 灰毫, 号角 — DESIGN §22.13); `skywalker` (蒂比) true.
-- These are defaults for the generic engine; kits may override.
+### 2.1 Phương pháp suy luận phân loại chiến đấu (`dmgType` / `attackKind` / `projectile` / `canHitFly`)
+- `dmgType`: MEDIC (trừ `incantationmedic`) và `bard` → `heal`; văn bản đặc tính chứa 法术伤害 hoặc nghề CASTER → `arts` — nhưng đặc tính mà 法术伤害 chỉ có khi kỹ năng đang bật ("技能开启时普通攻击会造成法术伤害": Arts Protector, Hoshiguma the Breacher) giữ `phys` cho đòn đánh thường (hiển thị / bot; bộ kit chuyển sang arts khi kỹ năng chạy; 0.2.0); còn lại → `phys`.
+- `attackKind`: `bard`, `phalanx`, `librator` → `none` (không đánh thường); heal → `heal`; vị trí RANGED hoặc các nhánh cận chiến có đòn đánh thường tầm xa (`lord`, `fortress`, `shotprotector`, `agent`, `hookmaster`) → `ranged`; còn lại → `melee`.
+- `canHitFly`: đơn vị đánh tầm xa trừ khi đặc tính ghi 地面敌人 (Flinger) hoặc nhánh là `fortress` (Pháo đài: Ashlock, Horn — DESIGN §22.13); `skywalker` (Contrail / 蒂比) là true.
+- Đây là các giá trị mặc định cho engine chung; bộ kit có thể ghi đè.
 
-### 2.2 Loadout choices: skills & modules (DESIGN §16)
+### 2.2 Lựa chọn trang bị: kỹ năng & module (DESIGN §16)
 
-Before a match the player may pick, per base chess, the equipped **skill** (any index legal for both the normal and the
-elite record — `shared/protocol.js loadoutOptions`) and, for the elite, the **module** (or none). The data carries
-everything needed to resolve a unit for `(chessId, skillIndex, moduleId)` (`simdata resolveLoadout / loadoutRecord`,
+Trước trận đấu, người chơi có thể chọn cho mỗi quân cờ gốc **kỹ năng** được trang bị (mọi chỉ số hợp lệ cho cả bản thường lẫn bản tinh anh — `shared/protocol.js loadoutOptions`) và **module** cho bản tinh anh (hoặc không gắn). Dữ liệu mang
+đầy đủ thông tin cần thiết để phân giải đơn vị cho `(chessId, skillIndex, moduleId)` (`simdata resolveLoadout / loadoutRecord`,
 `DataSource.getChess(id, loadout)`):
 
-- `skills[]` — see the table above. **The default version is on the official triggers** (since 2026-11-10, the owner's decision: "build any that was wrong compared to official. everything"): `tools/versions/act2autochess.mjs skillTriggers` names `tools/versions/official-skill-triggers.json`, the live client's `skillTriggerDataList` / `skillRangeDict` (Kengxxiao/ArknightsGameData 6f63c14e, CN 2.7.91), and `server/plugins/officialUnitBuilder.js officialTrigger` resolves every skill as the client's `AutoChessBattleTrigger` does — only MANUAL skills; the operator row of that skill index (or −1), else the subProfession row, else the profession row (any skill index), else `[COMBAT_OR_ATTACK, SKILL_RANGE_ENEMY]`; a row's types are tried in turn (OR). `rule` is the first type as one of our rules, `also` the others (`[{ rule, customRangeGrid, allies? }]`), `official` the client's list, `rawRule` its first type. ALWAYS → `SP_FULL`, ON_TAKE_DAMAGE → `TAKE_DAMAGE`, COMBAT_OR_ATTACK → `DEFAULT`, ATTACK_RANGE_ENEMY → `SEARCH`, SKILL_RANGE_ENEMY → `SKILL_RANGE` on the skill's `rangeGrid` (`SEARCH` without one: the client falls back to the attack range), CUSTOM_RANGE_ENEMY → `CUSTOM_RANGE`, the ALLY types → `SKILL_RANGE` with `allies` (no grid: the attack range), GLOBAL_RANGE_ENEMY → `GDGLOW_SKILL_2`. Two deviations stay (`OFFICIAL_TRIGGER_DEVIATIONS`, the user's decision of 2026-11-10 — the client was checked: official Season 3 behaves as players reported, so these are gameplay choices): 余 S2 is `SKILL_RANGE` on its x-1 alone, never at a hit (GitHub sganggs/Stronghold-Protocol#32 item 1); and the 7 MANUAL skills with no range of their own whose running range strictly contains the operator's (空弦 S3, 异客 S2, 赫拉格 S3, 嵯峨 S3, 帕拉斯 S2, 赫德雷 S3, 涤火杰西卡 S3 — not 史尔特尔 S2 / S3, whose own row has a range, nor 菲亚梅塔 S1, whose +1 the live client dropped) get `ACTIVE_RANGE` on that range added to their list; `trigger.deviation` names either. Nothing else of the older rules applies there (no `TRIGGER_DEVIATIONS`, `STANDIN_TRIGGER_DEVIATIONS`, `UNIT_TRIGGER_CORRECTIONS`, other `ACTIVE_RANGE` or ally-row renames); the rules below are those of the other versions (their own pinned tables). Triggers per skill (`tools/build-data.mjs resolveTrigger`): charId rows (exact
-  `skillIndex`, or −1 = every skill) → subProfession rows → profession rows. The class rows apply to **every skill
-  index** — PRTS names whole classes ("重装干员", "先锋-战术家、先锋-执旗手、辅助-吟游者分支干员", "近卫-解放者、术师-阵法术师
-  分支干员"; a phalanx never attacks with its skill off, so the row must cover 薄绿's default S2) — but only to **MANUAL**
-  skills: an AUTO skill keeps its own rule (DEFAULT; kits add a base-game rule where needed, e.g. 古米 S1). Then a
-  MANUAL operator skill whose `rangeId` is a 技能范围 — its description is not an attack-range change ("攻击范围扩大 /
-  改变 / 缩小 / 缩短", "攻击距离+N / 加长 / 缩短") — is `SKILL_RANGE` with `customRangeGrid` = its `rangeGrid`; summons keep
-  DEFAULT. `customRangeGrid` of `CUSTOM_RANGE` from `skillRangeDict[skillId]`. Last, the owner's rule of 2026-10-05 (a
-  deliberate deviation): a MANUAL operator skill on DEFAULT (no row, or a DEFAULT entry of `TRIGGER_DEVIATIONS` /
-  `STANDIN_TRIGGER_DEVIATIONS` — 深巡 S2) or on the `SEARCH` row (the owner's decision of 2026-10-05 too) whose attack
-  range while it runs — its `rangeId` grid when the text is an attack-range change, else the operator's range grown by
-  `ability_range_forward_extend`; never "被动效果：攻击范围扩大" (引星棘刺 S3) — strictly contains the record's own
-  `rangeGrid` is `ACTIVE_RANGE` with `customRangeGrid` = that running range (`activeAttackGrid`, `ACTIVE_RANGE_OVER`;
-  stand-in forms alike). (Research 03 Addendum C1 read the rows'
-  `skillIndex 0` as "skill 1 only" after BWIKI's transcription; superseded by user playtest #6.)
-- `modules[]` (golden, `equipLevel > 0`): every **ADVANCED** `uniequip` of the character (the INITIAL `uniequip_001_*`
-  is "no module" = choice `'none'`), in official order, at the chess `equipLevel` (1, T6: 3):
+- `skills[]` — xem bảng trên. **Phiên bản mặc định sử dụng các trigger chính thức** (từ 2026-11-10, quyết định của chủ sở hữu: "build any that was wrong compared to official. everything"): `tools/versions/act2autochess.mjs skillTriggers` trỏ tới `tools/versions/official-skill-triggers.json`, tức `skillTriggerDataList` / `skillRangeDict` của client thực tế (Kengxxiao/ArknightsGameData 6f63c14e, CN 2.7.91), và `server/plugins/officialUnitBuilder.js officialTrigger` phân giải từng kỹ năng đúng như `AutoChessBattleTrigger` của client — chỉ kỹ năng MANUAL; dòng của cán viên ứng với chỉ số kỹ năng đó (hoặc −1), nếu không có thì dòng nhánh (subProfession), nếu không có thì dòng nghề (mọi chỉ số kỹ năng), nếu không có thì `[COMBAT_OR_ATTACK, SKILL_RANGE_ENEMY]`; các kiểu trong một dòng được thử lần lượt (OR). `rule` là kiểu đầu tiên ánh xạ sang quy tắc của chúng ta, `also` là các kiểu còn lại (`[{ rule, customRangeGrid, allies? }]`), `official` là danh sách của client, `rawRule` là kiểu đầu tiên của nó. ALWAYS → `SP_FULL`, ON_TAKE_DAMAGE → `TAKE_DAMAGE`, COMBAT_OR_ATTACK → `DEFAULT`, ATTACK_RANGE_ENEMY → `SEARCH`, SKILL_RANGE_ENEMY → `SKILL_RANGE` trên `rangeGrid` của kỹ năng (`SEARCH` nếu không có: client lùi về tầm đánh), CUSTOM_RANGE_ENEMY → `CUSTOM_RANGE`, các kiểu ALLY → `SKILL_RANGE` kèm `allies` (không lưới: tầm đánh), GLOBAL_RANGE_ENEMY → `GDGLOW_SKILL_2`. Hai sai lệch được giữ lại (`OFFICIAL_TRIGGER_DEVIATIONS`, quyết định ngày 2026-11-10 của người dùng — client đã được kiểm tra: Mùa 3 chính thức hành xử đúng như người chơi báo cáo nên đây là lựa chọn gameplay): Yu / 余 S2 chỉ là `SKILL_RANGE` trên x-1 của cậu, không bao giờ kích khi bị đánh (GitHub sganggs/Stronghold-Protocol#32 mục 1); và 7 kỹ năng MANUAL không có tầm riêng nhưng tầm đánh khi chạy chứa hoàn toàn tầm của cán viên (Archetto S3, Passenger S2, Hellagur S3, Saga S3, Pallas S2, Hoederer S3, Jessica the Liberated S3 — không gồm Surtr S2 / S3 vốn có tầm riêng trên dòng của mình, cũng không gồm Fiammetta S1 vốn bị client thực tế bỏ qua phần +1) được thêm `ACTIVE_RANGE` trên tầm đó vào danh sách; `trigger.deviation` nêu tên từng trường hợp. Không còn quy tắc cũ nào khác được áp dụng ở đây (không có `TRIGGER_DEVIATIONS`, `STANDIN_TRIGGER_DEVIATIONS`, `UNIT_TRIGGER_CORRECTIONS`, các `ACTIVE_RANGE` khác hay đổi tên dòng đồng minh); các quy tắc bên dưới thuộc về các phiên bản khác (với các bảng ghim riêng của chúng). Trigger theo kỹ năng (`tools/build-data.mjs resolveTrigger`): dòng theo charId (`skillIndex` chính xác, hoặc −1 = mọi kỹ năng) → dòng theo subProfession → dòng theo profession. Các dòng theo lớp áp dụng cho **mọi chỉ số kỹ năng** — PRTS nêu cả lớp ("重装干员", "先锋-战术家、先锋-执旗手、辅助-吟游者分支干员", "近卫-解放者、术师-阵法术师分支干员"; một Phalanx không bao giờ đánh khi tắt kỹ năng nên dòng này phải bao phủ cả S2 mặc định của Mint) — nhưng chỉ cho kỹ năng **MANUAL**: kỹ năng AUTO giữ nguyên quy tắc riêng (DEFAULT; bộ kit thêm quy tắc bản gốc khi cần, ví dụ Gummy S1). Sau đó, một kỹ năng MANUAL của cán viên có `rangeId` là 技能范围 — mô tả không phải thay đổi tầm đánh ("攻击范围扩大 / 改变 / 缩小 / 缩短", "攻击距离+N / 加长 / 缩短") — là `SKILL_RANGE` với `customRangeGrid` = `rangeGrid` của nó; vật triệu hồi giữ DEFAULT. `customRangeGrid` của `CUSTOM_RANGE` lấy từ `skillRangeDict[skillId]`. Cuối cùng, quy tắc ngày 2026-10-05 của chủ sở hữu (một sai lệch có chủ đích): một kỹ năng MANUAL của cán viên ở DEFAULT (không có dòng, hoặc mục DEFAULT của `TRIGGER_DEVIATIONS` / `STANDIN_TRIGGER_DEVIATIONS` — 深巡 S2) hoặc ở dòng `SEARCH` (cũng là quyết định ngày 2026-10-05 của chủ sở hữu) có tầm đánh khi chạy — lưới `rangeId` của nó khi văn bản là thay đổi tầm đánh, ngược lại là tầm của cán viên mở rộng thêm `ability_range_forward_extend`; tuyệt đối không tính "被动效果：攻击范围扩大" (Thorns the Lodestar S3) — chứa hoàn toàn `rangeGrid` của chính bản ghi là `ACTIVE_RANGE` với `customRangeGrid` = tầm khi chạy đó (`activeAttackGrid`, `ACTIVE_RANGE_OVER`; các dạng thay thế cũng vậy). (Research 03 Addendum C1 từng đọc `skillIndex 0` của các dòng là "chỉ kỹ năng 1" theo bản chép lại của BWIKI; đã bị thay thế sau user playtest #6.)
+- `modules[]` (tinh anh, `equipLevel > 0`): mọi `uniequip` **ADVANCED** của nhân vật (`uniequip_001_*` INITIAL là "không gắn module" = lựa chọn `'none'`), theo thứ tự chính thức, ở `equipLevel` của quân cờ (1, T6: 3):
 
-| Field | Example (`chess_char_6_11_b`) | Meaning |
+| Trường | Ví dụ (`chess_char_6_11_b`) | Ý nghĩa |
 |---|---|---|
 | `uniEquipId`, `name`, `typeName`, `typeIcon`, `icon` | `"uniequip_003_mlyss"`, `"落叶四季"`, `"TAC-Y"`, `"tac-y"`, `"uniequip_003_mlyss"` | |
-| `isDefault`, `level` | `false`, `3` | default = `defaultUniEquipId` (= `module.id`) |
-| `attr` | `{"maxHp":170,"atk":28,"def":28}` | flat stat additions (stat field names): `stats = statsBase[f] + attr[f]` (float-noise cleaned) |
-| `traitOverride` | `{"desc":"…提升至165%","descRaw":…,"bb":{"atk_scale":1.65},"bbStr":{},"rangeGrid":null,"moduleDesc"?:…}` \| `null` | the full trait with this module (`desc`, then the added line `moduleDesc` when present — see `trait` above); `null` ⇒ `traitBase` |
-| `talentChanges[]` | `{"talentIndex":1,"name":"开源节流","desc":…,"descRaw":…,"bb":{"cost":-2,"runtime_cost":-2},"bbStr":{},"rangeGrid":null,"tokenKey":null,"hidden":false}` | talent additions/overrides (`talentIndex` −1 = new hidden data-only talent); applied to `talentsBase` with the build's merge rule (`simdata composeTalents`: override of an existing index merges blackboards, module keys win) |
+| `isDefault`, `level` | `false`, `3` | mặc định = `defaultUniEquipId` (= `module.id`) |
+| `attr` | `{"maxHp":170,"atk":28,"def":28}` | phần cộng thẳng chỉ số (tên trường của stats): `stats = statsBase[f] + attr[f]` (đã làm sạch nhiễu float) |
+| `traitOverride` | `{"desc":"…提升至165%","descRaw":…,"bb":{"atk_scale":1.65},"bbStr":{},"rangeGrid":null,"moduleDesc"?:…}` \| `null` | toàn bộ đặc tính với module này (`desc`, rồi dòng cộng thêm `moduleDesc` khi có — xem `trait` ở trên); `null` ⇒ `traitBase` |
+| `talentChanges[]` | `{"talentIndex":1,"name":"开源节流","desc":…,"descRaw":…,"bb":{"cost":-2,"runtime_cost":-2},"bbStr":{},"rangeGrid":null,"tokenKey":null,"hidden":false}` | các bổ sung/ghi đè thiên phú (`talentIndex` −1 = thiên phú ẩn mới chỉ có dữ liệu); áp dụng lên `talentsBase` bằng quy tắc gộp của bản dựng (`simdata composeTalents`: ghi đè lên chỉ số có sẵn sẽ gộp blackboard, khóa của module thắng) |
 
-- `statsBase` / `traitBase` / `talentsBase` — the golden record **without** any module (`stats` / `trait` / `talents`
-  keep the default module, unchanged). `test/data.test.js` proves that composing the default module onto the base
-  reproduces `stats`, `trait` and `talents` exactly for every golden chess.
-- Module-less goldens (蒂比, 凛御银灰): `modules: []`, base = own values. Normal chess have none of these fields.
-- Module parts flagged `isToken` and the per-token attribute blackboards go to the summons: `tokens.json →
-  variants[owner].byModule` (§14). Module choices never change the combat classification (`dmgType`…; the build warns
-  if one ever would).
+- `statsBase` / `traitBase` / `talentsBase` — bản ghi tinh anh **khi không có** bất kỳ module nào (`stats` / `trait` / `talents` giữ nguyên module mặc định, không đổi). `test/data.test.js` chứng minh rằng việc ghép module mặc định lên bản nền tái tạo chính xác `stats`, `trait` và `talents` cho mọi quân cờ tinh anh.
+- Bản tinh anh không có module (Contrail / 蒂比, SilverAsh Phong Ấn / 凛御银灰): `modules: []`, base = giá trị của chính nó. Quân cờ thường không có các trường này.
+- Các phần module gắn cờ `isToken` và blackboard thuộc tính theo vật triệu hồi đi vào vật triệu hồi: `tokens.json → variants[owner].byModule` (§14). Lựa chọn module không bao giờ làm thay đổi phân loại chiến đấu (`dmgType`…; trình dựng sẽ cảnh báo nếu có module nào làm đổi).
 
-### 2.3 Potential below full potential: `potDown` and chained talents (0.2.2)
+### 2.3 Tiềm năng thấp hơn tối đa: `potDown` và thiên phú nối chuỗi (0.2.2)
 
-Potential (潜能 1–6) is the player's per-operator setting (干员调配, the owner's decision of 2026-10-08 — default 潜能 6;
-official: 调度手册 「卫戍协议中干员潜能由自身已持有干员潜能决定」). Every record is built at **full potential** and carries
-what each lower one changes; `shared/potential.js atPotential(rec, potential)` composes the record at a potential
-(data rank r = potential − 1, character_table's `potentialRanks[r]` being the step from rank r to r + 1). The same
-annotation is on chess records, `backups.json` unit forms (§18) and token variants (`tokens.json` and `backups.json`
-`tokens` variants, §14 — the owner's potential; a token record's top-level defaults stay full):
+Tiềm năng (潜能 1–6) là thiết lập theo từng cán viên của người chơi (Điều phối cán viên, quyết định ngày 2026-10-08 của chủ sở hữu — mặc định Tiềm năng 6;
+chính thức: 调度手册 「卫戍协议中干员潜能由自身已持有干员潜能决定」). Mọi bản ghi được dựng ở **tiềm năng tối đa** và mang theo
+những gì các mức thấp hơn thay đổi; `shared/potential.js atPotential(rec, potential)` tổng hợp bản ghi tại một mức tiềm năng
+(hạng dữ liệu r = potential − 1, `potentialRanks[r]` của character_table là bước chuyển từ hạng r lên r + 1). Cùng kiểu chú thích này
+có trên bản ghi quân cờ, các dạng đơn vị `backups.json` (§18) và biến thể vật triệu hồi (`tokens.json` và biến thể `tokens` của `backups.json`,
+§14 — tiềm năng của chủ sở hữu; các mặc định cấp cao nhất của bản ghi token giữ ở mức tối đa):
 
-- `potDown`: `{ "<rank>": { "<dotted.path>": value } }` — for each rank 0–4, the exact value at that rank of every leaf
-  that differs from the rank above (`stats.*` / `statsBase.*` of a record, `stats.*` of a form; a variant's
-  `stats.deployLimit`, `stats.deckStack`, `count`, `bySkill.<i>.count`, `byModule.<id>.stats.*`). Applied from rank 4
-  down to the wanted rank, each value overwriting, so every leaf ends at its value for that rank.
-- a talent entry (`talents`, `talentsBase`, `modules[].talentChanges`; a variant's `talents` and `byModule[*].talents`)
-  that a lower rank changes: `potMin` = the lowest rank it holds for, `potBelow` = the fields the entry below it
-  changes (`desc`, `descRaw`, `bb` …), itself chained the same way — the candidates by `requiredPotentialRank`
-  (刺玫's 土壤基肥改良 `potMin` 4: 11% → 8%; Mon3tr's 不毁重构 below its owner's rank 4: 3 s / 1200).
+- `potDown`: `{ "<rank>": { "<dotted.path>": value } }` — với mỗi hạng 0–4, giá trị chính xác tại hạng đó của mọi lá dữ liệu
+  khác với hạng ngay trên nó (`stats.*` / `statsBase.*` của bản ghi, `stats.*` của một dạng; các mục `stats.deployLimit`, `stats.deckStack`, `count`, `bySkill.<i>.count`, `byModule.<id>.stats.*` của một biến thể). Áp dụng từ hạng 4
+  xuống tới hạng mong muốn, mỗi giá trị ghi đè lên trước, để mọi lá kết thúc đúng ở giá trị của hạng đó.
+- một mục thiên phú (`talents`, `talentsBase`, `modules[].talentChanges`; `talents` và `byModule[*].talents` của một biến thể)
+  mà hạng thấp hơn làm thay đổi: `potMin` = hạng thấp nhất mà nó còn hiệu lực, `potBelow` = các trường mà mục ngay dưới nó
+  thay đổi (`desc`, `descRaw`, `bb` …), bản thân nó lại nối chuỗi theo đúng cách đó — các ứng viên theo `requiredPotentialRank`
+  (土壤基肥改良 của 刺玫 `potMin` 4: 11% → 8%; 不毁重构 của Mon3tr dưới hạng 4 của chủ sở hữu: 3 s / 1200).
 
-`tools/build-data.mjs` runs the chess / backups / tokens builders at every rank (`ctx.potRank`) and annotates the
-full-rank build from the others; the build fails unless `atRank` rebuilds every rank exactly, and the unit-form parity
-(§18) holds at every rank. Nothing else depends on potential (no skill, trait or list length). The data translations
-(`data/i18n/*.json`) translate the chained texts too. 练度 (the 自持有 bonus) is no record field: it is the
-`char_attribute_mul` of the effects.json CHAR_MAP records `aceffect_char_1…4` (§7), applied to the unit.
+`tools/build-data.mjs` chạy trình dựng chess / backups / tokens ở mọi hạng (`ctx.potRank`) và chú thích bản dựng hạng tối đa từ các bản còn lại; quá trình dựng sẽ thất bại nếu `atRank` không tái tạo chính xác mọi hạng, và sự tương đồng dạng đơn vị (§18) phải đúng ở mọi hạng. Không có thứ gì khác phụ thuộc vào tiềm năng (không có kỹ năng, đặc tính hay độ dài danh sách). Bản dịch dữ liệu (`data/i18n/*.json`) cũng dịch cả các văn bản nối chuỗi đó. Luyện độ (phần thưởng Tự sở hữu) không phải trường trong bản ghi: nó là `char_attribute_mul` của các bản ghi `CHAR_MAP` `aceffect_char_1…4` trong `effects.json` (§7), được áp dụng lên đơn vị.
 
-### 2.4 Operator Forge (fork)
+### 2.4 Xưởng Cán Viên / Operator Forge (fork)
 
-Settings → *添加干员* opens `/tools/add-operator.html`, the full pipeline (see [docs/OPERATOR_FORGE.md](OPERATOR_FORGE.md)).
-It resolves a wiki page to an official `char_*` id, runs the same `buildChess()` / `buildTokens()` helpers as this
-builder, downloads that operator's Spine/art, and writes a normal + elite chess pair into `data/chess.json` /
-`data/tokens.json`. `server/operator-forge.js` exposes `GET /api/operator-forge/meta|search` and
-`POST /api/operator-forge/preview|apply|edit|revert|delete`; write access is loopback/private by default or gated by
-`OPERATOR_FORGE_TOKEN`. Added operators are persisted in `data/custom-operators.json` (chess, tokens, bond/garrison
-memberships, full authored garrison records under `custom.garrisonRecords`, and an entries catalogue). Authored
-Vietnamese Garrison / Attribute text is compiled by `shared/garrison-effect-compiler.js` using only the author's
-numbers and alliance ids from `/api/operator-forge/meta`; each rule becomes a `garrison_x_bf_<charId>_NN` record and
-an id in the operator's `garrisonIds`. `tools/build-data.mjs` re-merges that overlay *after* its official integrity
-checks — a rebuild never drops a forge-added operator or its authored garrison records even though their ids are
-outside a version profile's expected counts. Display strings are merged into `public/i18n/en.json` / `vi.json` with a persistence overlay in
-`data/custom-i18n.json` (§[I18N](I18N.md)). `/apply` reloads the server's data snapshot; a client needs a page refresh
-and a new match to see the operator. `/edit` replaces one entry's generated pair (tier is part of the chess id, so all
-of its records, tokens, memberships, asset refs and research are regenerated); `/delete` reverses the write. Both back
-up every touched file in one timestamp and reload the server snapshot. A shipped-operator edit instead saves a full
-pair snapshot under `custom.shippedReplacements[<baseId>]` and the first pre-edit snapshot under
-`custom.shippedOriginals[<baseId>]`; `/revert` restores the latter and removes the former. The builder re-applies saved
-replacements after rebuilding the official tables, while originals are rollback-only and never merged into game data.
-The same data and art set can be exported as an offline APK and installed with `adb` from the tool page (§[OPERATOR_FORGE](OPERATOR_FORGE.md));
-the exported APK stages the current `data/` and `public/assets/`, so it matches what the server just reloaded.
-The pre-provided presets already in that overlay [src: `data/custom-operators.json:3-10`] are identified by exact char /
-chess ids in `public/js/ui/loadoutModel.js`: they are not Operator Loadout slots, and a stale stored choice or
-potential for one is neither counted nor sent. Operators added through the Forge remain eligible; the `custom: true`
-flag is shared by both groups and is never used as the filter.
+Cài đặt → *Thêm cán viên* (*添加干员*) mở `/tools/add-operator.html`, luồng đầy đủ (xem [docs/OPERATOR_FORGE.md](OPERATOR_FORGE.md)).
+Nó phân giải một trang wiki sang một id `char_*` chính thức, chạy cùng các hàm hỗ trợ `buildChess()` / `buildTokens()` như trình dựng này,
+tải Spine/mỹ thuật của cán viên đó và ghi một cặp quân cờ thường + tinh anh vào `data/chess.json` / `data/tokens.json`. `server/operator-forge.js` mở các endpoint `GET /api/operator-forge/meta|search` và
+`POST /api/operator-forge/preview|apply|edit|revert|delete`; quyền ghi mặc định giới hạn cho loopback/mạng riêng hoặc bảo vệ bởi `OPERATOR_FORGE_TOKEN`. Các cán viên thêm vào được lưu bền vững trong `data/custom-operators.json` (quân cờ, vật triệu hồi, thành viên minh ước/đặc chất, các bản ghi đặc chất tự soạn đầy đủ dưới `custom.garrisonRecords` và danh mục entries). Văn bản Đặc chất / Thuộc tính tiếng Việt tự soạn được biên dịch bởi `shared/garrison-effect-compiler.js` chỉ sử dụng các con số của tác giả và các id đồng minh từ `/api/operator-forge/meta`; mỗi quy tắc trở thành một bản ghi `garrison_x_bf_<charId>_NN` và một id trong `garrisonIds` của cán viên. `tools/build-data.mjs` gộp lại lớp phủ đó *sau* các bước kiểm tra toàn vẹn chính thức — nên việc dựng lại không bao giờ làm rơi mất cán viên thêm từ Forge hay các bản ghi đặc chất tự soạn dù id của chúng nằm ngoài số lượng kỳ vọng của hồ sơ phiên bản. Chuỗi hiển thị được gộp vào `public/i18n/en.json` / `vi.json` kèm lớp phủ bền vững trong `data/custom-i18n.json` (§[I18N](I18N.md)). `/apply` nạp lại snapshot dữ liệu của máy chủ; client cần tải lại trang và tạo trận mới để thấy cán viên. `/edit` thay thế cặp bản ghi được sinh ra của một mục (bậc là một phần của chess id nên toàn bộ bản ghi, vật triệu hồi, thành viên, tham chiếu tài nguyên và dữ liệu nghiên cứu đều được tạo lại); `/delete` hoàn tác phần ghi. Cả hai đều sao lưu mọi tệp chạm tới theo cùng một dấu thời gian và nạp lại snapshot máy chủ. Thay vào đó, việc sửa một cán viên có sẵn (shipped) lưu bản snapshot cặp đầy đủ dưới `custom.shippedReplacements[<baseId>]` và bản snapshot đầu tiên trước khi sửa dưới `custom.shippedOriginals[<baseId>]`; `/revert` khôi phục bản sau và xóa bản trước. Trình dựng áp dụng lại các bản thay thế đã lưu sau khi dựng lại các bảng chính thức, còn bản gốc chỉ dùng để hoàn tác và không bao giờ gộp vào dữ liệu game.
+Cùng bộ dữ liệu và mỹ thuật đó có thể xuất ra thành APK ngoại tuyến và cài bằng `adb` ngay từ trang công cụ (§[OPERATOR_FORGE](OPERATOR_FORGE.md));
+APK xuất ra đóng gói đúng `data/` và `public/assets/` hiện tại nên khớp với những gì máy chủ vừa nạp lại.
+Các preset cung cấp sẵn đã có trong lớp phủ đó [src: `data/custom-operators.json:3-10`] được nhận diện bằng char / chess id chính xác trong `public/js/ui/loadoutModel.js`: chúng không phải ô Trang bị Cán viên (Operator Loadout), và một lựa chọn hay tiềm năng cũ lưu lại cho chúng sẽ không được đếm hay gửi đi. Các cán viên thêm qua Forge vẫn đủ điều kiện; cờ `custom: true` dùng chung cho cả hai nhóm và không bao giờ được dùng làm bộ lọc.
 
-### 2.5 Bond Forge (fork)
+### 2.5 Xưởng Minh Ước / Bond Forge (fork)
 
-Settings → *盟约工坊* opens `/tools/add-bond.html` (no studio gate). The browser compiler
-(`public/tools/bond-effect-compiler.js`) has a closed grammar: it turns Vietnamese ATK / DEF / HP /
-ASPD / RES values, DEF/RES ignore, damage taken/dealt, lifesteal (`Hút máu … theo sát thương gây ra`),
-a per-layer probability of raising a stat (`Mỗi lớp có X% xác suất tăng N% ATK`), an authored critical
-strike multiplier (`… đòn tất sát … ×N`), SP gain (`skillEnd` / `deploy`), SP cost and a summon token id
-into the same `bb` / `buffs` shape as the shipped bonds, with `Mỗi lớp …` lines for per-layer values. A written `+` / `-` (or *Giảm*) is kept as the author's sign; no sign is inferred.
-A summon can only use a token already present in `data/tokens.json`, chosen in the
-form. The page's language selector loads and remembers a pack (`switchLang`), carries the choice to the Operator
-Forge, and redraws token names from the localized game data; `中文` is offered alongside the five packs. The compiler
-reports sentences it cannot understand instead of inventing numbers; a stated trigger or duration is preview text only
-— the executable record applies the numbers as persistent per-layer stats. `server/bond-forge.js` exposes
-`GET /api/bond-forge/meta|entry|wiki-icon` and `POST /api/bond-forge/preview|apply|edit|delete`, with the same
-loopback/private or `OPERATOR_FORGE_TOKEN` gate as the operator tool; the wiki icon proxy allows 12
-requests/minute per client and images up to 4 MiB. `tools/bond-forge.mjs` persists the record in
-`data/custom-bonds.json`, merges it into `data/bonds.json`, and stores hashed translation overlays in `data/i18n/forge.<lang>.json`
-(vi and en required; ja, ko and zh-TW optional). An icon is written to
-`public/assets/bond/<id>.<hash>.<ext>` and that URL is stored in `data/assets.json`'s `bonds[id]`;
-the hash is the first 12 hex digits of the file's SHA-256 [src: `tools/bond-forge.mjs bondIconPath`], so replacing the
-picture with the same format still changes the URL and cannot be served from the old immutable cache entry. An edit
-without a new upload keeps the current URL; stale files for the same id are removed and `/entry` returns that URL so
-the Edit form can show it. `/entry` also returns the stored `levelTexts`, names, thresholds, token, classification and
-members, so **Edit** reloads the author's combat/non-combat sentences verbatim; redrawing the level rows while loading
-or resetting a form no longer captures the previous form's text over them. Records saved before `levelTexts` existed
-fall back to the `source` line stored on each compiled effect. `tools/build-data.mjs` re-merges the overlay after
-its integrity checks, and `/apply` reloads the server's data snapshot, so the bond appears in the
-operator tool's bond options on the next page load. `server/sim/content/bonds/custom.js` applies
-only records carrying a `bondforge:effect` buff; with no such record it is a no-op, so shipped bonds
-are unaffected. At battle time it reads `customForgeEffects` for the SP, summon and lifesteal actions, using the
-same engine keys and hooks as the shipped bonds (`defIgnorePct` / `resIgnorePct`, `spCostMul`,
-`gainSp`, `spawnToken`); lifesteal rides `damageApplied` [src: `server/sim/professions.js:147-153`]
-and heals the damage dealer for the authored share of post-mitigation damage. Healing is not a
-probability, so the layer-scaled ratio has no invented 100 % cap. The summon's placement is the one
-deliberate author-side simplification.
+Cài đặt → *Xưởng Minh Ước* (*盟约工坊*) mở `/tools/add-bond.html` (không yêu cầu cổng studio). Trình biên dịch trên trình duyệt
+(`public/tools/bond-effect-compiler.js`) có văn phạm đóng: nó chuyển các giá trị ATK / DEF / HP / ASPD / RES tiếng Việt, xuyên DEF/RES, sát thương nhận/gây ra, hút máu (`Hút máu … theo sát thương gây ra`),
+xác suất tăng chỉ số theo từng lớp (`Mỗi lớp có X% xác suất tăng N% ATK`), hệ số đòn tất sát tự soạn (`… đòn tất sát … ×N`), hồi SP (`skillEnd` / `deploy`), tiêu hao SP và một token id triệu hồi
+thành cùng định dạng `bb` / `buffs` như các minh ước có sẵn, với các dòng `Mỗi lớp …` cho giá trị theo lớp. Dấu `+` / `-` viết sẵn (hoặc *Giảm*) được giữ nguyên theo dấu của tác giả; không tự suy diễn dấu.
+Vật triệu hồi chỉ có thể dùng token đã có sẵn trong `data/tokens.json`, được chọn ngay trong biểu mẫu. Bộ chọn ngôn ngữ của trang tải và ghi nhớ một gói ngôn ngữ (`switchLang`), mang lựa chọn đó sang Xưởng Cán Viên và vẽ lại tên vật triệu hồi từ dữ liệu game đã bản địa hóa; `中文` được cung cấp bên cạnh năm gói ngôn ngữ. Trình biên dịch báo các câu nó không hiểu thay vì tự bịa số; điều kiện kích hoạt hoặc thời lượng nêu trong văn bản chỉ là chữ xem trước — bản ghi thực thi áp dụng các con số đó thành chỉ số cố định theo từng lớp. `server/bond-forge.js` mở `GET /api/bond-forge/meta|entry|wiki-icon` và `POST /api/bond-forge/preview|apply|edit|delete`, với cùng cổng loopback/mạng riêng hoặc `OPERATOR_FORGE_TOKEN` như công cụ cán viên; proxy lấy icon wiki giới hạn 12 yêu cầu/phút mỗi client và ảnh tối đa 4 MiB. `tools/bond-forge.mjs` lưu bản ghi vào `data/custom-bonds.json`, gộp vào `data/bonds.json`, và lưu các lớp phủ dịch thuật có gắn hash vào `data/i18n/forge.<lang>.json` (bắt buộc `vi` và `en`; `ja`, `ko` và `zh-TW` tùy chọn). Icon được ghi ra `public/assets/bond/<id>.<hash>.<ext>` và URL đó được lưu vào `bonds[id]` của `data/assets.json`;
+mã băm là 12 chữ số hex đầu của SHA-256 của tệp [src: `tools/bond-forge.mjs bondIconPath`], nên thay thế ảnh cùng định dạng vẫn làm đổi URL và không thể bị phục vụ từ mục cache immutable cũ. Chỉnh sửa không tải ảnh mới giữ nguyên URL hiện tại; tệp cũ cùng id bị xóa và `/entry` trả về URL đó để biểu mẫu Edit hiển thị. `/entry` cũng trả về `levelTexts`, tên, ngưỡng, token, phân loại và thành viên đã lưu, nhờ vậy **Edit** nạp lại nguyên văn các câu tác chiến/phi tác chiến của tác giả; việc vẽ lại các hàng cấp độ khi đang nạp hay đặt lại biểu mẫu không còn ghi đè lên văn bản của biểu mẫu trước. Các bản ghi lưu trước khi có `levelTexts` lùi về dùng dòng `source` lưu trên từng hiệu ứng đã biên dịch. `tools/build-data.mjs` gộp lại lớp phủ sau các kiểm tra toàn vẹn, và `/apply` nạp lại snapshot dữ liệu máy chủ nên minh ước xuất hiện trong lựa chọn minh ước của công cụ cán viên ở lần tải trang tiếp theo. `server/sim/content/bonds/custom.js` chỉ áp dụng các bản ghi mang buff `bondforge:effect`; khi không có bản ghi nào như vậy thì không làm gì cả, nên các minh ước có sẵn không bị ảnh hưởng. Khi chiến đấu, nó đọc `customForgeEffects` cho các hành động SP, triệu hồi và hút máu, dùng cùng các khóa và hook của engine như minh ước có sẵn (`defIgnorePct` / `resIgnorePct`, `spCostMul`, `gainSp`, `spawnToken`); hút máu đi qua `damageApplied` [src: `server/sim/professions.js:147-153`] và hồi máu cho người gây sát thương theo tỷ lệ tác giả đặt của lượng sát thương sau giảm trừ. Hồi máu không phải xác suất nên tỷ lệ nhân theo lớp không bị áp trần 100% bịa đặt. Vị trí đặt vật triệu hồi là điểm đơn giản hóa có chủ đích duy nhất phía tác giả.
 
-The form now separates **combat** and **non-combat** effect fields and asks for a SEASON / REGULAR
-classification (*Liên minh cốt lõi / Core Alliance* and *Liên minh phụ thêm / Add-on Alliance*); the
-Operator Forge uses the same Vietnamese names as label-only changes to its bond groups and garrison
-label. Non-combat text is a closed grammar covering `Mỗi N lớp nhận … tiền / vật phẩm cùng cấp cửa hàng /
-nhân vật cùng cấp cửa hàng` milestones and sale clauses. A sale sentence may list several comma-separated
-rewards after `Bán nhân vật có X% xác suất …`: `nhận thêm N tiền`, `nhận N vật phẩm cùng cấp cửa hàng`,
-`nhận N nhân vật cùng cấp cửa hàng` or `nhận N nhân vật cấp T`. A following `Mỗi lớp +Y% xác suất`
-applies to **every** authored sale chance (a 100% coin chance stays clamped at 100%); it never attaches
-to a lifesteal ratio or a plain stat percentage. Each milestone, amount, percentage and fixed tier must
-be written by the author (random rewards must also spell out `cùng cấp cửa hàng`), and a sentence outside
-those forms is listed as unrecognised. Its global meta handler settles each milestone once from
-persistent layers with **no board-presence or activation gate** ([FORGE] author-side behaviour; the
-sourced analogue `bond_layer_gain_coin` [src: `data/bonds.json` visiShip / miraShip,
-`server/sim/content/bonds/addon/meta.js:45-67`] also requires the bond to be active). It rides the
-shipped catch-up hooks [src: `server/sim/content/bonds/addon/meta.js:32`] plus `onLayers`; same-tier
-rewards read `ctx.shopLevel()` and pass that tier to `ctx.rollItem({tier})` / `ctx.rollChess({tier})`
-[src: `server/match/effectsMeta.js:545,648-656`]. The sale sentences instead ride `onSold`: each clause
-rolls `ctx.rng()` against `baseChance + perLayerChance × layers` (clamped to 1) and pays on its own
-winning roll, stowed to the next round after prep ends like the shipped add-on funds [src:
-`server/sim/content/bonds/addon/meta.js:32,142-144`]. These forge effects use their own keys: the
-official lifesteal numbers live in equipment / operator-Kit keys
-(`attack@steal_hp` / `attack@steal_hp_max` [src: `server/sim/content/kits/ops/chess_char_5_06-etlchi.js:114`]),
-not a bond-level key, so the author writes the percentages instead of copying those numbers. Item and
-same-tier operator rewards grant at the current shop level at once; a written fixed tier rolls only that
-tier. Only funds are stowed after prep ends. [FORGE] Crit rides the `hit` hook and multiplies `c.dmg.mul` for
-attacks dealt by a member [src: `server/sim/content/kits/ops/chess_char_4_06-kroos2.js:32-45`]. A
-per-layer stat chance rolls once per layer at battle setup and on each `layerGain`; hits are tallied on
-the battle-local union and folded into `forgeMods`, so a refresh never re-rolls a decided layer.
-Lifesteal, every sale chance, the stat chance and crit all bind auto-filled `{i:0%}` description indices
-from `effectDescParams` [src: `docs/DATA.md` §3], so the card shows the authored number without a
-hand-entered value.
+Biểu mẫu hiện tách riêng trường hiệu ứng **tác chiến** và **phi tác chiến**, đồng thời hỏi phân loại SEASON / REGULAR (*Liên minh cốt lõi / Core Alliance* và *Liên minh phụ thêm / Add-on Alliance*); Xưởng Cán Viên dùng cùng tên gọi tiếng Việt này như thay đổi thuần nhãn cho các nhóm minh ước và nhãn đặc chất. Văn bản phi tác chiến là một văn phạm đóng bao gồm các mốc `Mỗi N lớp nhận … tiền / vật phẩm cùng cấp cửa hàng / nhân vật cùng cấp cửa hàng` và các mệnh đề bán. Một câu bán có thể liệt kê nhiều phần thưởng cách nhau bằng dấu phẩy sau `Bán nhân vật có X% xác suất …`: `nhận thêm N tiền`, `nhận N vật phẩm cùng cấp cửa hàng`, `nhận N nhân vật cùng cấp cửa hàng` hoặc `nhận N nhân vật cấp T`. Cụm `Mỗi lớp +Y% xác suất` theo sau áp dụng cho **mọi** xác suất bán đã viết (xác suất nhận tiền 100% vẫn bị kẹp ở 100%); nó không bao giờ gắn vào tỷ lệ hút máu hay phần trăm chỉ số thuần túy. Mọi mốc, số lượng, phần trăm và bậc cố định phải do tác giả tự viết (phần thưởng ngẫu nhiên cũng phải viết rõ `cùng cấp cửa hàng`), câu nằm ngoài các mẫu này sẽ bị liệt kê là không nhận diện được. Bộ xử lý meta toàn cục của nó thanh toán mỗi mốc một lần từ số lớp bền vững mà **không có cổng yêu cầu hiện diện trên bàn cờ hay kích hoạt** ([FORGE] hành vi phía tác giả; bản tương đương có nguồn `bond_layer_gain_coin` [src: `data/bonds.json` visiShip / miraShip, `server/sim/content/bonds/addon/meta.js:45-67`] còn yêu cầu minh ước phải đang kích hoạt). Nó đi qua các hook bắt kịp có sẵn [src: `server/sim/content/bonds/addon/meta.js:32`] cộng thêm `onLayers`; phần thưởng cùng cấp đọc `ctx.shopLevel()` và truyền bậc đó vào `ctx.rollItem({tier})` / `ctx.rollChess({tier})` [src: `server/match/effectsMeta.js:545,648-656`]. Các câu bán thì đi qua `onSold`: mỗi mệnh đề quay `ctx.rng()` với `baseChance + perLayerChance × layers` (kẹp tối đa 1) và trả thưởng khi trúng lượt quay riêng của nó, được cất sang vòng sau sau khi giai đoạn chuẩn bị kết thúc giống tiền minh ước phụ thêm có sẵn [src: `server/sim/content/bonds/addon/meta.js:32,142-144`]. Các hiệu ứng forge này dùng khóa riêng: con số hút máu chính thức nằm trong khóa trang bị / bộ kit cán viên (`attack@steal_hp` / `attack@steal_hp_max` [src: `server/sim/content/kits/ops/chess_char_5_06-etlchi.js:114`]), không phải khóa cấp minh ước, nên tác giả viết thẳng phần trăm thay vì chép các con số đó. Phần thưởng vật phẩm và cán viên cùng cấp được trao ngay ở cấp cửa hàng hiện tại; bậc cố định viết ra chỉ quay đúng bậc đó. Chỉ tiền mới được cất giữ sau khi kết thúc chuẩn bị. [FORGE] Chí mạng đi qua hook `hit` và nhân `c.dmg.mul` cho các đòn đánh do thành viên gây ra [src: `server/sim/content/kits/ops/chess_char_4_06-kroos2.js:32-45`]. Xác suất tăng chỉ số theo lớp quay một lần cho mỗi lớp khi thiết lập trận đấu và ở mỗi `layerGain`; số lần trúng được cộng dồn trên tập hợp cục bộ của trận đấu và gộp vào `forgeMods`, nên làm mới không bao giờ quay lại một lớp đã định đoạt. Hút máu, mọi xác suất bán, xác suất chỉ số và chí mạng đều gắn chỉ số mô tả `{i:0%}` tự điền từ `effectDescParams` [src: `docs/DATA.md` §3], nên thẻ hiển thị đúng con số tác giả nhập mà không cần nhập tay lại.
 
-Bond effects can also be written per level. The form creates one threshold/effect pair per authored count; a blank
-effect adds no buff at that level. The default *cumulative* mode applies every reached level (the top level includes
-the lower effects); the author can pick *highest reached level only* instead, so that level's own payload replaces
-the lower ones. The choice is stored as `customForgeEffects.tierEffectMode` (`'cumulative'` or `'highest'`); an absent
-field keeps the legacy cumulative rule. `customForgeEffects.tierEffects[]` holds the unsuffixed runtime payload for
-each tier, while the record's suffixed `bb` / `buffs` keep the description and first-tier display readable. Legacy
-flat records stay valid. The compiler reindexes all description placeholders globally, and the card resolver uses
-the same tier selection as the battle installer, so `{i:0%}` is filled from the payload actually in force.
+Hiệu ứng minh ước cũng có thể viết theo từng bậc. Biểu mẫu tạo một cặp ngưỡng/hiệu ứng cho mỗi mốc số lượng được tác giả điền; hiệu ứng để trống sẽ không thêm buff nào ở bậc đó. Chế độ *cộng dồn* (*cumulative*) mặc định áp dụng mọi bậc đã đạt (bậc cao bao gồm cả các hiệu ứng bậc thấp); tác giả có thể chọn *chỉ bậc cao nhất đã đạt* (*highest reached level only*) để phần hiệu ứng riêng của bậc đó thay thế các bậc thấp hơn. Lựa chọn được lưu dưới dạng `customForgeEffects.tierEffectMode` (`'cumulative'` hoặc `'highest'`); trường vắng mặt giữ nguyên quy tắc cộng dồn cũ. `customForgeEffects.tierEffects[]` giữ phần dữ liệu chạy không hậu tố cho từng bậc, trong khi `bb` / `buffs` có hậu tố của bản ghi giữ cho mô tả và hiển thị bậc đầu tiên đọc được. Các bản ghi phẳng kiểu cũ vẫn hợp lệ. Trình biên dịch đánh lại toàn bộ chỉ số placeholder mô tả ở mức toàn cục, và trình phân giải thẻ dùng cùng cách chọn bậc với trình cài đặt chiến đấu, nên `{i:0%}` được điền từ đúng dữ liệu đang có hiệu lực.
 
-Activation has two modes. Upward accepts any 2–16 strictly increasing authored counts; exact mode
-takes one authored count N and writes `count_threshold_downward` with `maxCount: N`, so it is active
-only at exactly N — the Solo rule generalised from `thresholds: [1], maxCount: 1`
-[src: `data/bonds.json` soloShip, `server/match/bondsMeta.js:169-177`]. All forge records keep
-`weight: 10` and the `isCore` / `bondType` split, so the pre-match ban draw samples them from the
-same core / add-on buckets as shipped bonds [src: `tools/bond-forge.mjs` buildRecord,
-`server/match/pool.js:41-50`]. The page links to an in-page syntax index covering per-layer stats,
-lifesteal as healing from damage dealt, per-layer stat chances, crit multipliers, sale-chance coins and
-items, coin milestones, same-tier shop rewards and summons.
+Kích hoạt có hai chế độ. Chế độ tăng dần (Upward) nhận bất kỳ 2–16 mốc số lượng tăng nghiêm ngặt do tác giả điền; chế độ chính xác (exact) nhận một mốc N duy nhất và ghi `count_threshold_downward` với `maxCount: N`, nên chỉ kích hoạt khi có đúng N — quy tắc Độc Hành (Solo) tổng quát hóa từ `thresholds: [1], maxCount: 1` [src: `data/bonds.json` soloShip, `server/match/bondsMeta.js:169-177`]. Mọi bản ghi forge giữ `weight: 10` và phân tách `isCore` / `bondType`, nên lượt bốc thăm cấm trước trận lấy mẫu chúng từ cùng các nhóm cốt lõi / phụ thêm như các minh ước có sẵn [src: `tools/bond-forge.mjs` buildRecord, `server/match/pool.js:41-50`]. Trang web liên kết tới một bảng tra cứu cú pháp ngay trong trang bao gồm chỉ số theo lớp, hút máu hồi theo sát thương gây ra, xác suất chỉ số theo lớp, hệ số chí mạng, tiền và vật phẩm theo xác suất bán, mốc nhận tiền, phần thưởng cùng cấp cửa hàng và vật triệu hồi.
 
 ---
 
-## 3. `bonds.json` — `{ [bondId]: Bond }` (23 bonds, 8 core)
+## 3. `bonds.json` — `{ [bondId]: Bond }` (23 minh ước, 8 cốt lõi)
 
-| Field | Example (`deputShip`) | Meaning |
+| Trường | Ví dụ (`deputShip`) | Ý nghĩa |
 |---|---|---|
 | `bondId`, `name`, `identifier` | `"deputShip"`, `"助力"`, `14` | |
-| `isCore`, `bondType`, `bondOrder`, `powerIdList` | `false`, `"REGULAR"`, `2`, `[]` | core = `isPower` (SEASON); `powerIdList` = nation/group/team ids for DIY bond derivation (`backups.json diy.operators[*].bonds`, §18) |
+| `isCore`, `bondType`, `bondOrder`, `powerIdList` | `false`, `"REGULAR"`, `2`, `[]` | cốt lõi = `isPower` (SEASON); `powerIdList` = danh sách id quốc gia/nhóm/đội để suy xuất minh ước cho DIY (`backups.json diy.operators[*].bonds`, §18) |
 | `iconId` | `"icon_deputShip"` | |
-| `activeCount` | `2` | official activation count |
-| `thresholds` | `[2,3]` | ascending member counts that raise the tier (tier = number of thresholds reached). yan `[3,6,9]`, egir `[3,5]`, sunt `[2,5]`, solo `[1]` |
-| `maxCount` | `null` (solo `1`) | `count_threshold_downward`: active only while `count ≤ maxCount` |
-| `thresholdTemplate` | `"count_threshold_upward"` | also `_downward` (独行), `_upward_golden` (绝技) |
-| `countMode` | `"BOARD"` | `BOARD` (distinct base chess on board), `BOARD_AND_DECK` (+hand: 远见/奇迹/投资人), `BOARD_ALL_CHESS` (绝技: every golden chess on board, duplicates count) |
-| `countsHand`, `countsGoldenOnly` | `false`, `false` | convenience flags |
-| `activeType`, `isActiveInDeck`, `noStack`, `weight`, `maxInactiveBondCount` | `"BATTLE"`, `false`, `false`, `10`, `-1` | `weight` 0 ⇒ never drawn for per-match bans |
-| `layerMilestones[]` | `[{"layer":25,"mode":"every","effect":"bond_layer_added_reward_equip"}]` | layer-based powers: `reach` (while L ≥ layer), `every` (each multiple), `first` (latched once) |
-| `desc`, `descRaw` | | bond panel text |
-| `effectId`, `effectName`, `effectDesc`, `effectDescRaw` | `"bondeffect_deput"`, …, `"所有干员防御力+{0:0%}（受层数影响）…"` | in-battle text with **positional** placeholders |
-| `effectDescParams[]` | `[{"index":0,"format":"0%","base":"base_def","perStack":"def_per_stack"}]` | `{i:fmt}` = `bb[base] + bb[perStack] × layers` — layers never exceed 999 (the official `MAX_GARRISON_STACK`, not in any table: shared/constants.js `BOND_LAYER_CAP`, research 11) |
-| `bb`, `bbStr` | `{"base_def":0.15,"def_per_stack":0.012,"respawn_time":-0.3,"layer":2,"count":3,"more_layer":4}` | all buffs merged (first wins) |
-| `buffs[]` | `[{"key":"env_gbuff_new","bb":{…},"bbStr":{"key":"act1autochess_bond_eff_deput"}}, …]` | exact official buffs (e.g. 萨尔贡 has a second buff valid only with `band_narant`) |
-| `baseParams`, `perStackParams` | `["base_def"]`, `["def_per_stack"]` | official descParamBaseList / descParamPerStackList |
-| `members[]`, `visibleMembers[]` | `["chess_char_1_06_a",…]` | base (normal) chessIds incl. hidden / only visible |
-| `spec` | `{"tiers":[{"need":"…","effect":"…"}],"formulas":{…},"layerGain":"…",…}` | research 02 implementer spec (null without research) |
+| `activeCount` | `2` | số lượng kích hoạt chính thức |
+| `thresholds` | `[2,3]` | các mốc số lượng thành viên tăng dần giúp nâng bậc (bậc = số ngưỡng đã đạt). yan `[3,6,9]`, egir `[3,5]`, sunt `[2,5]`, solo `[1]` |
+| `maxCount` | `null` (solo `1`) | `count_threshold_downward`: chỉ kích hoạt khi `count ≤ maxCount` |
+| `thresholdTemplate` | `"count_threshold_upward"` | còn có `_downward` (Độc Hành), `_upward_golden` (Tuyệt Kỹ) |
+| `countMode` | `"BOARD"` | `BOARD` (quân cờ gốc khác nhau trên bàn), `BOARD_AND_DECK` (+bài tay: Viễn Kiến/Kỳ Tích/Đầu Tư), `BOARD_ALL_CHESS` (Tuyệt Kỹ: mọi quân cờ tinh anh trên bàn, tính cả trùng lặp) |
+| `countsHand`, `countsGoldenOnly` | `false`, `false` | các cờ tiện ích |
+| `activeType`, `isActiveInDeck`, `noStack`, `weight`, `maxInactiveBondCount` | `"BATTLE"`, `false`, `false`, `10`, `-1` | `weight` 0 ⇒ không bao giờ bị bốc để cấm đầu trận |
+| `layerMilestones[]` | `[{"layer":25,"mode":"every","effect":"bond_layer_added_reward_equip"}]` | sức mạnh theo số lớp: `reach` (khi L ≥ layer), `every` (mỗi bội số), `first` (chốt một lần) |
+| `desc`, `descRaw` | | văn bản bảng minh ước |
+| `effectId`, `effectName`, `effectDesc`, `effectDescRaw` | `"bondeffect_deput"`, …, `"所有干员防御力+{0:0%}（受层数影响）…"` | văn bản trong trận có các placeholder **theo vị trí** |
+| `effectDescParams[]` | `[{"index":0,"format":"0%","base":"base_def","perStack":"def_per_stack"}]` | `{i:fmt}` = `bb[base] + bb[perStack] × layers` — số lớp không bao giờ vượt 999 (`MAX_GARRISON_STACK` chính thức, không nằm trong bảng nào: `shared/constants.js` `BOND_LAYER_CAP`, research 11) |
+| `bb`, `bbStr` | `{"base_def":0.15,"def_per_stack":0.012,"respawn_time":-0.3,"layer":2,"count":3,"more_layer":4}` | toàn bộ buff gộp lại (cái đầu thắng) |
+| `buffs[]` | `[{"key":"env_gbuff_new","bb":{…},"bbStr":{"key":"act1autochess_bond_eff_deput"}}, …]` | các buff chính thức chính xác (ví dụ Sargon có buff thứ hai chỉ hợp lệ với `band_narant`) |
+| `baseParams`, `perStackParams` | `["base_def"]`, `["def_per_stack"]` | descParamBaseList / descParamPerStackList chính thức |
+| `members[]`, `visibleMembers[]` | `["chess_char_1_06_a",…]` | các chessId gốc (thường) bao gồm ẩn / chỉ visible |
+| `spec` | `{"tiers":[{"need":"…","effect":"…"}],"formulas":{…},"layerGain":"…",…}` | đặc tả cài đặt research 02 (null nếu không có research) |
 
-## 4. `garrisons.json` — `{ [garrisonId]: Garrison }` (249; 43 distinct `effectKey`s)
+## 4. `garrisons.json` — `{ [garrisonId]: Garrison }` (249; 43 `effectKey` phân biệt)
 
-| Field | Example | Meaning |
+| Trường | Ví dụ | Ý nghĩa |
 |---|---|---|
-| `garrisonId` | `"garrison_30_a"` | `_a` normal, `_b` golden version; authored records use `garrison_x_bf_<charId>_NN` |
-| `desc`, `descRaw` | `"<获得时>获得等于当前调度中心等级的【炎】层数（无需激活盟约）"` | the Chinese strings are the sim source; authored VI lines are path-keyed overlays in `data/i18n/forge.<lang>.json` |
-| `eventType`, `eventTypeDesc`, `eventTypeIcon` | `"SERVER_GAIN"`, `"单次叠加"`, `"icon_bond"` | `IN_BATTLE`, `SERVER_GAIN` 获得时, `SERVER_PREP_START` 进入休整期时, `SERVER_PREP_FIN` 休整期结束时, `SERVER_CHESS_SOLD`, `SERVER_PRICE`, `SERVER_REFRESH_SHOP` |
+| `garrisonId` | `"garrison_30_a"` | `_a` thường, `_b` bản tinh anh; bản ghi tự soạn dùng `garrison_x_bf_<charId>_NN` |
+| `desc`, `descRaw` | `"<获得时>获得等于当前调度中心等级的【炎】层数（无需激活盟约）"` | chuỗi tiếng Trung là nguồn cho bộ mô phỏng; các dòng tiếng Việt tự soạn là lớp phủ khóa theo đường dẫn trong `data/i18n/forge.<lang>.json` |
+| `eventType`, `eventTypeDesc`, `eventTypeIcon` | `"SERVER_GAIN"`, `"单次叠加"`, `"icon_bond"` | `IN_BATTLE`, `SERVER_GAIN` khi nhận được, `SERVER_PREP_START` khi vào giai đoạn chuẩn bị, `SERVER_PREP_FIN` khi kết thúc giai đoạn chuẩn bị, `SERVER_CHESS_SOLD`, `SERVER_PRICE`, `SERVER_REFRESH_SHOP` |
 | `effectType` | `"SERVER_ADD_BOND_METHOD"` | |
-| `effectKey` | `"SERVER_ADD_BOND_METHOD"` / `"act1autochess_gar_eff_attrByBond"` | handler key: `bbStr.key` (battle runes) else `effectType` |
+| `effectKey` | `"SERVER_ADD_BOND_METHOD"` / `"act1autochess_gar_eff_attrByBond"` | khóa trình xử lý: `bbStr.key` (rune chiến đấu) else `effectType` |
 | `battleRuneKey`, `charLevel` | `null`, `0` | |
 | `bb`, `bbStr` | `{"multi":1}`, `{"add_method":"shoplv","bond":"yanShip"}` | |
-| `owners[]` | `["chess_char_1_03_a"]` | chess carrying it (includes garrisons referenced by other garrisons, which may have no owner) |
+| `owners[]` | `["chess_char_1_03_a"]` | các quân cờ mang nó (bao gồm đặc chất được tham chiếu bởi đặc chất khác, có thể không có chủ sở hữu) |
 
 ## 5. `items.json` — `{ [itemChessId]: Item }` (115 = 56 EQUIP × 2 + 3 MAGIC)
 
-| Field | Example (`chess_item_1_01_e_a`) | Meaning |
+| Trường | Ví dụ (`chess_item_1_01_e_a`) | Ý nghĩa |
 |---|---|---|
 | `id`, `baseId`, `goldenId`, `isGolden` | `"chess_item_1_01_e_a"`, …, `"chess_item_1_01_e_b"`, `false` | |
-| `trapId`, `iconId` | `"trap_1041_acarm041"` | icon id = trapId |
+| `trapId`, `iconId` | `"trap_1041_acarm041"` | id icon = trapId |
 | `identifier`, `shopSortId` | `267`, `1` | |
 | `name` | `"维式重锤"` | |
-| `itemType` | `"EQUIP"` | `EQUIP` (equipped, max 2) / `MAGIC` (Arts, dropped on a tile) |
-| `tier`, `price`, `hideInShop` | `1`, `1`, `false` | golden price 5 (never sold in shop) |
-| `shopExcluded`, `shopExcludedBy` | `false`, `null` / `true`, `"维多利亚盟约每25层 / 洛洛的定制品"` | effect-only items the shop never sells although the official table does not hide them (`tools/build-data.mjs SHOP_EXCLUDED_ITEMS`, sourced: the 4 special 维式重锤 — 战栗 / 坚固 / 加速 / 灼燃 — and 突变细胞; user playtest #4 item 5), normal and golden. `sim/simdata.js isShopItem` (non-golden EQUIP, not `hideInShop`, not `shopExcluded`) is the one predicate of every shop-item draw (the shop's item slot, 道具补给 / 机密商店 cards, `pool_equip_normal` / `_shop_1` / `_kathe` / `_narant`, `Match.rollItemId`): 51 of the 56 normal items; the item card shows `shopExcludedBy` as the source |
-| `mergeable`, `upgradeNum`, `upgradeChessId` | `true`, `2`, `"chess_item_1_01_e_b"` | 2 copies → golden; `upgradeNum` 100 = never merges |
+| `itemType` | `"EQUIP"` | `EQUIP` (trang bị, tối đa 2) / `MAGIC` (Phép / Arts, thả lên một ô) |
+| `tier`, `price`, `hideInShop` | `1`, `1`, `false` | giá bản tinh anh là 5 (không bao giờ bán ở cửa hàng) |
+| `shopExcluded`, `shopExcludedBy` | `false`, `null` / `true`, `"维多利亚盟约每25层 / 洛洛的定制品"` | các vật phẩm chỉ tạo từ hiệu ứng mà cửa hàng không bao giờ bán dù bảng chính thức không ẩn chúng (`tools/build-data.mjs SHOP_EXCLUDED_ITEMS`, có nguồn: 4 Búa Trọng Lực Victoria đặc biệt — Run rẩy / Bất tử / Tăng tốc / Thiêu đốt — và Tế Bào Đột Biến; user playtest #4 mục 5), cả thường lẫn tinh anh. `sim/simdata.js isShopItem` (EQUIP không phải tinh anh, không `hideInShop`, không `shopExcluded`) là vị từ duy nhất của mọi lượt rút vật phẩm cửa hàng (ô vật phẩm cửa hàng, thẻ Tiếp tế Đạo cụ / Cửa hàng Bí mật, `pool_equip_normal` / `_shop_1` / `_kathe` / `_narant`, `Match.rollItemId`): 51 trên 56 vật phẩm thường; thẻ vật phẩm hiện `shopExcludedBy` làm nguồn gốc |
+| `mergeable`, `upgradeNum`, `upgradeChessId` | `true`, `2`, `"chess_item_1_01_e_b"` | 2 bản sao → tinh anh; `upgradeNum` 100 = không bao giờ hợp nhất |
 | `duration` | `-1` | trapDuration |
-| `giveBondId`, `givePowerId`, `canGiveBond` | `"victoriaShip"`, `null`, `false` | 变形同构体 (`canGiveBond`) grants the `giveBondId` of the *other* equipped item |
-| `requiresBondId` | `null` / `"yanShip"` | VI-tier bond signature items (research 04) |
+| `giveBondId`, `givePowerId`, `canGiveBond` | `"victoriaShip"`, `null`, `false` | Thể Đồng Cấu Biến Hình (`canGiveBond`) cấp `giveBondId` của trang bị *còn lại* đang gắn |
+| `requiresBondId` | `null` / `"yanShip"` | trang bị đặc trưng minh ước bậc VI (research 04) |
 | `effectId`, `effectName`, `desc`, `descRaw` | `"eff_acarm041"`, …, `"攻击力+15%"` | |
-| `noDiy` | `true` / absent | present only when the official effect text matches 「无法装备给自编干员」 or 「无法装备给自选干员」 (信标, both qualities). The equip path refuses a 自选 carrier. Other items omit the field |
+| `noDiy` | `true` / vắng mặt | chỉ có mặt khi văn bản hiệu ứng chính thức khớp 「无法装备给自编干员」 hoặc 「无法装备给自选干员」 (Đèn hiệu / 信标, cả hai phẩm chất). Luồng trang bị từ chối vật mang là Tự chọn. Các vật phẩm khác bỏ qua trường này |
 | `buffs[]`, `params` | `[{"key":"env_gbuff_new_with_verify","countType":"NONE","bb":{"atk":0.15},"bbStr":{"key":"attr_common_global_buff"}}]` | |
-| `category`, `kind`, `family`, `implFormula` | `"STAT"`, `"passive"`, `null`, `"ATK% += atk …"` | research 04 (categories: STAT, ON_HIT, SURVIVAL, SP, ECONOMY, RECRUIT, BOND, BOND_GRANT, SET, BOND_SIGNATURE, MAGIC); `implFormula` is overridden by `tools/build-data.mjs ITEM_RULES` where research 04 was wrong (突变细胞; its research entry carries the correction too) |
-| `note` | `null` / `"生效时原干员销毁，突变细胞与其他装备退回整备区，可再次配发；随后获得一名高一阶的随机初始干员（最高6阶），进入整备区，需要重新部署"` | a rule the official text leaves out (`ITEM_RULES`, sourced; normal and golden), shown under the effect in the item card — 突变细胞 is not consumed (player feedback after 0.1.0: PRTS 下半 记录 备注 "生效时，原干员销毁…", players re-inject it every round) and its new operator joins the 整备区, the carrier's tile left empty (official footage; PR #2) |
-| `rangeGrid` | `[[0,0]]` | Arts area (画卷 `[[0,0],[0,1]]`) |
+| `category`, `kind`, `family`, `implFormula` | `"STAT"`, `"passive"`, `null`, `"ATK% += atk …"` | research 04 (các nhóm: STAT, ON_HIT, SURVIVAL, SP, ECONOMY, RECRUIT, BOND, BOND_GRANT, SET, BOND_SIGNATURE, MAGIC); `implFormula` bị ghi đè bởi `tools/build-data.mjs ITEM_RULES` ở chỗ research 04 bị sai (Tế Bào Đột Biến; mục research của nó cũng mang phần đính chính) |
+| `note` | `null` / `"生效时原干员销毁，突变细胞与其他装备退回整备区，可再次配发；随后获得一名高一阶的随机初始干员（最高6阶），进入整备区，需要重新部署"` | quy tắc bị lược trong văn bản chính thức (`ITEM_RULES`, có nguồn; thường và tinh anh), hiển thị dưới hiệu ứng trên thẻ vật phẩm — Tế Bào Đột Biến không bị tiêu hao (phản hồi người chơi sau 0.1.0: PRTS 下半 记录 备注 "生效时，原干员销毁…", người chơi tiêm lại mỗi vòng) và cán viên mới của nó vào khu chuẩn bị, ô của vật mang để trống (footage chính thức; PR #2) |
+| `rangeGrid` | `[[0,0]]` | vùng Phép (Họa Quyển `[[0,0],[0,1]]`) |
 | `flavor` | | |
 
 ## 6. `bands.json` — `{ [bandId]: Band }` (40)
 
-| Field | Example | Meaning |
+| Trường | Ví dụ | Ý nghĩa |
 |---|---|---|
 | `bandId`, `sortId`, `name`, `iconId` | `"band_bldsk"`, `1`, `"华法琳"`, `"icon_bldsk"` | |
 | `modeTypeList` | `["LOCAL","SINGLE","MULTI"]` | |
-| `totalHp` | `28` | starting LP (20–45) |
+| `totalHp` | `28` | LP khởi đầu (20–45) |
 | `effectId`, `effectName`, `desc`, `descRaw` | `"aceffect_band_21"`, `"重点监护"`, `"【重点监护】开始作战时…"` | |
 | `buffs[]`, `params` | `[{"key":"prep_finish_char_bond_add_layer","bb":{"layer":2},"bbStr":{}}]` | |
 | `victorCount`, `rewardModulus`, `unlockDesc` | `3`, `1`, `null` | |
-| `bondIds` | `["lateranoShip"]` (潘格尼尼) / `[]` | the bonds the strategy is built around (`shared/bandBonds.js`: the bond names in <…> of its text — the official note "在<X>部分干员缺席时体验可能不完整" among them — and the bond ids / bond pools of its blackboards, `pool` → choices.json `pools[pool].bond`); 9 bands are tied. The bot never picks, and the strategy draft marks 本局禁用, a band whose bond the mode switches off (DESIGN §21.26) |
+| `bondIds` | `["lateranoShip"]` (Paganini / 潘格尼尼) / `[]` | các minh ước mà chiến lược xoay quanh (`shared/bandBonds.js`: tên minh ước trong `<…>` của văn bản — gồm cả ghi chú chính thức "在<X>部分干员缺席时体验可能不完整" — cùng các bond id / bể minh ước trong blackboard của nó, `pool` → `choices.json` `pools[pool].bond`); có 9 chiến lược bị ràng buộc. Bot không bao giờ chọn, và lượt chọn chiến lược đánh dấu «Bị cấm trận này» cho chiến lược có minh ước bị chế độ tắt (DESIGN §21.26) |
 
-## 7. `effects.json` — `{ [effectId]: Effect }` (361: every effect of the season)
+## 7. `effects.json` — `{ [effectId]: Effect }` (361: mọi hiệu ứng của mùa giải)
 
-Types: `BAND_INITIAL` 41, `BOND` 23, `EQUIP` 115, `ENEMY_GAIN` 129 (悬赏), `BUFF_GAIN` 43 (战术决策), `ENEMY` 6 (`aceffect_enemy_*` global modifiers), `CHAR_MAP` 4 (角色练度映射 — the 自持有 练度 tiers `aceffect_char_1…4`, 未精英化 / 精英阶段1 / 精英阶段2 / 精英阶段2-60级, in `autoChessData.cultivateEffectList` order: their `char_attribute_mul` buff — `atk` / `def` / `max_hp` 1, 1.05, 1.1 — is the unit's 练度 multiplier, `shared/potential.js cultivateMul`, 0.2.2).
+Các kiểu: `BAND_INITIAL` 41, `BOND` 23, `EQUIP` 115, `ENEMY_GAIN` 129 (Treo thưởng), `BUFF_GAIN` 43 (Quyết sách Chiến thuật), `ENEMY` 6 (`aceffect_enemy_*` bộ điều chỉnh toàn cục), `CHAR_MAP` 4 (ánh xạ luyện độ nhân vật — các bậc luyện độ Tự sở hữu `aceffect_char_1…4`, Chưa tinh anh / Tinh anh 1 / Tinh anh 2 / Tinh anh 2 cấp 60, theo thứ tự `autoChessData.cultivateEffectList`: buff `char_attribute_mul` của chúng — `atk` / `def` / `max_hp` 1, 1.05, 1.1 — là hệ số nhân luyện độ của đơn vị, `shared/potential.js cultivateMul`, 0.2.2).
 
-| Field | Example | Meaning |
+| Trường | Ví dụ | Ý nghĩa |
 |---|---|---|
 | `effectId`, `effectType`, `name` | `"aceffect_band_21"`, `"BAND_INITIAL"`, `"重点监护"` | |
 | `desc`, `descRaw` | | |
-| `counterType`, `continuedRound`, `decoIconId`, `enemyPrice` | `"NONE"`, `-1`, `null`, `0` | `enemyPrice` = bounty coins |
+| `counterType`, `continuedRound`, `decoIconId`, `enemyPrice` | `"NONE"`, `-1`, `null`, `0` | `enemyPrice` = tiền thưởng (coin) |
 | `buffs[]` | `{"key":"…","countType":"NONE","bb":{…},"bbStr":{…}}` | |
-| `params` | `{"layer":2}` | merged convenience view |
+| `params` | `{"layer":2}` | góc nhìn tiện ích đã gộp |
 
-## 8. `choices.json` — 机变 draft data
+## 8. `choices.json` — dữ liệu lượt chọn Cơ biến
 
-| Key | Example | Meaning |
+| Khóa | Ví dụ | Ý nghĩa |
 |---|---|---|
-| `events[id]` | `{"id":"enemy_initial_1","choiceType":"BOUNTY_HUNT","effectType":"ENEMY_GAIN","name":"悬赏决策","desc":"…","color":"#35d8b4","family":"bounty","solo":false,"training":false}` | 109 official choice events; `_s` = solo copies; `usedBy` on events opened by items (`hunter_band_1` ← 教鞭 / “神秘顾客”) |
-| `families` | `{"bounty":{"name":"悬赏决策",…},"supply":{…},"shop":{…},"tactic":{…}}` | 悬赏决策 / 道具补给 / 机密商店 / 战术决策; `desc` = the overlay header after the name, the official event text (战术决策 "进行协同调整，做好迎战准备。", as on the official screens and in effectChoiceInfoDict `buff_select_*`) |
+| `events[id]` | `{"id":"enemy_initial_1","choiceType":"BOUNTY_HUNT","effectType":"ENEMY_GAIN","name":"悬赏决策","desc":"…","color":"#35d8b4","family":"bounty","solo":false,"training":false}` | 109 sự kiện lựa chọn chính thức; `_s` = bản độc lập; `usedBy` trên các sự kiện do vật phẩm mở (`hunter_band_1` ← Giáo tiên / “Khách hàng bí ẩn”) |
+| `families` | `{"bounty":{"name":"悬赏决策",…},"supply":{…},"shop":{…},"tactic":{…}}` | Quyết sách Treo thưởng / Tiếp tế Đạo cụ / Cửa hàng Bí mật / Quyết sách Chiến thuật; `desc` = tiêu đề phụ dưới tên, văn bản sự kiện chính thức (Quyết sách Chiến thuật "进行协同调整，做好迎战准备。", như trên màn hình chính thức và trong `effectChoiceInfoDict` `buff_select_*`) |
 | `format` | `{"multi":{"cards":6,"pickOrder":"random","firstPickSec":30,"otherPickSec":16,"onTimeout":"autoPickRandom","eachPlayerPicks":1},"solo":{"cards":3,"timer":null},"opensAfterIncome":true}` | |
-| `cards.bounty[]` | `{"effectId":"enemyeffect_10_4","name":"悬赏·飞行I","tier":1,"coin":1,"payout":"kill","rounds":2,"multiRound":false,"enemyKey":"enemy_1005_yokai","count":1,"adds":[…],"draft":true,"draftExcluded":null,"draftPool":"initial","series":10}` | `payout` `kill` (killer gets coins, 联防 helpers too) / `perfect` (chooser's own phase perfect); `rounds` = battles affected (99 = all remaining); `tier` from the I/II/III suffix (else coin value); `enemyKey` = the effect's `enemy_id` (fixed per card; the title only names category and tier); `draft` = offered by a 悬赏决策 draft (86 cards); else `draftExcluded` `perfect` (战术特训: "仅由法术教鞭生成" — the 教鞭 Art's cards; 20) / `hidden` (鸭爵 / 高普尼克 / 流泪小子 / 圆仔; 4) / `unseen` (in none of the 59 official bounty drafts of the user's 66 screenshots: the 7 multi-round cards, enemyeffect_3_*, the boss bounties of no seen R9 group; 19, [ASSUMED] not offered) — build-data `bountyDraftExclusion`, `server/match/choices.js draftBounty`, user playtest #6 item 4, player feedback after 0.1.0 report #2; `draftPool` = the kind of draft that offers it: `initial` (R3: the 42 "接下来两场作战" cards), `boss` (R9: 19 boss bounties + 源石虫·特训), `hunter` (R11: the faction _7 / _8 and 特异 series 16 "下场战斗" cards, 24), null when not drafted; `series` = N of `enemyeffect_N_M` (null otherwise) |
-| `cards.tactic[]` | `{"effectId":"map_m01_1","name":"模拟战场演变·模式一","kind":"terrain","stageId":"act1autochess_m01","team":false}` | `kind` `ally` / `enemyDebuff` / `terrain` (only for the match stage); `team` = also given to teammates. A 战术决策 draws each card on its own, with replacement, so the same card can be offered twice (official match 7 R11: 补给 ×2; `tacticDraft`) |
-| `bountyDrafts[kind]` | `{"initial":{"events":[…],"slots":10,"pick":"slot","groups":[{"cards":[…6],"seen":[1,3,5,9,17]},…],"rule":{"series":[10,…,15,20],"tiers":[1,1,1,2,2,3],"perSeries":2,"prefer":["enemyeffect_10_6","enemyeffect_20_6"]},"count":6},"boss":{"events":[…],"slots":6,"pick":"seen","groups":[{"cards":[…9],"seen":[7,…,21],"weights":[12,13,…]},…],"count":6},"hunter":{"events":[…],"slots":7,"pick":"slot","groups":[{"cards":[…7],"seen":[1,6,21,22],"weights":[…]},{"cards":[…6],"open":1,…},…],"rule":{"size":7,"onePerSeries":[10,…,15],"maxSeries16":2,"giants":[…],"cards":[…]},"count":6}}` | the official 悬赏决策 card lists, read from 66 screenshots of 22 official co-op 绝境 / 终极 matches (player feedback after 0.1.0 report #2; build-data `BOUNTY_INITIAL_SETS` / `BOUNTY_BOSS_GROUPS` / `BOUNTY_HUNTER_GROUPS`, readings in `test/fixtures/official-bounty-drafts.json`, `seen` = its match numbers). A draft = one group (`pick` `slot`: one of `slots` events, uniform — a seen group or, for an unseen event, a list built by `rule`; `seen`: a group by the matches it came in), then `count` different cards of its `cards` drawn one by one by `weights` (1 + the drafts of the group the card showed in; a rule-built card 1). `initial`: 9 seen sets of 6 (all six shown), the 10th by `rule` — tiers I I I II II III, ≤ `perSeries` a series, the III one of `prefer` (the two-battle cards no draft showed) [ASSUMED]; `boss`: the 6 groups of 9, 9, 9, 9, 8 and 6 cards (one per bossInitial event; 9 where three named bosses came; the three single-draft groups completed only with the base cards they lack [ASSUMED] — match 4's base-only group may instead be a draft of the 泥岩 group), the 鼠王 group in 14 of 22 matches — every one on the dark grey board — so picked by `seen` [ASSUMED: the per-match cause is open]; `hunter`: the 7 seen lists of 7, `slots` 7 so one of them uniform, so no list is built from nothing [ASSUMED] (which of the 15 events R11 fires is open: by the blocks of effectChoiceInfoDict it would be bounty_hunter_8..15, beside artifact_paid_4 / 5 and hardbuff_select; with 8 events an unseen list would come in about 1 R11 bounty draft in 8); `open` = cards still unseen, drawn by `rule`: a giant for a list without one, else tier I / II cards, one per `onePerSeries` series, ≤ `maxSeries16` of 16_9..12 [ASSUMED] — the only way 12_8 / 16_2 / 16_6 (in no draft) come, about 1 R11 bounty draft in 15 |
-| `schedule[modeId]` | `{"spRounds":[3,6,9],"rounds":{"3":{"families":[{"family":"bounty","weight":50},…],"cards":6,"supplyTiers":[1,4],"bountyDraft":"initial","events":{"bounty":[…],"supply":[…],"shop":[…],"tactic":[…]},"assumed":true}}}` | research 01 A4 defaults: pick a family by weight; `supplyTiers` = item tier window for 道具补给; 机密商店 draws `shopDraft` at its `rounds` (R11), else any normal shop item of tiers I–VI per card (duplicates allowed); `bountyDraft` = the `bountyDrafts` kind of the round's 悬赏决策 (R3 / 险境 R6 `initial`, R9 `boss`, R11 `hunter`); 绝境 / 终极 R11 = 悬赏决策 14 / 机密商店 4 / 战术决策 4 (the official co-op R11s of 22 matches, no 道具补给; weights = those counts [ASSUMED]; solo takes the same weights [ASSUMED: no solo screenshot — extrapolated from co-op, the data has solo R11 悬赏决策 events `bounty_hunter_*_s`]); `events` = the official event ids of that kind (`enemy_initial_*`, `bossInitial_*`, `bounty_hunter_*`), usable as the phase header |
-| `shopDraft` | `{"rounds":[11],"slots":[{"6":1},{"6":1},{"5":1},{"coin":1},{"3":1,"4":2,"5":3,"coin":2},{"3":1,"4":2,"5":3,"coin":2}],"coin":"chess_item_1_03_e_a","itemWeights":{"chess_item_6_09_e_a":5,…},"seen":[2,4,5,8],"count":6}` | the official 机密商店 (R11 of matches 2, 4, 5, 8; build-data `SHOP_DRAFT`; the user: "机密商店按官方改成可以重复吧"): six slots, each drawn on its own — with replacement, so an item can come twice (official: 盟约之币 ×2, 变形同构体 ×2) — a tier (or `coin` = 盟约之币) by the slot's weights, then an item of that tier by `itemWeights` (1 + the official cards it showed on; unlisted 1). Every official shop: exactly two tier VI, ≥ 1 V, ≥ 1 盟约之币, no other tier I / II; the slot split and the weights [ASSUMED]; solo 3 of the 6 [ASSUMED]; only at `rounds` (R11 = 绝境 / 终极, the rounds of the screenshots) — the earlier 机密商店 of 标准 R3 / R9 and 险境 R3 / R6 / R9 (no screenshot; the data's shop events sit in three blocks) keep the previous draw, any normal shop item of tiers I–VI per card, with replacement [ASSUMED]; free (price 0) |
-| `tacticDraft` | `{"rounds":[11],"kinds":["ally"],"weights":{"allybuff_select_4":4,…},"seen":[7,9,18,20],"count":6}` | the official 战术决策 (R11 of matches 7, 9, 18, 20; build-data `TACTIC_DRAFT`; the user: "战术决策也按官方改成可以重复吧"): six cards, each drawn on its own — with replacement, so a card can come twice (official: 补给 ×2 in match 7; the other three drafts show six different cards). All 24 official cards are `ally` cards (no 排斥 / 责罚 / 裁决, no 模拟战场演变; four drafts without a debuff: about 0.04 % for the previous draw, 6 different cards of the 26 ally + 9 debuff cards), and 列装 / 财富 / 补给 / 整备 / 升华 made 12 of them (uniform: about 4.6), so at `rounds` (R11 = 绝境 / 终极, the round of the screenshots) only the cards of `kinds`, each by `weights` (1 + the official cards it showed on; unlisted 1) [ASSUMED: the weights; no terrain card at R11 — the maps of the 4 matches are unknown]; each card independent, no slots like `shopDraft` [ASSUMED, open: all 4 drafts hold a 驰援, a 盟誓 and two of 列装 / 财富 / 补给 / 整备 / 升华 — about 3 % under independent draws, a pattern spotted after the fact]; solo 3 [ASSUMED]; other rounds (标准 R3 / R9, 险境 R3 / R6 / R9, 险境 solo R9; no screenshot) every card uniform, terrain cards only for the match stage, with replacement too [ASSUMED]. A card acting only on dead bonds is never offered (`Match.bondLive`). `assumed` lists the assumed parts |
-| `pools[poolId]` | `{"kind":"equip","items":[…]}` / `{"kind":"chess","tier":2,"rule":"shopEligible"}` | server-side reward pools referenced by effects (`pool_equip_*`, `pool_chess_shop_N_reward`, `pool_char_later`, …), all [ASSUMED]; `rule:"shopEligible"` = visible/non-hidden entries, `maxTier:"shopLevel"` = ≤ current shop level, `weighted` = `[[id, weight]]`. `pool_equip_vict` (维多利亚, every 25 layers: "获得一件带有随机特殊效果的维式重锤") and `pool_equip_rockr` (洛洛's 定制品; user playtest #4 — the research 04 §8 guess 有限加速器 / 激光发射器 / 护盾无人机 / 双模机械臂 / 蜂鸣器 is superseded) = the 4 special 维式重锤, uniform. `pool_equip_kathe` and `pool_equip_narant` omit `maxTier` (every shop-eligible tier, uniform [ASSUMED]; 见者有份 §32.14.8). `pool_equip_kathe.also` is 突变细胞 (`chess_item_5_08_e_a`), appended by `Match.rollItemId` at the same uniform weight [ASSUMED] and at any 调度中心 level (#631, §32.14.24); the shop item slot does not read `also`, so 突变细胞 stays `shopExcluded` |
+| `cards.bounty[]` | `{"effectId":"enemyeffect_10_4","name":"悬赏·飞行I","tier":1,"coin":1,"payout":"kill","rounds":2,"multiRound":false,"enemyKey":"enemy_1005_yokai","count":1,"adds":[…],"draft":true,"draftExcluded":null,"draftPool":"initial","series":10}` | `payout` `kill` (người kết liễu nhận xu, đồng đội Liên phòng hỗ trợ cũng nhận) / `perfect` (giai đoạn của chính người chọn hoàn hảo); `rounds` = số trận chịu ảnh hưởng (99 = toàn bộ các trận còn lại); `tier` từ hậu tố I/II/III (nếu không thì theo giá trị xu); `enemyKey` = `enemy_id` của hiệu ứng (cố định theo thẻ; tiêu đề chỉ nêu hạng mục và bậc); `draft` = được chào trong một lượt Quyết sách Treo thưởng (86 thẻ); ngược lại `draftExcluded` là `perfect` (Đặc huấn chiến thuật: "仅由法术教鞭生成" — các thẻ của Phép Giáo Tiên; 20) / `hidden` (Vịt Chúa / Gopnik / Crying Boy / Viên Tử; 4) / `unseen` (không thấy trong bất kỳ lượt treo thưởng chính thức nào trong 59 lượt từ 66 ảnh chụp màn hình của người dùng: 7 thẻ nhiều vòng, `enemyeffect_3_*`, tiền thưởng thủ lĩnh không thuộc nhóm R9 nào đã thấy; 19, [ASSUMED] không được chào) — build-data `bountyDraftExclusion`, `server/match/choices.js draftBounty`, user playtest #6 mục 4, phản hồi người chơi sau 0.1.0 báo cáo #2; `draftPool` = loại lượt chọn chào thẻ đó: `initial` (R3: 42 thẻ "接下来两场作战"), `boss` (R9: 19 tiền thưởng thủ lĩnh + Bọ Nguyên Thạch · Đặc huấn), `hunter` (R11: 16 thẻ phe _7 / _8 và chuỗi Đặc dị "下场战斗", 24), null khi không đưa vào lượt chọn; `series` = N của `enemyeffect_N_M` (null nếu không) |
+| `cards.tactic[]` | `{"effectId":"map_m01_1","name":"模拟战场演变·模式一","kind":"terrain","stageId":"act1autochess_m01","team":false}` | `kind` `ally` / `enemyDebuff` / `terrain` (chỉ cho chiến trường của trận); `team` = cũng trao cho đồng đội. Quyết sách Chiến thuật rút độc lập từng thẻ, có hoàn lại, nên cùng một thẻ có thể ra hai lần (trận chính thức 7 R11: Tiếp tế ×2; `tacticDraft`) |
+| `bountyDrafts[kind]` | `{"initial":{"events":[…],"slots":10,"pick":"slot","groups":[{"cards":[…6],"seen":[1,3,5,9,17]},…],"rule":{"series":[10,…,15,20],"tiers":[1,1,1,2,2,3],"perSeries":2,"prefer":["enemyeffect_10_6","enemyeffect_20_6"]},"count":6},"boss":{"events":[…],"slots":6,"pick":"seen","groups":[{"cards":[…9],"seen":[7,…,21],"weights":[12,13,…]},…],"count":6},"hunter":{"events":[…],"slots":7,"pick":"slot","groups":[{"cards":[…7],"seen":[1,6,21,22],"weights":[…]},{"cards":[…6],"open":1,…},…],"rule":{"size":7,"onePerSeries":[10,…,15],"maxSeries16":2,"giants":[…],"cards":[…]},"count":6}}` | danh sách thẻ Quyết sách Treo thưởng chính thức, đọc từ 66 ảnh chụp của 22 trận đồng minh Tuyệt cảnh / Tối thượng chính thức (phản hồi người chơi sau 0.1.0 báo cáo #2; build-data `BOUNTY_INITIAL_SETS` / `BOUNTY_BOSS_GROUPS` / `BOUNTY_HUNTER_GROUPS`, dữ liệu đọc trong `test/fixtures/official-bounty-drafts.json`, `seen` = số hiệu các trận). Một lượt chọn = một nhóm (`pick` `slot`: một trong `slots` sự kiện, đồng đều — một nhóm đã thấy hoặc, với sự kiện chưa thấy, một danh sách dựng theo `rule`; `seen`: một nhóm theo số trận nó xuất hiện), sau đó rút lần lượt `count` thẻ khác nhau từ `cards` theo `weights` (1 + số lượt chọn của nhóm mà thẻ đó từng xuất hiện; thẻ dựng theo rule là 1). `initial`: 9 tập hợp đã thấy gồm 6 thẻ (hiện cả sáu), tập thứ 10 theo `rule` — bậc I I I II II III, ≤ `perSeries` mỗi chuỗi, thẻ III là một trong `prefer` (hai thẻ hai-trận chưa từng thấy trong lượt chọn nào) [ASSUMED]; `boss`: 6 nhóm gồm 9, 9, 9, 9, 8 và 6 thẻ (mỗi sự kiện `bossInitial` một nhóm; 9 thẻ ở nơi ba thủ lĩnh có tên xuất hiện; ba nhóm chỉ thấy một lượt được điền đủ chỉ bằng các thẻ nền còn thiếu [ASSUMED] — nhóm chỉ toàn thẻ nền ở trận 4 có thể thực chất là một lượt rút của nhóm Mudrock), nhóm Vua Chuột xuất hiện ở 14 trên 22 trận — mọi trận trên bàn xám đậm — nên chọn theo `seen` [ASSUMED: nguyên nhân theo trận còn để ngỏ]; `hunter`: 7 danh sách đã thấy gồm 7 thẻ, `slots` 7 nên chọn một trong số đó đồng đều, do đó không dựng danh sách từ con số không [ASSUMED] (sự kiện nào trong 15 sự kiện R11 kích hoạt vẫn để ngỏ: theo các khối của `effectChoiceInfoDict` có thể là `bounty_hunter_8..15`, cạnh `artifact_paid_4 / 5` và `hardbuff_select`; với 8 sự kiện thì khoảng 1 trong 8 lượt treo thưởng R11 sẽ ra một danh sách chưa từng thấy); `open` = các thẻ vẫn chưa thấy, rút theo `rule`: một thẻ khổng lồ nếu danh sách chưa có, còn lại thẻ bậc I / II, mỗi chuỗi trong `onePerSeries` một thẻ, ≤ `maxSeries16` thẻ trong `16_9..12` [ASSUMED] — cách duy nhất để `12_8 / 16_2 / 16_6` (chưa thấy trong lượt nào) xuất hiện, khoảng 1 trên 15 lượt treo thưởng R11 |
+| `schedule[modeId]` | `{"spRounds":[3,6,9],"rounds":{"3":{"families":[{"family":"bounty","weight":50},…],"cards":6,"supplyTiers":[1,4],"bountyDraft":"initial","events":{"bounty":[…],"supply":[…],"shop":[…],"tactic":[…]},"assumed":true}}}` | mặc định research 01 A4: chọn một họ theo trọng số; `supplyTiers` = khoảng bậc vật phẩm cho Tiếp tế Đạo cụ; Cửa hàng Bí mật rút `shopDraft` tại các `rounds` của nó (R11), còn lại rút mọi vật phẩm cửa hàng thường bậc I–VI cho mỗi thẻ (cho phép trùng); `bountyDraft` = loại `bountyDrafts` của Quyết sách Treo thưởng vòng đó (R3 / Hiểm cảnh R6 `initial`, R9 `boss`, R11 `hunter`); Tuyệt cảnh / Tối thượng R11 = Quyết sách Treo thưởng 14 / Cửa hàng Bí mật 4 / Quyết sách Chiến thuật 4 (các R11 đồng minh chính thức trong 22 trận, không có Tiếp tế Đạo cụ; trọng số = số đếm đó [ASSUMED]; độc lập lấy cùng trọng số [ASSUMED: không có ảnh chụp độc lập — ngoại suy từ đồng minh, dữ liệu có các sự kiện treo thưởng R11 độc lập `bounty_hunter_*_s`]); `events` = id sự kiện chính thức của loại đó (`enemy_initial_*`, `bossInitial_*`, `bounty_hunter_*`), dùng được làm tiêu đề giai đoạn |
+| `shopDraft` | `{"rounds":[11],"slots":[{"6":1},{"6":1},{"5":1},{"coin":1},{"3":1,"4":2,"5":3,"coin":2},{"3":1,"4":2,"5":3,"coin":2}],"coin":"chess_item_1_03_e_a","itemWeights":{"chess_item_6_09_e_a":5,…},"seen":[2,4,5,8],"count":6}` | Cửa hàng Bí mật chính thức (R11 của các trận 2, 4, 5, 8; build-data `SHOP_DRAFT`; người dùng: "机密商店按官方改成可以重复吧"): sáu ô, mỗi ô rút độc lập — có hoàn lại, nên một vật phẩm có thể ra hai lần (chính thức: Xu Minh Ước ×2, Thể Đồng Cấu Biến Hình ×2) — một bậc (hoặc `coin` = Xu Minh Ước) theo trọng số của ô, rồi một vật phẩm của bậc đó theo `itemWeights` (1 + số thẻ chính thức nó từng xuất hiện; không liệt kê là 1). Mọi cửa hàng chính thức: đúng hai bậc VI, ≥ 1 V, ≥ 1 Xu Minh Ước, không có bậc I / II khác; việc chia ô và trọng số là [ASSUMED]; độc lập lấy 3 trong 6 [ASSUMED]; chỉ ở `rounds` (R11 = Tuyệt cảnh / Tối thượng, vòng có ảnh chụp) — các Cửa hàng Bí mật trước đó ở Tiêu chuẩn R3 / R9 và Hiểm cảnh R3 / R6 / R9 (không có ảnh chụp; các sự kiện cửa hàng trong dữ liệu xếp thành ba khối) giữ kiểu rút cũ, mọi vật phẩm cửa hàng thường bậc I–VI mỗi thẻ, có hoàn lại [ASSUMED]; miễn phí (giá 0) |
+| `tacticDraft` | `{"rounds":[11],"kinds":["ally"],"weights":{"allybuff_select_4":4,…},"seen":[7,9,18,20],"count":6}` | Quyết sách Chiến thuật chính thức (R11 của các trận 7, 9, 18, 20; build-data `TACTIC_DRAFT`; người dùng: "战术决策也按官方改成可以重复吧"): sáu thẻ, mỗi thẻ rút độc lập — có hoàn lại, nên một thẻ có thể ra hai lần (chính thức: Tiếp tế ×2 ở trận 7; ba lượt còn lại hiện sáu thẻ khác nhau). Toàn bộ 24 thẻ chính thức đều là thẻ `ally` (không có Bài Xích / Trách Phạt / Phán Quyết, không có Diễn Biến Chiến Trường Mô Phỏng; bốn lượt không có bất kỳ debuff nào: khoảng 0.04% với kiểu rút cũ, 6 thẻ khác nhau từ 26 thẻ ally + 9 thẻ debuff), và Liệt Trang / Tài Phú / Tiếp tế / Chỉnh Bị / Thăng Hoa chiếm 12 trong số đó (đồng đều: khoảng 4.6), nên ở `rounds` (R11 = Tuyệt cảnh / Tối thượng, vòng có ảnh chụp) chỉ lấy các thẻ thuộc `kinds`, mỗi thẻ theo `weights` (1 + số thẻ chính thức nó từng xuất hiện; không liệt kê là 1) [ASSUMED: các trọng số; không có thẻ địa hình ở R11 — không rõ bản đồ của 4 trận đó]; mỗi thẻ độc lập, không chia ô như `shopDraft` [ASSUMED, mở: cả 4 lượt đều có một Trì Viện, một Minh Thệ và hai thẻ trong nhóm Liệt Trang / Tài Phú / Tiếp tế / Chỉnh Bị / Thăng Hoa — khoảng 3% dưới phép rút độc lập, một quy luật nhận ra sau khi tổng kết]; độc lập 3 thẻ [ASSUMED]; các vòng khác (Tiêu chuẩn R3 / R9, Hiểm cảnh R3 / R6 / R9, Hiểm cảnh độc lập R9; không có ảnh chụp) lấy đồng đều mọi thẻ, thẻ địa hình chỉ cho chiến trường của trận, cũng có hoàn lại [ASSUMED]. Thẻ chỉ tác động lên các minh ước đã chết (bị cấm) không bao giờ được chào (`Match.bondLive`). `assumed` liệt kê các phần được giả định |
+| `pools[poolId]` | `{"kind":"equip","items":[…]}` / `{"kind":"chess","tier":2,"rule":"shopEligible"}` | các bể phần thưởng phía máy chủ được hiệu ứng tham chiếu (`pool_equip_*`, `pool_chess_shop_N_reward`, `pool_char_later`, …), tất cả đều [ASSUMED]; `rule:"shopEligible"` = các mục visible/không ẩn, `maxTier:"shopLevel"` = ≤ cấp cửa hàng hiện tại, `weighted` = `[[id, weight]]`. `pool_equip_vict` (Victoria, mỗi 25 lớp: "获得一件带有随机特殊效果的维式重锤") và `pool_equip_rockr` (Đồ chế riêng của Rockrock; suy đoán ở research 04 §8 là Bộ tăng tốc hữu hạn / Súng phát laser / Drone khiên / Tay máy hai chế độ / Còi báo động đã bị thay thế) = 4 Búa Trọng Lực Victoria đặc biệt, xác suất đều. `pool_equip_kathe` và `pool_equip_narant` bỏ qua `maxTier` (mọi bậc hợp lệ cửa hàng, xác suất đều [ASSUMED]; 见者有份 §32.14.8). `pool_equip_kathe.also` là Tế Bào Đột Biến (`chess_item_5_08_e_a`), được `Match.rollItemId` nối thêm với cùng trọng số đều [ASSUMED] và ở bất kỳ cấp Trung tâm Điều phối nào (#631, §32.14.24); ô vật phẩm cửa hàng không đọc `also`, nên Tế Bào Đột Biến vẫn giữ `shopExcluded` |
 
-## 9. `enemies.json` — `{ [enemyKey]: Enemy }` (249 keys that can appear)
+## 9. `enemies.json` — `{ [enemyKey]: Enemy }` (249 khóa có thể xuất hiện)
 
-Collected from all wave templates (spawns, branches, enemyDbRefs), special-enemy entries and pools, bounty
-effects, band effects, bosses, placeholders, mode bans, plus summons (`extraEnemyKeyList`) and enemy keys in enemy
-blackboards (transitively). Level = `randomEnemyAttributeDict[key].level` (0 for all); the season override level
-`level_autochess_enemy_data` is applied (灼藤/元核孽生者 ATK 400, …).
+Thu thập từ mọi mẫu đợt quái (spawns, branches, enemyDbRefs), các mục và bể địch đặc biệt, hiệu ứng treo thưởng,
+hiệu ứng chiến lược, thủ lĩnh, placeholder, danh sách cấm theo chế độ, cộng thêm vật triệu hồi (`extraEnemyKeyList`) và các khóa địch trong blackboard của địch (bắc cầu). Cấp = `randomEnemyAttributeDict[key].level` (0 cho tất cả); cấp ghi đè của mùa giải `level_autochess_enemy_data` đã được áp dụng (Chước Đằng / Nguyên Hạch Nghiệt Sinh Giả ATK 400, …).
 
-| Field | Example (`enemy_1422_lrsldr`) | Meaning |
+| Trường | Ví dụ (`enemy_1422_lrsldr`) | Ý nghĩa |
 |---|---|---|
 | `key`, `name`, `level`, `rank`, `handbookIndex` | …, `"萨卡兹枯朽前锋"`, `0`, `"NORMAL"`, `"NAC18"` | `rank` NORMAL / ELITE / BOSS |
 | `desc`, `descRaw`, `applyWay` | …, `"MELEE"` | `applyWay` MELEE / RANGED / ALL / NONE |
-| `stats` | `{"maxHp":4700,"atk":300,"def":100,"res":40,"moveSpeed":0.8,"bat":3,"aspd":100,"rangeRadius":0,"rawRangeRadius":-1,"blockCnt":1,"massLevel":1,"lpr":1,"hpRecoveryPerSec":0,"elementRes":0,"elementDmgRes":0,"hitRatePhys":0,"hitRateArts":0,"dmgType":"phys","dmgTypes":["phys","arts"],"motion":"WALK","immunities":{…},"otherImmunities":[],"tauntLevel":0}` | level-0 (unscaled). **`rangeRadius` ≥ 0 is the normal-attack radius under the DESIGN §5.5 contract: `> 0` ⇔ the enemy attacks units it is not blocked by; always 0 for `applyWay` MELEE** (melee enemies only hit their blocker; 粉碎攻坚手/宿主士兵/深池方阵步兵 carry an official 1.2–2.5 used by abilities) and negative sentinels become 0. `rawRangeRadius` = the official value. `blockCnt` = block slots it consumes; `lpr` = lifePointReduce (LP cost of a leak; except the 鸭爵 strategy's four swapped-in `_2` enemies — the `round_start_all_player_change_enemy_2` enemylist — which cost 1, not the database's roguelike 0: PRTS 下半/PRTS盟约记录 鸭爵 备注 "进入保护目标点将减少1点目标生命值"; build-data `bandSwapEnemyKeys`); `dmgType` = first handbook damage type (`phys`/`arts`/`heal`/`none`/…), full list in `dmgTypes`. `elementRes` = 损伤抵抗 (official `epResistance` = EP_RESISTANCE, % off every element gauge fill; 10 on 转译基底·α, 0 on every other enemy here) and `elementDmgRes` = 元素抗性 (`epDamageResistance`, % off 元素伤害 — the bursts' HP damage; 0 on every enemy here — newer event enemies of the full database reach 10–15 on both) — PRTS 元素 / 游戏数据基础 and the enemy pages' 损伤抵抗 / 元素抗性 rows. Undefined database fields (`m_defined:false`) holding the zero value fall back to the defaults `lpr` 1, `bat` 1, `aspd` 100, `moveSpeed` 1 (see §15) |
-| `abilities[]` | `{"text":"位于源石污染区内时，攻击造成法术伤害","textRaw":"…","format":"NORMAL"}` | handbook ability list |
+| `stats` | `{"maxHp":4700,"atk":300,"def":100,"res":40,"moveSpeed":0.8,"bat":3,"aspd":100,"rangeRadius":0,"rawRangeRadius":-1,"blockCnt":1,"massLevel":1,"lpr":1,"hpRecoveryPerSec":0,"elementRes":0,"elementDmgRes":0,"hitRatePhys":0,"hitRateArts":0,"dmgType":"phys","dmgTypes":["phys","arts"],"motion":"WALK","immunities":{…},"otherImmunities":[],"tauntLevel":0}` | cấp 0 (chưa nhân hệ số). **`rangeRadius` ≥ 0 là bán kính đánh thường theo hợp đồng DESIGN §5.5: `> 0` ⇔ địch tấn công cả các đơn vị nó không bị chặn bởi; luôn bằng 0 với `applyWay` MELEE** (địch cận chiến chỉ đánh người chặn nó; Phấn Toái Công Kiên Thủ / Túc Chủ Sĩ Binh / Thâm Trì Phương Trận Bộ Binh mang giá trị chính thức 1.2–2.5 dùng cho kỹ năng) và các giá trị canh âm trở thành 0. `rawRangeRadius` = giá trị chính thức. `blockCnt` = số ô chặn nó chiếm; `lpr` = `lifePointReduce` (chi phí LP khi lọt; trừ bốn địch `_2` được hoán đổi vào bởi chiến lược Vịt Chúa — danh sách địch `round_start_all_player_change_enemy_2` — tốn 1 thay vì giá trị roguelike 0 trong database: PRTS 下半/PRTS盟约记录 鸭爵 备注 "进入保护目标点将减少1点目标生命值"; build-data `bandSwapEnemyKeys`); `dmgType` = kiểu sát thương đầu tiên trong sổ tay (`phys`/`arts`/`heal`/`none`/…), danh sách đầy đủ trong `dmgTypes`. `elementRes` = Kháng tích lũy tổn thương (`epResistance` chính thức = EP_RESISTANCE, % giảm mọi lần nạp thanh nguyên tố; 10 trên Chuyển Dịch Cơ Đế · α, 0 trên mọi địch khác ở đây) và `elementDmgRes` = Kháng sát thương nguyên tố (`epDamageResistance`, % giảm sát thương nguyên tố — sát thương HP của vụ nổ; 0 trên mọi địch ở đây — địch sự kiện mới hơn trong database đầy đủ đạt 10–15 ở cả hai) — PRTS 元素 / 游戏数据基础 và các dòng Kháng tổn thương / Kháng nguyên tố trên trang địch. Các trường database chưa định nghĩa (`m_defined:false`) mang giá trị 0 sẽ lùi về mặc định `lpr` 1, `bat` 1, `aspd` 100, `moveSpeed` 1 (xem §15) |
+| `abilities[]` | `{"text":"位于源石污染区内时，攻击造成法术伤害","textRaw":"…","format":"NORMAL"}` | danh sách năng lực trong sổ tay |
 | `talents` | `{"bb":{"1.hp_ratio":0.2,"1.damage_scale":0.5},"bbStr":{}}` | talentBlackboard |
 | `skills[]` | `{"prefabKey":"2","priority":0,"cooldown":50,"initCooldown":0,"spCost":0,"bb":{"hp_ratio":0.02},"bbStr":{"branch_id":"boss_summon_enemy","enemy_key":"enemy_1005_yokai"}}` | `branch_id` → `waves[t].branches` |
-| `sp` | `{"type":"INCREASE_WHEN_ATTACK","maxSp":3,"initSp":0,"increment":1}` | enemy_database `spData` of the 22 enemies with SP skills (e.g. 假想敌：黑云 `enemy_9009_acfort`: `INCREASE_WITH_TIME`, `maxSp` 3 = its ammo cap); absent otherwise |
+| `sp` | `{"type":"INCREASE_WHEN_ATTACK","maxSp":3,"initSp":0,"increment":1}` | `spData` từ `enemy_database` của 22 địch có kỹ năng SP (ví dụ Giả Tưởng Địch: Hắc Vân `enemy_9009_acfort`: `INCREASE_WITH_TIME`, `maxSp` 3 = băng đạn của nó); vắng mặt ở các địch khác |
 | `notCountInTotal`, `tags` | `false`, `["sarkaz"]` | |
-| `be`, `beFactor`, `attrPower`, `isFlyEnemy` | `6620`, `1`, `6620`, `false` | `attrPower` = the official float32 attribute power `P = atk·5 + maxHp + def·3 + res·3` of the **enemy_database** record (season override NOT applied: 灼藤 / 元核孽生者 count with their database ATK) — the input of the replacement count (§10); `beFactor` = `randomEnemyAttributeDict.enemyBattleEffectivenessFactor`; `be` = round(P'/f) on the spawned stats (informative); `isFlyEnemy` = the official movement class |
-| `tokenOnly` | `false` | only ever spawned by other enemies (summons / blackboards / level refs) — a token for 联防 routing (research 08 §5) |
-| `acTypes`, `acType` | `[]`, `null` | 特训 type(s): FLY/TIMES/ELEMENT/DOT/INVISIBLE/REFLECTION/SPECIAL |
-| `templateSlot` | `"N"` | placeholder slot when the key is a template key |
-| `summons[]`, `inactiveIn[]`, `seasonOverride` | | spawned enemies; modes banning it; overridden fields |
-| `iconId`, `spine` | `"enemy_1422_lrsldr"` | asset ids |
-| `hitArea` | `{"w":4.95,"h":2.95,"dx":0,"dy":1}` (`enemy_9013_acstmk`) | **huge units only** (巨型单位, 7 keys: 假想敌：胄 ×2, 假想敌：管 ×2 — the 隐秘核心 one `dx` 1 —, 盐风主教昆图斯, 阿利斯泰尔，帝国余晖, “萨米的意志”): the hit rectangle, `w` tiles along the columns × `h` along the rows, centred on the unit's position moved `dx` columns right / `dy` rows up (sim/body.js; user playtest #5). Not in the game tables (the collider lives in the prefab): `tools/build-data.mjs HIT_AREAS` by `prefabKey`, from PRTS "巨型单位：受击判定区域为长4.95、宽2.95的长方形，向上偏移1.0" and PRTS盟约记录 (the season's 阿利斯泰尔 / “萨米的意志” versions); absent = a point. All 7 are also 自缚 + 无法被阻挡 (PRTS 天赋 — not a data field either: content/bosses.js `SELF_BOUND`) |
-| `staticBody` | `true` (`enemy_1005_yokai` 妖怪) | **静态刚体 only** (28 keys: every air unit of the mode except “炎佑” — 妖怪 ×3, 御4, 暴鸰, 法术大师 ×2, 寒霜, 帝国炮火先兆者 ×2, 枯朽之种, 枯朽萃聚使徒, 护障 ×2, 远眺, 愧悔魂灵圣杯, 假想敌：黑云, “斩胄之剑”, “破胄之锤”, 刺胄之弹, 未装配刀片, 防护背心, 冲击式施术单元, 节日气球, “萨科塔之翼 / 之眼 / 昂首” — plus the ground boss 盐风主教昆图斯): pushes and pulls never move it, the skills still hit it (sim `Battle._displaceable`; player report after 0.1.0). PRTS 特殊机制 静态刚体: "该单位的Unity刚体的刚体类型为部分静态（Kinematic）或静态（Static）…无法产生任何速度或移动…※是否为静态刚体与单位的行动方式无关". Not in the game tables (the rigidbody lives in the prefab): `tools/build-data.mjs STATIC_BODIES` by key, from the 天赋 "{{特殊机制|静态刚体}}" of each enemy's PRTS page (every enemy of the file, read 2026-10-03); absent = a dynamic body |
-| `modelScale` | `0.5926` (`enemy_1005_yokai_3` 威龙) | official drawn size of the enemy's Spine model relative to the standard (user playtest #6): the battle prefab's transform scale down to its Spine renderer (Graphic × FaceSwitcher × Spine; SkeletonDataAsset.scale is 0.01 for every enemy skeleton) ÷ 0.27, the standard of 1454 of the client's 2147 enemy prefabs (2080 have exactly one Spine renderer) and of the operators' battle skins. The renderer multiplies `UNIT.modelScale` by it (render/units.js `enemyModelScale`). 125 keys (122 prefabs) carry one, from 0.5926 (威龙 0.16; 妖怪 0.7407, 寒霜 0.6667) to 2.2222 (青铜镜 / 青瓷茶器 0.6); absent = 1. Not in the game tables: `tools/build-data.mjs MODEL_SCALES` by `prefabKey`, read from the local client by `tools/local-extract/enemy_scales.py` |
-| `modelScaleY` | `1.263` (`enemy_1112_emppnt` 帝国炮火先兆者) | **vertically stretched models only** (2 keys, the 先兆者 pair): the official prefab's `Graphic` scale sy ÷ sx — 1.263 because the pair's scale is (0.19, 0.24, 0.24), i.e. the game draws them 26 % taller than `modelScale` (which only carries the horizontal product) implies. The renderer multiplies the skeleton's **Y** scale (and the bar height) by it (render/units.js `enemyModelScaleY`). Not in the game tables: `tools/build-data.mjs MODEL_STRETCH_Y`, read from the local client by `tools/local-extract/enemy_model_offsets.py` (a sweep of all 242 readable enemy prefabs found no other non-uniform one), docs/research/12 §3.1 (PR #211 by @xcdoge; the owner's decision of 2026-10-06) |
-| `flyHeight` | `1.2` (`enemy_1005_yokai` 妖怪), `1` (`enemy_9012_acloon` 炎佑, also on its token), `0.8` (`enemy_1430_lrrook`), `1.5` (`enemy_9014_acstma`) | **flying units only** (24 of the 28 `motion: 'FLY'` keys): the official flying height in tiles — the prefab root's `Enemy._height` (dump.cs `Enemy` field +0x308; `Enemy.get_originHeight` → `Enemy.OnInit` → `HeightController.OnInit`, the height the client spawns the unit at; tiles are world units, `Defaults.HIGHLAND_HEIGHT` 0.4). The renderer draws the body that high above the road (render/units.js `flyHeightOf`); a flyer without it — the four boss parts `enemy_9016_acstmr`, `enemy_10028_vtswd`, `enemy_10029_vtshld`, `enemy_10030_vtwand`, whose prefab says 0 — keeps the old `FLY_HOVER` 1.3. Not in the game tables: `tools/build-data.mjs FLY_HEIGHTS`, read from the local client by `tools/local-extract/enemy_model_offsets.py --heights` (docs/research/12 §7, 2026-11-14) |
-| `mirrorX` | `true` (`enemy_1196_msfyin` 木制瑞印) | **mirrored models only** (1 key): the official prefab's `Graphic` X scale is negative (−0.4), so the game draws the authored model flipped; the size pipeline takes `abs(sx)`, and the renderer flips this model on top of the usual direction flip (render/units.js `mirrorX`). Same extraction as `modelScaleY` (`tools/build-data.mjs MIRRORED_PREFABS`) |
-| `attackAnim` | `{"clip":"Attack","dur":1,"hit":0.533}` (`enemy_1019_jshoot` 隐形弩手) | the enemy's attack clip — the one the client plays for its attacks (data/assets.json `anims.attack.loop` of its model, not an Idle stand-in) —, its length (s) and first strike frame (`hits`, the OnAttack event; absent when the clip has none). An unblocked ranged enemy stands for this clip at each attack (sim/ai.js `attackStand`, GitHub #58) — any enemy for the rest of it after a strike once its block ends meanwhile (0.2.0) —, and every enemy attack strikes at `hit` after its swing starts — a stun before it cuts the swing (sim/ai.js `attackWindup`, 0.2.0). 213 keys; absent = no attack clip known (御4, 寒霜, the 岁 relics …: the sim keeps `ATTACK_PAUSE`). Not in the game tables: `tools/build-data.mjs enemyAttackAnim` reads the committed asset manifest (tools/fetch-assets.mjs, from the Spine skeletons) |
-| `attackMoves` | `true` | **「不停止移动」 attackers only**: the handbook ability text says it attacks on the move (“十字路口”量产型's 四向攻击) — it never stops to attack (sim/ai.js `attackStand`). No enemy of the mode has it (build-data `attacksOnTheMove`) |
+| `be`, `beFactor`, `attrPower`, `isFlyEnemy` | `6620`, `1`, `6620`, `false` | `attrPower` = sức mạnh thuộc tính float32 chính thức `P = atk·5 + maxHp + def·3 + res·3` của bản ghi **enemy_database** (KHÔNG áp dụng ghi đè mùa giải: Chước Đằng / Nguyên Hạch Nghiệt Sinh Giả tính theo ATK trong database) — đầu vào của công thức tính số lượng thay thế (§10); `beFactor` = `randomEnemyAttributeDict.enemyBattleEffectivenessFactor`; `be` = `round(P'/f)` trên chỉ số khi xuất hiện (tham khảo); `isFlyEnemy` = lớp di chuyển chính thức |
+| `tokenOnly` | `false` | chỉ do địch khác triệu hồi (triệu hồi / blackboard / tham chiếu màn chơi) — token phục vụ định tuyến Liên phòng (research 08 §5) |
+| `acTypes`, `acType` | `[]`, `null` | (các) loại Đặc huấn: FLY/TIMES/ELEMENT/DOT/INVISIBLE/REFLECTION/SPECIAL |
+| `templateSlot` | `"N"` | ô giữ chỗ khi khóa là khóa mẫu |
+| `summons[]`, `inactiveIn[]`, `seasonOverride` | | các địch được triệu hồi; các chế độ cấm nó; các trường bị ghi đè |
+| `iconId`, `spine` | `"enemy_1422_lrsldr"` | id tài nguyên |
+| `hitArea` | `{"w":4.95,"h":2.95,"dx":0,"dy":1}` (`enemy_9013_acstmk`) | **chỉ đơn vị khổng lồ** (巨型单位, 7 khóa: Giả Tưởng Địch: Trụ/Trụ Giáp ×2, Giả Tưởng Địch: Quản ×2 — bản Lõi Bí Ẩn `dx` 1 —, Giám mục Gió Muối Quintus, Alastair, “Ý Chí của Sami”): hình chữ nhật nhận đòn, `w` ô theo chiều cột × `h` theo chiều hàng, tâm tại vị trí đơn vị dịch sang phải `dx` cột / lên trên `dy` hàng (sim/body.js; user playtest #5). Không có trong bảng game (collider nằm trong prefab): `tools/build-data.mjs HIT_AREAS` theo `prefabKey`, từ PRTS "巨型单位：受击判定区域为长4.95、宽2.95的长方形，向上偏移1.0" và PRTS盟约记录 (các bản Alastair / “Ý Chí của Sami” của mùa này); vắng mặt = một điểm. Cả 7 cũng đều mang 自缚 + 无法被阻挡 (Thiên phú PRTS — cũng không phải trường dữ liệu: `content/bosses.js SELF_BOUND`) |
+| `staticBody` | `true` (`enemy_1005_yokai` Yêu Quái / 妖怪) | **chỉ Vật thể tĩnh** (静态刚体, 28 khóa: mọi đơn vị bay của chế độ trừ “Viêm Hựu” — Yêu Quái ×3, Ngự 4, Bộc Linh, Pháp Sư Thuật Pháp ×2, Hàn Sương, Pháo Hỏa Đế Quốc Tiên Triệu Giả ×2, Hạt Giống Khô Héo, Sứ Đồ Tụ Khô Héo, Hộ Chướng ×2, Viễn Thiếu, Thánh Bôi Hối Hận Hồn Linh, Giả Tưởng Địch: Hắc Vân, “Kiếm Trảm Trụ”, “Chùy Phá Trụ”, Đạn Thích Trụ, Lưỡi Dao Chưa Lắp, Áo Giáp Phòng Hộ, Đơn Vị Thi Thuật Xung Kích, Khí Cầu Lễ Hội, “Cánh / Mắt / Ngẩng Đầu của Sankta” — cộng thêm thủ lĩnh mặt đất Giám mục Gió Muối Quintus): đẩy và kéo không bao giờ làm nó di chuyển, kỹ năng vẫn đánh trúng nó (sim `Battle._displaceable`; báo cáo người chơi sau 0.1.0). PRTS 特殊机制 静态刚体: "该单位的Unity刚体的刚体类型为部分静态（Kinematic）或静态（Static）…无法产生任何速度或移动…※是否为静态刚体与单位的行动方式无关". Không có trong bảng game (rigidbody nằm trong prefab): `tools/build-data.mjs STATIC_BODIES` theo khóa, từ Thiên phú "{{特殊机制|静态刚体}}" trên trang PRTS của từng địch (mọi địch trong tệp, đọc ngày 2026-10-03); vắng mặt = vật thể động |
+| `modelScale` | `0.5926` (`enemy_1005_yokai_3` Uy Long) | kích thước vẽ chính thức của mô hình Spine địch so với chuẩn (user playtest #6): tích scale transform của prefab chiến đấu xuống tới Spine renderer (Graphic × FaceSwitcher × Spine; SkeletonDataAsset.scale là 0.01 cho mọi skeleton địch) ÷ 0.27, mức chuẩn của 1454 trên 2147 prefab địch của client (2080 cái có đúng một Spine renderer) và của trang phục chiến đấu cán viên. Trình kết xuất nhân `UNIT.modelScale` với giá trị này (`render/units.js enemyModelScale`). 125 khóa (122 prefab) có giá trị này, từ 0.5926 (Uy Long 0.16; Yêu Quái 0.7407, Hàn Sương 0.6667) tới 2.2222 (Gương Đồng / Trà Khí Sứ Thanh 0.6); vắng mặt = 1. Không có trong bảng game: `tools/build-data.mjs MODEL_SCALES` theo `prefabKey`, đọc từ client cục bộ bởi `tools/local-extract/enemy_scales.py` |
+| `modelScaleY` | `1.263` (`enemy_1112_emppnt` Đế Quốc Pháo Hỏa Tiên Triệu Giả) | **chỉ mô hình bị kéo giãn theo chiều dọc** (2 khóa, cặp Tiên Triệu Giả): tỷ lệ `Graphic` scale sy ÷ sx của prefab chính thức — 1.263 vì scale của cặp này là (0.19, 0.24, 0.24), tức game vẽ chúng cao hơn 26% so với mức `modelScale` (vốn chỉ chứa tích ngang) ngụ ý. Trình kết xuất nhân scale **Y** của skeleton (và chiều cao thanh máu) với nó (`render/units.js enemyModelScaleY`). Không có trong bảng game: `tools/build-data.mjs MODEL_STRETCH_Y`, đọc từ client cục bộ bởi `tools/local-extract/enemy_model_offsets.py` (quét toàn bộ 242 prefab địch đọc được không thấy cái nào khác bị méo tỷ lệ), docs/research/12 §3.1 (PR #211 của @xcdoge; quyết định ngày 2026-10-06 của chủ sở hữu) |
+| `flyHeight` | `1.2` (`enemy_1005_yokai` Yêu Quái), `1` (`enemy_9012_acloon` Viêm Hựu, cũng trên token của nó), `0.8` (`enemy_1430_lrrook`), `1.5` (`enemy_9014_acstma`) | **chỉ đơn vị bay** (24 trên 28 khóa `motion: 'FLY'`): độ cao bay chính thức tính bằng ô — `Enemy._height` ở gốc prefab (dump.cs `Enemy` field +0x308; `Enemy.get_originHeight` → `Enemy.OnInit` → `HeightController.OnInit`, độ cao mà client sinh đơn vị; ô là đơn vị thế giới, `Defaults.HIGHLAND_HEIGHT` 0.4). Trình kết xuất vẽ thân đơn vị cao hơn mặt đường từng đó (`render/units.js flyHeightOf`); đơn vị bay không có trường này — bốn bộ phận thủ lĩnh `enemy_9016_acstmr`, `enemy_10028_vtswd`, `enemy_10029_vtshld`, `enemy_10030_vtwand` có prefab ghi 0 — giữ `FLY_HOVER` 1.3 cũ. Không có trong bảng game: `tools/build-data.mjs FLY_HEIGHTS`, đọc từ client cục bộ bởi `tools/local-extract/enemy_model_offsets.py --heights` (docs/research/12 §7, 2026-11-14) |
+| `mirrorX` | `true` (`enemy_1196_msfyin` Mộc Chế Thụy Ấn) | **chỉ mô hình lật gương** (1 khóa): `Graphic` X scale trong prefab chính thức là số âm (−0.4), nên game vẽ mô hình gốc bị lật ngược; luồng tính kích thước lấy `abs(sx)`, và trình kết xuất lật mô hình này chồng lên phép lật theo hướng thông thường (`render/units.js mirrorX`). Cùng nguồn trích xuất với `modelScaleY` (`tools/build-data.mjs MIRRORED_PREFABS`) |
+| `attackAnim` | `{"clip":"Attack","dur":1,"hit":0.533}` (`enemy_1019_jshoot` Ẩn Hình Nỗ Thủ) | clip tấn công của địch — clip mà client phát cho đòn đánh của nó (`anims.attack.loop` trong data/assets.json của mô hình nó, không phải bản thế Idle) —, thời lượng (s) và khung ra đòn đầu tiên (`hits`, sự kiện OnAttack; vắng mặt khi clip không có). Địch đánh xa không bị chặn sẽ đứng yên trong thời lượng clip này ở mỗi đòn đánh (`sim/ai.js attackStand`, GitHub #58) — bất kỳ địch nào sau đòn đánh nếu trạng thái chặn kết thúc giữa chừng cũng đứng nốt phần còn lại (0.2.0) —, và mọi đòn đánh của địch giáng xuống ở giây `hit` sau khi bắt đầu vung tay — bị choáng trước đó sẽ cắt đòn vung tay (`sim/ai.js attackWindup`, 0.2.0). 213 khóa; vắng mặt = chưa biết clip tấn công (Ngự 4, Hàn Sương, các cổ vật Tuế …: sim giữ `ATTACK_PAUSE`). Không có trong bảng game: `tools/build-data.mjs enemyAttackAnim` đọc manifest tài nguyên đã commit (`tools/fetch-assets.mjs`, từ các skeleton Spine) |
+| `attackMoves` | `true` | **chỉ kẻ tấn công 「不停止移动」**: văn bản năng lực trong sổ tay ghi nó tấn công khi đang di chuyển (Tứ Hướng Công Kích của “Giao Lộ” Bản Sản Xuất Hàng Loạt) — không bao giờ dừng lại để đánh (`sim/ai.js attackStand`). Chưa có địch nào trong chế độ này có nó (build-data `attacksOnTheMove`) |
 
-## 10. `factions.json` — special enemies (特训敌人)
+## 10. `factions.json` — địch đặc biệt (Đặc huấn địch nhân)
 
-| Key | Example | Meaning |
+| Khóa | Ví dụ | Ý nghĩa |
 |---|---|---|
-| `templateSlots` | `{"N":"enemy_1422_lrsldr","E":"enemy_1427_lrnazg","S":"enemy_1425_lrcmra","NF":"enemy_1005_yokai","EF":"enemy_1042_frostd","SF":"enemy_1040_bombd","T":"enemy_1000_gopro_2","TF":"enemy_1041_lazerd"}` | placeholder keys in wave templates |
-| `types[type]` | `{"type":"FLY","name":"特训敌人·飞行","desc":"…","icon":"fly_icon","sortId":2,"typeIdentifier":2,"involveRandom":true,"count":3,"weight":3,"pool":[…],"entries":[…]}` | 7 types |
-| `entries[key]` | `{"key":"enemy_1041_lazerd","type":"FLY","weight":10,"firstHalf":true,"fly":true,"N":[{"key":"enemy_10083_hlbird"}],"E":[{"key":"enemy_1005_yokai_2"}],"inactiveIn":[]}` | 67 entries (`specialEnemyInfoDict`); `fly` = the movement class shared by the special, normal and elite keys; `inactiveIn` = modes whose `inactiveEnemyKey` bans the SPECIAL key (attached keys are never filtered) |
-| `handbookLevels[]` | `{"level":"E","maxHp":[0,1000],"atk":[0,200],"def":[0,100],"res":[0,1],"moveSpeed":[0,0.3],"interval":[6.9,null],"elementRes":[0,1],"elementDmgRes":[0,1]}` | the enemy handbook's 10 letter grades, E … SS weakest first (`enemy_handbook_table.levelInfoList`): per stat the official `[min, max)` band (`null` = open-ended); `interval` is the attack interval in seconds (the table's `attackSpeed`: a shorter interval is the higher grade). Display only: the 敌方图鉴 grades each stat by its band (`screens/sweep.js enemyGrade`) |
-| `generation` | `{"specialEnemyNum":3,"maxLevelCnt":15,"fillType":"SPECIAL","typeSlots":{"FLY":3,…},"firstHalfMaxRound":7,"minReplacedEnemyCount":1,"maxReplacedEnemyCount":5,"minActionIntervalRatio":0.05,"beFactors":{…},"placeholders":{"enemy_1422_lrsldr":{"slot":"N","cls":"normal","fly":false},…},"powerFormula":"…","countFormula":"…","timingFormula":"…","notes":[…]}` | parameters of the **official** generator (client `RandomEnemyGenerater`, research 08 §2 — normative) |
+| `templateSlots` | `{"N":"enemy_1422_lrsldr","E":"enemy_1427_lrnazg","S":"enemy_1425_lrcmra","NF":"enemy_1005_yokai","EF":"enemy_1042_frostd","SF":"enemy_1040_bombd","T":"enemy_1000_gopro_2","TF":"enemy_1041_lazerd"}` | các khóa giữ chỗ trong mẫu đợt quái |
+| `types[type]` | `{"type":"FLY","name":"特训敌人·飞行","desc":"…","icon":"fly_icon","sortId":2,"typeIdentifier":2,"involveRandom":true,"count":3,"weight":3,"pool":[…],"entries":[…]}` | 7 loại |
+| `entries[key]` | `{"key":"enemy_1041_lazerd","type":"FLY","weight":10,"firstHalf":true,"fly":true,"N":[{"key":"enemy_10083_hlbird"}],"E":[{"key":"enemy_1005_yokai_2"}],"inactiveIn":[]}` | 67 mục (`specialEnemyInfoDict`); `fly` = lớp di chuyển dùng chung giữa khóa đặc biệt, thường và tinh anh; `inactiveIn` = các chế độ có `inactiveEnemyKey` cấm khóa SPECIAL (khóa đính kèm không bao giờ bị lọc) |
+| `handbookLevels[]` | `{"level":"E","maxHp":[0,1000],"atk":[0,200],"def":[0,100],"res":[0,1],"moveSpeed":[0,0.3],"interval":[6.9,null],"elementRes":[0,1],"elementDmgRes":[0,1]}` | 10 hạng chữ cái trong sổ tay địch, từ E … SS yếu nhất trước (`enemy_handbook_table.levelInfoList`): với mỗi chỉ số là khoảng `[min, max)` chính thức (`null` = không chặn trên); `interval` là chu kỳ đánh tính bằng giây (`attackSpeed` trong bảng: chu kỳ càng ngắn thì hạng càng cao). Chỉ để hiển thị: Đồ giám địch xếp hạng từng chỉ số theo khoảng của nó (`screens/sweep.js enemyGrade`) |
+| `generation` | `{"specialEnemyNum":3,"maxLevelCnt":15,"fillType":"SPECIAL","typeSlots":{"FLY":3,…},"firstHalfMaxRound":7,"minReplacedEnemyCount":1,"maxReplacedEnemyCount":5,"minActionIntervalRatio":0.05,"beFactors":{…},"placeholders":{"enemy_1422_lrsldr":{"slot":"N","cls":"normal","fly":false},…},"powerFormula":"…","countFormula":"…","timingFormula":"…","notes":[…]}` | tham số của bộ sinh **chính thức** (`RandomEnemyGenerater` của client, research 08 §2 — chuẩn quy phạm) |
 
-The official generator (implemented by `server/match/waves.js`):
-1. **Match:** 3 random types (shuffle the 6 `involveRandom` types, keep 3); each owns `typeSlots[t]` (3) of the 15 round
-   slots, `fillType` (SPECIAL) the other 6; the slots are shuffled → one type per round. All 15 round picks are drawn
-   at match start (weighted entry of that type and half whose SPECIAL key the mode allows; random attached N / E).
-2. **Round:** every template SPAWN action whose key is a `placeholders` key becomes the pick's normal / elite /
-   special key, or is **skipped** when that key's movement class differs from the placeholder's (ground rounds drop
-   NF/EF/SF, FLY rounds drop N/E/S). Its count `n' = clamp(roundHalfEven(f32(f32(f32(n·P(tpl))/f(tpl)) /
-   f32(P(new)/f(new)))), 1, 5)` (P = `enemies[k].attrPower`, f = `beFactor`), unit *i* at
-   `time + i·max(n·interval/n', 0.05·n·interval)`. Literal keys and the T / TF token keys are kept.
-3. **Leader / hidden rounds** use the pick of their own slot (14 / 15; solo 标准 9): only E **or** EF escorts spawn.
+Bộ sinh chính thức (được cài đặt bởi `server/match/waves.js`):
+1. **Trận đấu:** 3 loại ngẫu nhiên (xáo trộn 6 loại `involveRandom`, giữ 3); mỗi loại chiếm `typeSlots[t]` (3) ô trong 15
+   ô vòng đấu, `fillType` (SPECIAL) chiếm 6 ô còn lại; các ô được xáo trộn → một loại cho mỗi vòng. Toàn bộ 15 lựa chọn vòng được rút
+   lúc bắt đầu trận (mục có trọng số thuộc loại đó và nửa trận đó mà khóa SPECIAL được chế độ cho phép; N / E đính kèm chọn ngẫu nhiên).
+2. **Vòng đấu:** mọi hành động SPAWN trong mẫu có khóa nằm trong `placeholders` trở thành khóa thường / tinh anh / đặc biệt
+   của lựa chọn đó, hoặc bị **bỏ qua** nếu lớp di chuyển của khóa đó khác với placeholder (vòng mặt đất bỏ
+   NF/EF/SF, vòng FLY bỏ N/E/S). Số lượng của nó `n' = clamp(roundHalfEven(f32(f32(f32(n·P(tpl))/f(tpl)) /
+   f32(P(new)/f(new)))), 1, 5)` (P = `enemies[k].attrPower`, f = `beFactor`), đơn vị thứ *i* tại
+   `time + i·max(n·interval/n', 0.05·n·interval)`. Khóa trực tiếp và khóa token T / TF được giữ nguyên.
+3. **Vòng thủ lĩnh / ẩn** dùng lựa chọn của ô riêng của nó (14 / 15; Tiêu chuẩn độc lập 9): chỉ sinh hộ tống E **hoặc** EF.
 
-## 11. `waves.json` — `{ [templateId]: Wave }` (38 templates)
+## 11. `waves.json` — `{ [templateId]: Wave }` (38 mẫu)
 
-Non-boss rounds use `act1autochess_01…07`, `h01…h06`; leaders `h07_0X` (+`_s` solo; boss_5 is `act2autochess_h07_05`);
-hidden core `h08_0X`; 联防 `act1autochess_escaped_single|multi`; training `tr01/02/04`.
+Vòng không phải thủ lĩnh dùng `act1autochess_01…07`, `h01…h06`; thủ lĩnh `h07_0X` (+`_s` độc lập; `boss_5` là `act2autochess_h07_05`);
+lõi bí ẩn `h08_0X`; Liên phòng `act1autochess_escaped_single|multi`; huấn luyện `tr01/02/04`.
 
-| Field | Example | Meaning |
+| Trường | Ví dụ | Ý nghĩa |
 |---|---|---|
 | `id`, `kind`, `solo` | `"act1autochess_03"`, `"normal"`, `false` | `kind` normal / boss / hidden / escaped / training |
 | `bossId` | `null` / `"boss_8"` | |
-| `maxPlayTime` | `55` | **real** seconds of the forced-2× battle (DESIGN §4; spawn `time`s below are game seconds) |
-| `dp`, `characterLimit`, `moveMultiplier`, `bgm` | `{"init":10,"perSec":1,"max":99}`, `8`, `0.5`, `"bat_kazimierz2_2"` | level options |
-| `routes[]` | `{"motion":"FLY","start":[9,10],"end":[9,2],"checkpoints":[[9,9],[12,9],…]}` | WALK routes have 0–1 checkpoints (usually the end) ⇒ pathfind between them on the stage grid; `motion:"E_NUM"` (start/end `[0,0]`) = dummy route of a non-SPAWN action (only `ACTIVATE_PREDEFINED` in boss_4 branches) |
-| `routes[].steps` | `[{"t":"move","p":[1,17]},{"t":"disappear"},{"t":"wait","s":3},{"t":"appear","p":[5,10]}]` | present only when a route has non-MOVE checkpoints (`move`, `patrol`, `wait` s, `disappear`, `appear` p); authoritative when present |
-| `routes[].spawnRandom` | `[0.3,0.3]` | random spawn offset (tiles), optional |
-| `extraRoutes[]` | same shape | routes used by `branches` |
-| `spawns[]` | `{"time":6,"key":"enemy_1422_lrsldr","count":10,"interval":6,"routeIndex":0,"slot":"N"}` | `time` = absolute game seconds of the first unit; unit i spawns at `time + i·interval`. Optional: `slot` (placeholder N/E/S/NF/EF/SF/T/TF → replace per `factions`), `tag` (`boss` / `part`), `hidden`/`hiddenGroup`, `group`/`pack`/`weight` (random spawn group: `group:"local"` = only on the local side), `unharmful` (counts as killed), `action` (non-SPAWN action, e.g. `ACTIVATE_PREDEFINED` with `key` = device alias) |
-| `branches[name]` | `{"boss_summon_enemy":[[{"time":0,"key":"enemy_1005_yokai","count":1,"interval":1,"routeIndex":5}]]}` | script-triggered spawns (`skills[].bbStr.branch_id`, `dragon` = 炎佑, `boss_escaped_walk/fly`, `boss_battle_multi_player` = mirrored boss sharing HP); array of **phases**, times relative to the phase start, `routeIndex` → `extraRoutes`. [ASSUMED] phase *i* runs on the *i*-th trigger (clamped to the last) |
-| `overrides[enemyKey]` | `{"enemy_1430_lrrook":{"stats":{"maxHp":60000}}}` | per-template enemy overrides (bosses): partial `stats`, `talents`, `skills` |
-| `devices[]` | `{"key":"trap_039_dstnta","alias":"trap_039_dstnta#1","pos":[5,9],"dir":"…","hidden":true}` | template predefines (activated by branches) |
-| `totalCount`, `slotCounts` | `22`, `{"N":10,"E":1,"NF":9,"EF":2}` | SPAWN counts before replacement (excl. `unharmful`) |
+| `maxPlayTime` | `55` | giây **thực** của trận đấu ép 2× (DESIGN §4; các mốc `time` spawn bên dưới là giây trong game) |
+| `dp`, `characterLimit`, `moveMultiplier`, `bgm` | `{"init":10,"perSec":1,"max":99}`, `8`, `0.5`, `"bat_kazimierz2_2"` | tùy chọn màn chơi |
+| `routes[]` | `{"motion":"FLY","start":[9,10],"end":[9,2],"checkpoints":[[9,9],[12,9],…]}` | tuyến WALK có 0–1 điểm kiểm tra (thường là đích) ⇒ tìm đường trên lưới chiến trường giữa chúng; `motion:"E_NUM"` (đầu/cuối `[0,0]`) = tuyến giả của hành động không phải SPAWN (chỉ có `ACTIVATE_PREDEFINED` trong các nhánh của `boss_4`) |
+| `routes[].steps` | `[{"t":"move","p":[1,17]},{"t":"disappear"},{"t":"wait","s":3},{"t":"appear","p":[5,10]}]` | chỉ có mặt khi tuyến có điểm kiểm tra khác MOVE (`move`, `patrol`, `wait` s, `disappear`, `appear` p); có hiệu lực tối cao khi xuất hiện |
+| `routes[].spawnRandom` | `[0.3,0.3]` | độ lệch vị trí xuất hiện ngẫu nhiên (ô), tùy chọn |
+| `extraRoutes[]` | cùng cấu trúc | các tuyến được `branches` sử dụng |
+| `spawns[]` | `{"time":6,"key":"enemy_1422_lrsldr","count":10,"interval":6,"routeIndex":0,"slot":"N"}` | `time` = giây trong game tuyệt đối của đơn vị đầu tiên; đơn vị thứ i xuất hiện ở `time + i·interval`. Tùy chọn: `slot` (placeholder N/E/S/NF/EF/SF/T/TF → thay thế theo `factions`), `tag` (`boss` / `part`), `hidden`/`hiddenGroup`, `group`/`pack`/`weight` (nhóm xuất hiện ngẫu nhiên: `group:"local"` = chỉ trên nửa sân cục bộ), `unharmful` (tính là bị hạ), `action` (hành động không phải SPAWN, ví dụ `ACTIVATE_PREDEFINED` với `key` = bí danh thiết bị) |
+| `branches[name]` | `{"boss_summon_enemy":[[{"time":0,"key":"enemy_1005_yokai","count":1,"interval":1,"routeIndex":5}]]}` | đợt xuất hiện kích hoạt bởi script (`skills[].bbStr.branch_id`, `dragon` = Viêm Hựu, `boss_escaped_walk/fly`, `boss_battle_multi_player` = thủ lĩnh đối xứng chia sẻ HP); mảng các **giai đoạn (phase)**, thời gian tính tương đối từ lúc bắt đầu giai đoạn, `routeIndex` → `extraRoutes`. [ASSUMED] giai đoạn thứ *i* chạy ở lần kích hoạt thứ *i* (kẹp ở phần tử cuối) |
+| `overrides[enemyKey]` | `{"enemy_1430_lrrook":{"stats":{"maxHp":60000}}}` | ghi đè địch theo từng mẫu (thủ lĩnh): `stats`, `talents`, `skills` từng phần |
+| `devices[]` | `{"key":"trap_039_dstnta","alias":"trap_039_dstnta#1","pos":[5,9],"dir":"…","hidden":true}` | các đối tượng định nghĩa trước của mẫu (được nhánh kích hoạt) |
+| `totalCount`, `slotCounts` | `22`, `{"N":10,"E":1,"NF":9,"EF":2}` | số lượng SPAWN trước khi thay thế (không gồm `unharmful`) |
 | `usedBy[]` | `{"modeId":"mode_multi_normal","round":3,"bossId":null}` | |
 
-Timing: templates have one wave with one fragment, so `time = wave.preDelay + fragment.preDelay + action.preDelay`
-exactly (the builder warns if a multi-fragment template ever appears).
+Thời gian: các mẫu chỉ có một đợt với một phân đoạn, nên `time = wave.preDelay + fragment.preDelay + action.preDelay`
+chính xác (trình dựng sẽ cảnh báo nếu xuất hiện mẫu nhiều phân đoạn).
 
-## 12. `stages.json` — `{ [stageId]: Stage }` (11 terrains, 8 active, + the 2 escaped levels' maps)
+## 12. `stages.json` — `{ [stageId]: Stage }` (11 địa hình, 8 hoạt động, + 2 bản đồ của các màn escaped)
 
-The 11 battle stages of `stageDatasDict` — every field of a match is fought on its stage: the own boards, the boss fields
-and the 联防 field (both halves, `GEO.UNITE_RECT`; the owner's decision of 2026-10-07) — then the maps of the two escaped
-levels: act2autochess constData `escapedBattleTemplateMapSinglePlayer` / `MultiPlayer` name the level of the 联防 wave
-(`level_act1autochess_escaped_single` / `_multi`, the wave templates of the same id in `waves.json`). Their map is the
-placeholder grid every wave template level carries, tile for tile (the round templates `01…07` and `h01…h08`, the
-training `trXX` too): two road halves (cols 3–9 and 11–17, rows 9–12) joined at col 10, the objective at (9,2), no devices or
-special terrain. 0.2.0 fought the 联防 battle on it (GitHub #41); no field uses these two records since 0.2.1 — they stay
-as official level data, and sim tests use them as a plain two-halves road.
+11 chiến trường của `stageDatasDict` — mọi sân đấu của một trận diễn ra trên chiến trường của nó: các bàn cờ riêng, các sân thủ lĩnh
+và sân Liên phòng (cả hai nửa, `GEO.UNITE_RECT`; quyết định ngày 2026-10-07 của chủ sở hữu) — rồi tới bản đồ của hai màn escaped:
+constData của `act2autochess` (`escapedBattleTemplateMapSinglePlayer` / `MultiPlayer`) nêu tên màn của đợt quái Liên phòng
+(`level_act1autochess_escaped_single` / `_multi`, các mẫu đợt quái cùng id trong `waves.json`). Bản đồ của chúng là
+lưới giữ chỗ mà mọi màn mẫu đợt quái mang theo, từng ô một (các mẫu vòng `01…07` và `h01…h08`, kể cả huấn luyện `trXX`): hai nửa đường (cột 3–9 và 11–17, hàng 9–12) nối ở cột 10, điểm mục tiêu ở (9,2), không có thiết bị hay
+địa hình đặc biệt. 0.2.0 từng đánh trận Liên phòng trên đó (GitHub #41); từ 0.2.1 không sân nào dùng hai bản ghi này nữa — chúng được giữ
+làm dữ liệu màn chính thức, và các bài sim test dùng chúng như một mặt đường hai nửa trơn.
 
-| Field | Example | Meaning |
+| Trường | Ví dụ | Ý nghĩa |
 |---|---|---|
-| `id`, `name` | `"act2autochess_m01"`, `"战场#05(下半) 源石流发生装置"` | player-facing name from research 05 (the official tables carry none; falls back to id). The build drops bracketed segments containing Latin letters (research notes such as `战场#01 (upper half #01)` → `战场#01`), logs a warning, and fails validation if Latin text remains. The escaped levels' maps: `联防阵地（1名玩家）` / `联防阵地（2名玩家）`, the remake's own label [ASSUMED] (no table or PRTS page names them; no screen shows it) |
-| `weight`, `active`, `modes` | `50`, `true`, `["mode_single_normal",…]` | match-start pick weight (act1 m05–m07 weight 0); the escaped levels' maps: `0`, `false`, `[]` (never a match stage) |
-| `kind`, `helpers` | `"unite"`, `1` | only on the escaped levels' two maps: the helper count of their wave template (= `config.unite.templates`; the build fails when they disagree); no field is fought on them |
+| `id`, `name` | `"act2autochess_m01"`, `"战场#05(下半) 源石流发生装置"` | tên hiển thị cho người chơi từ research 05 (bảng chính thức không có; lùi về dùng id). Trình dựng bỏ các đoạn trong ngoặc chứa chữ cái Latin (ghi chú nghiên cứu như `战场#01 (upper half #01)` → `战场#01`), ghi cảnh báo và báo lỗi xác thực nếu vẫn còn chữ Latin. Bản đồ của hai màn escaped: `联防阵地（1名玩家）` / `联防阵地（2名玩家）`, nhãn riêng của bản remake [ASSUMED] (không bảng hay trang PRTS nào đặt tên cho chúng; không màn hình nào hiển thị) |
+| `weight`, `active`, `modes` | `50`, `true`, `["mode_single_normal",…]` | trọng số chọn lúc bắt đầu trận (act1 m05–m07 trọng số 0); bản đồ hai màn escaped: `0`, `false`, `[]` (không bao giờ là chiến trường của trận) |
+| `kind`, `helpers` | `"unite"`, `1` | chỉ có trên hai bản đồ màn escaped: số người hỗ trợ của mẫu đợt quái tương ứng (= `config.unite.templates`; trình dựng thất bại khi hai bên không khớp); không trận nào đánh trên đó |
 | `size` | `[19,21]` | |
-| `rows[]` | `rows[9] = "##Errr#rrrSrrr#rrrS##"` | 19 strings, **index = row (0 = bottom)**, one glyph per col |
-| `tiles[glyph]` | `{"tileKey":"tile_road","height":"LOW","buildable":"ALL","passable":"ALL","groundPassable":true,"flyPassable":true,"special":null,"bb":{}}` | actual tile properties of each glyph used. `buildable` is the **effective** deploy type: the level's buildableType, except a tile whose mechanism refuses deployment — 深水区 `tile_deepsea` (PRTS 深水区 地形信息 "部署类型 全部位 … 地形机制 拒绝部署（待补充）"; player report #3 after 0.1.0) — which is `NONE` and keeps the level's value in `buildableType` (`server/sim/grid.js DEPLOY_REFUSED_TILES`, shared with the builder) |
-| `devices[]` | `{"key":"trap_013_blower","name":"源石流发生装置","alias":"trap_013_blower#001","pos":[13,5],"dir":"DOWN","hidden":false,"role":"blower","active":true,"stats":{…},"rangeGrid":[[0,0],…],"rangeTiles":[[13,5],[12,5],[11,5],[10,5]],"skill":{"skillId":"sktok_blower","bb":{"blower_s_character[equal].atk":0.3,…}},"desc":null}` | predefined devices; `role` ∈ crate, platform, mound, blower, mireController, tideController, turret (双眼皮, activated by band 机械援助), coldWind, sandstorm, waterPlatform, sealedFloor, bush, bossSpawn; `active` = present at match start (= not `hidden` in the level file); `rangeGrid` is facing right, `rangeTiles` = absolute tiles after rotating by `dir` (RIGHT `(dr,dc)`, UP `(dc,−dr)`, LEFT `(−dr,−dc)`, DOWN `(−dc,dr)`), clipped to the grid (null without a range). Terrain cards / band effects toggle devices by `alias` |
-| `mapChars[]` | `{"key":"char_605_cmedic","alias":"char_605_cmedic#1","pos":[10,2],…}` | band_amedic map characters (→ `tokens.json`) |
-| `special` | `{"mire":{"intervalSec":1,"aspdPerStack":-0.05,"moveMulPerStack":-0.05,"maxStacks":10,"heavyWeight":3,…}}`, `{"infection":{"bb":{"damage":70,"atk":0.2,"attack_speed":20,"duration":300}}}`, `{"deepsea":{"skillId":"sktok_tidectrl_3","bb":{…}}}`, `{"smog":{"rule":"operatorsNotTargetableByEnemyRanged"}}`, `{"blower":{…}}` | special-terrain parameters |
-| `runes[]`, `globalBuffs[]` | `{"key":"map_tile_blackb_assign","bb":{…},"bbStr":{…}}` | level runes (act2 m03 reed rune has no reed tiles — leftover) |
-| `deployTiles` | `{"normal":{"melee":[[9,3],…],"rangedOnly":[[10,4],…],"changedByDevices":[…]},"bossLeft":{…},"bossRight":{…}}` | deployable tiles at match start: `melee` = LOW (effective) buildable ALL/MELEE (ranged may use them too) — and a 深水区 under an active 特制水上平台 (`waterPlatform`, "在水上建立可以部署任意单位的平台"; act1 m05 only — the prep's deploy map only: the sim does not model the canoes, so its Grid keeps those tiles NONE, automatic placements avoid them and the path tie-break counts them as non-blockable [ASSUMED, weight 0 this season]) —, `rangedOnly` = high ground / active platforms; tiles under active crates/mounds and the 深水区 excluded. `bossLeft` / `bossRight` (field coordinates, boss rows 1–5) are what a player may deploy on in a boss round's prep: board (r, c) = boss (r − 7, c) / the right half mirrored (r − 7, 20 − c) (server/match/board.js `field`, user playtest #5 item 7) |
-| `groundPaths` / `groundPathsWithDevices` | `{"12,10->9,2":[[12,10],[12,9],…,[12,3],[11,3],[10,3],[9,3],[9,2]]}` | the ground route of the sim's own `server/sim/grid.js` flow field (research 08 §3.4: 4-direction SPFA from the goal, crates cost 1000, Bresenham line-of-sight smoothing — official route lengths — kept unless the remake's (0.1.0's) road-over-floor preference route crosses strictly fewer non-blockable floor / gate / 深水区 tiles and no more 深水区 (GitHub #375) — the fewest among equal-length chains, smoothing that never cuts across floor its grid route does not walk; a corner touch does not count as a crossing — e.g. 战场#01's lower gate takes the col-8 road, not the col-9 floor lane, while 战场#04's keeps the official diagonal from row 9 into row 10; DESIGN §14 corrections, test/sim/pathing-official.test.js) as the tiles an enemy crosses, over the whole map, without / with the match-start devices (crates cost 1000, platforms / mounds blocking [ASSUMED]); the battle re-reads its flow fields live |
-| `options`, `config` | `{"characterLimit":8,"moveMultiplier":0.5}`, `{…configBlackBoard strings…}` | |
+| `rows[]` | `rows[9] = "##Errr#rrrSrrr#rrrS##"` | 19 chuỗi, **chỉ số = hàng (0 = dưới cùng)**, mỗi ký tự một cột |
+| `tiles[glyph]` | `{"tileKey":"tile_road","height":"LOW","buildable":"ALL","passable":"ALL","groundPassable":true,"flyPassable":true,"special":null,"bb":{}}` | thuộc tính thực tế của từng ký tự ô được dùng. `buildable` là kiểu triển khai **hiệu lực**: `buildableType` của màn, ngoại trừ ô có cơ chế từ chối triển khai — Vùng Nước Sâu `tile_deepsea` (PRTS 深水区 地形信息 "部署类型 全部位 … 地形机制 拒绝部署（待补充）"; báo cáo người chơi #3 sau 0.1.0) — có giá trị là `NONE` và giữ giá trị của màn trong `buildableType` (`server/sim/grid.js DEPLOY_REFUSED_TILES`, dùng chung với trình dựng) |
+| `devices[]` | `{"key":"trap_013_blower","name":"源石流发生装置","alias":"trap_013_blower#001","pos":[13,5],"dir":"DOWN","hidden":false,"role":"blower","active":true,"stats":{…},"rangeGrid":[[0,0],…],"rangeTiles":[[13,5],[12,5],[11,5],[10,5]],"skill":{"skillId":"sktok_blower","bb":{"blower_s_character[equal].atk":0.3,…}},"desc":null}` | thiết bị định nghĩa sẵn; `role` ∈ crate, platform, mound, blower, mireController, tideController, turret (Bệ Pháo Hai Mí, kích hoạt bởi chiến lược Viện Trợ Cơ Khí), coldWind, sandstorm, waterPlatform, sealedFloor, bush, bossSpawn; `active` = có mặt khi bắt đầu trận (= không `hidden` trong tệp màn chơi); `rangeGrid` theo hướng quay sang phải, `rangeTiles` = các ô tuyệt đối sau khi xoay theo `dir` (RIGHT `(dr,dc)`, UP `(dc,−dr)`, LEFT `(−dr,−dc)`, DOWN `(−dc,dr)`), cắt theo lưới (null nếu không có tầm). Thẻ địa hình / hiệu ứng chiến lược bật tắt thiết bị theo `alias` |
+| `mapChars[]` | `{"key":"char_605_cmedic","alias":"char_605_cmedic#1","pos":[10,2],…}` | nhân vật bản đồ của `band_amedic` (→ `tokens.json`) |
+| `special` | `{"mire":{"intervalSec":1,"aspdPerStack":-0.05,"moveMulPerStack":-0.05,"maxStacks":10,"heavyWeight":3,…}}`, `{"infection":{"bb":{"damage":70,"atk":0.2,"attack_speed":20,"duration":300}}}`, `{"deepsea":{"skillId":"sktok_tidectrl_3","bb":{…}}}`, `{"smog":{"rule":"operatorsNotTargetableByEnemyRanged"}}`, `{"blower":{…}}` | tham số địa hình đặc biệt |
+| `runes[]`, `globalBuffs[]` | `{"key":"map_tile_blackb_assign","bb":{…},"bbStr":{…}}` | các rune của màn (rune sậy ở act2 m03 không có ô sậy nào — đồ thừa) |
+| `deployTiles` | `{"normal":{"melee":[[9,3],…],"rangedOnly":[[10,4],…],"changedByDevices":[…]},"bossLeft":{…},"bossRight":{…}}` | các ô triển khai được lúc bắt đầu trận: `melee` = LOW (hiệu lực) có thể triển khai ALL/MELEE (tầm xa cũng dùng được) — và Vùng Nước Sâu nằm dưới một Bục Nổi Chế Tác Đặc Biệt đang hoạt động (`waterPlatform`, "在水上建立可以部署任意单位的平台"; chỉ có ở act1 m05 — chỉ trên bản đồ triển khai lúc chuẩn bị: sim không mô hình hóa các chiếc thuyền nên Grid của nó giữ các ô đó là NONE, đặt tự động né chúng và phép ưu tiên đường đi coi chúng là không thể chặn [ASSUMED, trọng số 0 mùa này]) —, `rangedOnly` = ô cao / bệ đang hoạt động; các ô dưới thùng gỗ/ụ đất đang hoạt động và Vùng Nước Sâu bị loại trừ. `bossLeft` / `bossRight` (tọa độ chiến trường, các hàng thủ lĩnh 1–5) là những ô người chơi được phép triển khai trong giai đoạn chuẩn bị vòng thủ lĩnh: bàn cờ (r, c) = thủ lĩnh (r − 7, c) / nửa phải lật gương (r − 7, 20 − c) (`server/match/board.js field`, user playtest #5 mục 7) |
+| `groundPaths` / `groundPathsWithDevices` | `{"12,10->9,2":[[12,10],[12,9],…,[12,3],[11,3],[10,3],[9,3],[9,2]]}` | tuyến đường mặt đất theo trường dòng chảy `server/sim/grid.js` của chính sim (research 08 §3.4: SPFA 4 hướng từ đích, thùng gỗ tốn 1000, làm mượt đường ngắm Bresenham — giữ nguyên độ dài tuyến chính thức trừ khi tuyến ưu tiên đường-hơn-sàn của bản remake (0.1.0) đi qua ít hơn hẳn số ô sàn / cổng / Vùng Nước Sâu không thể chặn và không qua nhiều Vùng Nước Sâu hơn (GitHub #375) — ít nhất trong số các chuỗi cùng độ dài, làm mượt không bao giờ cắt ngang qua sàn mà tuyến lưới của nó không đi qua; chạm góc không tính là đi qua — ví dụ cổng dưới của Chiến trường#01 đi đường cột 8 thay vì làn sàn cột 9, trong khi Chiến trường#04 vẫn giữ đường chéo chính thức từ hàng 9 sang hàng 10; đính chính DESIGN §14, `test/sim/pathing-official.test.js`) là các ô địch đi qua trên toàn bản đồ, khi không có / khi có các thiết bị lúc bắt đầu trận (thùng gỗ tốn 1000, bệ / ụ đất chặn đường [ASSUMED]); trận đấu đọc lại trường dòng chảy trực tiếp |
+| `options`, `config` | `{"characterLimit":8,"moveMultiplier":0.5}`, `{…chuỗi configBlackBoard…}` | |
 
-Glyph legend (`rows`):
+Bảng chú giải ký tự (`rows`):
 
-| Glyph | tileKey | Height | Build | Ground | Meaning |
+| Ký tự | tileKey | Độ cao | Triển khai | Mặt đất | Ý nghĩa |
 |---|---|---|---|---|---|
-| `#` | tile_forbidden | HIGH | NONE | no (fly yes) | void |
-| `X` | tile_forbidden | HIGH | NONE | no (fly no) | hard separator (rows 6, 13) |
-| `r` | tile_road | LOW | ALL | yes | deployable ground |
-| `R` | tile_road | LOW | NONE | yes | non-deployable road |
-| `f` | tile_floor | LOW | NONE | yes | lane col 9 / preview pen |
-| `p` | tile_floor | LOW | NONE | yes | preview row (previewNotAlloed) |
-| `h` | tile_wall | HIGH | RANGED | no | high ground |
-| `b` | tile_fence_bound | LOW | ALL | no | fenced lowland (deployable, blocks ground) |
-| `a` | tile_achand | HIGH | ALL | no | hand slot (row 7 cols 0–9; row 0 boss benches) |
-| `A` | tile_achand | HIGH | ALL | no | temp hand slot (row 8 cols 4–8) |
-| `S` / `E` | tile_start / tile_end | LOW | NONE | yes | red gate / blue objective |
-| `I` / `O` | tile_telin / tile_telout | LOW | NONE | yes | teleport in / out (boss field) |
-| `m` `g` `i` | tile_mire / tile_smog / tile_infection | LOW | ALL | yes | special terrain (see `special`) |
-| `d` | tile_deepsea | LOW | NONE (level: ALL) | yes | 深水区 (see `special.deepsea`): enemies wade through it; no unit may be deployed on it (PRTS 深水区 地形信息 "拒绝部署（待补充）") — 战场#08's pool at board (10–12, 6), (10–12, 14), boss (3–5, 6) / (3–5, 14) |
+| `#` | tile_forbidden | HIGH | NONE | không (bay có) | khoảng trống / cấm |
+| `X` | tile_forbidden | HIGH | NONE | không (bay không) | vách ngăn cứng (hàng 6, 13) |
+| `r` | tile_road | LOW | ALL | có | mặt đất triển khai được |
+| `R` | tile_road | LOW | NONE | có | đường không triển khai được |
+| `f` | tile_floor | LOW | NONE | có | làn cột 9 / chuồng xem trước |
+| `p` | tile_floor | LOW | NONE | có | hàng xem trước (previewNotAlloed) |
+| `h` | tile_wall | HIGH | RANGED | không | ô cao |
+| `b` | tile_fence_bound | LOW | ALL | không | vùng thấp có rào (triển khai được, chặn mặt đất) |
+| `a` | tile_achand | HIGH | ALL | không | ô bài tay (hàng 7 cột 0–9; hàng 0 ghế chờ thủ lĩnh) |
+| `A` | tile_achand | HIGH | ALL | không | ô bài tay tạm (hàng 8 cột 4–8) |
+| `S` / `E` | tile_start / tile_end | LOW | NONE | có | cổng đỏ / mục tiêu xanh |
+| `I` / `O` | tile_telin / tile_telout | LOW | NONE | có | cổng dịch chuyển vào / ra (sân thủ lĩnh) |
+| `m` `g` `i` | tile_mire / tile_smog / tile_infection | LOW | ALL | có | địa hình đặc biệt (xem `special`) |
+| `d` | tile_deepsea | LOW | NONE (level: ALL) | có | Vùng Nước Sâu (xem `special.deepsea`): địch lội qua; không đơn vị nào được triển khai lên (PRTS 深水区 地形信息 "拒绝部署（待补充）") — hồ nước của Chiến trường#08 ở bàn cờ (10–12, 6), (10–12, 14), thủ lĩnh (3–5, 6) / (3–5, 14) |
 
-## 13. `bosses.json` — `{ [bossId]: Boss }` (10; boss_8–10 hidden)
+## 13. `bosses.json` — `{ [bossId]: Boss }` (10; boss_8–10 ẩn)
 
-| Field | Example (`boss_5`) | Meaning |
+| Trường | Ví dụ (`boss_5`) | Ý nghĩa |
 |---|---|---|
-| `bossId`, `enemyKey`, `handbookId`, `name`, `sortId` | `"boss_5"`, `"enemy_2016_csphtm"`, …, `"卢西恩，“猩红血钻”"`, `5` | `enemyKey` = activity_table `autoChessData.bossInfoDict[*].enemyId`, the official `IsBossEnemy` list: the units 限伤 applies to (one hit ≥ 300000 in a boss battle deals 0; shared/constants.js `BOSS_HIT_LIMIT`, research 11 §2.3) — the wave templates tag exactly these keys `boss` |
-| `weight`, `hidden` | `10`, `false` | pick weight within its round |
-| `bloodPoint` | `{"FUNNY":200000,"NORMAL":390000,"HARD":780000,"ABYSS":3000000}` | shared leader HP pool per difficulty: bossInfoDict `bloodPoint` / `bloodPointNormal` / `bloodPointHard` / `bloodPointAbyss` of the current data (PRTS 盟约记录's leader table is an older revision: 铳 险境, 胄 / 铳 / 萨米 绝境 differ, no 终极, no 卢西恩); no single hit of ≥ 300000 counts toward it (限伤, `BOSS_HIT_LIMIT`) |
-| `lpr` | `30` | LP cost if it leaks |
+| `bossId`, `enemyKey`, `handbookId`, `name`, `sortId` | `"boss_5"`, `"enemy_2016_csphtm"`, …, `"卢西恩，“猩红血钻”"`, `5` | `enemyKey` = `activity_table autoChessData.bossInfoDict[*].enemyId`, danh sách `IsBossEnemy` chính thức: các đơn vị chịu giới hạn sát thương (限伤: một đòn ≥ 300000 trong trận thủ lĩnh gây 0; `shared/constants.js BOSS_HIT_LIMIT`, research 11 §2.3) — các mẫu đợt quái gắn thẻ `boss` cho đúng các khóa này |
+| `weight`, `hidden` | `10`, `false` | trọng số chọn trong vòng của nó |
+| `bloodPoint` | `{"FUNNY":200000,"NORMAL":390000,"HARD":780000,"ABYSS":3000000}` | bể HP thủ lĩnh dùng chung theo độ khó: `bloodPoint` / `bloodPointNormal` / `bloodPointHard` / `bloodPointAbyss` trong `bossInfoDict` của dữ liệu hiện tại (bảng thủ lĩnh của PRTS 盟约记录 là bản sửa đổi cũ hơn: Súng Hiểm cảnh, Trụ / Súng / Sami Tuyệt cảnh khác biệt, không có Tối thượng, không có Lucien); không đòn đơn lẻ nào ≥ 300000 được tính vào nó (giới hạn sát thương, `BOSS_HIT_LIMIT`) |
+| `lpr` | `30` | lượng LP mất nếu nó lọt |
 | `templates[modeId]` | `{"round":14,"template":"act2autochess_h07_05"}` | |
-| `escortsByTemplate[templateId]` | `[{"key":"enemy_2009_csaudc","slot":null,"count":4},…]` | non-boss spawns (slot = still a placeholder) |
-| `parts[]` | `["enemy_9014_acstma","enemy_9015_acstmb"]` | boss parts (random local groups / unharmful); not leaders — 限伤 never applies to them |
-| `abilities[]` | handbook texts | |
+| `escortsByTemplate[templateId]` | `[{"key":"enemy_2009_csaudc","slot":null,"count":4},…]` | các lượt xuất hiện không phải thủ lĩnh (`slot` = vẫn còn giữ chỗ) |
+| `parts[]` | `["enemy_9014_acstma","enemy_9015_acstmb"]` | các bộ phận thủ lĩnh (nhóm cục bộ ngẫu nhiên / unharmful); không phải thủ lĩnh — giới hạn sát thương không bao giờ áp dụng cho chúng |
+| `abilities[]` | văn bản sổ tay | |
 
 ## 14. `tokens.json` — `{ [tokenId]: Token }` (22)
 
-`kind`: `summon` (19 chess summons), `bondSummon` (`enemy_9012_acloon` 炎佑 for 炎 6/9), `mapChar` (`char_605_cmedic`
-预备干员-医疗 / `char_613_acmedc` Touch placed by band `band_amedic`).
+`kind`: `summon` (19 vật triệu hồi của quân cờ), `bondSummon` (`enemy_9012_acloon` Viêm Hựu cho Viêm 6/9), `mapChar` (`char_605_cmedic`
+Cán Viên Dự Bị - Y Tế / `char_613_acmedc` Touch đặt bởi chiến lược `band_amedic`).
 
-| Field | Example (`token_10028_vigil_wolf`) | Meaning |
+| Trường | Ví dụ (`token_10028_vigil_wolf`) | Ý nghĩa |
 |---|---|---|
 | `tokenId`, `kind`, `name`, `appellation`, `desc`, `descRaw` | …, `"summon"`, `"狼群"` | |
-| `profession`, `subProfessionId`, `position` | `"TOKEN"`, `"notchar1"`, `"MELEE"` | `position` = the token row's, except where PRTS records the client's row as wrong (`tools/build-data.mjs TOKEN_POSITION_CORRECTIONS`): 望's 棋子 `ALL` (PRTS 棋子 部署位置 "全部位", 备注 "游戏内召唤物信息与实际不符（显示为仅部署在近战位）") — the prep's placement class (board.js `positionClass`) |
-| `displayType`, `placeable` | `"DEFAULT"`, `true` | `shopStateTokenDict` DEFAULT / HIDDEN (battle-only) / `null` (not listed). `placeable` (a prep hand piece) = a manually deployable summon (PRTS 卫戍协议/帮助 "可手动部署的附属召唤物…加入手牌区"; user playtest #6): not HIDDEN and made by an owner's talent or skill — 医疗探机 (赫默 S2), 诅咒娃娃 (巫恋 S2), 海嗣, 狼群, 流形 and 爬行号·防护单元 (凯瑟琳's talent device — the only pool summon missing from `shopStateTokenDict`, read as shown: placed by hand in the base game, by the friend's report, and confirmed by the user after playtest #6, DESIGN §20); 投递坐标 (HIDDEN) is not; nor is a summon no owner shows (its `display` source, the owner's displayTokenDict — a skill's own object: every such summon is HIDDEN but 予愿安洁莉娜 S3's “一会儿见！”, which the shop state does not list; PRTS 予愿安洁莉娜 S3 备注, 0.2.0). In battle a skill's summon deploys once at the battle start, then on its tile each time the skill gives one (SIM.md, token pieces) |
-| `ownerRange` | `true` | the token text reads "只能部署在召唤者攻击范围内" (`desc`; the tacticians' 援军 — 狼群, 流形; PRTS 狼群 特性) — or, data/backups.json, an owner's talent naming the token reads "可以在攻击范围内(的地面)部署 / 使用…" (Mon3tr's 重构体; 莱伊's 沙地兽 says both): its hand piece may only stand on a tile of its owner's attack range (server/match/board.js `ownerRangeKeys`, `PlayerState._legal`, the client's `gameLogic.summonRange`; player report #9 after 0.1.0). `false` for every other token |
-| `ownerRangeOutside`, `rangedTilesOnly` | `true` (present only then) | data/backups.json: the token text reads "部署在…攻击范围外" / "仅可以部署在…远程位" — 凯尔希·思衡托's 战术锚点 "仅可以部署在凯尔希·思衡托攻击范围外的远程位" (PRTS 战术锚点 特性): its hand piece may only stand outside its owner's attack range (`PlayerState.summonExcluded`, the client's `gameLogic.summonExcluded`) and on a ranged (高台) tile (board.js placement class `high`; the mode's "所有行动内远程干员可部署在近战位" is an operators' rule [ASSUMED]) (0.2.0) |
+| `profession`, `subProfessionId`, `position` | `"TOKEN"`, `"notchar1"`, `"MELEE"` | `position` = của dòng token, trừ khi PRTS ghi nhận dòng của client bị sai (`tools/build-data.mjs TOKEN_POSITION_CORRECTIONS`): Quân cờ của Chongyue/Wang/望 là `ALL` (PRTS 棋子 部署位置 "全部位", 备注 "游戏内召唤物信息与实际不符（显示为仅部署在近战位）") — lớp vị trí đặt lúc chuẩn bị (`board.js positionClass`) |
+| `displayType`, `placeable` | `"DEFAULT"`, `true` | `shopStateTokenDict` DEFAULT / HIDDEN (chỉ trong trận) / `null` (không liệt kê). `placeable` (một quân bài tay chuẩn bị) = vật triệu hồi có thể triển khai thủ công (PRTS 卫戍协议/帮助 "可手动部署的附属召唤物…加入手牌区"; user playtest #6): không phải HIDDEN và được tạo bởi thiên phú hoặc kỹ năng của chủ sở hữu — Thiết Bị Dò Y Tế (Silence S2), Búp Bê Nguyền Rủa (Shamare S2), Sea Terror, Bầy Sói, Hình Thể Dòng Chảy và Đơn Vị Phòng Hộ · Crawler (thiết bị thiên phú của Catherine — vật triệu hồi duy nhất trong bể bị thiếu khỏi `shopStateTokenDict`, đọc như hiển thị: được đặt bằng tay trong game gốc theo báo cáo của bạn bè và được người dùng xác nhận sau playtest #6, DESIGN §20); Tọa Độ Thả Hàng (HIDDEN) thì không; và một vật triệu hồi không được chủ sở hữu hiển thị (nguồn `display` của nó, `displayTokenDict` của chủ sở hữu — đối tượng riêng của một kỹ năng: mọi vật triệu hồi như vậy đều là HIDDEN trừ “Hẹn gặp lại!” ở S3 của Angelina Nguyện Ước, vốn không có trong danh sách trạng thái cửa hàng; PRTS 予愿安洁莉娜 S3 备注, 0.2.0) cũng không. Trong trận, vật triệu hồi của kỹ năng được triển khai một lần lúc bắt đầu trận, sau đó lên ô của mình mỗi khi kỹ năng cấp một con (SIM.md, token pieces) |
+| `ownerRange` | `true` | văn bản token có ghi "只能部署在召唤者攻击范围内" (`desc`; Viện Quân của Tactician — Bầy Sói, Hình Thể Dòng Chảy; PRTS 狼群 特性) — hoặc trong `data/backups.json`, thiên phú của chủ sở hữu nêu tên token có ghi "可以在攻击范围内(的地面)部署 / 使用…" (Cấu Thể Tái Tạo của Mon3tr; Thú Cát của Ray ghi cả hai): quân bài tay của nó chỉ có thể đặt trên một ô thuộc tầm đánh của chủ sở hữu (`server/match/board.js ownerRangeKeys`, `PlayerState._legal`, `gameLogic.summonRange` của client; báo cáo người chơi #9 sau 0.1.0). `false` cho mọi token khác |
+| `ownerRangeOutside`, `rangedTilesOnly` | `true` (chỉ có mặt khi thỏa) | `data/backups.json`: văn bản token ghi "部署在…攻击范围外" / "仅可以部署在…远程位" — Điểm Neo Chiến Thuật của Kal'tsit Tư Hành Thác "仅可以部署在凯尔希·思衡托攻击范围外的远程位" (PRTS 战术锚点 特性): quân bài tay của nó chỉ có thể đặt bên ngoài tầm đánh của chủ sở hữu (`PlayerState.summonExcluded`, `gameLogic.summonExcluded` của client) và trên ô tầm xa (ô cao) (lớp đặt `high` trong `board.js`; quy tắc "mọi cán viên tầm xa trong hành động này có thể đặt ở ô cận chiến" của chế độ chỉ áp dụng cho cán viên [ASSUMED]) (0.2.0) |
 | `owners[]` | `["chess_char_3_19_a","chess_char_3_19_b"]` | |
-| `stats`, `rangeGrid`, `dmgType`, `attackKind`, `projectile`, `canHitFly` | first owner's values | defaults |
-| `skill` | `{"skillId":"sktok_vigil_wolf_3","bb":{…}}` | default token skill (same slot as the owner's skill) |
-| `deployLimit`, `count` | `1`, `1` | `deployLimit` = the first owner's `stats.deployLimit`. `count` = copies sent to the hand / spawned (talent/skill `cnt`); `null` ⇒ use `deployLimit` |
-| `abnormal[]` | `["healFree"]` | abnormal effects the summon holds from the start, no official table carries them — `tools/build-data.mjs TOKEN_ABNORMAL` from the PRTS summon pages (user playtest #6 item 18): `healFree` = 禁疗 (“小自在”, “耀阳”, 斯卡蒂的海嗣, 沙之碑, 流形, 狼群, 迷迭香的战术装备, 黄金盟誓, 保护目标（冻结状态）), `isolated` = 孤立 "无法被同阵营选中" (“炎佑”, 从不混淆的方向); `[]` otherwise. The sim sets `noHeal` / `isolated` (docs/SIM.md §3) |
-| `variants[ownerChessId]` | `{"phase":2,"level":1,"stats":{…},"immunities":{…},"rangeGrid":…,"trait":{…},"dmgType":…,"skill":{full skill record},"talents":[…],"count":1,"sources":["talent","display"]}` | stats at the owner's phase/level (clamped to the token's max level) — **none of the owner's potential attribute modifiers** (a token has no potential ranks) — + golden module `tokenAttributeBlackboard` + the token's own talent additions to `deployLimit` / `deckStack` (blackboard `max_deploy_count` / `max_deck_stack_cnt` — the hidden "TOKEN数" talent of 麦哲伦's / 令's summons and 白铁's devices, 夜莺's 幻影; a module token part of the same talent replaces it: `tools/build-data.mjs tokenTalentDeckBonus`, 0.2.0 — no tokens.json summon has one; PRTS 幻影 备注 "最大可部署数量为3", the owners' "最多同时部署3个"); its `talents` / `trait` candidates are picked at the **owner's potential** (full; their `requiredPotentialRank` mirrors the owner's 「天赋效果增强」 — 夕's “小自在” 18 层, 凯尔希's Mon3tr, 望's 棋子 +1 持有 / 部署 — and the variant chains the lower ones, §2.3: `atPotential(variant, ownerPotential)`); the owner's module parts flagged `isToken` upgrade the variant's `trait` (+`moduleDesc`) and `talents` (伺夜's wolves, 缪尔赛思's 流形 `scale` 1, 浊心斯卡蒂's 海嗣 30 s, “耀阳” `atk_scale` 1.15). `sources` ⊆ `talent`/`skill`/`display`: how the owner produces it (`display` only = listed on the character but unused by its default skill/talents, e.g. 迷迭香 S2, 凛御银灰 eagle1/3). `count` = copies from a talent `cnt` or the default skill's `cnt` when that skill overrides this token; `null` ⇒ use `deployLimit` |
-| `variants[o].bySkill[i]` | `{"skill":{…},"count":1,"sources":["talent","display"]}` | owner loadout with the non-default skill index `i` (one entry per other selectable owner skill): the token skill of that slot (伺夜's wolves, 缪尔赛思's 流形, 凛御银灰's eagles…), the count and how the chess then produces it (`sources` may be `[]`: 风丸 S1 makes no 纸偶; 赫默 / 巫恋 S1 only `display` ⇒ no hand piece). The sim resolves them for an owner loadout: `simdata getToken(id, ownerChessId, loadout)` → `def.sources` / `def.count` |
-| `variants[o].byModule[m]` | `{"stats":{…},"immunities":{…},"trait":{…},"talents":[…]}` | golden owner with another module `m` or `'none'`: the token as that module makes it (module `tokenAttributeBlackboard`, `isToken` trait/talent parts) |
+| `stats`, `rangeGrid`, `dmgType`, `attackKind`, `projectile`, `canHitFly` | giá trị của chủ sở hữu đầu tiên | mặc định |
+| `skill` | `{"skillId":"sktok_vigil_wolf_3","bb":{…}}` | kỹ năng token mặc định (cùng ô kỹ năng với kỹ năng của chủ sở hữu) |
+| `deployLimit`, `count` | `1`, `1` | `deployLimit` = `stats.deployLimit` của chủ sở hữu đầu tiên. `count` = số bản sao đưa vào bài tay / sinh ra (`cnt` của thiên phú/kỹ năng); `null` ⇒ dùng `deployLimit` |
+| `abnormal[]` | `["healFree"]` | các hiệu ứng bất thường mà vật triệu hồi mang sẵn từ đầu, không bảng chính thức nào lưu chúng — `tools/build-data.mjs TOKEN_ABNORMAL` từ các trang vật triệu hồi PRTS (user playtest #6 mục 18): `healFree` = Cấm hồi máu (“Tiểu Tự Tại”, “Diệu Dương”, Sea Terror của Skadi, Bia Cát, Hình Thể Dòng Chảy, Bầy Sói, Trang Bị Chiến Thuật của Rosmontis, Hoàng Kim Minh Thệ, Mục Tiêu Bảo Vệ (Trạng Thái Đóng Băng)), `isolated` = Cô lập "无法被同阵营选中" (“Viêm Hựu”, Hướng Không Bao Giờ Nhầm Lẫn); `[]` nếu không có. Sim đặt `noHeal` / `isolated` (docs/SIM.md §3) |
+| `variants[ownerChessId]` | `{"phase":2,"level":1,"stats":{…},"immunities":{…},"rangeGrid":…,"trait":{…},"dmgType":…,"skill":{bản ghi kỹ năng đầy đủ},"talents":[…],"count":1,"sources":["talent","display"]}` | chỉ số ở phase/level của chủ sở hữu (kẹp theo cấp tối đa của token) — **không gồm bất kỳ bổ chính thuộc tính tiềm năng nào của chủ sở hữu** (token không có bậc tiềm năng) — + `tokenAttributeBlackboard` của module tinh anh + phần cộng của chính thiên phú token vào `deployLimit` / `deckStack` (blackboard `max_deploy_count` / `max_deck_stack_cnt` — thiên phú "TOKEN数" ẩn của vật triệu hồi của Magallan / Ling và thiết bị của Stainless, Ảo Ảnh của Nightingale; phần module token của cùng thiên phú sẽ thay thế nó: `tools/build-data.mjs tokenTalentDeckBonus`, 0.2.0 — không vật triệu hồi nào trong `tokens.json` có phần này; PRTS 幻影 备注 "最大可部署数量为3", phần "最多同时部署3个" của chủ sở hữu); các ứng viên `talents` / `trait` của nó được chọn theo **tiềm năng của chủ sở hữu** (tối đa; `requiredPotentialRank` của chúng phản chiếu 「天赋效果增强」 của chủ sở hữu — “Tiểu Tự Tại” 18 lớp của Dusk, Mon3tr của Kal'tsit, Quân cờ của Wang +1 nắm giữ / triển khai — và biến thể nối chuỗi các mức thấp hơn, §2.3: `atPotential(variant, ownerPotential)`); các phần module của chủ sở hữu gắn cờ `isToken` nâng cấp `trait` (+`moduleDesc`) và `talents` của biến thể (sói của Vigil, Hình Thể Dòng Chảy `scale` 1 của Muelsyse, Sea Terror 30 s của Skadi, “Diệu Dương” `atk_scale` 1.15). `sources` ⊆ `talent`/`skill`/`display`: cách chủ sở hữu tạo ra nó (`display` đơn thuần = có liệt kê trên nhân vật nhưng không được dùng bởi kỹ năng mặc định/thiên phú của nó, ví dụ Rosmontis S2, SilverAsh Phong Ấn eagle1/3). `count` = số bản sao từ `cnt` của thiên phú hoặc `cnt` của kỹ năng mặc định khi kỹ năng đó ghi đè token này; `null` ⇒ dùng `deployLimit` |
+| `variants[o].bySkill[i]` | `{"skill":{…},"count":1,"sources":["talent","display"]}` | trang bị kỹ năng của chủ sở hữu với chỉ số kỹ năng không mặc định `i` (mỗi kỹ năng chọn được khác của chủ sở hữu một mục): kỹ năng token của ô đó (sói của Vigil, Hình Thể Dòng Chảy của Muelsyse, đại bàng của SilverAsh Phong Ấn…), số lượng và cách quân cờ tạo ra nó khi đó (`sources` có thể là `[]`: Kazemaru S1 không tạo Búp Bê Giấy; Silence / Shamare S1 chỉ có `display` ⇒ không có quân bài tay). Sim phân giải chúng cho một loadout của chủ sở hữu: `simdata getToken(id, ownerChessId, loadout)` → `def.sources` / `def.count` |
+| `variants[o].byModule[m]` | `{"stats":{…},"immunities":{…},"trait":{…},"talents":[…]}` | chủ sở hữu tinh anh gắn module khác `m` hoặc `'none'`: token như khi gắn module đó (`tokenAttributeBlackboard` của module, các phần trait/talent `isToken`) |
 | `assets` | `{"avatar":"token_10028_vigil_wolf","spine":"token_10028_vigil_wolf"}` | |
-| mapChar extras | `phase`, `level`, `trait`, `talents`, `positions:[{"alias":"char_613_acmedc#2_multi_only","pos":[10,10],"dir":"RIGHT","multiOnly":true}]`, `source` | |
-| bondSummon extras | `bondId`, `motion`, `skills`, `talents`, `assets.isEnemyModel` | 炎佑 base template (600 ATK / 12000 HP; 第一期上半 V1_1: 300 / 6000, skills' cooldown 25 s instead of 15 s and `2.ep_damage_scale` 1.15 instead of `2.damage_scale` (its 炎 text: 15% 元素脆弱), DESIGN §35.22.5); at battle start 30 % of the 炎 operators' ATK / HP sums are **added** to it (PRTS "（最终加算）", bonds.yanShip; the 9-炎 ATK ×1.5 on the whole ATK [ASSUMED]) |
+| bổ sung của mapChar | `phase`, `level`, `trait`, `talents`, `positions:[{"alias":"char_613_acmedc#2_multi_only","pos":[10,10],"dir":"RIGHT","multiOnly":true}]`, `source` | |
+| bổ sung của bondSummon | `bondId`, `motion`, `skills`, `talents`, `assets.isEnemyModel` | mẫu nền Viêm Hựu (600 ATK / 12000 HP; Giai đoạn 1 - Nửa đầu V1_1: 300 / 6000, hồi chiêu kỹ năng 25 s thay vì 15 s và `2.ep_damage_scale` 1.15 thay vì `2.damage_scale` (văn bản Viêm của nó: 15% Yếu Nguyên Tố), DESIGN §35.22.5); lúc bắt đầu trận 30% tổng ATK / HP của các cán viên Viêm được **cộng thêm** vào nó (PRTS "（最终加算）", `bonds.yanShip`; mức ATK ×1.5 của 9-Viêm lên toàn bộ ATK là [ASSUMED]) |
 
 ---
 
-## 15. Anomalies found while joining (also in `.cache/build-data-report.json`)
+## 15. Các bất thường phát hiện khi ghép dữ liệu (cũng có trong `.cache/build-data-report.json`)
 
-1. **凛御银灰 container token** `token_10057_svash2_eagle` (talent tokenKey) is not in `character_table`: the talent's
-   `tokenKey` is remapped to the default skill's token (S2 → `…_eagle2`, `containerTokenKey` keeps the official id).
-   `…_eagle1/3` stay listed (`sources:["display"]`, belong to S1/S3). With another skill selected (DESIGN §16) the
-   talent follows that skill's eagle (`simdata loadoutRecord`; `variants[o].bySkill[i].sources`).
-2. **DIY chess** (`chess_char_5_diy1/2`, `chess_char_6_diy1/2`, `_a` and `_b` = 8 records): no `charId`, no stats/skill; `visible:false`,
-   name placeholder `甄选干员`, not in the shop. Their picks and bond rule are in `backups.json diy` (§18); a slot fights
-   only as a 自选 piece — a PlayerBattleInput entry with its `diy` pick (docs/SIM.md §12; shared/diy.js) — and a slot
-   without a legal pick fields nothing. Played since 0.2.0: the player fills the slots on the 自选编队 tab (`room.diy`)
-   and its own shop sells them (server/match/player/diy.js; §18).
-3. **Module-less chess**: 蒂比 (`chess_char_2_13`) and 凛御银灰 (`chess_char_5_14`) have no module; their golden
-   record has `module:{id:null,active:false}` and no module stat bonus.
-4. **Hidden chess (17)** are kept with `visible:false`; several operators exist in two tiers with one hidden
-   (锡人, 耶拉, 录武官, 白面鸮, 百炼嘉维尔, 魔王, 华法琳, 妮芙).
-5. **Every non-DIY chess (258 records: 129 normal + 129 golden) has a resolvable default skill, stats and range** — no
-   skill anomalies.
-6. **Skill triggers** (§2.2): the default version: every MANUAL skill carries its official list (`trigger.official`); `ACTIVE_RANGE` only as a further rule of the larger-range deviation, and 余 S2 `SKILL_RANGE` alone on its x-1 (validateAll, `expect.triggerDeviations` `'official'`). The other versions: the class rows cover every MANUAL skill of the class (all 重装 MANUAL skills are
-   `TAKE_DAMAGE` but the six of the deliberate deviation, DESIGN §21.29, which are `DEFAULT` with `rawRule` `TAKE_DAMAGE` (深巡 S2 then `ACTIVE_RANGE`), and 余 S2, `SKILL_RANGE` on its x-1 (DESIGN §22.10); 薄绿 / 卡涅利安 / 蜜蜡 S2 and 玛恩纳 S1 `SEARCH`; 伺夜 / 魔王 / 浊心斯卡蒂 S3 `SP_FULL`) and no AUTO skill (古米 /
-   雷蛇 / 瑕光 / 塞雷娅 / 号角 / 信仰搅拌机 S1, 伺夜 S1/S2, 魔王 S1); 13 MANUAL skills (26 normal + elite records) with
-   their own 技能范围 are `SKILL_RANGE` (德克萨斯 S2, 凛御银灰 S2, 锏 S2/S3, 异客 S3, 忍冬 S2, 焰尾 S2 …); 余 S2 joins them by the §22.10 deviation, 14 skills / 28 records in the data; 39 MANUAL skills (78 records) whose
-   running attack range strictly contains the operator's own are `ACTIVE_RANGE` (the owner's rule of 2026-10-05; 莫斯提马 S3,
-   银灰 S3, 史尔特尔 S2 / S3 …; from the `SEARCH` row 薄绿 S1, 蜜蜡 S1, 卡涅利安 S3, 玛恩纳 S2, 安洁莉娜 S3, and 深巡 S2 over
-   its deviation), plus 预备干员 Touch S2 / S3 and Raidian S3 in `backups.json`.
-7. **Trait candidate `rangeId`** (送葬人, 松果 1-3; 风丸, 归溟幽灵鲨 x-4) is the trait-effect area, exposed as
-   `trait.rangeGrid`, not the attack range.
-8. **Passive skills** use numeric `spType 8` in skill_table → normalized to `ON_DEPLOY`.
-9. **Bond `effectDesc`** keeps positional placeholders by design (`effectDescParams`).
-10. **Hidden module talents**: module data-only talent candidates have no name/text; kept as `hidden:true,fromModule:true`.
-11. **act1 m02** crates and platforms are all `hidden` in the 下半 level file and absent from the PRTS 下半 screenshot
-    ⇒ **no crates at start** (`active` = `!hidden` for every device; research 08 §3.3 — an earlier build kept
-    #001–#004 active, which blocked the top road). Its terrain cards can only act on hidden devices.
-    Platforms/mounds block ground movement [ASSUMED]; crates are obstacle-like (cost 1000), not walls.
-12. **Boss per-template overrides** (e.g. 愧悔魂灵圣杯 HP 60 000, 昆图斯 ATK 480, 卢西恩 ATK 700/600) live in
-    `waves[t].overrides`, not in `enemies.json`.
-13. `act1autochess_h08_01` `totalCount` 15 excludes the two unharmful hand parts (research counted 17).
-14. Escaped (联防) templates have `maxPlayTime 1` in data; use the round's `combatTimeLimit`.
-15. 炎佑 name in the enemy DB is `"炎佑"` with literal ASCII quotes.
-16. Research-only fields (null without `docs/research`): stage `name`, item `category/kind/family/implFormula/
-    requiresBondId/rangeGrid/flavor`, bond `spec`, E2 art availability (falls back to "char has an E2 phase").
-17. [ASSUMED] content (flagged in data): 机变 family schedule and server pools, title criteria, income cap 12, per-turn
-    band-draft timer 50 s (`timers.bandTurn`, the step's only countdown — user playtest #4; 50 from the owner's
-    official-play report of 2026-10-10), the shop-only item list
-    (`SHOP_EXCLUDED_ITEMS`, from play), the alive / 4 proportion of the fixed pool's optional alive scaling
-    (`bossHpScale.aliveAssumed`; `aliveScaling` off). The special-enemy generator, the leader table (`bloodPoint`, one
-    pool for every field) and the 联防 timing are official; the pool's × players alive is the owner's decision of
-    2026-10-06 (PR #209: players' observation, no official text).
-18. **Module parts flagged `isToken`** (伺夜, 浊心斯卡蒂, 缪尔赛思, 耀骑士临光 golden) upgrade the summon only; they are
-    applied to `tokens.json` variants, never to the operator's talents/trait.
-19. **Undefined enemy-database fields** (`m_defined:false`): a zero `m_value` means "never set" and falls back to the
-    default (`lifePointReduce` 1 — 萨卡兹王庭军战士, 深池逐火战士, 圣堂剑士…; `attackSpeed` 100 — 卢西恩, 萨卡兹枯朽战车…;
-    `baseAttackTime` 1 — 枯朽之种); a non-zero `m_value` is the prefab value and is kept (boss-part immunities).
-    Defined values are never changed: 假想敌：铳/管/弦 have an official `aspd` 0 (skill-driven; engines clamp).
-20. **MELEE enemies with an official radius** (粉碎攻坚手 2.5, 宿主士兵 2.5, 迷路的巨像 2.5, 清明/堂皇 2, 雪怪小队破冰者
-    1.9, 冰爆源石虫 1.75, 深池方阵步兵 1.5, 深池伙友卫队 1.4, 山海众头目 1.2 …): `rangeRadius` 0, value in `rawRangeRadius`.
-21. **Token counts**: a skill `cnt` is only used as a token count when that skill overrides the token (夕's S1 `cnt` 2
-    is a charge count ⇒ “小自在” `count` null).
-22. **联防 spawn timing** (client `GenerateHelpBattleEnemyData` → `_GetSpEnemyActionData` →
-    `_CalculateActionPredelayConsiderUid`, decoded from GameAssembly.dll; `server/match/waves.js buildUniteWave`): every
-    leaked enemy is a 1-unit action on the route of the escaped template's first `lrsldr` (walker) / `yokai` (flyer) /
-    `gopro_2` / `lazerd` (token) action, else action 0. Per host action, with W = count·interval of that action and
-    M = the largest per-owner group, step = min(max(W/M, 0.05·W), 5 s); the k-th owner (first-leak order) starts
-    0.5·k s after the action's preDelay (no cap) and its i-th unit spawns i·step later.
-23. **Preview zones** (`waves.js gateOf`, client `AutoChessEnemyPreviewManager`): target row = route start row + 6
-    (leader / hidden rounds + 13); the upper pen zone (anchor (18,7)) needs target row ≥ 18, everything else goes to the
-    lower zone (15,7). Normal fields: only the (12,10) gate is upper; boss fields: (5,10) upper, the (2,10) gate and the
-    leaders starting at (3,x) / (4,x) lower.
+1. **Token container của SilverAsh Phong Ấn (凛御银灰)** `token_10057_svash2_eagle` (`tokenKey` của thiên phú) không có trong `character_table`:
+   `tokenKey` của thiên phú được ánh xạ lại sang token của kỹ năng mặc định (S2 → `…_eagle2`, `containerTokenKey` giữ lại id chính thức).
+   `…_eagle1/3` vẫn được liệt kê (`sources:["display"]`, thuộc về S1/S3). Khi chọn kỹ năng khác (DESIGN §16),
+   thiên phú đi theo đại bàng của kỹ năng đó (`simdata loadoutRecord`; `variants[o].bySkill[i].sources`).
+2. **Quân cờ DIY** (`chess_char_5_diy1/2`, `chess_char_6_diy1/2`, `_a` và `_b` = 8 bản ghi): không `charId`, không stats/skill; `visible:false`,
+   tên giữ chỗ `甄选干员`, không bán trong cửa hàng. Lựa chọn và quy tắc minh ước của chúng nằm trong `backups.json diy` (§18); một ô chỉ chiến đấu
+   dưới dạng quân Tự chọn — một mục `PlayerBattleInput` có lựa chọn `diy` của nó (docs/SIM.md §12; `shared/diy.js`) — và một ô
+   không có lựa chọn hợp lệ sẽ không ra sân đơn vị nào. Đã chơi được từ 0.2.0: người chơi điền các ô trên thẻ Tự chọn Đội hình (`room.diy`)
+   và cửa hàng riêng của họ sẽ bán chúng (`server/match/player/diy.js`; §18).
+3. **Quân cờ không có module**: Contrail / 蒂比 (`chess_char_2_13`) và SilverAsh Phong Ấn / 凛御银灰 (`chess_char_5_14`) không có module; bản ghi tinh anh của họ
+   có `module:{id:null,active:false}` và không được cộng chỉ số module.
+4. **Quân cờ ẩn (17)** được giữ với `visible:false`; nhiều cán viên tồn tại ở hai bậc trong đó một bậc bị ẩn
+   (Tin Man, Kjera, Puzzle, Ptilopsis, Gavial the Invincible, Civilight Eterna, Warfarin, Nymph).
+5. **Mọi quân cờ không phải DIY (258 bản ghi: 129 thường + 129 tinh anh) đều có kỹ năng mặc định, chỉ số và tầm phân giải được** — không có
+   bất thường kỹ năng nào.
+6. **Trigger kỹ năng** (§2.2): phiên bản mặc định: mọi kỹ năng MANUAL mang danh sách chính thức (`trigger.official`); `ACTIVE_RANGE` chỉ xuất hiện như một quy tắc phụ của sai lệch mở rộng tầm, và Yu / 余 S2 chỉ có `SKILL_RANGE` trên x-1 (`validateAll`, `expect.triggerDeviations` `'official'`). Các phiên bản khác: các dòng theo lớp bao phủ mọi kỹ năng MANUAL của lớp (toàn bộ kỹ năng MANUAL Hộ vệ là
+   `TAKE_DAMAGE` trừ sáu kỹ năng của sai lệch có chủ đích, DESIGN §21.29, vốn là `DEFAULT` với `rawRule` `TAKE_DAMAGE` (深巡 S2 sau đó thành `ACTIVE_RANGE`), và Yu / 余 S2 là `SKILL_RANGE` trên x-1 của cậu (DESIGN §22.10); Mint / Carnelian / Beeswax S2 và Młynar S1 là `SEARCH`; Vigil / Civilight Eterna / Skadi the Corrupting Heart S3 là `SP_FULL`) và không có kỹ năng AUTO nào (Gummy /
+   Liskarm / Blemishine / Saria / Horn / Spuria / Tin Man / Phalanx / … S1, Vigil S1/S2, Civilight Eterna S1 — cụ thể: Gummy / Liskarm / Blemishine / Saria / Horn / Spuria S1, Vigil S1/S2, Civilight Eterna S1); 13 kỹ năng MANUAL (26 bản ghi thường + tinh anh) có
+   技能范围 riêng là `SKILL_RANGE` (Texas S2, SilverAsh Phong Ấn S2, Degenbrecher S2/S3, Passenger S3, Vulpisfoglia S2, Flametail S2 …); Yu / 余 S2 gia nhập nhóm này theo sai lệch §22.10, thành 14 kỹ năng / 28 bản ghi trong dữ liệu; 39 kỹ năng MANUAL (78 bản ghi) có
+   tầm đánh khi chạy chứa hoàn toàn tầm riêng của cán viên là `ACTIVE_RANGE` (quy tắc ngày 2026-10-05 của chủ sở hữu; Mostima S3,
+   SilverAsh S3, Surtr S2 / S3 …; từ dòng `SEARCH` gồm Mint S1, Beeswax S1, Carnelian S3, Młynar S2, Angelina S3, và 深巡 S2 đè lên
+   sai lệch của nó), cộng thêm Cán Viên Dự Bị Touch S2 / S3 và Raidian S3 trong `backups.json`.
+7. **`rangeId` của ứng viên đặc tính** (Executor, Pinecone 1-3; Kazemaru, Specter the Unchained x-4) là vùng hiệu lực đặc tính, được xuất ra dưới dạng
+   `trait.rangeGrid`, không phải tầm đánh.
+8. **Kỹ năng bị động** dùng `spType` số 8 trong `skill_table` → chuẩn hóa thành `ON_DEPLOY`.
+9. **`effectDesc` của Minh Ước** giữ nguyên placeholder theo vị trí theo thiết kế (`effectDescParams`).
+10. **Thiên phú module ẩn**: các ứng viên thiên phú chỉ có dữ liệu của module không có tên/văn bản; giữ nguyên `hidden:true,fromModule:true`.
+11. **act1 m02**: các thùng gỗ và bệ đều `hidden` trong tệp màn chơi Nửa sau và không có trong ảnh chụp PRTS Nửa sau
+    ⇒ **không có thùng gỗ lúc bắt đầu** (`active` = `!hidden` cho mọi thiết bị; research 08 §3.3 — một bản dựng trước đây giữ
+    #001–#004 hoạt động, làm chặn đường trên). Các thẻ địa hình của nó chỉ có thể tác động lên các thiết bị ẩn.
+    Bệ/ụ đất chặn di chuyển mặt đất [ASSUMED]; thùng gỗ giống vật cản (chi phí 1000), không phải tường.
+12. **Ghi đè thủ lĩnh theo từng mẫu** (ví dụ Thánh Bôi Hối Hận Hồn Linh HP 60 000, Quintus ATK 480, Lucien ATK 700/600) nằm trong
+    `waves[t].overrides`, không nằm trong `enemies.json`.
+13. `act1autochess_h08_01` `totalCount` 15 loại trừ hai bộ phận tay unharmful (research từng đếm 17).
+14. Các mẫu Escaped (Liên phòng) có `maxPlayTime 1` trong dữ liệu; hãy dùng `combatTimeLimit` của vòng đấu.
+15. Tên Viêm Hựu trong enemy DB là `"炎佑"` với dấu ngoặc kép ASCII nguyên bản.
+16. Các trường chỉ có từ research (null khi thiếu `docs/research`): `name` của chiến trường, `category/kind/family/implFormula/requiresBondId/rangeGrid/flavor` của vật phẩm, `spec` của minh ước, tính khả dụng ảnh E2 (lùi về "nhân vật có giai đoạn E2").
+17. Nội dung [ASSUMED] (được gắn cờ trong dữ liệu): lịch trình họ Cơ biến và bể phía máy chủ, tiêu chí danh hiệu, trần thu nhập 12, bộ đếm chọn chiến lược theo lượt 50 s (`timers.bandTurn`, đồng hồ duy nhất của bước này — user playtest #4; 50 từ báo cáo chơi chính thức ngày 2026-10-10 của chủ sở hữu), danh sách vật phẩm chỉ rơi ngoài cửa hàng (`SHOP_EXCLUDED_ITEMS`, từ thực chiến), tỷ lệ `alive / 4` của tùy chọn thu phóng theo số người còn sống của bể cố định (`bossHpScale.aliveAssumed`; `aliveScaling` đang tắt). Bộ sinh địch đặc biệt, bảng thủ lĩnh (`bloodPoint`, một bể cho mọi sân) và thời điểm xuất hiện Liên phòng đều là chính thức; phép nhân `× số người chơi còn sống` của bể máu là quyết định ngày 2026-10-06 của chủ sở hữu (PR #209: quan sát của người chơi, không có văn bản chính thức).
+18. **Các phần module gắn cờ `isToken`** (Vigil, Skadi the Corrupting Heart, Muelsyse, Nearl the Radiant Knight tinh anh) chỉ nâng cấp vật triệu hồi; chúng được áp dụng lên biến thể `tokens.json`, không bao giờ lên thiên phú/đặc tính của cán viên.
+19. **Các trường enemy-database chưa định nghĩa** (`m_defined:false`): `m_value` bằng 0 nghĩa là "chưa từng đặt" và lùi về mặc định (`lifePointReduce` 1 — Chiến Sĩ Triều Đình Sarkaz, Chiến Sĩ Trục Hỏa Thâm Trì, Kiếm Sĩ Thánh Đường…; `attackSpeed` 100 — Lucien, Chiến Xa Khô Héo Sarkaz…; `baseAttackTime` 1 — Hạt Giống Khô Héo); `m_value` khác 0 là giá trị của prefab và được giữ lại (kháng miễn nhiễm của bộ phận thủ lĩnh). Các giá trị đã định nghĩa không bao giờ bị sửa: Giả Tưởng Địch: Súng/Quản/Huyền có `aspd` chính thức bằng 0 (vận hành bằng kỹ năng; engine tự kẹp).
+20. **Địch MELEE có bán kính chính thức** (Phấn Toái Công Kiên Thủ 2.5, Túc Chủ Sĩ Binh 2.5, Tượng Khổng Lồ Lạc Lối 2.5, Thanh Minh/Đường Hoàng 2, Đội Phá Băng Tuyết Quái 1.9, Bọ Nguyên Thạch Nổ Băng 1.75, Bộ Binh Phương Trận Thâm Trì 1.5, Vệ Đội Hỏa Hữu Thâm Trì 1.4, Đầu Mục Sơn Hải Chúng 1.2 …): `rangeRadius` 0, giá trị giữ trong `rawRangeRadius`.
+21. **Số lượng token**: `cnt` của kỹ năng chỉ được dùng làm số lượng token khi kỹ năng đó ghi đè token (`cnt` 2 ở S1 của Dusk là số lần nạp tích trữ ⇒ `count` của “Tiểu Tự Tại” là null).
+22. **Thời điểm xuất hiện Liên phòng** (client `GenerateHelpBattleEnemyData` → `_GetSpEnemyActionData` → `_CalculateActionPredelayConsiderUid`, giải mã từ `GameAssembly.dll`; `server/match/waves.js buildUniteWave`): mỗi địch bị lọt là một hành động 1 đơn vị trên tuyến của hành động `lrsldr` (đi bộ) / `yokai` (bay) / `gopro_2` / `lazerd` (token) đầu tiên trong mẫu escaped, nếu không có thì hành động 0. Theo mỗi hành động chủ, với `W = count·interval` của hành động đó và `M` = nhóm theo chủ sở hữu lớn nhất, `step = min(max(W/M, 0.05·W), 5 s)`; chủ sở hữu thứ `k` (theo thứ tự lọt đầu tiên) bắt đầu sau `0.5·k s` kể từ `preDelay` của hành động (không giới hạn trần) và đơn vị thứ `i` của họ xuất hiện sau `i·step`.
+23. **Vùng xem trước** (`waves.js gateOf`, client `AutoChessEnemyPreviewManager`): hàng mục tiêu = hàng xuất phát của tuyến + 6 (vòng thủ lĩnh / ẩn + 13); vùng chuồng trên (neo (18,7)) yêu cầu hàng mục tiêu ≥ 18, mọi thứ khác đi vào vùng dưới (15,7). Sân thường: chỉ cổng (12,10) là ở trên; sân thủ lĩnh: (5,10) ở trên, cổng (2,10) và các thủ lĩnh xuất phát ở (3,x) / (4,x) ở dưới.
 
-## 16. Counts (current build)
+## 16. Số lượng (bản dựng hiện tại)
 
-`chess 266 (112 visible; 283 selectable skills over the visible chess, 189 module choices over 129 goldens; 74 PRESET / 55 NORMAL / 4 DIY base chess)`, `bonds 23`, `garrisons 249 (43 effect keys)`, `items 115`, `bands 40`, `effects 361`,
-`enemies 249`, `factions 67 entries`, `waves 38`, `stages 13 (11 battle fields + 2 escaped; 8 active)`, `bosses 10`, `tokens 22`, `choice events 109`,
-`bounty cards 129`, `tactic cards 43`, `backups: 93 units (17 stand-ins, 76 owned-6★ picks; 271 forms), 38 自选 summons, 4 DIY slots, 15 / 9 prototype picks (tier 5 / 6), 76 owned-6★ picks (6 collab operators excluded)`, potential (§2.3): `256 chess records, 219 forms / variants with potDown; 442 + 401 + 19 chained talent entries (chess, backups, tokens)`.
+`chess 266 (112 visible; 283 kỹ năng chọn được trên các quân cờ visible, 189 lựa chọn module trên 129 tinh anh; 74 PRESET / 55 NORMAL / 4 DIY quân cờ gốc)`, `bonds 23`, `garrisons 249 (43 khóa hiệu ứng)`, `items 115`, `bands 40`, `effects 361`,
+`enemies 249`, `factions 67 mục`, `waves 38`, `stages 13 (11 chiến trường + 2 escaped; 8 hoạt động)`, `bosses 10`, `tokens 22`, `sự kiện lựa chọn 109`,
+`thẻ treo thưởng 129`, `thẻ chiến thuật 43`, `backups: 93 đơn vị (17 thay thế, 76 lựa chọn 6★ sở hữu; 271 dạng), 38 vật triệu hồi Tự chọn, 4 ô DIY, 15 / 9 lựa chọn nguyên mẫu (bậc 5 / 6), 76 lựa chọn 6★ sở hữu (đã loại 6 cán viên collab)`, tiềm năng (§2.3): `256 bản ghi quân cờ, 219 dạng / biến thể có potDown; 442 + 401 + 19 mục thiên phú nối chuỗi (chess, backups, tokens)`.
 
-## 17. Integrity guarantees (checked by the builder and `test/data.test.js`)
+## 17. Đảm bảo toàn vẹn (được kiểm tra bởi trình dựng và `test/data.test.js`)
 
-The reusable reference pass is `shared/plugins/validate.js validateReferences`; official counts and source-specific assertions remain in `tools/build-data.mjs validateAll`. P1b `validateData` additionally checks the shape and behavior references of merged plugin data.
+Lượt kiểm tra tham chiếu tái sử dụng được là `shared/plugins/validate.js validateReferences`; các số đếm chính thức và khẳng định đặc thù nguồn vẫn nằm trong `tools/build-data.mjs validateAll`. `P1b validateData` kiểm tra thêm hình dạng và tham chiếu hành vi của dữ liệu plugin sau khi gộp.
 
-Every PRESET chess is its own backup and the stand-in builder gives it back field for field (§18); every NORMAL chess
-(both forms) composes into its stand-in with an unlocked backup skill and, on the elite form, its module at that level;
-every DIY prototype pick has a form for both slot statuses and its locked skill / module there; every owned pick has
-both slot forms with its three skills, every module of the character at the elite's stage and a `tokens` variant per
-summon; derived DIY bonds exist; no 自选 summon id is a tokens.json record (`test/backups.test.js` also re-derives the
-backup fields, the stand-in numbers, the owned pool and the faction ids from the raw tables).
-Chess bonds/garrisons/tokens/base/golden ids resolve; talent tokens are in `chess.tokens`; every non-DIY chess has
-`skills[]` with exactly one default equal to `skill` (and every skill token listed in `chess.tokens`); golden module
-choices are consistent (one default iff `module.active`, base fields present; composing the default reproduces the
-record); token variants carry `bySkill` / `byModule` for exactly the other owner choices; bond members exist and
-carry the bond; items/bands/bonds reference existing effects; wave spawn keys and branch keys resolve in
-`enemies.json`, route indices exist; every mode round has a template (or boss templates) present in `waves.json`;
-stages are 19 × 21 with known glyphs and contiguous helper paths; bosses/factions/tokens/choice pools resolve; token
-variants carry `sources`; enemies have `maxHp`/`bat` > 0, `aspd`/`moveSpeed`/`lpr` ≥ 0 and `rangeRadius` ≥ 0 (0 for
-MELEE); no non-finite numbers; total size < 6 MB. `test/data.test.js` additionally re-derives every chess/enemy stat
-from the raw official tables (incl. the float32 `attrPower`) and rebuilds offline to prove `data/` is not stale (both
-skipped without the cache); faction entries carry no `k` copies and share one movement class; every device's
-`active` = `!hidden`; the helper lanes of act1 m02 / m04 / act2 m02 are the official ones (research 08 §3.2).
-`test/match/waves-official.test.js` checks the generator against 429 official entry × round compositions
-(`test/fixtures/official-waves.json`); with the cache, `test/match/waves-crosscheck.test.js` re-implements the client
-generator and preview zones on the raw level files for every mode × round × template (leader and hidden rounds
-included) × allowed entry, and `test/sim/pathing-crosscheck.test.js` re-implements the client SPFA + smoothing over the
-whole map for every walkable tile of the normal / 联防 / boss fields of the 8 stages (extended by the road-over-floor
-preference; against the pure official algorithm: identical route lengths, never more non-blockable tiles crossed).
+Mọi quân cờ PRESET là bản dự phòng của chính nó và trình dựng thay thế trả lại nó khớp từng trường (§18); mọi quân cờ NORMAL
+(cả hai dạng) ghép thành bản thay thế của nó với kỹ năng dự phòng đã mở khóa và, ở dạng tinh anh, module của nó ở cấp đó;
+mọi lựa chọn nguyên mẫu DIY có một dạng cho cả hai trạng thái ô cùng kỹ năng / module bị khóa của nó tại đó; mọi lựa chọn sở hữu có
+cả hai dạng ô với ba kỹ năng của nó, mọi module của nhân vật ở bậc tinh anh và một biến thể `tokens` cho mỗi
+vật triệu hồi; các minh ước DIY suy xuất phải tồn tại; không id vật triệu hồi Tự chọn nào là bản ghi của `tokens.json` (`test/backups.test.js` cũng suy xuất lại
+các trường dự phòng, các con số thay thế, bể sở hữu và id phe phái từ các bảng thô).
+Id minh ước/đặc chất/token/base/tinh anh của quân cờ phân giải được; token thiên phú có mặt trong `chess.tokens`; mọi quân cờ không phải DIY đều có
+`skills[]` với đúng một mục mặc định bằng `skill` (và mọi token kỹ năng đều liệt kê trong `chess.tokens`); các lựa chọn module tinh anh nhất quán (có một mục mặc định khi và chỉ khi `module.active`, có các trường base; ghép mục mặc định tái tạo lại bản ghi); biến thể token mang `bySkill` / `byModule` cho đúng các lựa chọn khác của chủ sở hữu; thành viên minh ước tồn tại và mang minh ước đó; vật phẩm/chiến lược/minh ước tham chiếu tới các hiệu ứng đang tồn tại; khóa đợt xuất hiện và khóa nhánh của wave phân giải được trong `enemies.json`, chỉ số tuyến tồn tại; mọi vòng chế độ đều có mẫu (hoặc mẫu thủ lĩnh) tồn tại trong `waves.json`;
+chiến trường có kích thước 19 × 21 với các ký tự đã biết và các làn hỗ trợ liền mạch; thủ lĩnh/phe phái/token/bể lựa chọn phân giải được; biến thể token mang `sources`; địch có `maxHp`/`bat` > 0, `aspd`/`moveSpeed`/`lpr` ≥ 0 và `rangeRadius` ≥ 0 (0 cho MELEE); không có số không hữu hạn; tổng kích thước < 6 MB. `test/data.test.js` còn suy xuất lại mọi chỉ số quân cờ/địch từ các bảng chính thức thô (kể cả `attrPower` float32) và dựng lại ngoại tuyến để chứng minh `data/` không bị cũ (cả hai bỏ qua khi thiếu cache); các mục phe phái không mang bản sao `k` và dùng chung một lớp di chuyển; `active` của mọi thiết bị = `!hidden`; các làn hỗ trợ của act1 m02 / m04 / act2 m02 đúng là các làn chính thức (research 08 §3.2).
+`test/match/waves-official.test.js` kiểm tra bộ sinh trước 429 tổ hợp mục × vòng chính thức (`test/fixtures/official-waves.json`); khi có cache, `test/match/waves-crosscheck.test.js` cài đặt lại bộ sinh của client và vùng xem trước trên các tệp màn chơi thô cho mọi chế độ × vòng × mẫu (gồm cả vòng thủ lĩnh và vòng ẩn) × mục được phép, và `test/sim/pathing-crosscheck.test.js` cài đặt lại SPFA + làm mượt của client trên toàn bộ bản đồ cho mọi ô đi được của sân thường / Liên phòng / thủ lĩnh thuộc 8 chiến trường (mở rộng bởi ưu tiên đường-hơn-sàn; so với thuật toán chính thức thuần: độ dài tuyến giống hệt, không bao giờ cắt nhiều ô không thể chặn hơn).
 
-## 18. `backups.json` — 补位 stand-ins and 自选 (DIY) data — `{ units, tokens, diy }`
+## 18. `backups.json` — Dữ liệu thay thế Bổ sung (补位) và Tự chọn (DIY) — `{ units, tokens, diy }`
 
-The data of two official features: **补位** — a NORMAL chess whose operator the player does not own is fielded as its
-official stand-in (原型干员); played since 0.2.0: the player marks operators as not owned on the 干员持有 tab
-(`room.ownership { notOwned }`, DESIGN §25.3, docs/PLAYING.md §3), the match fields those chess with
-`standIn: true` — and **自选编队** — two tier-5 and two tier-6 DIY slots, each filled with a 6★ the player owns or a
-prototype. Built by `tools/build-data.mjs buildBackups`; `shared/standIn.js` composes it into chess-shaped records,
-`shared/diy.js` adds the 自选 rules on top. The sim fields both (docs/SIM.md §12). Played since 0.2.0: the player fills
-the four slots on the 自选编队 tab (`room.diy { picks }`, docs/PLAYING.md §3; shared/protocol.js checkDiyPicks keeps the
-legal picks), the match takes the picks the seat had at its start (`PlayerState.diy`), and each slotted piece is sold in
-that player's shop only — its own stock (the tier's pool copies, 8 / 5 [ASSUMED], twice that in co-op like the shared
-pool — DESIGN §32.14.31). The ordinary shop draws it from the 调度中心 level `shopLevel`; the promotion reward draws 自选
-of the reward tier, one shop level earlier (DESIGN §30.23).
-It has no stock when every bond of it is banned this match, and it is the operator for every rule of that player (its data view:
-server/match/player/diy.js, docs/META.md §3). The rules in the data (activity_table act2autochess `charShopChessDatas`; PRTS 卫戍协议, 卫戍协议：盟约
-下半/PRTS盟约记录):
+Dữ liệu của hai tính năng chính thức: **Bổ sung (补位)** — một quân cờ NORMAL mà người chơi chưa sở hữu cán viên đó được ra sân dưới dạng
+cán viên thay thế chính thức của nó (Cán Viên Nguyên Mẫu); chơi được từ 0.2.0: người chơi đánh dấu cán viên chưa sở hữu ở thẻ Sở hữu Cán viên
+(`room.ownership { notOwned }`, DESIGN §25.3, docs/PLAYING.md §3), trận đấu ra sân các quân cờ đó với
+`standIn: true` — và **Đội hình Tự chọn (自选编队)** — hai ô DIY bậc 5 và hai ô DIY bậc 6, mỗi ô điền một 6★ người chơi sở hữu hoặc một
+nguyên mẫu. Dựng bởi `tools/build-data.mjs buildBackups`; `shared/standIn.js` ghép nó thành các bản ghi dạng quân cờ,
+`shared/diy.js` bổ sung các quy tắc Tự chọn lên trên. Sim đưa cả hai ra sân (docs/SIM.md §12). Chơi được từ 0.2.0: người chơi điền
+bốn ô trên thẻ Đội hình Tự chọn (`room.diy { picks }`, docs/PLAYING.md §3; `shared/protocol.js checkDiyPicks` giữ lại các lựa chọn
+hợp lệ), trận đấu lấy các lựa chọn ghế đó có lúc bắt đầu (`PlayerState.diy`), và mỗi quân lắp sẵn chỉ bán trong
+cửa hàng của chính người chơi đó — kho riêng của nó (số bản sao trong bể của bậc đó, 8 / 5 [ASSUMED], gấp đôi ở đồng minh như bể dùng chung
+— DESIGN §32.14.31). Cửa hàng thường rút nó từ cấp Trung tâm Điều phối `shopLevel`; phần thưởng thăng cấp rút Tự chọn
+ở bậc phần thưởng, sớm hơn một cấp cửa hàng (DESIGN §30.23).
+Nó không có trong kho khi mọi minh ước của nó bị cấm ở trận này, và nó đóng vai trò cán viên cho mọi quy tắc của người chơi đó (góc nhìn dữ liệu của nó:
+`server/match/player/diy.js`, docs/META.md §3). Các quy tắc trong dữ liệu (`activity_table act2autochess charShopChessDatas`; PRTS 卫戍协议, 卫戍协议：盟约 下半/PRTS盟约记录):
 
-- PRESET (74, 特许干员) always fields the real operator (`backup.charId` = itself); NORMAL (55) names one of 17 stand-ins —
-  the 4★ 预备干员 `char_600–607`, the 6★ `char_608–615` and 领主·Sharp `char_617` (the "其它分支"); DIY (4) has none.
-- A stand-in keeps the chess's bonds, 特质, tier, price, merge and status (the elite form uses the same backup at the
-  elite row) and fights as `backup.charId` at that status with skill `backup.skillIndex` (fixed by the chess: the same
-  character takes S2 on one chess and S3 on another), module `backup.uniEquipId` (null at tiers 3–4 and for every 4★, so
-  even their elite form has none) and the row's potential (`potRank` 0 on all 55) — moot: the 17 原型干员 have no
-  potential ranks, and a stand-in takes neither the player's potential nor the 自持有 练度 (0.2.2).
+- PRESET (74, Đặc phép) luôn ra sân đúng cán viên thật (`backup.charId` = chính nó); NORMAL (55) chỉ định một trong 17 người thay thế —
+  các 4★ Cán Viên Dự Bị `char_600–607`, các 6★ `char_608–615` và Lord · Sharp `char_617` ("Các nhánh khác"); DIY (4) không có.
+- Một người thay thế giữ nguyên minh ước, đặc chất, bậc, giá, hợp nhất và trạng thái của quân cờ (dạng tinh anh dùng cùng người thay thế ở
+  hàng tinh anh) và chiến đấu với tư cách `backup.charId` ở trạng thái đó với kỹ năng `backup.skillIndex` (cố định theo quân cờ: cùng một
+  nhân vật mang S2 ở quân cờ này và S3 ở quân cờ khác), module `backup.uniEquipId` (null ở bậc 3–4 và với mọi 4★, nên ngay cả dạng tinh anh của chúng cũng không có) và tiềm năng của hàng (`potRank` 0 trên cả 55) — không ảnh hưởng: 17 Cán Viên Nguyên Mẫu không có
+  bậc tiềm năng, và người thay thế không nhận tiềm năng hay luyện độ Tự sở hữu của người chơi (0.2.2).
 
-`units[charId]` — first the 17 stand-ins, then the 76 owned-6★ 自选 picks (`diy.ownedPool`); no unit for a PRESET or DIY
-chess:
+`units[charId]` — đầu tiên là 17 người thay thế, sau đó là 76 lựa chọn 6★ sở hữu Tự chọn (`diy.ownedPool`); không có đơn vị cho quân cờ PRESET hay DIY:
 
-| Field | Example (`char_611_acnipe`) | Meaning |
+| Trường | Ví dụ (`char_611_acnipe`) | Ý nghĩa |
 |---|---|---|
-| `charId`, `name`, `appellation`, `rarity`, `profession`, `subProfessionId`, `subProfessionName`, `position`, `nationId`, `isNotObtainable` | `"char_611_acnipe"`, `"Stormeye"`, `"Stormeye"`, `6`, `"SNIPER"`, `"fastshot"`, `"速射手"`, `"RANGED"`, `null`, `true` | as on a chess record (`isNotObtainable` false for the owned picks) |
-| `assets` | `{"avatar":"char_611_acnipe","avatarGolden":"char_611_acnipe","portrait":"char_611_acnipe_1","portraitGolden":"char_611_acnipe_1","spine":"char_611_acnipe","subProfIcon":"sub_fastshot_icon"}` | art ids (URLs in `data/assets.json`, which carries all 89 — the owned picks since 0.2.0, ASSETS.md); the elite form takes the E2 art when it exists — of the stand-ins only 领主·Sharp has it, every owned pick does |
-| `moduleNames` | `{"uniequip_001_acnipe":{"name":"Stormeye证章","typeName":"ORIGINAL"},"uniequip_002_acnipe":{"name":"Stormeye证章","typeName":"MAR-X"}}` | every module of the character (a composed record names its module on the normal form too) |
-| `standsIn[]` | `["chess_char_3_21_a","chess_char_4_02_a","chess_char_5_18_a","chess_char_5_22_a","chess_char_6_01_a","chess_char_6_05_a"]` | the NORMAL base chess it replaces (`[]` for an owned pick) |
-| `forms[statusKey]` | keys `"2/1/4/0"`, `"2/60/7/1"`, `"2/60/7/3"` | the character at every status it fights at — of the chess it stands in for and of the DIY slots it may fill (`statusKey(status)` = `phase/level/skillLevel/equipLevel`): 3 forms per 6★ (an owned pick: exactly the three DIY slot statuses — E2 Lv1 skill rank 4 without a module, E2 Lv60 rank 7 with every module at stage 1 and at stage 3), 2 per 4★ |
+| `charId`, `name`, `appellation`, `rarity`, `profession`, `subProfessionId`, `subProfessionName`, `position`, `nationId`, `isNotObtainable` | `"char_611_acnipe"`, `"Stormeye"`, `"Stormeye"`, `6`, `"SNIPER"`, `"fastshot"`, `"速射手"`, `"RANGED"`, `null`, `true` | như trên bản ghi quân cờ (`isNotObtainable` false cho các lựa chọn sở hữu) |
+| `assets` | `{"avatar":"char_611_acnipe","avatarGolden":"char_611_acnipe","portrait":"char_611_acnipe_1","portraitGolden":"char_611_acnipe_1","spine":"char_611_acnipe","subProfIcon":"sub_fastshot_icon"}` | các id mỹ thuật (URL trong `data/assets.json`, nơi chứa cả 89 — các lựa chọn sở hữu từ 0.2.0, ASSETS.md); dạng tinh anh lấy ảnh E2 khi có — trong số người thay thế chỉ Lord · Sharp có, mọi lựa chọn sở hữu đều có |
+| `moduleNames` | `{"uniequip_001_acnipe":{"name":"Stormeye证章","typeName":"ORIGINAL"},"uniequip_002_acnipe":{"name":"Stormeye证章","typeName":"MAR-X"}}` | mọi module của nhân vật (một bản ghi đã ghép cũng ghi tên module của nó ở dạng thường) |
+| `standsIn[]` | `["chess_char_3_21_a","chess_char_4_02_a","chess_char_5_18_a","chess_char_5_22_a","chess_char_6_01_a","chess_char_6_05_a"]` | các quân cờ gốc NORMAL mà nó thay thế (`[]` cho lựa chọn sở hữu) |
+| `forms[statusKey]` | các khóa `"2/1/4/0"`, `"2/60/7/1"`, `"2/60/7/3"` | nhân vật ở mọi trạng thái mà nó chiến đấu — của các quân cờ nó thay thế và các ô DIY nó có thể điền (`statusKey(status)` = `phase/level/skillLevel/equipLevel`): 3 dạng cho mỗi 6★ (lựa chọn sở hữu: đúng ba trạng thái ô DIY — E2 Lv1 kỹ năng hạng 4 không module, E2 Lv60 hạng 7 với mọi module ở cấp 1 và cấp 3), 2 dạng cho mỗi 4★ |
 
-A **form** holds the operator fields of a chess record with **nothing selected**: `status`; `stats`, `trait`, `talents`
-**without** a module, at full potential as on a chess (`potDown` / chained talents for the lower ones, §2.3); `immunities`, `rangeId`, `rangeGrid`, `dmgType`, `attackKind`, `projectile`, `canHitFly`,
-`targetPriority`; `placeOnRanged` (present only when that Chinese trait contains 「可以放置于远程位」 — 温蒂's forms — or a compact MELEE plugin form sets `true` [ASSUMED]; the composed 自选 record copies it, GitHub #676); `skills[]` — every skill unlocked at the status, at its skill level, `trigger` resolved per skill, `passiveRange` when that skill's Chinese text is its own range (GitHub #700), no
-`isDefault`; `displayTokens` / `tokens` (summons — none of the 17 stand-ins has one; 27 of the owned picks do, their
-records in `tokens` below); at `equipLevel > 0` `modules[]` (§2.2 shape without `isDefault`). `buildUnitForm` uses buildChess's helpers and rules, and the build fails when `buildUnitForm` +
-`composeUnitRecord` do not give back every PRESET chess field for field (each is its own backup), so a later change to
-buildChess that the stand-ins would miss stops the build. The chess trigger deviations (§2.2, DESIGN §21.29) name chess
-and never apply to a form; the 重装 stand-ins have their own, by charId (`tools/build-data.mjs STANDIN_TRIGGER_DEVIATIONS`,
-the owner's decision of 2026-10-05 in the approved 补位 plan): every skill of 预备干员-重装 and Mechanist is `DEFAULT` —
-cast with an enemy in range — with `rawRule` the official `TAKE_DAMAGE`, on every form.
+Một **form** giữ các trường cán viên của một bản ghi quân cờ khi **chưa chọn gì**: `status`; `stats`, `trait`, `talents`
+**không có** module, ở tiềm năng tối đa như trên quân cờ (`potDown` / thiên phú nối chuỗi cho các mức thấp hơn, §2.3); `immunities`, `rangeId`, `rangeGrid`, `dmgType`, `attackKind`, `projectile`, `canHitFly`,
+`targetPriority`; `placeOnRanged` (chỉ có mặt khi đặc tính tiếng Trung đó chứa 「可以放置于远程位」 — các dạng của Weedy — hoặc dạng plugin MELEE rút gọn đặt `true` [ASSUMED]; bản ghi Tự chọn đã ghép sao chép nó, GitHub #676); `skills[]` — mọi kỹ năng mở khóa ở trạng thái đó, tại cấp kỹ năng của nó, `trigger` được phân giải theo từng kỹ năng, `passiveRange` khi văn bản tiếng Trung của kỹ năng đó là tầm riêng của nó (GitHub #700), không có
+`isDefault`; `displayTokens` / `tokens` (vật triệu hồi — không ai trong 17 người thay thế có; 27 người trong nhóm lựa chọn sở hữu có, bản ghi của chúng nằm trong `tokens` bên dưới); ở `equipLevel > 0` có `modules[]` (cấu trúc §2.2 không có `isDefault`). `buildUnitForm` dùng các hàm hỗ trợ và quy tắc của `buildChess`, và quá trình dựng sẽ thất bại nếu `buildUnitForm` + `composeUnitRecord` không trả lại chính xác từng trường của mọi quân cờ PRESET (mỗi quân là bản dự phòng của chính nó), nên bất kỳ thay đổi nào sau này với `buildChess` mà phần thay thế bỏ sót sẽ chặn quá trình dựng. Các sai lệch trigger của quân cờ (§2.2, DESIGN §21.29) chỉ định theo quân cờ và không bao giờ áp dụng cho một form; các người thay thế Hộ vệ có quy tắc riêng theo charId (`tools/build-data.mjs STANDIN_TRIGGER_DEVIATIONS`, quyết định ngày 2026-10-05 của chủ sở hữu trong kế hoạch Bổ sung đã duyệt): mọi kỹ năng của 预备干员-重装 và Mechanist là `DEFAULT` — tung khi có địch trong tầm — với `rawRule` là `TAKE_DAMAGE` chính thức, trên mọi dạng.
 
-**Composition** (`shared/standIn.js`, pure ESM for the server, the sim and the client): `standInRecord(chess, backups)` is
-the NORMAL chess as its stand-in — `IDENTITY_FIELDS` (ids, tier, `isHidden` / `visible`, `chessType`, `backup`, `bonds`,
-`garrisonIds`, prices, merge, `status`) from the chess, every other field from the unit's form at the chess's status
-with `backup.skillIndex` / `backup.uniEquipId` as the defaults, plus `standInFor` (the replaced charId: the official 补位
-mark on the avatar). The result is shaped exactly like a chess record (`skill` = the `isDefault` entry of `skills[]`;
-elite `statsBase` / `traitBase` / `talentsBase` / `modules[]`), so `normalizeChess`, `resolveLoadout` (no loadout ⇒ the
-backup selection) and `loadoutRecord` read it unchanged; null for a PRESET or DIY chess. `isDroppableChess(chess)` says
-which chess a player may mark as not owned (the 55 NORMAL base chess; `shared/protocol.js checkNotOwned` keeps those of a
-`room.ownership` list). **In the match** (`server/match/player/basics.js`: `PlayerState.standIns`, `fieldsStandIn`,
-`fieldRecord` = `gd.standIn(id)`) the player's piece keeps the chess's identity for every meta rule (price, bonds,
-特质, merges, pools) and is deployed as the stand-in (placement class, summon / bot ranges; no summons — none of the 17
-has one); what shows the piece shows the stand-in (the prep scouting art of board and bench pieces, the m.result
-lineup's `standInFor`, the elite and gift tickers' names — the owner's recall of the official mode, 2026-10-06). **In battle** a PlayerBattleInput entry with `standIn: true` (PlayerState.battleInput:
-the player's own field, 联防 and the boss fields alike) is fielded as `getChess(chessId, { standIn: true })` (docs/SIM.md
-§12: this record, normalised), and its kit is found by its `charId` (`server/sim/content/index.js kitOf`;
-kits/README.md "Stand-in kits") — never by the chess id it keeps, which names the replaced operator's kit. The client
-composes the same record (`public/js/ui/gameLogic/standIn.js standInOf`, the renderer's `data.standIn`) to show the
-stand-in on the shop / reward cards, the own pieces' models (hand, 临时整备区, board), the detail card, bond popups and the
-result lineup, with a small 「替补」 mark.
-A 自选 piece is composed by `shared/diy.js`:
-`checkDiyPick(slotId, pick, data)` checks one pick `{ charId, skillIndex?, uniEquipId? }` against a slot (a pick of the
-slot's tier; a prototype takes its `diy.locked` selection, another skill is refused; an owned pick names one of its three
-skills and optionally a module of its elite form at the slot's stage), `diySlot(id, data)` names a slot's tier, elite
-twin and `shopLevel`, `diyRecord(slotId, pick, { elite, data })` /
-`diyRecordOf(slot, pick, data)` give the record — the slot's identity (tier, price, merge, status; no 特质), the pick's
-derived bonds, the operator's form at the slot's status with that skill and module (active on the elite only), plus
-`diyFor` = the slot's base id —, `diyPool(tier, { data, kitted })` the legal picks of a tier (prototypes, then the owned
-pool; with `kitted`, only operators with a kit: server/sim/content/kits/index.js `KITTED_CHARS`) and
-`validateDiyPicks(picks, { data, kitted })` a roster (a prototype may fill a tier-5 and a tier-6 slot, an owned operator
-one slot, the picks of a tier differ, no module of another game mode — `isDiyModule` / `DIY_EXCLUDED_MODULE_TYPE`: the
-集成战略 modules ISW-A (凯尔希, 傀影, 菲亚梅塔, 提丰, 艾丽妮, 霍尔海雅) and SO-A / SO-B (电弧, 机械师 — "在【岁的界园志异】中",
-"在【沉沦者的黑流树海】中") and the 生息演算 module RA-A (森蚺) are never a player's choice [ASSUMED], the owner's decision of
-2026-10-05 for ISW-A and the same reason for SO / RA, while the record and the sim still compose them for the kits' tests). **In battle** a PlayerBattleInput entry of a DIY slot carries `diy` (the pick) and
-is fielded as `getChess(slotId, { diy })` (docs/SIM.md §12); its kit is `KITS[charId]` (kits/README.md "How to add an
-operator (自选)").
+**Ghép bản ghi** (`shared/standIn.js`, ESM thuần cho máy chủ, sim và client): `standInRecord(chess, backups)` là
+quân cờ NORMAL dưới dạng người thay thế của nó — `IDENTITY_FIELDS` (các id, bậc, `isHidden` / `visible`, `chessType`, `backup`, `bonds`,
+`garrisonIds`, giá, hợp nhất, `status`) từ quân cờ, mọi trường khác từ dạng của đơn vị ở `status` của quân cờ
+với `backup.skillIndex` / `backup.uniEquipId` làm mặc định, cộng `standInFor` (charId bị thay thế: dấu Bổ sung chính thức trên avatar). Kết quả có hình dạng giống hệt một bản ghi quân cờ (`skill` = mục `isDefault` của `skills[]`;
+bản tinh anh có `statsBase` / `traitBase` / `talentsBase` / `modules[]`), nên `normalizeChess`, `resolveLoadout` (không có loadout ⇒ lựa chọn dự phòng) và `loadoutRecord` đọc nó mà không cần sửa đổi; null với quân cờ PRESET hoặc DIY. `isDroppableChess(chess)` cho biết những quân cờ nào người chơi có thể đánh dấu là chưa sở hữu (55 quân cờ gốc NORMAL; `shared/protocol.js checkNotOwned` giữ lại các mục thuộc danh sách `room.ownership`). **Trong trận đấu** (`server/match/player/basics.js`: `PlayerState.standIns`, `fieldsStandIn`, `fieldRecord = gd.standIn(id)`) quân của người chơi giữ nguyên danh tính quân cờ cho mọi quy tắc meta (giá, minh ước, đặc chất, hợp nhất, bể) và được triển khai với tư cách người thay thế (lớp đặt quân, tầm triệu hồi / bot; không vật triệu hồi — không ai trong 17 người có); mọi thứ hiển thị quân cờ đều hiện người thay thế (ảnh trinh sát chuẩn bị của quân trên bàn và hàng chờ, `standInFor` của đội hình `m.result`, tên trên thông báo tinh anh và quà tặng — trí nhớ của chủ sở hữu về chế độ chính thức, 2026-10-06). **Trong chiến đấu**, một mục `PlayerBattleInput` có `standIn: true` (`PlayerState.battleInput`: sân riêng của người chơi, Liên phòng và sân thủ lĩnh đều như nhau) được ra sân dưới dạng `getChess(chessId, { standIn: true })` (docs/SIM.md §12: bản ghi này đã chuẩn hóa), và bộ kit của nó được tìm theo `charId` (`server/sim/content/index.js kitOf`; `kits/README.md` "Stand-in kits") — không bao giờ tìm theo chess id mà nó giữ, vì id đó gọi tên bộ kit của cán viên bị thay thế. Client ghép cùng bản ghi đó (`public/js/ui/gameLogic/standIn.js standInOf`, `data.standIn` của trình kết xuất) để hiển thị người thay thế trên thẻ cửa hàng / phần thưởng, mô hình quân của mình (bài tay, khu chuẩn bị tạm, bàn cờ), thẻ chi tiết, cửa sổ minh ước và đội hình kết quả, kèm một dấu nhỏ 「替补」.
+Quân Tự chọn được ghép bởi `shared/diy.js`:
+`checkDiyPick(slotId, pick, data)` kiểm tra một lựa chọn `{ charId, skillIndex?, uniEquipId? }` với một ô (một lựa chọn thuộc bậc của ô; nguyên mẫu lấy lựa chọn `diy.locked` của nó, kỹ năng khác bị từ chối; lựa chọn sở hữu nêu tên một trong ba kỹ năng và tùy chọn một module ở dạng tinh anh tại giai đoạn của ô), `diySlot(id, data)` cho biết bậc, bản tinh anh tương ứng và `shopLevel` của ô, `diyRecord(slotId, pick, { elite, data })` / `diyRecordOf(slot, pick, data)` trả về bản ghi — danh tính của ô (bậc, giá, hợp nhất, trạng thái; không có đặc chất), các minh ước suy xuất của lựa chọn, dạng của cán viên ở trạng thái của ô với kỹ năng và module đó (chỉ kích hoạt trên bản tinh anh), cộng `diyFor` = id gốc của ô —, `diyPool(tier, { data, kitted })` trả về các lựa chọn hợp lệ của một bậc (nguyên mẫu, rồi bể sở hữu; khi có `kitted`, chỉ lấy cán viên đã có bộ kit: `server/sim/content/kits/index.js KITTED_CHARS`) và `validateDiyPicks(picks, { data, kitted })` kiểm tra một đội hình (một nguyên mẫu có thể điền cả một ô bậc 5 lẫn một ô bậc 6, một cán viên sở hữu chỉ một ô, các lựa chọn trong cùng bậc phải khác nhau, không có module của chế độ chơi khác — `isDiyModule` / `DIY_EXCLUDED_MODULE_TYPE`: các module Tích Hợp Chiến Lược ISW-A (Kal'tsit, Phantom, Fiammetta, Typhon, Irene, Ho'olheyak) và SO-A / SO-B (Raidian, Mechanist — "在【岁的界园志异】中", "在【沉沦者的黑流树海】中") và module Sinh Tức Diễn Toán RA-A (Eunectes) không bao giờ là lựa chọn của người chơi [ASSUMED], quyết định ngày 2026-10-05 của chủ sở hữu cho ISW-A và cùng lý do cho SO / RA, trong khi bản ghi và sim vẫn ghép chúng cho các bài test của bộ kit). **Trong chiến đấu**, một mục `PlayerBattleInput` của ô DIY mang `diy` (lựa chọn) và được ra sân dưới dạng `getChess(slotId, { diy })` (docs/SIM.md §12); bộ kit của nó là `KITS[charId]` (`kits/README.md` "How to add an operator (自选)").
 
 `diy`:
 
-| Field | Example | Meaning |
+| Trường | Ví dụ | Ý nghĩa |
 |---|---|---|
-| `slots[slotId]` | `{"tier":5,"goldenId":"chess_char_5_diy1_b","shopLevel":5,"requirement":"TIER_6"}` | the four DIY chess `chess_char_5_diy1/2_a`, `chess_char_6_diy1/2_a` (chess.json: price 4, sell 1, `diyRequirement`, empty `bonds` / `garrisonIds`); `shopLevel` = the 调度中心 level whose `shopLevelDisplayDataDict.charChessDiySlotIdList` lists the slot |
-| `prototypes[tier]` | `{"5":[…15],"6":[…9]}` | the legal prototype picks: the nine 6★ at both tiers, at tier 5 also the six 4★ that are not 先锋 / 特种 ("第5阶可额外从6名四星原型干员（先锋、特种职业除外）中选取"; `DIY_EXTRA_PROTOTYPES`). A prototype may fill a tier-5 and a tier-6 slot ("原型干员可于5、6阶之间重复选取") |
-| `locked[tier][charId]` | `{"skillIndex":2,"uniEquipId":"uniequip_002_acguad","from":["chess_char_5_06_a","chess_char_5_13_a"]}` | the skill and module a prototype carries in a slot of that tier — "技能携带规则与系统补位时一致" (PRTS 卫戍协议), read as [ASSUMED] (the owner's decision of 2026-10-05) the selection of its 补位 rows at that tier (`from`): the eight 6★ elites S3 with their own module, 领主·Sharp S1, the reserves S3 without a module; 预备干员-医疗 has no tier-5 row: S3 by analogy (`from` `[]`, `DIY_PROTOTYPE_FALLBACK_SKILL`) |
-| `ownedPool[]` | 76 charIds | the owned 6★ a player may slot: obtainable, rarity = the requirement, and no chess names it — hidden chess included ("不可甄选加入已在名单中的固定干员"); each at most once per roster ("玩家已拥有干员不可重复选取"). Not the collab operators (`excluded`) |
-| `excluded[]` | `["char_456_ash","char_1029_yato2","char_1048_orchd2","char_4123_ela","char_4141_marcil","char_4217_makoto"]` | the 6 obtainable 6★ outside the pool that come from a 联动寻访 — a collab team in `mainPower` / `subPower` (`DIY_EXCLUDED_TEAMS`: rainbow, action4, sees, laios — 灰烬, 麒麟R夜刀, 艾拉, 玛露西尔, 结城理) or a collab series in `displayNumber` (`DIY_EXCLUDED_NUMBER_PREFIXES` MH / RS / PS / DD — also 焰狐龙梓兰 MH05, whose team reserve6 names no collab): left out of the data and the pool by the owner's decision of 2026-10-05 (copyright); the excel does not exclude them. 丰川祥子 (mujica, AM01) was lifted by the owner's decision of 2026-10-15: an owned pick with her own kit — in today's season only; the earlier versions keep her here (profile `diyExcludedTeams`, "Official versions (M0)") |
-| `operators[charId]` | `{"name":"煌","rarity":6,"profession":"WARRIOR","subProfessionId":"centurion","obtainable":true,"powers":["rhodes","elite","yan","victoria"],"bonds":["yanShip","victoriaShip"]}` | every pick (owned pool + prototypes): `powers` = the `nationId` / `groupId` / `teamId` of `mainPower` and of every `subPower` (隐藏势力); `bonds` = the core bonds whose `powerIdList` meets them — one or several — else `economy.fallbackBondId` 协防干员 ("甄选加入的干员会根据其实际阵营所属分配核心盟约，若没有可匹配的则改为分配协防干员盟约"); every prototype gets `["emptyShip"]` |
+| `slots[slotId]` | `{"tier":5,"goldenId":"chess_char_5_diy1_b","shopLevel":5,"requirement":"TIER_6"}` | bốn quân cờ DIY `chess_char_5_diy1/2_a`, `chess_char_6_diy1/2_a` (`chess.json`: giá 4, bán 1, `diyRequirement`, `bonds` / `garrisonIds` rỗng); `shopLevel` = cấp Trung tâm Điều phối có `shopLevelDisplayDataDict.charChessDiySlotIdList` liệt kê ô này |
+| `prototypes[tier]` | `{"5":[…15],"6":[…9]}` | các lựa chọn nguyên mẫu hợp lệ: chín 6★ ở cả hai bậc, ở bậc 5 còn có thêm sáu 4★ không thuộc Tiên phong / Đặc chủng ("第5阶可额外从6名四星原型干员（先锋、特种职业除外）中选取"; `DIY_EXTRA_PROTOTYPES`). Một nguyên mẫu có thể điền cả ô bậc 5 lẫn ô bậc 6 ("原型干员可于5、6阶之间重复选取") |
+| `locked[tier][charId]` | `{"skillIndex":2,"uniEquipId":"uniequip_002_acguad","from":["chess_char_5_06_a","chess_char_5_13_a"]}` | kỹ năng và module mà một nguyên mẫu mang trong ô thuộc bậc đó — "技能携带规则与系统补位时一致" (PRTS 卫戍协议), đọc dưới dạng [ASSUMED] (quyết định ngày 2026-10-05 của chủ sở hữu) là lựa chọn từ các hàng Bổ sung của nó ở bậc đó (`from`): tám bản tinh anh 6★ S3 kèm module riêng, Lord · Sharp S1, các cán viên dự bị S3 không module; Cán Viên Dự Bị - Y Tế không có hàng bậc 5: S3 theo suy luận tương đồng (`from` `[]`, `DIY_PROTOTYPE_FALLBACK_SKILL`) |
+| `ownedPool[]` | 76 charId | các 6★ sở hữu mà người chơi có thể lắp: nhận được thông thường, độ hiếm = yêu cầu, và không có quân cờ nào gọi tên — kể cả quân cờ ẩn ("不可甄选加入已在名单中的固定干员"); mỗi người tối đa một lần mỗi đội hình ("玩家已拥有干员不可重复选取"). Không gồm các cán viên hợp tác collab (`excluded`) |
+| `excluded[]` | `["char_456_ash","char_1029_yato2","char_1048_orchd2","char_4123_ela","char_4141_marcil","char_4217_makoto"]` | 6 cán viên 6★ nhận được thông thường nằm ngoài bể vì đến từ một đợt chiêu mộ collab — một đội collab trong `mainPower` / `subPower` (`DIY_EXCLUDED_TEAMS`: rainbow, action4, sees, laios — Ash, Kirin R Yato, Ela, Marcille, Makoto Yuki) hoặc một chuỗi collab trong `displayNumber` (`DIY_EXCLUDED_NUMBER_PREFIXES` MH / RS / PS / DD — cũng như Rathalos S Noir Corne / Diễm Hồ Long Tử Lan MH05 có đội `reserve6` không nêu collab): bị loại khỏi dữ liệu và bể theo quyết định ngày 2026-10-05 của chủ sở hữu (bản quyền); bảng excel không loại trừ họ. Togawa Sakiko (mujica, AM01) đã được gỡ cấm theo quyết định ngày 2026-10-15 của chủ sở hữu: là một lựa chọn sở hữu với bộ kit riêng — chỉ ở mùa hiện tại; các phiên bản cũ hơn vẫn giữ cô ở đây (hồ sơ `diyExcludedTeams`, "Các phiên bản chính thức (M0)") |
+| `operators[charId]` | `{"name":"煌","rarity":6,"profession":"WARRIOR","subProfessionId":"centurion","obtainable":true,"powers":["rhodes","elite","yan","victoria"],"bonds":["yanShip","victoriaShip"]}` | mọi lựa chọn (bể sở hữu + nguyên mẫu): `powers` = `nationId` / `groupId` / `teamId` của `mainPower` và của mọi `subPower` (thế lực ẩn); `bonds` = các minh ước cốt lõi có `powerIdList` khớp với chúng — một hoặc nhiều — nếu không thì `economy.fallbackBondId` Hiệp Phòng Cán Viên ("甄选加入的干员会根据其实际阵营所属分配核心盟约，若没有可匹配的则改为分配协防干员盟约"); mọi nguyên mẫu đều nhận `["emptyShip"]` |
 
-`tokens[tokenId]` — the summons of the owned picks (38 tokens of 27 operators): a tokens.json record (§14: name, text,
-`placeable`, `ownerRange`, `abnormal`, `assets`) whose `variants` are keyed by the owner FORM `<charId>@<statusKey>`
-(`owners` = those keys; shared/diy.js `diyTokenOwner`) instead of a chess id — a DIY piece is a slot, and two players may
-fill one slot with different operators. A variant is the token at the owner's status for its first skill and no module,
-`bySkill[i]` the token skill / count / sources under each other skill, `byModule[id]` each module's token attributes,
-trait and talents (`tools/build-data.mjs buildDiyTokens`); simdata `getToken` merges them with the pick as the owner's
-loadout. No id is also a tokens.json record.
+`tokens[tokenId]` — vật triệu hồi của các lựa chọn sở hữu (38 token của 27 cán viên): một bản ghi `tokens.json` (§14: tên, văn bản,
+`placeable`, `ownerRange`, `abnormal`, `assets`) có `variants` được đánh khóa theo FORM chủ sở hữu `<charId>@<statusKey>`
+(`owners` = các khóa đó; `shared/diy.js diyTokenOwner`) thay cho một chess id — quân DIY là một ô, và hai người chơi có thể
+điền một ô bằng hai cán viên khác nhau. Một biến thể là token ở trạng thái của chủ sở hữu với kỹ năng đầu tiên và không module,
+`bySkill[i]` là kỹ năng / số lượng / nguồn của token dưới mỗi kỹ năng khác, `byModule[id]` là thuộc tính,
+đặc tính và thiên phú token của mỗi module (`tools/build-data.mjs buildDiyTokens`); `simdata getToken` gộp chúng với lựa chọn đóng vai trò
+trang bị kỹ năng/module của chủ sở hữu. Không có id nào đồng thời là bản ghi của `tokens.json`.
 
-(Fork) `outfits.json`: the roster's official outfits (时装), built by `tools/build-outfits.mjs`, not by build-data. It is
-cosmetic only (the sim never reads it); see docs/OUTFITS.md.
+(Fork) `outfits.json`: trang phục chính thức của dàn nhân vật (时装), dựng bởi `tools/build-outfits.mjs`, không phải `build-data`. Chỉ phục vụ
+hiển thị (sim không bao giờ đọc nó); xem docs/OUTFITS.md.
 
-(Fork) `avatars.json`: the official player profile icons (头像, display_meta_table `playerAvatarData`), built by
-`tools/build-avatars.mjs` from the CN and EN tables pinned to a commit, not by build-data: `defaultId`, `groups` (the
-official groups in sortId order, without ASSISTANT, which has no picture) and `avatars` (`{ type, name, unofficial? }`).
-`name` is the Chinese name; `data/i18n/<lang>.json files.avatars` translates it (tools/build-i18n.mjs: the official
-tables, then `tools/i18n/fallback-avatars-en.json` for the icons the EN client lacks — the wiki's names, and our own
-ones listed in its `_unofficial`, which the record marks `unofficial: true` and the picker tags). The art is the CN
-client's sprite pack, extracted as WebP into the local art group `avatar` (tools/local-extract/extract.py). Presentation
-only (server/plugins/identity.js `PRESENTATION_DATA`): the lobby checks `hello.avatar` against it (shared/avatars.js).
+(Fork) `avatars.json`: ảnh đại diện hồ sơ người chơi chính thức (头像, `display_meta_table playerAvatarData`), dựng bởi
+`tools/build-avatars.mjs` từ bảng CN và EN ghim theo một commit, không phải `build-data`: `defaultId`, `groups` (các nhóm
+chính thức theo thứ tự sortId, trừ ASSISTANT không có ảnh) và `avatars` (`{ type, name, unofficial? }`).
+`name` là tên tiếng Trung; `data/i18n/<lang>.json files.avatars` dịch nó (`tools/build-i18n.mjs`: các bảng chính thức,
+sau đó `tools/i18n/fallback-avatars-en.json` cho các icon mà client EN thiếu — tên theo wiki, và những cái riêng
+của chúng tôi liệt kê trong `_unofficial` mà bản ghi đánh dấu `unofficial: true` và bộ chọn gắn nhãn). Mỹ thuật là gói sprite
+của client CN, trích xuất dưới dạng WebP vào nhóm mỹ thuật cục bộ `avatar` (`tools/local-extract/extract.py`). Chỉ phục vụ
+trình diễn (`server/plugins/identity.js PRESENTATION_DATA`): sảnh kiểm tra `hello.avatar` đối chiếu với nó (`shared/avatars.js`).
 
-Not in this data: a player's ownership roster and 自选 picks (browser settings sent with `room.ownership` / `room.diy`),
-the DIY stock (per player in the match, `PlayerState.diyStock`: `config.economy.poolCopies` of the slot's tier, doubled in
-co-op — no excel field), 助战 borrows (`borrowCount` 20), and a player's potential / 练度 per operator (the 干员调配 settings sent with
-`room.loadout`; the forms are built at full potential and carry the lower ranks, §2.3; 练度 = effects.json
-`aceffect_char_1…4`).
+Không nằm trong dữ liệu này: danh sách sở hữu cán viên và các lựa chọn Tự chọn của người chơi (thiết lập trình duyệt gửi kèm `room.ownership` / `room.diy`),
+kho DIY (theo từng người chơi trong trận, `PlayerState.diyStock`: `config.economy.poolCopies` của bậc ô đó, nhân đôi trong
+đồng minh — không có trường excel), lượt mượn Trợ Chiến (`borrowCount` 20), và tiềm năng / luyện độ từng cán viên của người chơi (thiết lập Điều phối cán viên gửi kèm `room.loadout`; các dạng được dựng ở tiềm năng tối đa và mang các hạng thấp hơn, §2.3; luyện độ = `effects.json aceffect_char_1…4`).
 
-### Acquisition subsets corrected in 0.2.5 (§30.2)
+### Các tập con nhận thưởng được đính chính ở 0.2.5 (§30.2)
 
-`tools/build-data.mjs` owns the measured Rockrock/Flametail subset weights from
-[路标月报#2](https://www.bilibili.com/video/BV1eLXXBqEgF/). Rockrock: ordinary hammer 10; tremble, undying, haste,
-burn hammers 2 each; limited accelerator 1; shield drone and laser emitter 4 each. Flametail: Wild Mane 10,
-Ashlock 10, Fartooth 3. Rebuild `choices.json` offline; these weights do not exempt draws from shared availability.
-The runtime derives unlimited fixed-gift families from `SERVER_GAIN_EQUIP`; this is a grant-source exemption,
-not a zero-occupancy flag or a manually maintained second list in generated data.
+`tools/build-data.mjs` nắm giữ các trọng số tập con đo được của Rockrock/Flametail từ
+[路标月报#2](https://www.bilibili.com/video/BV1eLXXBqEgF/). Rockrock: búa thường 10; búa run rẩy, bất tử, tăng tốc,
+thiêu đốt mỗi loại 2; bộ tăng tốc hữu hạn 1; drone khiên và súng phát laser mỗi loại 4. Flametail: Wild Mane 10,
+Ashlock 10, Fartooth 3. Dựng lại `choices.json` ngoại tuyến; các trọng số này không miễn trừ lượt rút khỏi tính khả dụng dùng chung.
+Runtime suy xuất các họ quà tặng cố định không giới hạn từ `SERVER_GAIN_EQUIP`; đây là một ngoại lệ nguồn cấp,
+không phải cờ chiếm dụng bằng 0 hay một danh sách thứ hai duy trì thủ công trong dữ liệu được tạo.
 
-## 19. `terms.json` — status keyword glossary — `{ [termId]: { name, desc } }` (55)
+## 19. `terms.json` — bảng thuật ngữ từ khóa trạng thái — `{ [termId]: { name, desc } }` (55)
 
-The official definitions of the status keywords the texts tag (`<$ba.stun>晕眩</>`; `public/js/ui/richText.js` keeps the
-id as `termId`), from `excel/gamedata_const.json` `termDescriptionDict` (`termName` → `name`, `description` → `desc`):
-every term id found in the other built files, plus the terms their own descriptions mention (`desc` is rich text and
-may tag other keywords — 元素损伤 lists the five 损伤). Keys sorted. A tap on a tagged keyword opens its definition
-(`public/js/ui/termTip.js`). The language overlays (`data/i18n/<code>.json` `files.terms`) take the official texts of
-each client's `termDescriptionDict`; keywords a client lacks fall back to `tools/i18n/fallback-remake[.<code>].json`
-(docs/I18N.md §2), else to the Chinese.
+Định nghĩa chính thức của các từ khóa trạng thái được gắn thẻ trong văn bản (`<$ba.stun>晕眩</>`; `public/js/ui/richText.js` giữ
+id làm `termId`), từ `excel/gamedata_const.json termDescriptionDict` (`termName` → `name`, `description` → `desc`):
+mọi term id tìm thấy trong các tệp đã dựng khác, cộng thêm các thuật ngữ được nhắc tới trong mô tả của chính chúng (`desc` là văn bản giàu và
+có thể gắn thẻ các từ khóa khác — Tổn Thương Nguyên Tố liệt kê năm loại Tổn Thương). Khóa được sắp xếp. Chạm vào từ khóa được gắn thẻ sẽ mở định nghĩa của nó
+(`public/js/ui/termTip.js`). Các lớp phủ ngôn ngữ (`data/i18n/<code>.json files.terms`) lấy văn bản chính thức từ
+`termDescriptionDict` của từng client; các từ khóa mà client thiếu lùi về `tools/i18n/fallback-remake[.<code>].json`
+(docs/I18N.md §2), nếu không thì về tiếng Trung.
 
-## Plugin compact metadata (0.3.1)
+## Siêu dữ liệu rút gọn của plugin (0.3.1)
 
-Plugin records may carry optional `origin` (official charId/chessId provenance) and `assets.voice` (voice bank ID).
-`assets.spine` and other art IDs may differ by form. Pair references, not suffixes, identify normal/elite forms.
-Hidden additions retain records with `isHidden: true`, `visible: false` and omit visible pools.
-See [PLUGINS §16](PLUGINS.md#16-forge-import) for the compact inputs and [ASSUMED] defaults.
+Bản ghi plugin có thể mang `origin` tùy chọn (nguồn gốc charId/chessId chính thức) và `assets.voice` (id ngân hàng lồng tiếng).
+`assets.spine` và các id mỹ thuật khác có thể khác nhau theo từng dạng. Tham chiếu cặp, không phải hậu tố, dùng để định danh dạng thường/tinh anh.
+Các bổ sung ẩn giữ lại bản ghi với `isHidden: true`, `visible: false` và lược bỏ khỏi các bể hiển thị.
+Xem [PLUGINS §16](PLUGINS.md#16-forge-import) để biết đầu vào rút gọn và các mặc định [ASSUMED].
 
 
-### Plugin-only records (0.3.1)
+### Bản ghi chỉ dành cho plugin (0.3.1)
 
-`server/plugins/gameplayRecords.js` adds namespaced bonds and complete supported item pairs to a content set,
-without changing these generated files. Membership is rebuilt from chess records. Operator forms may retain tags
-and existing token ids. `server/plugins/officialUnitBuilder.js` exports the import-only `deriveOfficialUnit` helper; `tools/build-data.mjs` shares its
-normal builder's stat, potential, skill, talent, range and classification paths; loading it performs no CLI I/O.
-See PLUGINS.md for namespaces, limits and the local-table version recorded by Forge imports.
+`server/plugins/gameplayRecords.js` thêm các minh ước theo namespace và các cặp vật phẩm được hỗ trợ đầy đủ vào một tổ hợp nội dung,
+mà không làm thay đổi các tệp được tạo này. Danh sách thành viên được dựng lại từ các bản ghi quân cờ. Các dạng cán viên có thể giữ lại thẻ tag
+và id token sẵn có. `server/plugins/officialUnitBuilder.js` xuất hàm hỗ trợ chỉ dùng cho import `deriveOfficialUnit`; `tools/build-data.mjs` dùng chung
+các luồng chỉ số, tiềm năng, kỹ năng, thiên phú, tầm và phân loại của trình dựng thường của nó; việc nạp nó không thực hiện I/O dòng lệnh nào.
+Xem PLUGINS.md để biết namespace, giới hạn và phiên bản bảng cục bộ được ghi lại bởi Forge import.
 
-## Official versions (M0)
+## Các phiên bản chính thức (M0)
 
-Presentation is shared across the official builds: `tools/assets/versions.mjs` reads their rosters by charId,
-enemyKey and iconId, including backups/DIY, rather than merging reused chess ids. `fetch-assets` plans the union;
-`local-extract` fills missing official art and effects. See [ASSETS.md](ASSETS.md#id-scope) and §35.109. Gameplay
-data and the default version's existing presentation entries remain unchanged by this asset expansion.
+Phần trình diễn được dùng chung qua các bản dựng chính thức: `tools/assets/versions.mjs` đọc danh sách nhân vật của chúng theo `charId`,
+`enemyKey` và `iconId`, bao gồm cả backups/DIY, thay vì gộp các chess id bị dùng lại. `fetch-assets` lập kế hoạch phần hợp nhất;
+`local-extract` điền bù mỹ thuật và hiệu ứng chính thức còn thiếu. Xem [ASSETS.md](ASSETS.md#id-scope) và §35.109. Dữ liệu lối chơi
+và các mục trình diễn hiện có của phiên bản mặc định vẫn không đổi qua đợt mở rộng tài nguyên này.
 
-The data side of the official version switch (0.3.2, DESIGN §35.22): besides today's game, 第二期下半, the build produces
-the three earlier versions, named by period as the maintainer named them (2026-10-22): 第一期 is the official
-`act1autochess` (「卫戍协议：盟约」 上半期活动), 第二期 `act2autochess` (下半期活动), and each period's 上半 / 下半 are its
-sub-versions V1_1 / V1_2 and V2_1 / V2_2. (PRTS's 「第一期」 is the 2024 卫戍协议, `act1vautochess`, which is not done.)
-A bare 上半 / 下半 here and in code comments keeps the official activity sense (上半 = 第一期 / `act1autochess`, 下半 =
-第二期 / `act2autochess`); a period's halves are always written with the period (第一期上半 …) or as V1_1 … V2_2.
-**M2 core and kits are in** (DESIGN §35.22.7–§35.22.9): golden and botbench load a selected version, and a version room plays that version's rules and kits. **M1 serves enabled versions** (DESIGN §35.23; "Serving the versions (M1)" below): `server/http/static.js` serves `data/versions/<slug>/` only when the server enables that version. Nothing set enables all four, so those files are served (§35.23.11); a version the server does not enable, and a server narrowed to 第二期下半 alone, still answer 404. `data/versions/` is tracked, so the release zips and Docker carry it (48 files, 15.0 MB on disk, about 1.3 MB zipped). The default version is unchanged — `data/*.json`, `data/i18n/`, the golden corpus, the `cs` formula and a default room's `room.state` are pinned: `test/data.test.js` and `test/golden.test.js` guard the data and the goldens, `test/versions-default-guard.test.js` (G2–G4) the `cs` inputs, the formula, the default room and the welcome's versions list. Its file hashes (G1) were the M0 merge check and were deleted when M1 started (DESIGN §35.22.2, §35.23).
+Phần dữ liệu của công tắc phiên bản chính thức (0.3.2, DESIGN §35.22): ngoài trò chơi hôm nay, Giai đoạn 2 - Nửa sau, trình dựng tạo ra
+ba phiên bản trước đó, đặt tên theo kỳ như người bảo trì đã đặt (2026-10-22): Giai đoạn 1 là
+`act1autochess` chính thức (Hoạt động「卫戍协议：盟约」 Nửa đầu), Giai đoạn 2 là `act2autochess` (Hoạt động Nửa sau), và nửa đầu / nửa sau của mỗi kỳ là các
+phiên bản con `V1_1 / V1_2` và `V2_1 / V2_2`. (「第一期」 trên PRTS là 卫戍协议 năm 2024, `act1vautochess`, chưa được làm.)
+Một từ 上半 / 下半 đứng trơ trụi ở đây và trong chú thích mã vẫn giữ nghĩa hoạt động chính thức (上半 = Giai đoạn 1 / `act1autochess`, 下半 =
+Giai đoạn 2 / `act2autochess`); các nửa của một kỳ luôn được viết kèm kỳ (Giai đoạn 1 - Nửa đầu …) hoặc dạng `V1_1 … V2_2`.
+**Nhân và bộ kit M2 đã vào** (DESIGN §35.22.7–§35.22.9): golden và botbench nạp phiên bản được chọn, và phòng theo phiên bản chơi bằng quy tắc và bộ kit của phiên bản đó. **M1 phục vụ các phiên bản đã bật** (DESIGN §35.23; "Phục vụ các phiên bản (M1)" bên dưới): `server/http/static.js` chỉ phục vụ `data/versions/<slug>/` khi máy chủ bật phiên bản đó. Không đặt gì thì bật cả bốn nên các tệp đó được phục vụ (§35.23.11); phiên bản mà máy chủ không bật, và máy chủ thu hẹp về chỉ riêng Giai đoạn 2 - Nửa sau, vẫn trả về 404. `data/versions/` được theo dõi trong git, nên các gói zip phát hành và Docker đều mang theo nó (48 tệp, 15.0 MB trên đĩa, khoảng 1.3 MB khi nén zip). Phiên bản mặc định không thay đổi — `data/*.json`, `data/i18n/`, kho golden, công thức `cs` và `room.state` của phòng mặc định đều được ghim: `test/data.test.js` và `test/golden.test.js` bảo vệ dữ liệu và golden, `test/versions-default-guard.test.js` (G2–G4) bảo vệ các đầu vào `cs`, công thức, phòng mặc định và danh sách phiên bản của thông điệp chào mừng. Các mã băm tệp (G1) từng là bước kiểm tra gộp M0 và đã bị xóa khi M1 bắt đầu (DESIGN §35.22.2, §35.23).
 
-**M2 research and rules:** `docs/research/versions/<slug>/02-bonds.json` and `04-items.json` use each snapshot's own
-text. First-season `01-core-data.json` supplies the 11-18 blackboard multipliers and preserves 300-second solo prep;
-`config.version.rules` is read by the engine/match. Other absent research files still fall back with warnings and are
-[ASSUMED], including unmeasured ban/stock/schedule values. See [history §35.22.7](history/0.3.2.md#35227-historical-core-rules-m2)
-for the complete list and [the exhaustive blackboard review](research/versions/blackboard-review.json). The following
-profile notes describe M0's original fallbacks; the M2 overrides take precedence.
+**Nghiên cứu và quy tắc M2:** `docs/research/versions/<slug>/02-bonds.json` và `04-items.json` dùng chính văn bản
+của từng snapshot. `01-core-data.json` của mùa đầu tiên cung cấp các hệ số nhân blackboard 11-18 và giữ lại Giai đoạn chuẩn bị độc lập 300 giây;
+`config.version.rules` được engine/match đọc. Các tệp nghiên cứu còn thiếu khác vẫn lùi về dùng bản mặc định kèm cảnh báo và là
+[ASSUMED], bao gồm các giá trị cấm/kho/lịch trình chưa đo đạc. Xem [history §35.22.7](history/0.3.2.md#35227-historical-core-rules-m2)
+để có danh sách đầy đủ và [bản rà soát blackboard toàn diện](research/versions/blackboard-review.json). Các ghi chú hồ sơ dưới đây mô tả các phần dự phòng ban đầu của M0; các ghi đè của M2 được ưu tiên hơn.
 
-**Registry** (`shared/versions.js`, pure, browser-safe). `DEFAULT_VERSION = 'act2autochess'` is a code constant, never a
-server setting: data, rooms and logs without a version mean 第二期下半 (`act2autochess` V2_2).
+**Bảng đăng ký** (`shared/versions.js`, thuần, an toàn cho trình duyệt). `DEFAULT_VERSION = 'act2autochess'` là một hằng số mã, không bao giờ là
+thiết lập máy chủ: dữ liệu, phòng và nhật ký không có phiên bản nghĩa là Giai đoạn 2 - Nửa sau (`act2autochess` V2_2).
 
-| id | what | label (msgid; translations [ASSUMED]) | data directory |
+| id | là gì | nhãn (msgid; bản dịch [ASSUMED]) | thư mục dữ liệu |
 |---|---|---|---|
-| `act2autochess` | 盟约·下半 V2_2 (2026-03-27 → 04-25), the default | 第二期下半 | `data/` (unchanged) |
+| `act2autochess` | 盟约·下半 V2_2 (2026-03-27 → 04-25), mặc định | 第二期下半 | `data/` (không đổi) |
 | `act2autochess@V2_1` | 盟约·下半 V2_1 (2026-03-14 16:00 → 03-27 16:00) | 第二期上半 | `data/versions/act2autochess-v2_1/` |
-| `act1autochess` | 盟约·上半 final, V1_2 (2025-11-25 16:00 → 12-12) | 第一期下半 | `data/versions/act1autochess/` |
-| `act1autochess@V1_1` | 盟约·上半 V1_1 with the 11-18 hotfix (2025-11-14 16:00 → 11-25 16:00) | 第一期上半 | `data/versions/act1autochess-v1_1/` |
+| `act1autochess` | 盟约·上半 chung cuộc, V1_2 (2025-11-25 16:00 → 12-12) | 第一期下半 | `data/versions/act1autochess/` |
+| `act1autochess@V1_1` | 盟约·上半 V1_1 kèm bản vá nóng 11-18 (2025-11-14 16:00 → 11-25 16:00) | 第一期上半 | `data/versions/act1autochess-v1_1/` |
 
-An id is the official activity id (activity_table `AUTOCHESS_SEASON`), plus `@<versionInfoDict id>` for a sub-version
-(`autoChessData.versionInfoDict`: V1_1 from 2025-11-14 16:00, V1_2 from 2025-11-25 16:00, V2_1 from 2026-03-14 16:00,
-V2_2 from 2026-03-27 16:00); the id without one is the season's final sub-version. Anything that becomes a path or
-a file name uses `versionSlug(entry)` — the last segment of `dir` (lowercase, no `@`), or the id for the default.
-`versionOfData(data)` reads `config.version.id`, else the default. The 2024 卫戍协议 (`act1vautochess`) is not a version
-(the maintainer's decision of 2026-10-22).
+Một id là activity id chính thức (`activity_table AUTOCHESS_SEASON`), cộng `@<versionInfoDict id>` cho một phiên bản con
+(`autoChessData.versionInfoDict`: V1_1 từ 2025-11-14 16:00, V1_2 từ 2025-11-25 16:00, V2_1 từ 2026-03-14 16:00,
+V2_2 từ 2026-03-27 16:00); id không có hậu tố là phiên bản con cuối cùng của mùa. Bất cứ thứ gì trở thành đường dẫn hoặc
+tên tệp đều dùng `versionSlug(entry)` — đoạn cuối của `dir` (viết thường, không có `@`), hoặc id cho bản mặc định.
+`versionOfData(data)` đọc `config.version.id`, nếu không có thì trả về mặc định. Bản 卫戍协议 năm 2024 (`act1vautochess`) không phải là một phiên bản
+(quyết định ngày 2026-10-22 của người bảo trì).
 
-Two deliberate differences from the round-50 design draft (local notes, not in the repository): there is no `data/versions/index.json` (the registry is the
-index; M1 reads `shared/versions.js`), and a version's directory is named by its slug, not its id (`@` is not safe in
-every file system and URL).
+Hai khác biệt có chủ đích so với bản thảo thiết kế vòng 50 (ghi chú cục bộ, không có trong kho mã nguồn): không có `data/versions/index.json` (bảng đăng ký chính là
+chỉ mục; M1 đọc `shared/versions.js`), và thư mục của một phiên bản được đặt tên theo slug chứ không theo id (`@` không an toàn trên
+mọi hệ thống tệp và URL).
 
-**Profiles** (`tools/versions/<slug>.mjs`, loaded by `tools/versions/profiles.mjs loadProfile`, which checks `id` and
-`season` against the registry): `{ id, season, pins, adapters, research, tables, pools?, diyExcludedTeams?, config: { hiddenCore, rules? }, expect }`.
+**Hồ sơ** (`tools/versions/<slug>.mjs`, được nạp bởi `tools/versions/profiles.mjs loadProfile`, vốn kiểm tra `id` và
+`season` đối chiếu với bảng đăng ký): `{ id, season, pins, adapters, research, tables, pools?, diyExcludedTeams?, config: { hiddenCore, rules? }, expect }`.
 
-- **`pins`**: the Kengxxiao/ArknightsGameData commit each file group is read from (`pins[group] ?? pins.default`;
-  `null` = master; the default version is pinned too since 2026-11-02, DESIGN §37.91). Groups: `activity` (`excel/activity_table.json`), `character` (character / skill /
-  uniequip / battle_equip tables), `range` (`excel/range_table.json`), `enemy` (`excel/enemy_handbook_table.json`,
-  `levels/enemydata/enemy_database.json`), `levels` (`levels/activities/**`). The master table holds no pure 上半: commit
-  `12e0a020` (2026-03-10) migrated `act1autochess` to the 下半 schema and replaced the shared `autoChessData`.
+- **`pins`**: commit `Kengxxiao/ArknightsGameData` mà từng nhóm tệp được đọc từ đó (`pins[group] ?? pins.default`;
+  `null` = master; phiên bản mặc định cũng được ghim từ 2026-11-02, DESIGN §37.91). Các nhóm: `activity` (`excel/activity_table.json`), `character` (các bảng character / skill /
+  uniequip / battle_equip), `range` (`excel/range_table.json`), `enemy` (`excel/enemy_handbook_table.json`,
+  `levels/enemydata/enemy_database.json`), `levels` (`levels/activities/**`). Bảng trên nhánh master không còn chứa Nửa đầu thuần: commit
+  `12e0a020` (2026-03-10) đã di trú `act1autochess` sang lược đồ Nửa sau và thay thế `autoChessData` dùng chung.
 
-  | version | default pin | other pins | why |
+  | phiên bản | mã ghim mặc định | mã ghim khác | lý do |
   |---|---|---|---|
-  | `act2autochess` (the default) | `17759cc8` (2026-10-08, CN 2.7.81: the build of `data/*.json` since 0.2.3) | `character: 08ba2aea` (2026-11-01, CN 2.7.91: 冻河, 国度, 塔露拉 and the modules of 号角, 凛御银灰, 缪尔赛思, 溯光星源) | master's `activity_table` lost the 盟约 season with CN 2.7.91 (卫戍协议·规程: `activity.AUTOCHESS_SEASON` gone, `autoChessData` empty), so the default reads every other file at the last commit it was built from; only the operator tables move on (DESIGN §37.91) |
-  | `act1autochess` | `21b1f240` (2025-12-05, 上半 final; its autochess sections equal `fdf34ff5` … `3421eaff`, its levels equal the V1_2 update `23c99d5d`, its range table equals `dcc057f6`) | `enemy: ee2cabff` (the last enemy change inside the season, 12-05) | 第一期下半 is V1_2's final state (DESIGN §35.22): V1_2 opened on 11-25 with `23c99d5d`, and the 12-05 commit added 莎草's module `uniequip_002_papyrs` (elite ATK 412 → 450, DEF 150 → 173), 娜斯提 `char_4212_nasti` to the owned 自选 pool (71 → 72, with 3 tokens), the 自选 modules `uniequip_003_ray` and Mon3tr's `uniequip_001_monstr` / `_002_monstr`, and 10 bond texts. The commit also changed three 上半 battle templates, which the build does not read (灵巧's range check `x-1` → `x-4`, 回收利用's 地面 check, 迅捷作战粮's `_forceFlag`). Whether 11-25 → 12-05 is a sub-version of its own is open for the maintainer |
-  | `act1autochess@V1_1` | `8303c922` (2025-11-14, launch: range, enemies, levels) | `activity` and `character: ea164ef7` (the 11-18 hotfix); no enemy pin: `enemy_database` changed again at `23c99d5d`, so V1_2's `ee2cabff` would leak V1_2 enemies | the maintainer's decision of 2026-10-22: V1_1 includes the hotfix (see below). V1_1's levels are the launch's; the V1_2 update `23c99d5d` changed only the three solo hidden-core levels `h08_0X_s`, whose routes end at the 传送 entrance (1,3) instead of the protection point (2,2) (`waves.json` `routes[].end`, 22 values) |
-  | `act2autochess@V2_1` | `1457587e` (2026-03-14, the 下半 launch) | none: no file the build reads changed before V2_2 (`86b6e749`; GitHub history per path), the levels changed next at `a24a8ad1` (04-08) | `987b4cd5` (2026-03-17) changed only the battle templates (`battle/buff_template_data.json`, not a build input; among them 精准's ATK, which the sim already gives as the text says), so the directory is the same with or without it: 第二期上半 stands for V2_1 with the 03-17 fix [ASSUMED], as V1_1 includes its hotfix; whether 03-17 is the maintainer's 「第一次改动」 is open (DESIGN §35.22) |
+  | `act2autochess` (mặc định) | `17759cc8` (2026-10-08, CN 2.7.81: bản dựng của `data/*.json` từ 0.2.3) | `character: 08ba2aea` (2026-11-01, CN 2.7.91: Đống Hà, Quốc Độ, Talulah và các module của Horn, SilverAsh Phong Ấn, Muelsyse, Tố Quang Tinh Nguyên) | `activity_table` trên master đã mất mùa 盟约 từ CN 2.7.91 (卫戍协议·规程: `activity.AUTOCHESS_SEASON` biến mất, `autoChessData` rỗng), nên bản mặc định đọc mọi tệp khác tại commit cuối cùng mà nó từng được dựng; chỉ các bảng cán viên tiến tiếp (DESIGN §37.91) |
+  | `act1autochess` | `21b1f240` (2025-12-05, Nửa đầu chung cuộc; các mục autochess của nó bằng `fdf34ff5` … `3421eaff`, các màn của nó bằng bản cập nhật V1_2 `23c99d5d`, bảng tầm đánh bằng `dcc057f6`) | `enemy: ee2cabff` (thay đổi địch cuối cùng trong mùa, 12-05) | Giai đoạn 1 - Nửa sau là trạng thái cuối của V1_2 (DESIGN §35.22): V1_2 mở ngày 11-25 với `23c99d5d`, và commit 12-05 đã thêm module `uniequip_002_papyrs` của Papyrus (tinh anh ATK 412 → 450, DEF 150 → 173), Nasti `char_4212_nasti` vào bể Tự chọn sở hữu (71 → 72, kèm 3 token), các module Tự chọn `uniequip_003_ray` và `uniequip_001_monstr` / `_002_monstr` của Mon3tr, cùng 10 văn bản minh ước. Commit này cũng sửa ba mẫu chiến đấu Nửa đầu mà trình dựng không đọc (kiểm tra tầm của Linh Xảo `x-1` → `x-4`, kiểm tra mặt đất của Hồi Thu Lợi Dụng, `_forceFlag` của Tấn Tiệp Tác Chiến Lương). Việc 11-25 → 12-05 có phải một phiên bản con riêng hay không để ngỏ cho người bảo trì |
+  | `act1autochess@V1_1` | `8303c922` (2025-11-14, lúc ra mắt: range, enemies, levels) | `activity` và `character: ea164ef7` (bản vá nóng 11-18); không ghim enemy: `enemy_database` đổi tiếp ở `23c99d5d`, nên `ee2cabff` của V1_2 sẽ làm lọt địch V1_2 | quyết định ngày 2026-10-22 của người bảo trì: V1_1 bao gồm bản vá nóng (xem bên dưới). Các màn chơi của V1_1 là bản lúc ra mắt; bản cập nhật V1_2 `23c99d5d` chỉ sửa ba màn lõi bí ẩn độc lập `h08_0X_s`, có các tuyến kết thúc ở lối vào dịch chuyển (1,3) thay vì điểm bảo vệ (2,2) (`waves.json routes[].end`, 22 giá trị) |
+  | `act2autochess@V2_1` | `1457587e` (2026-03-14, lúc ra mắt Nửa sau) | không: không có tệp nào trình dựng đọc bị đổi trước V2_2 (`86b6e749`; lịch sử GitHub theo đường dẫn), các màn chơi đổi tiếp ở `a24a8ad1` (04-08) | `987b4cd5` (2026-03-17) chỉ sửa các mẫu chiến đấu (`battle/buff_template_data.json`, không phải đầu vào dựng dữ liệu; trong đó có ATK của Tinh Chuẩn, thứ sim đã cấp đúng như văn bản ghi), nên thư mục là giống nhau dù có hay không: Giai đoạn 2 - Nửa đầu đại diện cho V2_1 kèm bản sửa 03-17 [ASSUMED], giống như V1_1 kèm bản vá nóng của nó; việc 03-17 có phải 「第一次改动」 của người bảo trì hay không vẫn để ngỏ (DESIGN §35.22) |
 
-  **The V1_1 hotfix**: `versionInfoDict` counts the 11-18 hotfix (`ea164ef70736ca2d1a356b3bf7b1cd7540960dc1`) as
-  V1_1, and 7 of V1_1's 11 days (11-18 → 11-25 16:00) ran on it, so V1_1 is built with it (the maintainer, 2026-10-22).
-  Every change the build reads is in `activity_table`, among them: leader HP ×0.75 (Funny / Normal pools; −5…−12.5%
-  Hard), `modeFactorInfo.SINGLE` 1.0 → 1.25, `borrowCount` 8 → 20, the enemy effects 攻坚装备II / III
-  (`aceffect_enemy_4` / `_5`), 战场 m06 weight 40 → 60, m07 weight 40 → 5 and Hard modes only (taken out of both Normal
-  modes: their stage pool drops from 6 to 5, as in V1_2), 墨浪 / 枯朽萃聚使徒 special-enemy weight 10 → 0, the leader
-  weight of `boss_2` (假想敌：铳) 5 → 2, 9 more enemies inactive in the Normal modes (one of them, 沉沙 `enemy_1207_sfji`,
-  also in the Funny modes), and 拟态物质's `effectDesc` (`eff_acarm069` and the golden `eff_acgarm069`:
-  "若已拥有至少2名该干员，则再获得1名该干员" became "该初始干员…同盟约初始干员"), carried by `effects.json` and the item
-  descriptions; the 初始干员 wording is a note for 拟态物质's M2 handler. The commit made the same wording change in
-  `skill_table.json`, in the two `sktok_acarm069_1` / `_2` descriptions, so the `character` group is pinned to it as
-  well (rows the build does not read: the output equals a build with the launch's character tables, and character /
-  uniequip / battle_equip are the same at both commits), and added a client Lua fix of a drag state, not a build input.
-- **Cache**: a pinned file is cached in `.cache/gamedata@<sha>/<repo path>` and downloaded from
-  `https://raw.githubusercontent.com/Kengxxiao/ArknightsGameData/<sha>/zh_CN/gamedata/<path>` (about 60 MB per version:
-  the 8 tables and the level files; V1_1 over two commits, about 19 MB from `8303c922` (the range table, the 2 enemy
-  tables and the 43 level files) plus about 41 MB from `ea164ef7` (the activity table and the 4 tables of the `character`
-  group), V1_2 over two, `21b1f240` 48 MB with 6 tables and the levels plus
-  `ee2cabff` 13 MB with the 2 enemy tables, V2_1 in one, `1457587e` 65 MB with the 8 tables and the 50 level files of
-  both seasons). `--offline` / `--refresh` keep their per-file meaning; `--cache
-  <dir>` moves every cache (`<dir>` and `<dir>@<sha>`).
-- **`adapters`** (`tools/versions/adapters.mjs`, applied to the season section right after it is loaded, never for the
-  default; each throws on a shape it does not know):
-  - `bondActiveType` — 上半's `bondInfoDict` activates by `activeType` + `isActiveInDeck`; 下半 by `activeCondition` +
-    `activeConditionTemplate` + `activeParamList` + `maxInactiveBondCount`. `ALL` + deck (投资人, 远见, 奇迹) →
-    `BOARD_AND_DECK`; `BATTLE` → `BOARD`; `MANI` (调和) → `BOARD`; each `count_threshold_upward` on `[activeCount]`, −1 —
-    what 下半 writes for the same bonds.
-  - `selfBackupPreset` — a NORMAL shop row that backs itself up becomes a PRESET with its default skill and module as the
-    backup, as 下半 writes it. In 上半 only `chess_char_1_15` (盟约·辅助干员, hidden) qualifies. [ASSUMED]
-  - `launchModes` — the modes open at the season's launch: V2_1's table (`1457587e`) already lists the 终极 modes
-    `mode_single_abyss` / `mode_multi_abyss` with `startTime` 1774598400 (2026-03-27 16:00, V2_2); every mode whose
-    `startTime` is later than the earliest mode's leaves `modeDataDict`, `battleDataDict` and the stages' mode lists.
-    `bosses.json` keeps the ABYSS pools of the table (`boss_1` 2 400 000; V2_2 raised it to 3 600 000), which no mode
-    reads.
-  - `launchMilestones` — the 功勋 levels open at the season's launch (V1_1 and V2_1): both launch tables list all 60
-    levels of `milestoneList`, and levels 36–60 carry the second sub-version's `availableTime` (1764057600 = 2025-11-25
-    16:00 at `8303c922` / `ea164ef7`, 1774598400 = 2026-03-27 16:00 at `1457587e`). Every level whose `availableTime`
-    is later than the earliest level's leaves the list, so `config.rewards.milestones` (the settlement's LV strip) has
-    35 levels; V1_2 keeps 60.
-  - A missing `bloodPointAbyss` (no 终极 in 上半: `bosses.json` omits `ABYSS`) and `enemyDataLevelId` (no season enemy
-    override level) need no adapter.
-- **`research`**: the version's research directory. V2_1 names `docs/research/` itself: the same season, the research
-  applies by id (bondId, trapId, enemy and stage ids) [ASSUMED], written on V2_2. 上半's directories
-  (`docs/research/versions/<slug>/`) are absent in M0; a file missing there falls back to `docs/research/<name>` with a
-  warning — every 上半 field from research is a 下半 value [ASSUMED] until M2 (enemy multipliers, timers, rewards). That includes the descriptive overlays keyed by bondId or trapId:
-  `bonds.json` `spec` (上半's 炎 gets 下半's third tier and "hits up to 3 targets", which 上半 has not), and the items'
-  `implFormula` / `howToPlay` texts. The sim reads none of them, but an M1 screen (S.W.E.E.P., the guide) must not show
-  them as 上半 rules. PRTS (卫戍协议：盟约) dates 上半's solo 70% / co-op 80% enemy multipliers from the 11-18 hotfix,
-  which V1_1 includes; the per-round values (research 01 A3) are still 下半's [ASSUMED]. V2_1's overlays are the default's too, written on V2_2, and several contradict its own
-  blackboard, so the same M1 caution applies: 奥术法阵's `implFormula` names the 失能 (`silence`) V2_1's item lacks; 奇迹's
-  `spec` has p = 0.18 + 0.003·L and 20 funds every 100 layers (V2_1: base 0.25, 10 every 50); 投资人's third tier is at
-  L ≥ 100 (V2_1: 70); 远见's 150-layer tier "replaces the above" (the 3-27 rule); 阿戈尔's algorithm orders 「更靠左和靠上」
-  (V2_1's text: 「靠下和靠左」). M2 adds `docs/research/versions/act2autochess-v2_1/` overrides [ASSUMED].
-- **`tables`**: `'default'` runs the 下半-measured tables of the build; `null` leaves one out [ASSUMED] for M2 —
-  `stock` (only the per-identity overrides `economy.poolCopiesOverrides` / `itemPoolCopiesOverrides` become `{}`: the
-  tier copies `poolCopies` / `itemPoolCopies` stay the literals cited for 下半 in §1, so every 上半 chess and item uses
-  下半's base copies of its tier), `shopDraft`, `tacticDraft` and
-  `bountyDrafts` (the `choices.json` key is omitted, and with `bountyDrafts` the boss-card gating and the draft-set
-  checks are skipped). The match already draws uniformly when a key is absent. Both 上半 profiles leave all four out;
-  V2_1 runs all four (`'default'`) [ASSUMED]: its 机变 events and shop rows are byte-identical to today's, its bounty
-  cards have today's ids and draft data (one text differs, 悬赏·折射II `enemyeffect_15_7`: 卫队 / 卫士, 04-14), and the
-  stock (2026-03-29) and the official drafts (the end of March 2026) name only operators and items V2_1 has.
-  The bounty cards' own `draft` / `draftPool` classification still runs for 上半 [ASSUMED]: `HIDDEN_BOUNTY_IDS` and the
-  effect-id shapes of `bountyDraftPool` (`enemyeffect_b_*` / `enemyeffect_5_1` → boss, `enemyeffect_1[0-5]_[78]` /
-  `16_*` → hunter, every other kill card → `unseen`, never drafted) come from 下半's PRTS table and screenshots, and the
-  match honours them (`server/match/choices.js`). 上半's 93 bounty cards: excluded perfect 20, unseen 14, hidden 4;
-  drafted boss 19, initial 18, hunter 18. M2's research decides 上半's own pools. Four drafted ids also change meaning in both 上半 builds:
-  `enemyeffect_12_7` and `15_7` are tier II in 下半, I in 上半 (the tier is read from the name, so it comes out right);
-  悬赏·频次III `enemyeffect_11_6` (initial pool) targets 沉沙 `enemy_1207_sfji` in 上半, `enemy_1209_sfden` in 下半; and
-  “鼠王”·悬赏 `enemyeffect_b_11` (boss pool) is tier 3 / 3 coins in 上半, 2 / 2 in 下半.
-  Two more build rules come only from 下半's PRTS record 「卫戍协议：盟约 下半/PRTS盟约记录」 and are carried into 上半
-  [ASSUMED] (DESIGN §35.22.3; M2 checks both against 上半): `DIY_EXTRA_PROTOTYPES`, the tier-5 自选 slots' six extra 4★
-  prototypes (先锋 / 特种 left out: `backups.json` `diy.prototypes` 15 at tier 5, 9 at tier 6, as the default; PRTS's 上半
-  page says nothing of 4★ prototypes in 自选), and `BAND_SWAP_LPR` 1, 鸭爵's swapped-in enemies costing 1 LP
-  (§策略 鸭爵 备注: both 上半 builds' `enemy_2001_duckmi_2` / `enemy_2002_bearmi_2` get `lpr` 1; V1_1's table already
-  carries the 鸭爵 effect, unused there: V1_1 has no 鸭爵 band).
-- **`pools`** (optional): `{ <pool id>: [charId…] }` replaces the operators the build writes for a hand-written chess
-  pool where the version's trait text names others. Both 上半 profiles set `pool_chess_glady` to 斯卡蒂 / 幽灵鲨 / 安哲拉
-  (`garrison_39`: 「斯卡蒂、幽灵鲨或安哲拉」; 下半: 深巡); V2_1 and the default have none.
-- **`diyExcludedTeams`** (optional, fork): collab teams left out of the version's 自选 owned pool on top of
-  `DIY_EXCLUDED_TEAMS` (`backups.json` `diy.excluded`). The three earlier versions (V1_1, V1_2, V2_1) set `['mujica']`:
-  丰川祥子 `char_4182_oblvns` stays out of their pool by the owner's decision of 2026-11-15, while the default keeps her
-  (the 2026-10-15 lift). The official tables of each pin list her (`character_table` `char_4182_oblvns`, AM01).
-- **`config`**: `hiddenCore` single / multi (下半 350 / 1200, V2_1 too; 上半 300 / 1000, PRTS 卫戍协议：盟约); `rules` — V2_1:
-  `{}`, the default's (every 下半 switch dates from 2026-03-14); 上半:
-  `deployOrder 'rowBottomUp'`, `soloTimed true`, `benchEquip false`, `bossMirrorShare false`
-  (PRTS 卫戍协议/帮助; news 5114 describes the later equipment / boss changes). The former `benchFullSwap false`
-  restriction is removed as an **INTENTIONAL DEVIATION (有意偏差)**: after reviewing
-  [official news 5114](https://ak.hypergryph.com/news/5114), the maintainer decided on 2026-10-25 to allow the swap
-  in 第一期上／下半 too. The official first period did not allow it; the second period added it. This convenience
-  applies to all four versions ([§36.2](history/0.3.3.md)). M2 reads `rules` (§35.22.7): a first-season
-  solo is timed unless the room opts into `soloUnlimited` (§35.23.10).
-  `constants.singleReconnectTime` is `null` in a version whose constData lacks it: 上半's has none (the 2026-03-10
-  rewrite `12e0a020` added it), so the build writes no 下半 value as official data. The lobby's own fallback then keeps a
-  dropped solo run resumable for 24 h (`server/lobby.js SOLO_RECONNECT_FALLBACK_SEC`). That 24 h window is a carried-over
-  convenience [ASSUMED], not official 第一期 data: M2 did not add the constant, and the code path is unchanged (§35.23.10).
-  **Carried over unreviewed [ASSUMED]**: the rule constants `tools/build-data.mjs` writes as literals (its `buildConfig`
-  return block is the full set; a script comparing `data/config.json` with both 上半 configs finds them equal) go into
-  上半's `config.json` as measured on 下半. Among them: `bans` (NORMAL / HARD 3 core + 4 addon: 下半 has 8 core bonds, 上半 6, so the same
-  draw bans half of 上半's), the `hiddenCore` extras (`minTeamLpExclusive`, `checkedAfterRound`, and `difficulties`,
-  which names ABYSS although 上半 and V2_1 have no ABYSS mode — inert, since no mode reads it; so do `trophies.hiddenCore`
-  and `rewards.difficultyFactor`), `trophies`, `bossOvertimeAfter` / `bossOvertimeDrainPerSec` /
-  `bossHpScale`, `unite`, `finalAssault` and `bandDraft`; the economy literals — the tier stock `poolCopies`
-  {12, 14, 18, 16, 8, 5} and `itemPoolCopies` {4, 6, 7, 8, 7, 3} (with `stock` left out every 上半 chess and item uses
-  them), `coopPoolMultiplier` 2, `goldenCopies` 3, `mergeCount` 3 / `itemMergeCount` 2, `rewardOffer`, `freeze`,
-  `tempSize` 5, `equipPerChess` 2, `maxArtsPerRound` 2 and `incomeCapAlternative` / `incomeAssumedAfterRound`; `dp`
-  {10, 1, 99}; the timer literals `timers.spFirst` 30, `bandTurn` 50 (the owner's official-play report of 2026-10-10,
-  下半) and `soloPrepTimeData` 300 (it bears on 上半's timed solo, `rules.soloTimed`); and the title stat rules
-  (`titles[].stat` / `rule`, `titleRule`). They equal the default, so `tools/bb-audit.mjs` cannot list them; `bans` is
-  an M2 item (DESIGN §35.22.5).
-- **`config.version`**: a non-default build appends `version: { id, family, rules }` as the last key of `config.json`;
-  `data/config.json` never has it. A non-default directory also carries `tuning.json`, a byte copy of the hand-maintained
-  `data/tuning.json` (a gameplay file `loadData` and the content hash read) [ASSUMED] the same tuning.
-- **`expect`**: the counts `validateAll` checks, and `triggerDeviations`: `'default'` checks every deliberate trigger
-  deviation; `'present'` (V2_1) those of the operators the version has (雷蛇 joined with V2_2); `'none'` asserts that
-  no chess skill and no backups form has a `TAKE_DAMAGE` row (上半 has no TANK row).
+  **Bản vá nóng V1_1**: `versionInfoDict` tính bản vá nóng 11-18 (`ea164ef70736ca2d1a356b3bf7b1cd7540960dc1`) là
+  V1_1, và 7 trong 11 ngày của V1_1 (11-18 → 11-25 16:00) chạy trên nó, nên V1_1 được dựng cùng với nó (người bảo trì, 2026-10-22).
+  Mọi thay đổi mà trình dựng đọc đều nằm trong `activity_table`, trong đó có: HP thủ lĩnh ×0.75 (bể Funny / Normal; −5…−12.5%
+  Hard), `modeFactorInfo.SINGLE` 1.0 → 1.25, `borrowCount` 8 → 20, các hiệu ứng địch Công Kiên Trang Bị II / III
+  (`aceffect_enemy_4` / `_5`), trọng số Chiến trường m06 40 → 60, trọng số m07 40 → 5 và chỉ ở các chế độ Hard (bỏ khỏi cả hai chế độ Normal:
+  bể chiến trường của chúng giảm từ 6 xuống 5, như trong V1_2), trọng số địch đặc biệt Mặc Lãng / Sứ Đồ Tụ Khô Héo 10 → 0, trọng số thủ lĩnh
+  của `boss_2` (Giả Tưởng Địch: Súng) 5 → 2, thêm 9 địch bị vô hiệu hóa ở các chế độ Normal (một trong số đó, Trầm Sa `enemy_1207_sfji`,
+  cũng ở các chế độ Funny), và `effectDesc` của Vật Chất Nghĩ Thái (`eff_acarm069` và bản tinh anh `eff_acgarm069`:
+  "若已拥有至少2名该干员，则再获得1名该干员" trở thành "该初始干员…同盟约初始干员"), được mang bởi `effects.json` và mô tả
+  vật phẩm; cách diễn đạt Cán Viên Khởi Đầu là ghi chú cho trình xử lý M2 của Vật Chất Nghĩ Thái. Commit này cũng thực hiện thay đổi câu chữ tương tự trong
+  `skill_table.json`, ở hai mô tả `sktok_acarm069_1` / `_2`, nên nhóm `character` cũng được ghim về nó
+  (các dòng trình dựng không đọc: đầu ra bằng với bản dựng dùng các bảng nhân vật lúc ra mắt, và character /
+  uniequip / battle_equip đều giống nhau ở cả hai commit), và thêm một bản sửa lỗi Lua phía client cho trạng thái kéo thả, không phải đầu vào dựng dữ liệu.
+- **Cache**: một tệp được ghim được lưu cache trong `.cache/gamedata@<sha>/<repo path>` và tải từ
+  `https://raw.githubusercontent.com/Kengxxiao/ArknightsGameData/<sha>/zh_CN/gamedata/<path>` (khoảng 60 MB mỗi phiên bản:
+  8 bảng và các tệp màn chơi; V1_1 qua hai commit, khoảng 19 MB từ `8303c922` (bảng range, 2 bảng
+  enemy và 43 tệp level) cộng khoảng 41 MB từ `ea164ef7` (bảng activity và 4 bảng của nhóm `character`),
+  V1_2 qua hai commit, `21b1f240` 48 MB gồm 6 bảng và các màn cộng
+  `ee2cabff` 13 MB gồm 2 bảng enemy, V2_1 trong một commit, `1457587e` 65 MB gồm 8 bảng và 50 tệp level của
+  cả hai mùa). `--offline` / `--refresh` giữ nguyên ý nghĩa theo từng tệp; `--cache
+  <dir>` di chuyển mọi cache (`<dir>` và `<dir>@<sha>`).
+- **`adapters`** (`tools/versions/adapters.mjs`, áp dụng lên phần mùa giải ngay sau khi nạp, không bao giờ cho
+  bản mặc định; mỗi cái đều ném lỗi nếu gặp cấu trúc không nhận diện được):
+  - `bondActiveType` — `bondInfoDict` của Nửa đầu kích hoạt bằng `activeType` + `isActiveInDeck`; Nửa sau bằng `activeCondition` +
+    `activeConditionTemplate` + `activeParamList` + `maxInactiveBondCount`. `ALL` + deck (Đầu Tư, Viễn Kiến, Kỳ Tích) →
+    `BOARD_AND_DECK`; `BATTLE` → `BOARD`; `MANI` (Điều Hòa) → `BOARD`; mỗi cái là `count_threshold_upward` trên `[activeCount]`, −1 —
+    đúng như những gì Nửa sau viết cho cùng các minh ước đó.
+  - `selfBackupPreset` — một hàng cửa hàng NORMAL tự bổ sung cho chính nó trở thành PRESET với kỹ năng mặc định và module của nó làm
+    phần dự phòng, giống như Nửa sau viết. Ở Nửa đầu chỉ có `chess_char_1_15` (盟约·辅助干员, ẩn) đạt điều kiện. [ASSUMED]
+  - `launchModes` — các chế độ mở lúc ra mắt mùa giải: bảng của V2_1 (`1457587e`) đã liệt kê sẵn các chế độ Tối thượng
+    `mode_single_abyss` / `mode_multi_abyss` với `startTime` 1774598400 (2026-03-27 16:00, V2_2); mọi chế độ có
+    `startTime` muộn hơn chế độ sớm nhất sẽ rời khỏi `modeDataDict`, `battleDataDict` và danh sách chế độ của các chiến trường.
+    `bosses.json` giữ lại các bể ABYSS trong bảng (`boss_1` 2 400 000; V2_2 nâng lên 3 600 000), thứ mà không chế độ nào
+    đọc tới.
+  - `launchMilestones` — các cấp công huân mở lúc ra mắt mùa giải (V1_1 và V2_1): cả hai bảng lúc ra mắt đều liệt kê đủ 60
+    cấp của `milestoneList`, và các cấp 36–60 mang `availableTime` của phiên bản con thứ hai (1764057600 = 2025-11-25
+    16:00 tại `8303c922` / `ea164ef7`, 1774598400 = 2026-03-27 16:00 tại `1457587e`). Mọi cấp có `availableTime`
+    muộn hơn cấp sớm nhất sẽ rời khỏi danh sách, nên `config.rewards.milestones` (thanh LV tổng kết) có
+    35 cấp; V1_2 giữ 60 cấp.
+  - Thiếu `bloodPointAbyss` (không có Tối thượng ở Nửa đầu: `bosses.json` bỏ qua `ABYSS`) và `enemyDataLevelId` (không có cấp ghi đè địch mùa giải) nên không cần adapter.
+- **`research`**: thư mục research của phiên bản. V2_1 trỏ tới chính `docs/research/`: cùng một mùa giải, research áp dụng theo id (bondId, trapId, id địch và chiến trường) [ASSUMED], vốn được viết trên V2_2. Các thư mục của Nửa đầu (`docs/research/versions/<slug>/`) chưa có trong M0; một tệp bị thiếu ở đó lùi về `docs/research/<name>` kèm một cảnh báo — mọi trường Nửa đầu lấy từ research đều là giá trị Nửa sau [ASSUMED] cho tới M2 (hệ số nhân địch, bộ đếm giờ, phần thưởng). Điều đó bao gồm cả các lớp phủ mô tả khóa theo bondId hoặc trapId: `spec` của `bonds.json` (Viêm của Nửa đầu nhận bậc thứ ba và "đánh tối đa 3 mục tiêu" của Nửa sau, thứ Nửa đầu không có), và các văn bản `implFormula` / `howToPlay` của vật phẩm. Sim không đọc bất kỳ mục nào trong số đó, nhưng màn hình M1 (S.W.E.E.P., hướng dẫn) không được hiển thị chúng như quy tắc của Nửa đầu. PRTS (卫戍协议：盟约) ghi nhận hệ số địch độc lập 70% / đồng minh 80% của Nửa đầu từ bản vá nóng 11-18, thứ V1_1 có bao gồm; các giá trị theo từng vòng (research 01 A3) vẫn là của Nửa sau [ASSUMED]. Lớp phủ của V2_1 cũng là của bản mặc định, viết trên V2_2, và một số điểm mâu thuẫn với chính blackboard của nó, nên cùng lưu ý M1 đó vẫn áp dụng: `implFormula` của Pháp Trận Áo Thuật nêu 失能 (`silence`) mà vật phẩm ở V2_1 thiếu; `spec` của Kỳ Tích có p = 0.18 + 0.003·L và 20 tiền mỗi 100 lớp (V2_1: gốc 0.25, 10 mỗi 50); bậc thứ ba của Đầu Tư ở L ≥ 100 (V2_1: 70); bậc 150 lớp của Viễn Kiến "thay thế phần trên" (quy tắc ngày 3-27); thuật toán của Aegir xếp thứ tự 「更靠左和靠上」 (văn bản của V2_1: 「靠下和靠左」). M2 bổ sung các ghi đè `docs/research/versions/act2autochess-v2_1/` [ASSUMED].
+- **`tables`**: `'default'` chạy các bảng đo được ở Nửa sau của bản dựng; `null` bỏ qua một bảng [ASSUMED] cho tới M2 —
+  `stock` (chỉ phần ghi đè theo từng danh tính `economy.poolCopiesOverrides` / `itemPoolCopiesOverrides` trở thành `{}`: các bản sao theo bậc `poolCopies` / `itemPoolCopies` giữ nguyên giá trị gốc được trích dẫn cho Nửa sau ở §1, nên mọi quân cờ và vật phẩm Nửa đầu dùng số bản sao cơ bản của bậc đó ở Nửa sau), `shopDraft`, `tacticDraft` và `bountyDrafts` (khóa trong `choices.json` bị lược bỏ, và với `bountyDrafts`, việc chặn thẻ thủ lĩnh và kiểm tra tập hợp chọn bị bỏ qua). Trận đấu vốn tự rút đồng đều khi thiếu khóa. Cả hai hồ sơ Nửa đầu đều bỏ qua cả bốn bảng; V2_1 chạy cả bốn (`'default'`) [ASSUMED]: các sự kiện Cơ biến và hàng cửa hàng của nó giống hệt từng byte với hiện tại, các thẻ treo thưởng của nó có cùng id và dữ liệu lượt chọn với hiện tại (chỉ khác một câu chữ, Treo thưởng·Khúc xạ II `enemyeffect_15_7`: 卫队 / 卫士, 04-14), và kho (2026-03-29) cùng các lượt chọn chính thức (cuối tháng 3/2026) chỉ nêu tên các cán viên và vật phẩm mà V2_1 có. Việc phân loại `draft` / `draftPool` của riêng từng thẻ treo thưởng vẫn chạy cho Nửa đầu [ASSUMED]: `HIDDEN_BOUNTY_IDS` và các dạng effect-id của `bountyDraftPool` (`enemyeffect_b_*` / `enemyeffect_5_1` → boss, `enemyeffect_1[0-5]_[78]` / `16_*` → hunter, mọi thẻ hạ gục khác → `unseen`, không bao giờ đưa vào chọn) đến từ bảng PRTS và ảnh chụp màn hình của Nửa sau, và trận đấu tuân theo chúng (`server/match/choices.js`). 93 thẻ treo thưởng của Nửa đầu: bị loại `perfect` 20, `unseen` 14, `hidden` 4; đưa vào chọn `boss` 19, `initial` 18, `hunter` 18. Nghiên cứu của M2 quyết định bể riêng của Nửa đầu. Bốn id được đưa vào chọn cũng đổi nghĩa ở cả hai bản dựng Nửa đầu: `enemyeffect_12_7` và `15_7` là bậc II ở Nửa sau, bậc I ở Nửa đầu (bậc được đọc từ tên nên ra đúng); Treo thưởng·Tần suất III `enemyeffect_11_6` (bể `initial`) nhắm tới Trầm Sa `enemy_1207_sfji` ở Nửa đầu, `enemy_1209_sfden` ở Nửa sau; và “Vua Chuột”·Treo thưởng `enemyeffect_b_11` (bể `boss`) là bậc 3 / 3 xu ở Nửa đầu, 2 / 2 ở Nửa sau.
+  Hai quy tắc dựng nữa chỉ đến từ bản ghi PRTS của Nửa sau 「卫戍协议：盟约 下半/PRTS盟约记录」 và được mang sang Nửa đầu [ASSUMED] (DESIGN §35.22.3; M2 đối chiếu cả hai với Nửa đầu): `DIY_EXTRA_PROTOTYPES`, sáu nguyên mẫu 4★ bổ sung của các ô Tự chọn bậc 5 (bỏ Tiên phong / Đặc chủng: `backups.json diy.prototypes` 15 ở bậc 5, 9 ở bậc 6, giống bản mặc định; trang Nửa đầu của PRTS không nói gì về nguyên mẫu 4★ trong Tự chọn), và `BAND_SWAP_LPR` 1, các địch bị hoán đổi vào bởi Vịt Chúa tốn 1 LP (§策略 鸭爵 备注: `enemy_2001_duckmi_2` / `enemy_2002_bearmi_2` của cả hai bản dựng Nửa đầu đều nhận `lpr` 1; bảng của V1_1 đã mang sẵn hiệu ứng Vịt Chúa, không dùng tới ở đó: V1_1 không có chiến lược Vịt Chúa).
+- **`pools`** (tùy chọn): `{ <pool id>: [charId…] }` thay thế các cán viên mà trình dựng ghi cho một bể quân cờ viết tay nơi văn bản đặc tính của phiên bản đó nêu tên người khác. Cả hai hồ sơ Nửa đầu đều đặt `pool_chess_glady` thành Skadi / Specter / Andreana (`garrison_39`: 「斯卡蒂、幽灵鲨或安哲拉」; Nửa sau: Deepcolor / 深巡); V2_1 và bản mặc định không có mục này.
+- **`diyExcludedTeams`** (tùy chọn, fork): các đội collab bị loại khỏi bể sở hữu Tự chọn của phiên bản chồng lên `DIY_EXCLUDED_TEAMS` (`backups.json diy.excluded`). Ba phiên bản cũ hơn (V1_1, V1_2, V2_1) đặt `['mujica']`: Togawa Sakiko `char_4182_oblvns` vẫn nằm ngoài bể của chúng theo quyết định ngày 2026-11-15 của chủ sở hữu, trong khi bản mặc định giữ lại cô (đợt gỡ ngày 2026-10-15). Các bảng chính thức của từng mã ghim đều liệt kê cô (`character_table char_4182_oblvns`, AM01).
+- **`config`**: `hiddenCore` single / multi (Nửa sau 350 / 1200, V2_1 cũng vậy; Nửa đầu 300 / 1000, PRTS 卫戍协议：盟约); `rules` — V2_1: `{}`, của bản mặc định (mọi công tắc Nửa sau tính từ 2026-03-14); Nửa đầu: `deployOrder 'rowBottomUp'`, `soloTimed true`, `benchEquip false`, `bossMirrorShare false` (PRTS 卫戍协议/帮助; tin tức 5114 mô tả các thay đổi trang bị / thủ lĩnh sau đó). Hạn chế `benchFullSwap false` trước đây đã bị xóa như một **SAI LỆCH CÓ CHỦ ĐÍCH (INTENTIONAL DEVIATION / 有意偏差)**: sau khi xem xét [tin tức chính thức 5114](https://ak.hypergryph.com/news/5114), người bảo trì quyết định vào ngày 2026-10-25 cho phép tráo đổi trong cả Giai đoạn 1 - Nửa đầu / Nửa sau. Giai đoạn 1 chính thức không cho phép; giai đoạn 2 mới thêm vào. Tiện ích này áp dụng cho cả bốn phiên bản ([§36.2](history/0.3.3.md)). M2 đọc `rules` (§35.22.7): một trận độc lập mùa đầu sẽ tính giờ trừ khi phòng chọn `soloUnlimited` (§35.23.10).
+  `constants.singleReconnectTime` là `null` ở phiên bản mà constData không có nó: Nửa đầu không có (đợt viết lại `12e0a020` ngày 2026-03-10 mới thêm nó), nên trình dựng không ghi giá trị Nửa sau làm dữ liệu chính thức. Cơ chế dự phòng riêng của sảnh sau đó vẫn giữ một trận độc lập bị rớt mạng có thể nối lại trong 24 giờ (`server/lobby.js SOLO_RECONNECT_FALLBACK_SEC`). Cửa sổ 24 giờ đó là một tiện ích kế thừa [ASSUMED], không phải dữ liệu Giai đoạn 1 chính thức: M2 không thêm hằng số đó và đường chạy mã không thay đổi (§35.23.10).
+  **Mang sang chưa rà soát [ASSUMED]**: các hằng số quy tắc mà `tools/build-data.mjs` viết dưới dạng literal (khối return `buildConfig` của nó là tập đầy đủ; một script so sánh `data/config.json` với cả hai cấu hình Nửa đầu thấy chúng bằng nhau) đi vào `config.json` của Nửa đầu theo số đo ở Nửa sau. Trong số đó có: `bans` (NORMAL / HARD 3 cốt lõi + 4 phụ thêm: Nửa sau có 8 minh ước cốt lõi, Nửa đầu 6, nên cùng lượt bốc cấm một nửa số của Nửa đầu), các trường phụ của `hiddenCore` (`minTeamLpExclusive`, `checkedAfterRound`, và `difficulties` vốn nêu ABYSS dù Nửa đầu và V2_1 không có chế độ ABYSS — vô tác dụng vì không chế độ nào đọc nó; `trophies.hiddenCore` và `rewards.difficultyFactor` cũng vậy), `trophies`, `bossOvertimeAfter` / `bossOvertimeDrainPerSec` / `bossHpScale`, `unite`, `finalAssault` và `bandDraft`; các literal kinh tế — kho bậc `poolCopies` `{12, 14, 18, 16, 8, 5}` và `itemPoolCopies` `{4, 6, 7, 8, 7, 3}` (khi bỏ `stock`, mọi quân cờ và vật phẩm Nửa đầu đều dùng chúng), `coopPoolMultiplier` 2, `goldenCopies` 3, `mergeCount` 3 / `itemMergeCount` 2, `rewardOffer`, `freeze`, `tempSize` 5, `equipPerChess` 2, `maxArtsPerRound` 2 và `incomeCapAlternative` / `incomeAssumedAfterRound`; `dp` `{10, 1, 99}`; các literal đếm giờ `timers.spFirst` 30, `bandTurn` 50 (báo cáo chơi chính thức ngày 2026-10-10 của chủ sở hữu, Nửa sau) và `soloPrepTimeData` 300 (liên quan tới chế độ độc lập tính giờ của Nửa đầu, `rules.soloTimed`); và các quy tắc chỉ số danh hiệu (`titles[].stat` / `rule`, `titleRule`). Chúng bằng với mặc định nên `tools/bb-audit.mjs` không thể liệt kê chúng; `bans` là một mục M2 (DESIGN §35.22.5).
+- **`config.version`**: một bản dựng không mặc định nối thêm `version: { id, family, rules }` làm khóa cuối cùng của `config.json`; `data/config.json` không bao giờ có nó. Thư mục không mặc định cũng mang theo `tuning.json`, một bản sao từng byte của `data/tuning.json` được duy trì thủ công (một tệp gameplay được `loadData` và mã băm nội dung đọc) [ASSUMED] cùng mức tinh chỉnh.
+- **`expect`**: các số lượng mà `validateAll` kiểm tra, và `triggerDeviations`: `'default'` kiểm tra mọi sai lệch trigger có chủ đích; `'present'` (V2_1) kiểm tra những cái của các cán viên phiên bản đó có (Liskarm gia nhập từ V2_2); `'none'` khẳng định không có kỹ năng quân cờ hay dạng backups nào có dòng `TAKE_DAMAGE` (Nửa đầu không có dòng Hộ vệ).
 
-**Tables keyed by stable ids** (so a version that reuses an id for something else is never matched by it: 50 of 上半's
-100 chess ids name another operator in 下半; 72 of its 89 item records carry another effect in 下半 and 6 do not exist
-there):
+**Các bảng được đánh khóa theo id ổn định** (nhờ vậy một phiên bản dùng lại cùng id cho thứ khác không bao giờ bị khớp nhầm theo nó: 50 trên 100 chess id của Nửa đầu gọi tên một cán viên khác ở Nửa sau; 72 trên 89 bản ghi vật phẩm của nó mang một hiệu ứng khác ở Nửa sau và 6 cái không tồn tại ở đó):
 
-- `SHOP_EXCLUDED_ITEMS` and `ITEM_RULES` by the NORMAL item's `effectId` (`eff_acarm042`–`045` the four special 维式重锤,
-  `eff_acarm072` 突变细胞; 上半's `chess_item_2_03_e_a` is 灼燃, not 战栗). The default version needs exactly one normal
-  EQUIP item per effect, another at most one.
-- research 04 by the item's trap id (`trapId`), the `choices.json` pools by `effectId` / `charId` (a missing entry is
-  dropped with a warning outside the default [ASSUMED]: 上半 sells none of 野鬃, 灰毫, 远牙 as shop chess (远牙 is a 自选
-  operator there), so `pool_char_pinus` is empty). A profile's `pools` replaces the operators of a hand-written chess pool
-  where the version's trait text names others: both 第一期 builds list 斯卡蒂 / 幽灵鲨 / 安哲拉 in `pool_chess_glady`, as
-  their `garrison_39` says (下半: 深巡, who is shop chess in 第一期 too, so the charId lookup alone kept him; DESIGN
-  §35.22.3).
-- `TRIGGER_DEVIATIONS` (`server/plugins/officialUnitBuilder.js`) by the operator's `charId` and skill id, and like
-  `STANDIN_TRIGGER_DEVIATIONS` applied only over an official `TAKE_DAMAGE` row — the row they override (DESIGN §21.29,
-  §22.10). Every 下半 entry meets one (V2_1: all but 雷蛇's, who joined with V2_2); in 上半 none applies.
-- `TOKEN_ABNORMAL` / `TOKEN_POSITION_CORRECTIONS` stay keyed by token id: a listed token the version does not build is an
-  error in the default only. The enemy, prefab and DIY tables keep their (stable) keys.
+- `SHOP_EXCLUDED_ITEMS` và `ITEM_RULES` theo `effectId` của vật phẩm NORMAL (`eff_acarm042`–`045` bốn Búa Trọng Lực Victoria đặc biệt, `eff_acarm072` Tế Bào Đột Biến; `chess_item_2_03_e_a` của Nửa đầu là Thiêu đốt chứ không phải Run rẩy). Phiên bản mặc định yêu cầu đúng một vật phẩm EQUIP thường cho mỗi hiệu ứng, phiên bản khác tối đa một.
+- research 04 theo trap id của vật phẩm (`trapId`), các bể `choices.json` theo `effectId` / `charId` (mục bị thiếu bị loại bỏ kèm cảnh báo bên ngoài bản mặc định [ASSUMED]: Nửa đầu không bán Wild Mane, Ashlock, Fartooth dưới dạng quân cờ cửa hàng (Fartooth là cán viên Tự chọn ở đó), nên `pool_char_pinus` rỗng). `pools` của một hồ sơ thay thế các cán viên của một bể quân cờ viết tay nơi văn bản đặc tính của phiên bản gọi tên người khác: cả hai bản dựng Giai đoạn 1 liệt kê Skadi / Specter / Andreana trong `pool_chess_glady`, đúng như `garrison_39` của chúng ghi (Nửa sau: Deepcolor, người cũng là quân cờ cửa hàng ở Giai đoạn 1 nên chỉ tra cứu charId đã giữ lại cậu; DESIGN §35.22.3).
+- `TRIGGER_DEVIATIONS` (`server/plugins/officialUnitBuilder.js`) theo `charId` và skill id của cán viên, và giống `STANDIN_TRIGGER_DEVIATIONS`, chỉ áp dụng đè lên một dòng `TAKE_DAMAGE` chính thức — dòng mà chúng ghi đè (DESIGN §21.29, §22.10). Mọi mục Nửa sau đều gặp một dòng như vậy (V2_1: tất cả trừ Liskarm, người gia nhập từ V2_2); ở Nửa đầu không mục nào áp dụng.
+- `TOKEN_ABNORMAL` / `TOKEN_POSITION_CORRECTIONS` vẫn đánh khóa theo token id: một token được liệt kê mà phiên bản không dựng chỉ là lỗi ở bản mặc định. Các bảng địch, prefab và DIY giữ nguyên khóa (ổn định) của chúng.
 
-**Counts** (this build; warnings in `.cache/build-data-report.<slug>.json`):
+**Số lượng** (bản dựng này; cảnh báo trong `.cache/build-data-report.<slug>.json`):
 
-| | chess (visible non-DIY, hidden, DIY) | bonds | bands | items | effects | garrisons | enemies | waves | stages | bosses | tokens | bytes |
+| | chess (visible phi-DIY, ẩn, DIY) | bonds | bands | items | effects | garrisons | enemies | waves | stages | bosses | tokens | bytes |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | `act2autochess` | 266 (112, 17, 4) | 23 | 40 | 115 | 361 | 249 | 249 | 38 | 13 | 10 | 22 | 5.81 MB |
 | `act2autochess@V2_1` | 240 (115, 1, 4) | 23 | 36 | 115 | 361 | 229 | 249 | 38 | 13 | 10 | 21 | 5.40 MB |
 | `act1autochess` | 200 (95, 1, 4) | 18 | 30 | 89 | 281 | 174 | 197 | 36 | 9 | 9 | 12 | 4.85 MB |
 | `act1autochess@V1_1` | 200 (95, 1, 4) | 18 | 20 | 89 | 281 | 170 | 197 | 36 | 9 | 9 | 12 | 4.76 MB |
 
-`stages` counts the battle fields plus the 2 escaped levels' maps (default: 11 + 2, §16; 上半: 7 + 2). The 6 MB limit
-applies per version (the 15 built files). V2_1 also differs from today's data under the same ids, and
-the data carries each difference (no code change; DESIGN §35.22.5, pinned by `test/data-versions.test.js`): 节日气球
-`enemy_10040_cnvbln` does not count in the total (no LP for its leak) and 圆仔 `enemy_2085_skzjxd` / `_2` is NORMAL (today
-ELITE; `level_autochess_enemy_data` changed on 04-14, `86da4cfa`); 卢西恩's `act2autochess_h07_05` / `_s` patrol routes
-have 3 checkpoints, not today's 19-checkpoint loops (04-14); 13 elite records lack a module added after 03-14
-(`uniequip_003` / `004`), as do two summons' `byModule` entries and four 自选 forms (菲亚梅塔, 提丰, 黍, 娜仁图亚); 异客
-`chess_char_6_05_b`'s RA-A module `uniequip_004_pasngr` changes 机理分析 to ×1.2 at every potential (the `1457587e`
-battle_equip has only its rank-0 candidate; today ×1.25 from 潜能 5, the base talent's value); the
-自选 operators' powers and bonds are the 03-14 character_table's, so 鸿雪 and 真言 are 盟约·辅助干员 (`emptyShip`), not 萨尔贡
-(`sargonShip`), and seven more 自选 operators have one power fewer; the 9 自选 operators released after 03-14 (予愿安洁莉娜,
-怒潮凛冬, 凯尔希·思衡托, 维伊, 可露希尔, 谬因, 机械师, 克莱门莎, 珊比) are absent, so `diy.ownedPool` holds 67 against 72 (its
-4 V2_1-only picks 银灰, 空弦, 卡涅利安 and 伺夜 are pending, and the kitted gate drops them) and `diy.excluded` 5 against 7
-(焰狐龙梓兰 and 结城理 came later); and a few texts differ (skills, talents, enemy abilities, one bounty card).
+`stages` đếm các chiến trường cộng thêm 2 bản đồ của màn escaped (mặc định: 11 + 2, §16; Nửa đầu: 7 + 2). Giới hạn 6 MB áp dụng theo từng phiên bản (15 tệp được dựng). V2_1 cũng khác với dữ liệu ngày nay dưới cùng các id, và dữ liệu mang theo từng khác biệt đó (không sửa code; DESIGN §35.22.5, ghim bởi `test/data-versions.test.js`): Khí Cầu Lễ Hội `enemy_10040_cnvbln` không tính vào tổng số (không mất LP khi lọt) và Viên Tử `enemy_2085_skzjxd` / `_2` là NORMAL (hiện nay là ELITE; `level_autochess_enemy_data` đổi ngày 04-14, `86da4cfa`); các tuyến tuần tra `act2autochess_h07_05` / `_s` của Lucien có 3 điểm kiểm tra, không phải vòng lặp 19 điểm kiểm tra hiện nay (04-14); 13 bản ghi tinh anh thiếu một module được thêm sau ngày 03-14 (`uniequip_003` / `004`), cũng như hai mục `byModule` của vật triệu hồi và bốn dạng Tự chọn (Fiammetta, Typhon, Shu, Narantuya); module RA-A `uniequip_004_pasngr` của Passenger `chess_char_6_05_b` đổi 机理分析 thành ×1.2 ở mọi tiềm năng (`battle_equip` tại `1457587e` chỉ có ứng viên hạng 0; hiện nay ×1.25 từ Tiềm năng 5, giá trị của thiên phú nền); thế lực và minh ước của các cán viên Tự chọn là của `character_table` ngày 03-14, nên Pozyomka và Mantra là 盟约·辅助干员 (`emptyShip`), không phải Sargon (`sargonShip`), và bảy cán viên Tự chọn khác thiếu một thế lực; 9 cán viên Tự chọn ra mắt sau ngày 03-14 (Angelina Nguyện Ước, Zima Nộ Triều, Kal'tsit Tư Hành Thác, Vex/Wey/维伊, Closure, Muin/谬因, Mechanist, Clemensa/克莱门莎, Sambi/珊比) vắng mặt, nên `diy.ownedPool` giữ 67 so với 72 (4 lựa chọn chỉ có ở V2_1 là SilverAsh, Archetto, Carnelian và Vigil đang chờ, và cổng `kitted` loại chúng) và `diy.excluded` là 5 so với 7 (Rathalos S Noir Corne và Makoto Yuki đến sau); và một vài câu chữ khác biệt (kỹ năng, thiên phú, năng lực địch, một thẻ treo thưởng).
 
-V2_1's warnings: the research name annotation dropped from 战场#01 (as the default) and `DIY_EXCLUDED_TEAMS` team `sees` with no owned-6★ pick (as in 上半). The 上半 builds' remaining warnings: research falling back to
-下半 (6 files, [ASSUMED]); `DIY_EXCLUDED_TEAMS` team `sees` has no owned-6★ pick; two `STATIC_BODIES` enemies (`hummbd`,
-`cnvbln`) absent from the 上半 modes; the 6 上半-only enemies whose model `data/assets.json` lacks (墨浪 `enemy_1201_sfzhi`,
-`enemy_1249_lysdb`, `enemy_1254_lypa`, `enemy_1275_dwlock`, `enemy_1373_ltnhor_2`, `enemy_1376_ltndru`: no `attackAnim`,
-one warning each, DESIGN §35.22.5); the research name annotation dropped from 战场#01; the 野鬃 / 灰毫 / 远牙 pool
-entries.
+Các cảnh báo của V2_1: chú thích tên nghiên cứu bị loại khỏi Chiến trường#01 (như bản mặc định) và đội `sees` trong `DIY_EXCLUDED_TEAMS` không có lựa chọn 6★ sở hữu nào (như ở Nửa đầu). Các cảnh báo còn lại của các bản dựng Nửa đầu: research lùi về Nửa sau (6 tệp, [ASSUMED]); đội `sees` trong `DIY_EXCLUDED_TEAMS` không có lựa chọn 6★ sở hữu nào; hai địch `STATIC_BODIES` (`hummbd`, `cnvbln`) vắng mặt khỏi các chế độ Nửa đầu; 6 địch chỉ có ở Nửa đầu mà mô hình của chúng bị thiếu trong `data/assets.json` (Mặc Lãng `enemy_1201_sfzhi`, `enemy_1249_lysdb`, `enemy_1254_lypa`, `enemy_1275_dwlock`, `enemy_1373_ltnhor_2`, `enemy_1376_ltndru`: không có `attackAnim`, mỗi tên một cảnh báo, DESIGN §35.22.5); chú thích tên nghiên cứu bị loại khỏi Chiến trường#01; các mục bể của Wild Mane / Ashlock / Fartooth.
 
-**Build and verify**:
+**Dựng và xác minh**:
 
 ```
-node tools/build-data.mjs --version act1autochess            # 上半 V1_2 → data/versions/act1autochess/
-node tools/build-data.mjs --version act1autochess@V1_1       # 上半 V1_1 → data/versions/act1autochess-v1_1/
-node tools/build-data.mjs --version act2autochess@V2_1       # 下半 V2_1 → data/versions/act2autochess-v2_1/
-node tools/build-data.mjs --version act1autochess --offline  # from .cache/gamedata@<sha>/ only
+node tools/build-data.mjs --version act1autochess            # Nửa đầu V1_2 → data/versions/act1autochess/
+node tools/build-data.mjs --version act1autochess@V1_1       # Nửa đầu V1_1 → data/versions/act1autochess-v1_1/
+node tools/build-data.mjs --version act2autochess@V2_1       # Nửa sau V2_1 → data/versions/act2autochess-v2_1/
+node tools/build-data.mjs --version act1autochess --offline  # chỉ từ .cache/gamedata@<sha>/
 node --test test/data-versions.test.js test/versions-default-guard.test.js
 ```
 
-`test/data-versions.test.js` rebuilds each version offline and compares all 16 files; without the pinned caches it skips
-and names the missing `.cache/gamedata@<sha>/`. **Hidden inputs**: a version build also reads the committed
-`data/assets.json` (the enemies' attack clips: a manifest of 下半's models, so the 6 上半-only enemies above have no
-`attackAnim` and the sim keeps `ATTACK_PAUSE` for them — 墨浪, 萨卡兹王庭军术师 and 巫王乐团圆号手 are ranged, so their
-attack timing is off — until M2 adds their models; `data/assets.json` is a default data file, so that change rebuilds
-every version directory; G1, which also pinned it, was deleted when M1 started, DESIGN §35.22.2),
-`data/tuning.json` (its byte copy; `test/data-versions.test.js` fails
-while a copy differs) and `docs/research/*.json` (the default's research, which V2_1 reads by id and 上半 uses as its fallback) — a default-side change to those makes
-the version directories stale with no version-related cause. Rebuild every version then
-(`--version` for each id). `server/data.js`: `versionDataDir(id)`, `getVersionData(id)` (the default returns `getData()`;
-another version loads its directory once, frozen, with `VERSION_DATA_FILES`, never filling the official-bounds cache),
-`resetVersionData()`; `loadData(DATA_DIR)` reads the top level only.
+`test/data-versions.test.js` dựng lại từng phiên bản ngoại tuyến và đối chiếu cả 16 tệp; nếu thiếu cache đã ghim sẽ bỏ qua và nêu tên thư mục `.cache/gamedata@<sha>/` bị thiếu. **Đầu vào ẩn**: một bản dựng phiên bản cũng đọc tệp `data/assets.json` đã commit (clip đánh của địch: một manifest thuộc các mô hình của Nửa sau, nên 6 địch chỉ có ở Nửa đầu nói trên không có `attackAnim` và sim giữ `ATTACK_PAUSE` cho chúng — Mặc Lãng, Thuật Sư Vương Đình Sarkaz và Nhạc Công Kèn Đồng Vu Vương đều đánh tầm xa, nên nhịp đánh của chúng bị lệch — cho tới khi M2 bổ sung mô hình của chúng; `data/assets.json` là tệp dữ liệu mặc định, nên thay đổi đó buộc dựng lại mọi thư mục phiên bản; G1 vốn cũng ghim nó đã bị xóa khi M1 bắt đầu, DESIGN §35.22.2), `data/tuning.json` (bản sao từng byte của nó; `test/data-versions.test.js` thất bại khi một bản sao khác biệt) và `docs/research/*.json` (nghiên cứu của bản mặc định, thứ V2_1 đọc theo id và Nửa đầu dùng làm dự phòng) — một thay đổi phía mặc định ở các tệp đó làm các thư mục phiên bản bị cũ dù không có nguyên nhân liên quan đến phiên bản. Hãy dựng lại mọi phiên bản khi đó (`--version` cho từng id). `server/data.js`: `versionDataDir(id)`, `getVersionData(id)` (mặc định trả về `getData()`; phiên bản khác nạp thư mục của nó một lần, đóng băng sâu, với `VERSION_DATA_FILES`, không bao giờ điền vào cache official-bounds), `resetVersionData()`; `loadData(DATA_DIR)` chỉ đọc cấp trên cùng.
 
-### Serving the versions (M1)
+### Phục vụ các phiên bản (M1)
 
-DESIGN §35.23. A server offers the versions its owner enables; rooms play one of them (server/lobby.js header "Official
-versions"), and their matches run in a match host whose data singleton is that version's.
+DESIGN §35.23. Một máy chủ cung cấp các phiên bản mà chủ sở hữu của nó bật; phòng chơi một trong số đó (`server/lobby.js` phần đầu "Official versions"), và trận đấu của chúng chạy trong một match host có singleton dữ liệu là của phiên bản đó.
 
-**Configuration** (`server/http/config.js` versionsFrom): the startServer option `versions: { enabled, default, maxHosts }`
-wins over the environment — `SP_VERSIONS` (`all` or a comma list of registry ids), `SP_VERSION_DEFAULT`,
-`SP_MAX_VERSION_HOSTS`. Nothing set enables every registry id (the lobby switch on; the default version stays
-`act2autochess`, §35.23.11). `SP_VERSIONS=act2autochess`, or `versions.enabled` of that one id, is 第二期下半 alone (the
-switch off). An unknown id is warned about and dropped (none left: `act2autochess`); a default that is not enabled is
-warned about and replaced by the first enabled id in registry order; `maxHosts` defaults to the number of enabled
-non-default versions (at least 1 when there is one). Version match hosts are forked on the first match of a version,
-never at boot. The boot log prints one line, e.g.
+**Cấu hình** (`server/http/config.js` versionsFrom): tùy chọn `versions: { enabled, default, maxHosts }` của `startServer` thắng biến môi trường — `SP_VERSIONS` (`all` hoặc danh sách id bảng đăng ký cách nhau bởi dấu phẩy), `SP_VERSION_DEFAULT`, `SP_MAX_VERSION_HOSTS`. Không đặt gì sẽ bật mọi id trong bảng đăng ký (công tắc sảnh bật; phiên bản mặc định vẫn là `act2autochess`, §35.23.11). `SP_VERSIONS=act2autochess`, hoặc `versions.enabled` chỉ có một id đó, là chỉ riêng Giai đoạn 2 - Nửa sau (công tắc tắt). Id không xác định bị cảnh báo và loại bỏ (không còn id nào: `act2autochess`); mặc định không nằm trong danh sách bật bị cảnh báo và thay bằng id đầu tiên được bật theo thứ tự bảng đăng ký; `maxHosts` mặc định bằng số phiên bản không mặc định đã bật (tối thiểu 1 khi có một phiên bản như vậy). Match host theo phiên bản được fork ở trận đấu đầu tiên của một phiên bản, không bao giờ lúc khởi động. Log khởi động in một dòng, ví dụ:
 `[versions] enabled: act2autochess (第二期下半, default), act1autochess (第一期下半)`.
 
-**The service** (`server/versions.js` createVersionSets): at boot, each enabled non-default version's `cs` —
-`contentHashOf({ app, sim, data })` over the vanilla code (`app`, `sim`, the same served `/sim/` and `/shared/` files) and
-the sha256 of its directory's gameplay files (`server/plugins/identity.js` versionContentOf; the 16 tables, no art
-manifest; bytes only, no JSON parse) — and its `config.json` modes (the difficulties it offers: 第一期 and 第二期上半 have
-no 终极). A version whose directory is missing a file or unreadable is warned about and stays disabled. Its data
-(`loadData` of its directory, deep-frozen), its official-bounds snapshot (`shared/plugins/officialBounds.js`
-officialBoundsOf: its own maxima — the main process's cache keeps 第二期下半's) and its manifest load on first use. A
-load that fails at run time is logged once and remembered until the server restarts: the version is then unavailable
-(`available(id)` false — `room.create` / `room.proposeVersion` answer `VERSION_UNSUPPORTED`, later welcomes leave it out,
-and when it is the configured default, rooms created without a version and the settings outside a room use 第二期下半,
-else the first enabled version that loads, which the welcome marks the default), while `/healthz` `versions` still lists
-it under `enabled` and keeps the configured `default`. The default version is the vanilla content and the server's data.
+**Dịch vụ** (`server/versions.js` createVersionSets): lúc khởi động, mỗi phiên bản không mặc định được bật đều tính `cs` — `contentHashOf({ app, sim, data })` trên mã bản gốc (`app`, `sim`, cùng các tệp `/sim/` và `/shared/` được phục vụ) và sha256 của các tệp gameplay trong thư mục của nó (`server/plugins/identity.js versionContentOf`; 16 bảng, không có manifest mỹ thuật; chỉ tính byte, không phân tích JSON) — cùng các chế độ trong `config.json` của nó (các độ khó nó cung cấp: Giai đoạn 1 và Giai đoạn 2 - Nửa đầu không có Tối thượng). Phiên bản nào thiếu tệp hoặc không đọc được trong thư mục sẽ bị cảnh báo và giữ trạng thái vô hiệu. Dữ liệu của nó (`loadData` của thư mục đó, đóng băng sâu), snapshot official-bounds của nó (`shared/plugins/officialBounds.js officialBoundsOf`: các cực đại riêng của nó — cache của tiến trình chính vẫn giữ của Giai đoạn 2 - Nửa sau) và manifest của nó được nạp ở lần sử dụng đầu tiên. Lần nạp thất bại lúc chạy được ghi log một lần và ghi nhớ cho đến khi khởi động lại máy chủ: phiên bản đó trở thành không khả dụng (`available(id)` false — `room.create` / `room.proposeVersion` trả về `VERSION_UNSUPPORTED`, các thông điệp chào mừng sau lược bỏ nó, và khi nó là mặc định đã cấu hình, các phòng tạo không chỉ định phiên bản và cài đặt ngoài phòng dùng Giai đoạn 2 - Nửa sau, ngược lại dùng phiên bản đã bật đầu tiên nạp được mà thông điệp chào mừng đánh dấu là mặc định), trong khi `/healthz` `versions` vẫn liệt kê nó dưới `enabled` và giữ nguyên `default` đã cấu hình. Phiên bản mặc định là nội dung bản gốc và dữ liệu của máy chủ.
 
 **HTTP** (`server/http/static.js`):
 
-| path | answer |
+| đường dẫn | phản hồi |
 |---|---|
-| `/data/versions/<slug>/<file>.json` | an enabled version's file; `?v=<sha8>` immutable like `/data/`. Any other path under `data/versions/` (a disabled version, the folder itself, another spelling of one) is a 404: the real path must lie inside an enabled version's real directory |
-| `/cs/<cs16>/index.json` | an enabled version's manifest: `{ v: 1, cs, app, vanilla: true, version, sim, simFiles, data: { <name>: { url: '/data/versions/<slug>/<name>.json?v=<sha8>', sha256, bytes } }, plugins: [], settings: {}, bounds: { official: { url, sha256, bytes } } }`, immutable |
-| `/cs/<cs16>/bounds/official.json` | its official-bounds snapshot, canonical JSON `{ v: 1, bb, fields, bbMin, fieldMin, text }` |
+| `/data/versions/<slug>/<file>.json` | tệp của một phiên bản đã bật; `?v=<sha8>` immutable giống `/data/`. Mọi đường dẫn khác dưới `data/versions/` (phiên bản bị tắt, chính thư mục đó, cách viết khác của một đường dẫn) đều là 404: đường dẫn thật phải nằm trong thư mục thật của một phiên bản đã bật |
+| `/cs/<cs16>/index.json` | manifest của một phiên bản đã bật: `{ v: 1, cs, app, vanilla: true, version, sim, simFiles, data: { <name>: { url: '/data/versions/<slug>/<name>.json?v=<sha8>', sha256, bytes } }, plugins: [], settings: {}, bounds: { official: { url, sha256, bytes } } }`, immutable |
+| `/cs/<cs16>/bounds/official.json` | snapshot official-bounds của nó, JSON chuẩn `{ v: 1, bb, fields, bbMin, fieldMin, text }` |
 
-The vanilla `/cs/<cs16>/index.json` is byte-identical (no `version`, no `bounds`, URLs under `/data/`). The build tag
-(`server/http/buildTag.js`) counts the served version directories only, so rebuilding a version the server does not offer
-is no new build. `/healthz` adds `versions: { enabled, default, hosts: { workers, matches, transport } }` only when a
-non-default version is enabled.
+`/cs/<cs16>/index.json` bản gốc giống hệt từng byte (không `version`, không `bounds`, các URL dưới `/data/`). Tag bản dựng (`server/http/buildTag.js`) chỉ đếm các thư mục phiên bản được phục vụ, nên dựng lại một phiên bản mà máy chủ không cung cấp sẽ không tạo bản dựng mới. `/healthz` chỉ thêm `versions: { enabled, default, hosts: { workers, matches, transport } }` khi có một phiên bản không mặc định được bật.
 
-**Match hosts**: the rooms of a non-default version start their matches in `server/match/host/` with `kind: 'version'` —
-one child process per version `cs`, at most `maxHosts`, counted apart from the plugin hosts (docs/design/match.md). The
-host checks every data file's sha256 against the version's hash input, installs the data with `setData` and the version's
-bounds snapshot, and refuses a match whose `opts.version` is not its data's version. A test journal of such a match carries
-`init.options.version` and replays in a process whose data singleton is that version's (`server/match/testReplay.js`).
+**Match host**: các phòng của một phiên bản không mặc định bắt đầu trận đấu trong `server/match/host/` với `kind: 'version'` — một tiến trình con cho mỗi `cs` phiên bản, tối đa `maxHosts`, đếm tách biệt với các plugin host (`docs/design/match.md`). Host kiểm tra sha256 của từng tệp dữ liệu đối chiếu với đầu vào mã băm của phiên bản, cài đặt dữ liệu bằng `setData` và snapshot bounds của phiên bản, và từ chối trận đấu có `opts.version` không khớp với phiên bản dữ liệu của nó. Nhật ký kiểm thử của một trận như vậy mang `init.options.version` và phát lại trong một tiến trình có singleton dữ liệu là của phiên bản đó (`server/match/testReplay.js`).

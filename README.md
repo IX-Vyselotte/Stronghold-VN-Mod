@@ -12,7 +12,9 @@ Bản Việt hóa & mod dựa trên dự án mã nguồn mở gốc **[Stronghol
 
 ## Bắt đầu nhanh
 
-Yêu cầu **Node.js 22 hoặc 24 (LTS)**.
+Yêu cầu **Node.js 22 hoặc 24 (LTS)** (<https://nodejs.org/>).
+
+### Cách 1: Dùng dòng lệnh (Windows / macOS / Linux)
 
 ```bash
 git clone https://github.com/IX-Vyselotte/Stronghold-VN-Mod.git
@@ -22,8 +24,14 @@ npm run setup
 npm start
 ```
 
-Hoặc chạy trực tiếp script khởi động (`scripts\start-windows.bat` trên Windows, `scripts/start.sh` trên macOS/Linux).  
-Mở trình duyệt tại `http://localhost:3000/?lang=vi` để chơi với giao diện Tiếng Việt.
+Hoặc chạy `./scripts/start.sh` trên macOS / Linux, rồi mở `http://localhost:3000/?lang=vi`.
+
+### Cách 2: Tải ZIP trên Windows (không cần dùng lệnh)
+
+1. Cài **Node.js LTS** tại <https://nodejs.org/> (chỉ cần làm 1 lần).
+2. Bấm **`<> Code`** → **`Download ZIP`**, sau đó giải nén ra một thư mục (ví dụ `D:\Stronghold-VN-Mod`).
+3. Mở thư mục **`scripts`** bên trong và chạy **`start-windows.bat`** (lần đầu sẽ tự cài đặt và tải tài nguyên).
+4. Mở trình duyệt tại **`http://localhost:3000/?lang=vi`** nếu trang chưa tự mở. Đóng cửa sổ terminal để dừng máy chủ.
 
 ## Tài liệu & Đóng góp
 

@@ -1,124 +1,119 @@
-# Windows 便携包（零安装方案）
+# Gói di động Windows (Phương án không cần cài đặt)
 
-本文说明怎么打一份「目标机器什么都不用装」的 Windows 便携包，包里放了什么、没放什么，以及发出去之前要确认的授权。
-相关代码：`scripts/make-windows-bundle.mjs`（打包）、`scripts/launch.mjs`（准备 + 起服务器 + 打开浏览器）。
+Tài liệu này hướng dẫn cách đóng gói một bản Windows di động (portable) theo hướng «máy đích không cần cài đặt bất cứ thứ gì», liệt kê những gì có trong gói, những gì không có, cũng như các điều khoản bản quyền cần xác nhận trước khi gửi đi.
+Mã nguồn liên quan: `scripts/make-windows-bundle.mjs` (đóng gói), `scripts/launch.mjs` (chuẩn bị + khởi động máy chủ + mở trình duyệt).
 
-## 1. 这份包解决什么
+## 1. Gói này giải quyết vấn đề gì
 
-便携包只做一件事：**让这台 Windows 电脑当服务器**——包内自带 Node、素材与生产依赖，目标机器什么都不用装，
-双击 `启动游戏.bat` 就在本机开服并自动打开浏览器，控制台会打印可以发给朋友的局域网地址
-（自己玩、或和同宿舍/同办公室的朋友玩）。
+Gói di động chỉ làm một việc duy nhất: **biến chiếc máy tính Windows đó thành máy chủ** — bên trong gói đã tích hợp sẵn Node, tài nguyên (assets) và các thư viện phụ thuộc môi trường chạy (production dependencies), máy đích không cần cài thêm gì,
+chỉ cần nhấp đúp `启动游戏.bat` để mở máy chủ trên máy và tự động mở trình duyệt, cửa sổ dòng lệnh sẽ in ra địa chỉ mạng LAN để gửi cho bạn bè
+(chơi một mình hoặc chơi cùng bạn bè chung ký túc xá / văn phòng).
 
-**连别人的服务器不需要这个包**：直接用浏览器打开对方的网址就行，和你在浏览器里输网址是同一件事，
-本机不用跑服务、不用下素材。包里因此没有「连接服务器」这个入口。
+**Kết nối tới máy chủ của người khác không cần gói này**: chỉ cần mở trực tiếp địa chỉ web của đối phương bằng trình duyệt, giống hệt như khi bạn nhập URL vào trình duyệt,
+máy cá nhân không cần chạy dịch vụ hay tải tài nguyên. Vì vậy trong gói không có nút «Kết nối máy chủ».
 
-## 2. 打一份便携包
+## 2. Đóng gói một bản di động
 
-先准备素材（`public/assets`、`public/fonts`、`public/vendor` 都不进版本库）：
+Trước tiên hãy chuẩn bị tài nguyên (`public/assets`, `public/fonts`, `public/vendor` đều không đưa vào kho mã nguồn):
 
 ```bash
 node tools/setup.mjs
 ```
 
-然后在仓库里（**任意平台**，只要有 Node 22+ 且能上网下载官方 Node 归档）执行：
+Sau đó thực thi lệnh trong kho mã nguồn (**trên bất kỳ nền tảng nào**, miễn là có Node 22+ và có mạng để tải bản lưu trữ Node chính thức):
 
 ```bash
-node scripts/make-windows-bundle.mjs                    # 产物默认在 <仓库上一级>/Stronghold-Protocol-Windows
+node scripts/make-windows-bundle.mjs                    # Đầu ra mặc định tại <thư mục cha của repo>/Stronghold-Protocol-Windows
 node scripts/make-windows-bundle.mjs --out D:\Game\Stronghold-Protocol-Windows --force
-node scripts/make-windows-bundle.mjs --no-node          # 目标机器已装 Node 22+ 时不必带便携 Node
-node scripts/make-windows-bundle.mjs --node-version v22.23.3 --sha256 <64 位十六进制>   # 换 Node 版本
+node scripts/make-windows-bundle.mjs --no-node          # Không cần kèm Node di động nếu máy đích đã cài sẵn Node 22+
+node scripts/make-windows-bundle.mjs --node-version v22.23.3 --sha256 <64 ký tự hex>   # Đổi phiên bản Node
 ```
 
-`--out` 请给一个**专用目录**（像上面那样指到某个父目录下的子目录）。加 `--force` 时只会删掉两种情况：
-目录是空的，或者里面就是上一次打的便携包（包根有 `README-开箱即用.md` 和 `app\`）。
-其余情况一律拒绝并提示 —— 免得手滑把 `--out` 指到仓库、桌面或者其它有东西的目录上，`--force` 就把它们删了。
-指向仓库本身或仓库的上级目录时更是在第一步就被挡下来。
+Với `--out`, hãy chỉ định một **thư mục riêng** (trỏ vào thư mục con nằm dưới một thư mục cha như ví dụ trên). Khi thêm `--force`, công cụ chỉ xóa trong hai trường hợp:
+thư mục đang rỗng, hoặc bên trong chính là gói di động từ lần đóng gói trước (tại gốc gói có `README-开箱即用.md` và `app\`).
+Mọi trường hợp còn lại đều bị từ chối và báo lỗi — tránh lỡ tay trỏ `--out` vào kho mã nguồn, Desktop hoặc thư mục đang có dữ liệu rồi `--force` xóa mất.
+Nếu trỏ vào chính kho mã nguồn hoặc thư mục cha của kho mã nguồn thì sẽ bị chặn ngay từ bước đầu tiên.
 
-产出的始终是 **Windows** 包（内含 win-x64 的 `node.exe`），但它**可以在 macOS / Linux 上打**：
-官方归档解压出来的布局固定是 `<zip 名>/node.exe`，与打包机器是什么系统无关。
+Sản phẩm tạo ra luôn là gói cho **Windows** (bên trong chứa `node.exe` bản win-x64), nhưng **có thể đóng gói trên macOS / Linux**:
+cấu trúc giải nén từ bản lưu trữ chính thức luôn cố định là `<tên zip>/node.exe`, không phụ thuộc vào hệ điều hành của máy đóng gói.
 
-产物内容：
+Nội dung đầu ra:
 
 ```
-node\node.exe            官方 Windows x64 便携版 Node（版本与 sha256 钉在仓库里，只取 node.exe）
-node\LICENSE-node.txt    Node 自己的许可证（MIT，与 node.exe 出自同一个官方归档）
-app\                     游戏本体：代码 + 生产依赖 + public（全部素材）+ data，完全离线
+node\node.exe            Bản Node di động Windows x64 chính thức (phiên bản và sha256 được ghim cứng trong repo, chỉ lấy node.exe)
+node\LICENSE-node.txt    Giấy phép của Node (MIT, trích từ cùng gói lưu trữ chính thức với node.exe)
+app\                     Phần lõi game: mã nguồn + thư viện chạy + public (toàn bộ tài nguyên) + data, chạy hoàn toàn ngoại tuyến
 启动游戏.bat             app\scripts\launch.mjs --no-setup
-启动游戏-插件沙箱.bat    同上，加 --scripts sandbox（脚本插件在沙箱里运行）
-README-开箱即用.md       给玩家看的说明（含非官方 / 严禁盈利 / 素材版权声明）
+启动游戏-插件沙箱.bat    Tương tự trên, thêm --scripts sandbox (chạy plugin kịch bản trong sandbox)
+README-开箱即用.md       Hướng dẫn cho người chơi (gồm tuyên bố phi chính thức / nghiêm cấm thương mại / bản quyền tài nguyên)
 LICENSE / NOTICE.md / THIRD-PARTY-NOTICES.md
 ```
 
-把整个文件夹拷到目标电脑 —— **什么都不用安装**，双击 `启动游戏.bat` 即可（等于 `app\scripts\launch.mjs --no-setup`：
-素材已经在包里，跳过联网准备，直接起服务器并打开浏览器）。
-卸载＝删除文件夹（不写注册表、不放系统目录）。素材约 330 MB 是硬成本，包因此比较大。
+Chép toàn bộ thư mục sang máy đích — **không cần cài đặt gì**, nhấp đúp `启动游戏.bat` là chạy (tương đương `app\scripts\launch.mjs --no-setup`:
+tài nguyên đã có sẵn trong gói nên bỏ qua bước chuẩn bị qua mạng, khởi động máy chủ và mở trình duyệt ngay).
+Gỡ cài đặt = xóa thư mục (không ghi registry, không chép vào thư mục hệ thống). Phần tài nguyên khoảng 330 MB là dung lượng cố định nên gói khá lớn.
 
-## 3. 包里放了什么、没放什么
+## 3. Những gì được đưa vào gói và những gì không
 
-`app\` 的文件清单来自 **`git ls-files`**，不是手写的跳过表。因此被 `.gitignore` 挡在版本库外的本机文件
-（`.env`、`.venv*`、`.claude/`、`scripts/service.env.cmd` …）**天然进不了包** ——
-它们里面可能有密钥或本机路径，旧实现用一张窄表整树复制，漏一项就是把它打进别人下载的压缩包。
+Danh sách tệp của `app\` lấy từ **`git ls-files`**, không phải danh sách loại trừ viết tay. Nhờ đó các tệp cục bộ bị `.gitignore` chặn khỏi kho mã nguồn
+(`.env`, `.venv*`, `.claude/`, `scripts/service.env.cmd` …) **tự nhiên không thể lọt vào gói** —
+chúng có thể chứa khóa bí mật hoặc đường dẫn cục bộ; cách làm cũ dùng danh sách loại trừ hẹp để sao chép nguyên cây thư mục, hễ sót một mục là đóng gói nhầm vào tệp nén gửi cho người khác.
 
-在此之上额外放入三份不进版本库、但游戏必需的资源，以及用 `npm ci --omit=dev` **重新装好的生产依赖**：
+Bên cạnh đó, gói bổ sung ba phần tài nguyên không nằm trong repo nhưng bắt buộc phải có để chạy game, cùng các thư viện chạy được **cài mới lại** bằng `npm ci --omit=dev`:
 
-* `public/assets`、`public/fonts`、`public/vendor`（由 `tools/setup.mjs` 下载 / 生成）；
-* `node_modules` 只含生产依赖 —— `puppeteer-core` 这类 devDependency 是开发测试用的，打进发行包只会白涨体积；
-* `data/local-assets.json`（本机提取过 3D 棋盘贴图时才有）：贴图本体在 `public/assets/local`（约 68 MB，会随
-  `public/assets` 进包），但游戏是靠这份 JSON 才知道有哪些贴图可用 —— 只带贴图不带清单，玩家拿到的是 68 MB
-  用不上的文件。清单不存在时会提示先跑 `node tools/setup.mjs --local`。
-* `test/` 一律不进包（省体积）。
+* `public/assets`, `public/fonts`, `public/vendor` (do `tools/setup.mjs` tải / tạo);
+* `node_modules` chỉ chứa dependencies phục vụ vận hành — các `devDependency` như `puppeteer-core` dùng cho phát triển/kiểm thử, nhét vào bản phát hành chỉ làm phình dung lượng vô ích;
+* `data/local-assets.json` (chỉ có khi máy đã trích xuất texture bàn cờ 3D): bản thân texture nằm trong `public/assets/local` (khoảng 68 MB, đi kèm theo `public/assets`), nhưng game dựa vào tệp JSON này để biết có những texture nào khả dụng — chỉ mang theo texture mà thiếu manifest thì người chơi nhận về 68 MB tệp không dùng được. Nếu thiếu manifest, công cụ sẽ nhắc chạy `node tools/setup.mjs --local` trước.
+* `test/` luôn bị loại khỏi gói (giảm dung lượng).
 
-整树复制时会跳过符号链接与**点开头的条目**：打包机器的 `.DS_Store` 既不属于项目，也不该出现在别人下载的包里。
+Khi sao chép toàn bộ cây thư mục, công cụ sẽ bỏ qua symlink và **các mục bắt đầu bằng dấu chấm**: tệp `.DS_Store` của máy đóng gói không thuộc dự án và cũng không nên xuất hiện trong gói người khác tải về.
 
-Node 版本与 sha256 **钉死在 `scripts/make-windows-bundle.mjs` 的 `NODE_PIN`** 里（不用 `latest-v22.x`）：
-那样今天打包和上个月打包内容不同，出了问题也无法复现。换版本必须显式给 `--node-version`（要写成 `vX.Y.Z` 这样的
-具体版本）+ `--sha256`。
+Phiên bản Node và mã sha256 được **ghim cứng trong `NODE_PIN` của `scripts/make-windows-bundle.mjs`** (không dùng `latest-v22.x`):
+nếu dùng nhánh trượt, bản đóng gói hôm nay và tháng trước sẽ khác nhau, khi xảy ra lỗi sẽ không thể tái hiện. Muốn đổi phiên bản phải truyền tường minh `--node-version` (viết đúng dạng phiên bản cụ thể như `vX.Y.Z`) + `--sha256`.
 
-官方 zip 的下载缓存放在仓库的 **`.cache/`**（不进版本库），而 **`node.exe` 每次都从校验过的 zip 重新解压**：
-解压目标是新建的临时目录、用完即删。缓存的是 zip，不是解压结果 —— 解压中断留下的残缺 `node.exe` 与校验过的
-zip 没有任何对应关系，复用就等于把坏文件发出去；系统临时目录在 Linux 上还是共享的。
-解压器按平台兜底：`tar`（Windows 10+ 与 macOS 自带的 bsdtar 都认得 zip）→ `unzip`（GNU tar 解不了 zip，
-Linux 上是这一档）→ Windows 自带的 `Expand-Archive`。
+Bộ nhớ đệm (cache) tải zip chính thức nằm trong **`.cache/`** của kho mã nguồn (không đưa vào repo), còn **`node.exe` mỗi lần đều được giải nén lại từ tệp zip đã kiểm chứng**:
+đích giải nén là thư mục tạm mới tạo và xóa ngay sau khi dùng xong. Thứ được cache là tệp zip chứ không phải kết quả giải nén — một tệp `node.exe` bị lỗi do giải nén dở dang sẽ không khớp với zip đã xác minh, tái sử dụng nó đồng nghĩa phát tán tệp hỏng; hơn nữa trên Linux thư mục tạm hệ thống còn dùng chung.
+Công cụ giải nén dự phòng theo nền tảng: `tar` (bsdtar có sẵn từ Windows 10+ và macOS đều đọc được zip) → `unzip` (GNU tar không giải nén được zip, trên Linux dùng công cụ này) → `Expand-Archive` có sẵn trên Windows.
 
-关于 `--out` 与 `--force`：`--out` 指向**仓库本身或它的上级目录**时直接拒绝；即使指到别处，`--force` 也只会在
-「目录是空的」或「里面就是上一次打的便携包（包根有 `README-开箱即用.md` 和 `app\`）」时才删除，
-其它情况一律拒绝并不动那个目录 —— 路径比较挡不住大小写、符号链接、8.3 短名这些花样，所以规则是反着写的：
-只有能确认「这就是上次的产物」才动手。
+Về `--out` và `--force`: nếu `--out` trỏ vào **chính kho mã nguồn hoặc thư mục cha của nó** thì bị từ chối ngay; ngay cả khi trỏ đi chỗ khác, `--force` cũng chỉ xóa khi
+«thư mục rỗng» hoặc «bên trong là gói di động từ lần trước (tại gốc gói có `README-开箱即用.md` và `app\`)»,
+mọi trường hợp khác đều từ chối và không đụng vào thư mục đó — so sánh đường dẫn không ngăn được các biến thể chữ hoa/thường, symlink hay tên ngắn 8.3, nên quy tắc được viết ngược lại:
+chỉ ra tay khi xác định chắc chắn «đây là sản phẩm của lần trước».
 
-## 4. 授权（发出去之前请确认你同意）
+## 4. Giấy phép & Tuyên bố (Vui lòng xác nhận đồng ý trước khi gửi đi)
 
-便携包把整个游戏原样带给别人，所以包根会带上本项目的声明文件，包内 `README-开箱即用.md` 也完整重复了一遍：
+Gói di động mang nguyên vẹn trò chơi trao cho người khác, vì vậy tại gốc gói luôn kèm theo các tệp tuyên bố của dự án, và `README-开箱即用.md` bên trong cũng lặp lại đầy đủ:
 
 > [!IMPORTANT]
-> - 本项目是玩家自制的**非官方同人作品**，与上海鹰角网络科技有限公司（Hypergryph）、Yostar 及其关联方**没有任何关系**，未获其授权或认可。
-> - 《明日方舟》及「卫戍协议」相关的名称、角色、美术、音乐、音效、文本与数据等素材，版权归原权利人所有。这些素材**不适用**本项目的 GPL-3.0 许可证；GPL 只覆盖本项目自己编写的代码。
-> - 仅供学习交流与个人非商业使用。**严禁任何形式的盈利**，包括但不限于：售卖本项目或整合包、付费下载或付费分发、收费服务器或收费代开、广告 / 打赏 / 会员等变现方式，以及其他任何商业用途。
-> - 本包为了方便玩家附带了游戏的美术与音频素材，下载即视为同意本声明。请勿将素材用于本项目以外的用途或**单独再分发**。完整条款见 [NOTICE.md](../NOTICE.md)。
-> - 权利人如认为本项目侵犯其权益，请通过 Issue 联系，我们会**立即删除**相关内容。
-> - 本项目按「现状」提供，**不提供任何担保**，使用风险自负。
+> - Dự án này là **tác phẩm fanmade phi chính thức** do người chơi tự thực hiện, **không có bất kỳ mối liên hệ nào** với Shanghai Hypergryph Network Technology Co., Ltd. (Hypergryph), Yostar và các bên liên quan, đồng thời chưa được cấp phép hay chứng thực bởi các đơn vị này.
+> - Tên gọi, nhân vật, mỹ thuật, âm nhạc, hiệu ứng âm thanh, văn bản và dữ liệu liên quan đến《Arknights》(《明日方舟》) và「Stronghold Protocol」(「卫戍协议」) thuộc bản quyền của chủ sở hữu quyền gốc. Các tài nguyên này **không áp dụng** giấy phép GPL-3.0 của dự án; GPL chỉ bao phủ phần mã nguồn do dự án tự viết.
+> - Chỉ phục vụ mục đích học tập, trao đổi và sử dụng cá nhân phi thương mại. **Nghiêm cấm mọi hình thức kiếm lợi nhuận**, bao gồm nhưng không giới hạn ở: mua bán dự án hoặc gói tổng hợp, thu phí tải xuống hoặc phân phối có phí, thu phí vào máy chủ hoặc mở phòng thuê, kiếm tiền qua quảng cáo / donate / hội viên cũng như mọi mục đích thương mại khác.
+> - Gói này đính kèm sẵn tài nguyên hình ảnh và âm thanh để tiện cho người chơi, việc tải xuống đồng nghĩa bạn chấp thuận tuyên bố này. Vui lòng không sử dụng tài nguyên vào mục đích ngoài dự án hoặc **tái phân phối riêng lẻ**. Xem toàn bộ điều khoản tại [NOTICE.md](../NOTICE.md).
+> - Nếu chủ sở hữu bản quyền cho rằng dự án xâm phạm quyền lợi của mình, vui lòng liên hệ qua Issue, chúng tôi sẽ **xóa bỏ ngay lập tức** các nội dung liên quan.
+> - Dự án được cung cấp theo «nguyên trạng», **không kèm bất kỳ bảo đảm nào**, người dùng tự chịu rủi ro khi sử dụng.
 
-内置 Node.js（MIT）与其它第三方组件的许可见 [THIRD-PARTY-NOTICES.md](../THIRD-PARTY-NOTICES.md) 与
-`node\LICENSE-node.txt`（`node.exe` 自己的许可证，从同一个官方归档里取出来一起发）。
+Giấy phép của Node.js tích hợp (MIT) và các thành phần bên thứ ba khác được ghi trong [THIRD-PARTY-NOTICES.md](../THIRD-PARTY-NOTICES.md) và
+`node\LICENSE-node.txt` (giấy phép riêng của `node.exe`, trích ra từ cùng gói lưu trữ chính thức để phát hành kèm).
 
-## 5. 常见问题
+## 5. Câu hỏi thường gặp
 
-| 症状 | 处理 |
+| Triệu chứng | Cách xử lý |
 |---|---|
-| 双击 `.bat` 一闪而过 | 在命令行里跑 `启动游戏.bat` 看报错，或手动运行 `node\node.exe app\scripts\launch.mjs --no-setup`（`.bat` 会在非 0 退出时暂停）。**`--no-setup` 别省**：省掉它会去联网准备素材，而且 PATH 上不一定有 `node` |
-| 提示找不到 node | 便携包应含 `node\node.exe`；没有就用 `--no-node` 的包，并自行安装 Node 22/24 LTS |
-| 端口被占用 | 关掉占用 3000 的程序（`node tools/doctor.mjs` 会指出是谁），或在启动命令后加 `--port 3001` |
-| 浏览器没自动打开 | 手动访问 `http://127.0.0.1:<端口>`；`--no-open` / `SP_NO_BROWSER=1` 会禁用自动打开 |
-| 朋友连不上 | 防火墙专用网络未放行、或不在同一网段；用 `node tools/doctor.mjs` 诊断（源仓库里见 [DEPLOY.md](DEPLOY.md) 的防火墙一节） |
-| 进游戏时弹出「下载文件信息」 | 那是 IDM / 迅雷这类下载管理器在嗅探音频地址，不是游戏在下载。新版本已经改走不带扩展名的 `/media/…` 路由（见 [PR #28](https://github.com/sganggs/Stronghold-Protocol/pull/28)），**应该不会再弹**；如果还弹，把弹出的地址贴到 Issue，或在下载器里加例外（如 `http://127.0.0.1:3000/*`）、玩游戏时先退出它 |
-| 首次进游戏很慢 | 每位玩家要下载几十 MB 素材（本机开服时是本机读盘），之后走浏览器缓存 |
-| 在 Linux 上打包报解压失败 | GNU tar 不认 zip：装一个 `unzip`（或在文档允许的范围内改用 macOS / Windows 打包） |
+| Nhấp đúp `.bat` rồi tắt phụt | Chạy `启动游戏.bat` trong cửa sổ dòng lệnh để xem báo lỗi, hoặc chạy thủ công `node\node.exe app\scripts\launch.mjs --no-setup` (`.bat` sẽ tạm dừng khi mã thoát khác 0). **Đừng bỏ `--no-setup`**: thiếu cờ này nó sẽ lên mạng chuẩn bị tài nguyên, và `PATH` chưa chắc đã có `node` |
+| Báo không tìm thấy node | Gói di động phải có `node\node.exe`; nếu không có thì là gói `--no-node`, hãy tự cài Node 22/24 LTS |
+| Cổng (port) đã bị chiếm | Tắt chương trình đang chiếm cổng 3000 (`node tools/doctor.mjs` sẽ chỉ ra là tiến trình nào), hoặc thêm `--port 3001` sau lệnh khởi động |
+| Trình duyệt không tự mở | Truy cập thủ công `http://127.0.0.1:<cổng>`; `--no-open` / `SP_NO_BROWSER=1` sẽ tắt tự động mở trình duyệt |
+| Bạn bè không kết nối được | Tường lửa chưa mở cho mạng riêng tư (Private network), hoặc không cùng dải mạng; dùng `node tools/doctor.mjs` để chẩn đoán (trong repo nguồn xem mục tường lửa của [DEPLOY.md](DEPLOY.md)) |
+| Vào game hiện hộp thoại «Tải xuống thông tin tệp» | Đó là trình quản lý tải xuống như IDM / Thunder đang bắt mùi URL âm thanh chứ không phải game đang tải tệp. Phiên bản mới đã chuyển sang route `/media/…` không đuôi mở rộng (xem [PR #28](https://github.com/sganggs/Stronghold-Protocol/pull/28)), **lẽ ra không còn hiện nữa**; nếu vẫn hiện, hãy dán địa chỉ hiện lên vào Issue, hoặc thêm ngoại lệ trong trình tải xuống (như `http://127.0.0.1:3000/*`) hoặc tạm thoát nó khi chơi |
+| Lần đầu vào game rất chậm | Mỗi người chơi cần tải vài chục MB tài nguyên (khi mở máy chủ trên chính máy mình thì là đọc từ ổ đĩa cục bộ), sau đó sẽ dùng bộ nhớ đệm của trình duyệt |
+| Đóng gói trên Linux báo lỗi giải nén | GNU tar không đọc được zip: hãy cài `unzip` (hoặc dùng macOS / Windows để đóng gói trong phạm vi tài liệu cho phép) |
 
-## 6. 安全与体积说明
+## 6. Ghi chú về bảo mật và dung lượng
 
-* 便携包里的 `node.exe` 来自 nodejs.org 官方发行版，**按仓库里钉死的 sha256 校验**后才复制，未做任何修改；
-  同时取出同一个归档里的 `LICENSE` 作为 `node\LICENSE-node.txt` 一起发出去。
-* `app\` 里只有版本库跟踪的文件 + 生产依赖 + 素材 + 3D 棋盘清单，被 `.gitignore` 排除的本机文件
-  （`.env`、`.claude/`、`scripts/service.env.cmd` 等）不会进包。
-* 游戏不写注册表、不装服务；`启动游戏.bat` 内容只有几行（切到 UTF-8 代码页 → 找 `node\node.exe` →
-  跑 `app\scripts\launch.mjs --no-setup`）。
-* 想做成随开机启动的 Windows 服务，用仓库自带的 `scripts/install-service-windows.ps1`（面向整合包/源码部署，见 [DEPLOY.md](DEPLOY.md)）。
+* `node.exe` trong gói di động lấy từ bản phát hành chính thức của nodejs.org, chỉ được sao chép sau khi **đối chiếu sha256 được ghim cứng trong kho mã nguồn**, không hề chỉnh sửa;
+  đồng thời trích `LICENSE` từ cùng tệp lưu trữ đó làm `node\LICENSE-node.txt` gửi kèm.
+* Bên trong `app\` chỉ có các tệp được Git theo dõi + thư viện chạy + tài nguyên + manifest bàn cờ 3D; các tệp cục bộ bị `.gitignore` loại trừ
+  (`.env`, `.claude/`, `scripts/service.env.cmd`, v.v.) không lọt vào gói.
+* Trò chơi không ghi registry, không cài dịch vụ hệ thống; nội dung `启动游戏.bat` chỉ có vài dòng (chuyển code page sang UTF-8 → tìm `node\node.exe` →
+  chạy `app\scripts\launch.mjs --no-setup`).
+* Nếu muốn chạy thành dịch vụ Windows tự khởi động cùng hệ thống, dùng `scripts/install-service-windows.ps1` có sẵn trong repo (dành cho bản triển khai từ gói tổng hợp/mã nguồn, xem [DEPLOY.md](DEPLOY.md)).

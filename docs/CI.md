@@ -1,26 +1,26 @@
-# CI（持续集成）
+# CI (Tích hợp liên tục)
 
-分片只分配测试文件，不减少全量测试集合。#835 和 #836 一起落地；`.github/workflows/ci.yml` 的配置为：
+Việc chia mảnh (sharding) chỉ phân bổ các tệp kiểm thử chứ không làm giảm bộ kiểm thử đầy đủ. #835 và #836 được gộp cùng lúc; cấu hình của `.github/workflows/ci.yml` như sau:
 
-- `test (os, node, shard)`：Ubuntu / Windows × Node 22 × 片 0–3，共 8 个任务。每个任务做 setup 检查、自己一片的测试和服务器冒烟测试，超时 20 分钟。
-- `node24`：Ubuntu / Node 24，只跑 `npm run test:guards`（分片、工作流接线、测试运行器），超时 15 分钟。维护者 #833 接受此范围，不代表 Node 24 全量套件已验证。
-- `tooling`：Ubuntu / Node 22 跑 lint、导入边界和类型检查；lint 警告不失败。
-- `golden`：独立 Ubuntu / Node 22，全量 `npm run golden`，有差异则失败，绝不更新期望。
-- `golden-refresh`（fork，`.github/workflows/golden-refresh.yml`）：只能手动运行（workflow_dispatch），在所选分支上按版本跑 `npm run golden:update`，只把变动的黄金文件和移动场景的摘要作为保留 3 天的 artifact 上传；只读权限，从不提交或推送。用法见 [test/golden/README.md](../test/golden/README.md)「Refreshing on GitHub」。
+- `test (os, node, shard)`: Ubuntu / Windows × Node 22 × mảnh 0–3, tổng cộng 8 tác vụ. Mỗi tác vụ thực hiện kiểm tra setup, chạy các bài kiểm thử thuộc mảnh của mình và kiểm tra khói (smoke test) máy chủ, giới hạn thời gian (timeout) 20 phút.
+- `node24`: Ubuntu / Node 24, chỉ chạy `npm run test:guards` (kiểm tra chia mảnh, đấu nối workflow, trình chạy kiểm thử), timeout 15 phút. Người bảo trì #833 chấp nhận phạm vi này, không đồng nghĩa bộ kiểm thử đầy đủ trên Node 24 đã được xác minh.
+- `tooling`: Ubuntu / Node 22 chạy lint, kiểm tra ranh giới import và kiểm tra kiểu (type check); các cảnh báo lint không làm thất bại tác vụ.
+- `golden`: tác vụ Ubuntu / Node 22 độc lập, chạy toàn bộ `npm run golden`, thất bại nếu có sai lệch và tuyệt đối không tự cập nhật kết quả kỳ vọng.
+- `golden-refresh` (fork, `.github/workflows/golden-refresh.yml`): chỉ có thể chạy thủ công (`workflow_dispatch`), chạy `npm run golden:update` theo phiên bản trên nhánh đã chọn, chỉ tải lên các tệp golden thay đổi và bản tóm tắt các kịch bản bị dịch chuyển dưới dạng artifact lưu 3 ngày; chỉ có quyền đọc, không bao giờ commit hay push. Xem cách dùng tại [test/golden/README.md](../test/golden/README.md) mục «Refreshing on GitHub».
 
-本机 `npm run ci`（`node tools/ci.mjs`）依次复跑 setup、全量测试、冒烟、CI 守卫、lint、导入边界和类型检查。
-`--only`、`--keep-going`、`--list` 见 [CONTRIBUTING.md](../CONTRIBUTING.md)。本地测试步骤清除继承的 `SHARD` 和 `JUNIT`，保证全量且不意外写报告；全量黄金另跑 `npm run golden`。本地不复制 CI 的系统或 Node 版本矩阵。
+Trên máy cục bộ, `npm run ci` (`node tools/ci.mjs`) chạy tuần tự setup, toàn bộ bài kiểm thử, smoke test, các guard của CI, lint, ranh giới import và kiểm tra kiểu.
+Xem thêm `--only`, `--keep-going`, `--list` tại [CONTRIBUTING.md](../CONTRIBUTING.md). Bước kiểm thử cục bộ sẽ xóa biến `SHARD` và `JUNIT` kế thừa từ môi trường để đảm bảo chạy toàn bộ và không vô tình ghi báo cáo; bộ golden đầy đủ được chạy riêng bằng `npm run golden`. Máy cục bộ không mô phỏng lại ma trận hệ điều hành hay phiên bản Node của CI.
 
-## 分片契约
+## Hợp đồng chia mảnh (Sharding Contract)
 
-`ci-shards.json` 保存四片的计权输入；`tools/ci-shards.mjs` 读取与 `tools/ci.mjs` 相同的 `TEST_FILES`，按权重降序依次放入最轻的一片，同权重按文件名、同负载按片号裁决。
+`ci-shards.json` lưu đầu vào tính trọng số cho bốn mảnh; `tools/ci-shards.mjs` đọc cùng danh sách `TEST_FILES` với `tools/ci.mjs`, sắp xếp theo trọng số giảm dần và lần lượt đưa vào mảnh nhẹ nhất, phân xử khi trùng trọng số theo tên tệp và khi trùng tải theo số mảnh.
 
-1. 每个测试文件恰好出现一次，新增文件按 `defaultMs` 计权。
-2. 最大与最小估计负载之比不超过 `MAX_IMBALANCE = 1.3`。
-3. 分配不依赖时钟、网络或随机数。
-4. workflow 必须列齐 `0..SHARD_COUNT-1`，每个片号一次；漏片、重复片或改变系统/Node 组合会让 `test/ci.test.js` 失败。
+1. Mỗi tệp kiểm thử xuất hiện đúng một lần; tệp mới thêm được tính trọng số theo `defaultMs`.
+2. Tỷ lệ giữa tải ước tính lớn nhất và nhỏ nhất không vượt quá `MAX_IMBALANCE = 1.3`.
+3. Việc phân bổ không phụ thuộc vào đồng hồ, mạng hay số ngẫu nhiên.
+4. Workflow phải liệt kê đủ `0..SHARD_COUNT-1`, mỗi số mảnh một lần; thiếu mảnh, trùng mảnh hoặc thay đổi tổ hợp hệ điều hành/Node sẽ khiến `test/ci.test.js` thất bại.
 
-`test/ci-shards.test.js` 检查文件覆盖、陈旧键、未测量占比和负载；`test/test-run.test.js` 检查环境到执行文件的映射。
+`test/ci-shards.test.js` kiểm tra độ phủ tệp, khóa lỗi thời, tỷ lệ chưa đo đạc và tải; `test/test-run.test.js` kiểm tra ánh xạ từ môi trường sang tệp thực thi.
 
 ```bash
 npm run shards -- --check
@@ -29,24 +29,24 @@ node tools/ci-shards.mjs --run 0
 SHARD=2 npm test
 ```
 
-`npm test` 未设 `SHARD` 时仍跑全量；手动设置才跑指定片。`JUNIT=report.xml npm test` 可额外输出 JUnit，reporter 参数必须位于测试文件之前。CI 没有启用 JUnit 上传。
+Khi không đặt `SHARD`, `npm test` vẫn chạy toàn bộ; chỉ khi đặt thủ công mới chạy mảnh chỉ định. `JUNIT=report.xml npm test` có thể xuất thêm báo cáo JUnit, tham số reporter phải đứng trước danh sách tệp kiểm thử. CI hiện không bật tải lên JUnit.
 
-## 权重来源与更新
+## Nguồn trọng số và cập nhật
 
-采用 #836 的表，不使用 #835 的旧表。来源是作者评论所报的 CI run **39617468541**：`fullmatch-coop.test.js` 中位数 **235132 ms**，Windows 片 0 墙钟 **397 s**。本轮未独立复核 GitHub run；这些是计权出处，不是本机重新测出的性能结论。文件耗时相加是估计工作量，因文件并行而不等于任务墙钟；不要拿本机耗时替换 CI 权重。
+Sử dụng bảng của #836, không dùng bảng cũ của #835. Nguồn trích từ lần chạy CI **39617468541** do tác giả báo cáo trong bình luận: trung vị của `fullmatch-coop.test.js` là **235132 ms**, thời gian thực tế (wall-clock) mảnh 0 trên Windows là **397 s**. Lần này không đối chiếu độc lập lại GitHub run; đây là xuất xứ trọng số, không phải kết luận hiệu năng đo lại trên máy cục bộ. Tổng thời gian các tệp là khối lượng công việc ước tính, không bằng thời gian thực tế của tác vụ vì các tệp chạy song song; không được lấy thời gian đo trên máy cục bộ để thay thế trọng số CI.
 
-新增文件通常无需重新计权；某文件明显变慢后，从可归属到文件的 CI 报告更新：
+Tệp kiểm thử mới thêm thường không cần tính lại trọng số; khi một tệp chậm đi rõ rệt, cập nhật từ báo cáo CI có thể quy về từng tệp:
 
 ```bash
 node tools/test-timings.mjs report.xml
 node tools/ci-shards.mjs --write --timings report.xml
 ```
 
-解析器只接受 `<testcase file="…" time="…">`，没有 `file` 的报告拒绝计权，不从用例名猜路径。部分 Node 版本的 JUnit 不提供 `file`；应先取得带文件信息的报告，路径按 test/ 或 plugins/ 归一到仓库。多个报告取每个文件的下中位数；未出现的文件保留原权重。每次改表后重新检查最慢任务墙钟，再决定超时；20 分钟保留 runner 机型差异和负载余量。
+Trình phân tích chỉ chấp nhận `<testcase file="…" time="…">`, từ chối tính trọng số cho báo cáo không có `file`, không đoán đường dẫn từ tên test case. JUnit của một số phiên bản Node không cung cấp `file`; cần lấy báo cáo có thông tin tệp trước, chuẩn hóa đường dẫn về thư mục gốc repo theo `test/` hoặc `plugins/`. Với nhiều báo cáo, lấy trung vị dưới (lower median) cho từng tệp; tệp không xuất hiện giữ nguyên trọng số cũ. Sau mỗi lần sửa bảng, kiểm tra lại thời gian thực tế của tác vụ chậm nhất rồi mới quyết định timeout; mức 20 phút để dự phòng chênh lệch phần cứng runner và tải hệ thống.
 
-## 改工作流
+## Sửa đổi workflow
 
-`test/version-assets.test.js` 的 add-only FX 用例只测试元数据合并，使用 PNG 参数且禁止导入 Pillow，
-保证未安装图像编码器的 CI 也执行该项。真实 WebP 编码检查由带 Pillow 守卫的纹理测试覆盖（#881）。
+Trường hợp kiểm thử add-only FX của `test/version-assets.test.js` chỉ kiểm tra việc gộp metadata, dùng tham số PNG và cấm import Pillow,
+đảm bảo mục này vẫn chạy trên CI chưa cài bộ mã hóa ảnh. Kiểm tra mã hóa WebP thực tế được bao phủ bởi bài kiểm thử texture có guard kiểm tra Pillow (#881).
 
-先核对目标仓库的分支与工作流，不把 fork 的分支假设写进上游。分片数、矩阵和守卫需同时更新；保留独立 Golden 与 Python 3.8 语法检查；后者固定在 `ubuntu-24.04`：`ubuntu-latest` 自 2026-11-02 起换成 Ubuntu 26.04，`actions/setup-python` 没有它的 Python 3.8 构建（history §37.96），换机型前先查 actions/python-versions 的清单。与改动无关的失败应在报告中说明来源，不能通过缩小测试集合隐藏。
+Cần đối chiếu nhánh và workflow của kho lưu trữ đích trước, không đưa giả định về nhánh của fork vào upstream. Số lượng mảnh, ma trận và các guard phải được cập nhật đồng thời; giữ nguyên kiểm tra Golden độc lập và kiểm tra cú pháp Python 3.8; tác vụ sau cố định trên `ubuntu-24.04`: `ubuntu-latest` từ ngày 2026-11-02 đã chuyển sang Ubuntu 26.04, `actions/setup-python` không có bản dựng Python 3.8 cho nó (history §37.96), trước khi đổi runner hãy kiểm tra danh sách của `actions/python-versions`. Các lỗi không liên quan đến thay đổi cần nêu rõ nguồn gốc trong báo cáo, không được che giấu bằng cách thu hẹp tập kiểm thử.
