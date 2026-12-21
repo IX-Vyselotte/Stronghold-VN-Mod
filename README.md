@@ -35,7 +35,9 @@ Hoặc chạy `./scripts/start.sh` trên macOS / Linux (tự cài đặt và t�
 
 ### Cách 3: Chạy trên Mobile (Android, không cần PC)
 
-1. Mở mục **Releases** trên GitHub của dự án và tải file **`.apk`** mới nhất (chọn bản **Full** nếu muốn đầy đủ trang phục và giọng nói, hoặc bản **Lite** nếu muốn nhẹ máy).
+1. Tải file **`.apk`** từ Google Drive:
+   - **Bản Full** (đầy đủ trang phục và giọng nói): [`Stronghold-Protocol-Offline-Full-VN.apk`](https://drive.google.com/file/d/1i5V3ReZM_UI19PahTDiAGYRZJ9R0rBrc/view)
+   - **Bản Lite** (nhẹ máy, bỏ trang phục, giọng JP + CN): [`Stronghold-Protocol-Offline-Lite-VN.apk`](https://drive.google.com/file/d/1q4v94HJSycxnfIVOskWD-xQrecKpO0tP/view)
 2. Mở file `.apk` vừa tải trên điện thoại và cho phép cài đặt ứng dụng từ nguồn không xác định (chỉ cần bật 1 lần).
 3. Mở game và chơi trực tiếp offline, không cần kết nối PC.
 
