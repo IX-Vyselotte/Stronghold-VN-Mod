@@ -6,11 +6,13 @@ import { spawnSync } from 'node:child_process';
 import { readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { syncViCorrections } from './sync-vi-corrections.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const PC = path.join(ROOT, 'tools', 'i18n', 'vi-pc.json');
 const UI = path.join(ROOT, 'public', 'i18n', 'vi.json');
 
+syncViCorrections(ROOT);
 const pc = JSON.parse(await readFile(PC, 'utf8'));
 const ui = JSON.parse(await readFile(UI, 'utf8'));
 let replaced = 0;

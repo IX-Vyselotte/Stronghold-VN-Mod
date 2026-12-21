@@ -908,11 +908,11 @@
   "攻击速度+8，优先攻击使用远程武器的敌人": "ASPD+8, ưu tiên tấn công kẻ thù bằng vũ khí tầm xa",
   "短板突破": "Shortcoming Breakthrough",
   "速射手": "Tốc Xạ",
-  "不成为其他角色的治疗目标，每次攻击到敌人后回复自身50生命（精英2后更新）": "Không trở thành mục tiêu điều trị cho các nhân vật khác và sẽ phục hồi 50 máu của chính mình mỗi khi tấn công kẻ thù (cập nhật sau Tinh anh2)",
-  "不成为其他角色的治疗目标，每次攻击到敌人后回复自身70生命": "Không trở thành mục tiêu điều trị cho các nhân vật khác và sẽ phục hồi 70 máu của chính mình mỗi khi tấn công kẻ thù",
-  "不成为其他角色的治疗目标，每次攻击到敌人后回复自身<@ba.kw>50</>生命（精英2后更新）": "Đừng trở thành mục tiêu điều trị cho các nhân vật khác. Mỗi lần nó tấn công kẻ thù, nó sẽ tự phục hồi mạng sống <@ba.kw>50</>(cập nhật sau Tinh anh2)",
-  "不成为其他角色的治疗目标，每次攻击到敌人后回复自身<@ba.kw>70</>生命": "Đừng trở thành mục tiêu điều trị của các nhân vật khác và tự phục hồi <@ba.kw>70</>mỗi khi bạn tấn công kẻ thù",
-  "不成为其他角色的治疗目标，每次攻击到敌人后回复自身<@ba.kw>{value}</>生命": "Đừng trở thành mục tiêu điều trị của các nhân vật khác và tự phục hồi <@ba.kw>{val mỗi khi bạn tấn công kẻ thù ue}</>Life",
+  "不成为其他角色的治疗目标，每次攻击到敌人后回复自身50生命（精英2后更新）": "Không thể được trị liệu bởi nhân vật khác, mỗi lần tấn công trúng kẻ địch sẽ tự hồi 50 Máu (nâng cấp sau khi Tinh Nhuệ 2)",
+  "不成为其他角色的治疗目标，每次攻击到敌人后回复自身70生命": "Không thể được trị liệu bởi nhân vật khác, mỗi lần tấn công trúng kẻ địch sẽ tự hồi 70 Máu",
+  "不成为其他角色的治疗目标，每次攻击到敌人后回复自身<@ba.kw>50</>生命（精英2后更新）": "Không thể được trị liệu bởi nhân vật khác, mỗi lần tấn công trúng kẻ địch sẽ tự hồi <@ba.kw>50</> Máu (nâng cấp sau khi Tinh Nhuệ 2)",
+  "不成为其他角色的治疗目标，每次攻击到敌人后回复自身<@ba.kw>70</>生命": "Không thể được trị liệu bởi nhân vật khác, mỗi lần tấn công trúng kẻ địch sẽ tự hồi <@ba.kw>70</> Máu",
+  "不成为其他角色的治疗目标，每次攻击到敌人后回复自身<@ba.kw>{value}</>生命": "Không thể được trị liệu bởi nhân vật khác, mỗi lần tấn công trúng kẻ địch sẽ hồi cho bản thân <@ba.kw>{value}</> Máu",
   "信影流·十文字胜": "Nobukage-ryu - Juumonji Masaru",
   "信影流·羽飞": "Nobukage-ryu - Hatobu",
   "信影流·逆风": "Nobukage-ryu - Gyakufu",
@@ -1036,10 +1036,10 @@
   "可露希尔": "Closure",
   "广域覆盖": "Phạm vi bao phủ diện rộng",
   "战术家": "Chiến thuật gia",
-  "技能持续时间内逐渐获得18点部署费用，攻击间隔缩短，锁定自身和援军原本攻击范围内的敌人进行攻击，造成可露希尔190%攻击力的物理伤害并施加持续3秒的5%迟钝效果（可叠加，最高50%），每攻击9次后攻击目标数+1（最多触发6次）": "Trong thời gian duy trì Kỹ Năng nhận dần 18 DP, khoảng thời gian giữa các đòn đánh rút ngắn; khóa và tấn công kẻ địch trong phạm vi tấn công ban đầu của bản thân và Viện Quân, gây Sát Thương Vật Lý bằng 190% Công của Closure kèm hiệu ứng Trì Trệ 5% kéo dài 3 giây (có thể cộng dồn, tối đa 50%); sau mỗi 9 đòn đánh, số mục tiêu tấn công +1 (kích hoạt tối đa 6 lần)",
-  "技能持续时间内逐渐获得18点部署费用，攻击间隔缩短，锁定自身和援军原本攻击范围内的敌人进行攻击，造成可露希尔250%攻击力的物理伤害并施加持续3秒的6%迟钝效果（可叠加，最高60%），每攻击9次后攻击目标数+1（最多触发6次）": "Trong thời gian duy trì Kỹ Năng nhận dần 18 DP, khoảng thời gian giữa các đòn đánh rút ngắn; khóa và tấn công kẻ địch trong phạm vi tấn công ban đầu của bản thân và Viện Quân, gây Sát Thương Vật Lý bằng 250% Công của Closure kèm hiệu ứng Trì Trệ 6% kéo dài 3 giây (có thể cộng dồn, tối đa 60%); sau mỗi 9 đòn đánh, số mục tiêu tấn công +1 (kích hoạt tối đa 6 lần)",
-  "技能持续时间内逐渐获得<@ba.vup>18</>点部署费用，攻击间隔缩短，锁定自身和援军原本攻击范围内的敌人进行攻击，造成可露希尔<@ba.vup>190%</>攻击力的物理伤害并施加持续<@ba.vup>3</>秒的<@ba.vup>5%</><$ba.slowdown>迟钝</>效果（可叠加，最高<@ba.vup>50%</>），每攻击<@ba.vup>9</>次后攻击目标数+1（最多触发<@ba.vup>6</>次）": "Trong thời gian duy trì Kỹ Năng nhận dần <@ba.vup>18</> DP, khoảng thời gian giữa các đòn đánh rút ngắn; khóa và tấn công kẻ địch trong phạm vi tấn công ban đầu của bản thân và Viện Quân, gây Sát Thương Vật Lý bằng <@ba.vup>190%</> Công của Closure kèm hiệu ứng <$ba.slowdown>Trì Trệ</> <@ba.vup>5%</> kéo dài <@ba.vup>3</> giây (có thể cộng dồn, tối đa <@ba.vup>50%</>); sau mỗi <@ba.vup>9</> đòn đánh, số mục tiêu tấn công +1 (kích hoạt tối đa <@ba.vup>6</> lần)",
-  "技能持续时间内逐渐获得<@ba.vup>18</>点部署费用，攻击间隔缩短，锁定自身和援军原本攻击范围内的敌人进行攻击，造成可露希尔<@ba.vup>250%</>攻击力的物理伤害并施加持续<@ba.vup>3</>秒的<@ba.vup>6%</><$ba.slowdown>迟钝</>效果（可叠加，最高<@ba.vup>60%</>），每攻击<@ba.vup>9</>次后攻击目标数+1（最多触发<@ba.vup>6</>次）": "Trong thời gian duy trì Kỹ Năng nhận dần <@ba.vup>18</> DP, khoảng thời gian giữa các đòn đánh rút ngắn; khóa và tấn công kẻ địch trong phạm vi tấn công ban đầu của bản thân và Viện Quân, gây Sát Thương Vật Lý bằng <@ba.vup>250%</> Công của Closure kèm hiệu ứng <$ba.slowdown>Trì Trệ</> <@ba.vup>6%</> kéo dài <@ba.vup>3</> giây (có thể cộng dồn, tối đa <@ba.vup>60%</>); sau mỗi <@ba.vup>9</> đòn đánh, số mục tiêu tấn công +1 (kích hoạt tối đa <@ba.vup>6</> lần)",
+  "技能持续时间内逐渐获得18点部署费用，攻击间隔缩短，锁定自身和援军原本攻击范围内的敌人进行攻击，造成可露希尔190%攻击力的物理伤害并施加持续3秒的5%迟钝效果（可叠加，最高50%），每攻击9次后攻击目标数+1（最多触发6次）": "Trong thời gian duy trì Kỹ Năng nhận dần 18 DP, giãn cách đánh rút ngắn; khóa và tấn công kẻ địch trong phạm vi tấn công ban đầu của bản thân và Viện Quân, gây Sát Thương Vật Lý bằng 190% Công của Closure kèm hiệu ứng Trì Trệ 5% kéo dài 3 giây (có thể cộng dồn, tối đa 50%); sau mỗi 9 đòn đánh, số mục tiêu tấn công +1 (kích hoạt tối đa 6 lần)",
+  "技能持续时间内逐渐获得18点部署费用，攻击间隔缩短，锁定自身和援军原本攻击范围内的敌人进行攻击，造成可露希尔250%攻击力的物理伤害并施加持续3秒的6%迟钝效果（可叠加，最高60%），每攻击9次后攻击目标数+1（最多触发6次）": "Trong thời gian duy trì Kỹ Năng nhận dần 18 DP, giãn cách đánh rút ngắn; khóa và tấn công kẻ địch trong phạm vi tấn công ban đầu của bản thân và Viện Quân, gây Sát Thương Vật Lý bằng 250% Công của Closure kèm hiệu ứng Trì Trệ 6% kéo dài 3 giây (có thể cộng dồn, tối đa 60%); sau mỗi 9 đòn đánh, số mục tiêu tấn công +1 (kích hoạt tối đa 6 lần)",
+  "技能持续时间内逐渐获得<@ba.vup>18</>点部署费用，攻击间隔缩短，锁定自身和援军原本攻击范围内的敌人进行攻击，造成可露希尔<@ba.vup>190%</>攻击力的物理伤害并施加持续<@ba.vup>3</>秒的<@ba.vup>5%</><$ba.slowdown>迟钝</>效果（可叠加，最高<@ba.vup>50%</>），每攻击<@ba.vup>9</>次后攻击目标数+1（最多触发<@ba.vup>6</>次）": "Trong thời gian duy trì Kỹ Năng nhận dần <@ba.vup>18</> DP, giãn cách đánh rút ngắn; khóa và tấn công kẻ địch trong phạm vi tấn công ban đầu của bản thân và Viện Quân, gây Sát Thương Vật Lý bằng <@ba.vup>190%</> Công của Closure kèm hiệu ứng <$ba.slowdown>Trì Trệ</> <@ba.vup>5%</> kéo dài <@ba.vup>3</> giây (có thể cộng dồn, tối đa <@ba.vup>50%</>); sau mỗi <@ba.vup>9</> đòn đánh, số mục tiêu tấn công +1 (kích hoạt tối đa <@ba.vup>6</> lần)",
+  "技能持续时间内逐渐获得<@ba.vup>18</>点部署费用，攻击间隔缩短，锁定自身和援军原本攻击范围内的敌人进行攻击，造成可露希尔<@ba.vup>250%</>攻击力的物理伤害并施加持续<@ba.vup>3</>秒的<@ba.vup>6%</><$ba.slowdown>迟钝</>效果（可叠加，最高<@ba.vup>60%</>），每攻击<@ba.vup>9</>次后攻击目标数+1（最多触发<@ba.vup>6</>次）": "Trong thời gian duy trì Kỹ Năng nhận dần <@ba.vup>18</> DP, giãn cách đánh rút ngắn; khóa và tấn công kẻ địch trong phạm vi tấn công ban đầu của bản thân và Viện Quân, gây Sát Thương Vật Lý bằng <@ba.vup>250%</> Công của Closure kèm hiệu ứng <$ba.slowdown>Trì Trệ</> <@ba.vup>6%</> kéo dài <@ba.vup>3</> giây (có thể cộng dồn, tối đa <@ba.vup>60%</>); sau mỗi <@ba.vup>9</> đòn đánh, số mục tiêu tấn công +1 (kích hoạt tối đa <@ba.vup>6</> lần)",
   "指挥中心": "Lệnh Center",
   "携带可露希尔时，<$ba.costlowerbound>部署费用下限</>降低4<@ba.talpu>（+1）</>，【罗德岛】干员攻击力+4%": "Khi mang Closure, giới hạn dưới của <$ba.costlowerbound>Chi phí DP giảm đi 4<@ba.talpu>(+1)</>z, [Rhode Island] Đặc vụATK+4%",
   "携带可露希尔时，<$ba.costlowerbound>部署费用下限</>降低6<@ba.talpu>（+1）</>，【罗德岛】干员攻击力+8%": "Khi mang Closure, giới hạn dưới của <$ba.costlowerbound>Chi phí DP giảm đi 6<@ba.talpu>(+1)</>, [Rhode Đảo] Đặc vụATK+8%",
@@ -1049,8 +1049,8 @@
   "效果范围随可露希尔携带技能变化，范围内的友方单位视为可露希尔的援军": "Phạm vi hiệu ứng thay đổi theo Kỹ Năng mà Closure mang theo, các đơn vị đồng minh trong phạm vi được tính là Viện Quân của Closure",
   "极限调度": "Scheduler, Max Settings!",
   "模型扩展": "Model Expansion",
-  "立即使自身的援军获得1层护盾（不叠加），技能持续时间内逐渐获得3点部署费用；部署后每使用过一次技能，获得的部署费用+1（最多提升至7点）": "Lập tức giúp Viện Quân của bản thân nhận 1 lớp Miễn Sát Thương (không cộng dồn), trong thời gian duy trì Kỹ Năng nhận dần 3 DP; sau khi triển khai, mỗi lần đã sử dụng Kỹ Năng sẽ giúp DP nhận được +1 (tăng tối đa lên 7)",
-  "立即使自身的援军获得<@ba.vup>1</>层<$ba.shield>护盾</>（不叠加），技能持续时间内逐渐获得<@ba.vup>3</>点部署费用；部署后每使用过一次技能，获得的部署费用<@ba.vup>+1</>（最多提升至<@ba.vup>7</>点）": "Lập tức giúp Viện Quân của bản thân nhận <@ba.vup>1</> lớp <$ba.shield>Miễn Sát Thương</> (không cộng dồn), trong thời gian duy trì Kỹ Năng nhận dần <@ba.vup>3</> DP; sau khi triển khai, mỗi lần đã sử dụng Kỹ Năng sẽ giúp DP nhận được <@ba.vup>+1</> (tăng tối đa lên <@ba.vup>7</>)",
+  "立即使自身的援军获得1层护盾（不叠加），技能持续时间内逐渐获得3点部署费用；部署后每使用过一次技能，获得的部署费用+1（最多提升至7点）": "Lập tức giúp Viện Quân của bản thân nhận 1 lớp Miễn Sát Thương (không cộng dồn), trong thời gian duy trì Kỹ Năng nhận dần 3 DP; sau khi triển khai, mỗi lần đã sử dụng Kỹ Năng sẽ giúp DP nhận +1 (tăng tối đa lên 7)",
+  "立即使自身的援军获得<@ba.vup>1</>层<$ba.shield>护盾</>（不叠加），技能持续时间内逐渐获得<@ba.vup>3</>点部署费用；部署后每使用过一次技能，获得的部署费用<@ba.vup>+1</>（最多提升至<@ba.vup>7</>点）": "Lập tức giúp Viện Quân của bản thân nhận <@ba.vup>1</> lớp <$ba.shield>Miễn Sát Thương</> (không cộng dồn), trong thời gian duy trì Kỹ Năng nhận dần <@ba.vup>3</> DP; sau khi triển khai, mỗi lần đã sử dụng Kỹ Năng sẽ giúp DP nhận <@ba.vup>+1</> (tăng tối đa lên <@ba.vup>7</>)",
   "立即获得10点部署费用，持续时间内逐渐获得15点部署费用，自身的援军防御力+60%，阻挡数+1，自身攻击力+80%，同时攻击2个目标且能攻击到自身援军阻挡的敌人；在战术点效果范围内部署干员时，立即返还部署费用的40%": "Nhận ngay 10 DP, nhận dần 15 DP trong thời gian duy trì; Giáp của Viện Quân bản thân +60%, số mục tiêu Chặn +1, Công bản thân +80%, tấn công đồng thời 2 mục tiêu và có thể tấn công kẻ địch bị Viện Quân của bản thân Chặn; khi triển khai cán viên trong phạm vi hiệu ứng của Điểm Chiến Thuật, lập tức hoàn lại 40% DP",
   "立即获得7点部署费用，持续时间内逐渐获得15点部署费用，自身的援军防御力+45%，阻挡数+1，自身攻击力+55%，同时攻击2个目标且能攻击到自身援军阻挡的敌人；在战术点效果范围内部署干员时，立即返还部署费用的40%": "Nhận ngay 7 DP, nhận dần 15 DP trong thời gian duy trì; Giáp của Viện Quân bản thân +45%, số mục tiêu Chặn +1, Công bản thân +55%, tấn công đồng thời 2 mục tiêu và có thể tấn công kẻ địch bị Viện Quân của bản thân Chặn; khi triển khai cán viên trong phạm vi hiệu ứng của Điểm Chiến Thuật, lập tức hoàn lại 40% DP",
   "立即获得<@ba.vup>10</>点部署费用，持续时间内逐渐获得<@ba.vup>15</>点部署费用，自身的援军防御力<@ba.vup>+60%</>，阻挡数<@ba.vup>+1</>，自身攻击力<@ba.vup>+80%</>，同时攻击<@ba.vup>2</>个目标且能攻击到自身援军阻挡的敌人；在战术点效果范围内部署干员时，立即返还部署费用的<@ba.vup>40%</>": "Nhận ngay <@ba.vup>10</> DP, nhận dần <@ba.vup>15</> DP trong thời gian duy trì; Giáp của Viện Quân bản thân <@ba.vup>+60%</>, số mục tiêu Chặn <@ba.vup>+1</>, Công bản thân <@ba.vup>+80%</>, tấn công đồng thời <@ba.vup>2</> mục tiêu và có thể tấn công kẻ địch bị Viện Quân của bản thân Chặn; khi triển khai cán viên trong phạm vi hiệu ứng của Điểm Chiến Thuật, lập tức hoàn lại <@ba.vup>40%</> DP",
@@ -1191,10 +1191,10 @@
   "设伏": "Ambush",
   "<战斗中>每击倒5名单位时，使已激活的【Reunion】【不屈】【坚守】层数+3": "Cứ mỗi 5 kẻ địch bị tiêu diệt, +3 Tầng cho Liên minh [Reunion], [Bất Khuất] và [Kiên Thủ] đang hoạt động",
   "<战斗中>每损失100点生命，本干员攻击力+10%": "Khi vào trận, mỗi 100 HP đã mất, Đặc vụ này nhận +10% ATK",
-  "下次攻击造成相当于攻击力200%的物理伤害，并回复自身20%的生命": "Đòn đánh tiếp theo gây Sát Thương Vật Lý tương đương 200% Công và hồi phục 20% Máu cho bản thân",
-  "下次攻击造成相当于攻击力260%的物理伤害，并回复自身25%的生命": "Đòn đánh tiếp theo gây Sát Thương Vật Lý tương đương 260% Công và hồi phục 25% Máu cho bản thân",
-  "下次攻击造成相当于攻击力<@ba.vup>200%</>的物理伤害，并回复自身<@ba.vup>20%</>的生命": "Đòn đánh tiếp theo gây Sát Thương Vật Lý tương đương <@ba.vup>200%</> Công và hồi phục <@ba.vup>20%</> Máu cho bản thân",
-  "下次攻击造成相当于攻击力<@ba.vup>260%</>的物理伤害，并回复自身<@ba.vup>25%</>的生命": "Đòn đánh tiếp theo gây Sát Thương Vật Lý tương đương <@ba.vup>260%</> Công và hồi phục <@ba.vup>25%</> Máu cho bản thân",
+  "下次攻击造成相当于攻击力200%的物理伤害，并回复自身20%的生命": "Đòn đánh tiếp theo gây Sát Thương Vật Lý tương đương 200% Công và tự hồi 20% Máu",
+  "下次攻击造成相当于攻击力260%的物理伤害，并回复自身25%的生命": "Đòn đánh tiếp theo gây Sát Thương Vật Lý tương đương 260% Công và tự hồi 25% Máu",
+  "下次攻击造成相当于攻击力<@ba.vup>200%</>的物理伤害，并回复自身<@ba.vup>20%</>的生命": "Đòn đánh tiếp theo gây Sát Thương Vật Lý tương đương <@ba.vup>200%</> Công và tự hồi <@ba.vup>20%</> Máu",
+  "下次攻击造成相当于攻击力<@ba.vup>260%</>的物理伤害，并回复自身<@ba.vup>25%</>的生命": "Đòn đánh tiếp theo gây Sát Thương Vật Lý tương đương <@ba.vup>260%</> Công và tự hồi <@ba.vup>25%</> Máu",
   "余火之氅": "Cloak of Lingering Flame",
   "余烬重荷": "Burden of Cinder and Ash",
   "作战能力": "Khả năng chiến đấu",
@@ -1217,15 +1217,15 @@
   "攻击敌人时攻击力提升至130%，若目标处于晕眩、束缚则改为提升至160%，且对阻挡的敌人首次造成伤害时对其造成2.5秒晕眩效果": "Khi tấn công kẻ địch, ATK được tăng lên 130%. Nếu mục tiêu là Choáng hoặc bị hạn chế, nó sẽ tăng lên 160%. Lần đầu gây sát thương lên kẻ địch bị chặn sẽ gây hiệu ứng Choáng trong 2,5 giây.",
   "新的生活": "Cuộc Đời Mới",
   "死境硝烟": "Fog of War Upon Death's Door",
-  "每秒流失100点生命，并使自身攻击过和攻击过自身的敌人每秒受到200点真实伤害；攻击距离+1，生命上限+45%，攻击力+90%，每次攻击回复自身5%的生命且有25%概率使目标晕眩4秒": "Mỗi giây mất 100 Máu, đồng thời khiến kẻ địch từng bị bản thân tấn công và từng tấn công bản thân mỗi giây chịu 200 Sát Thương Chuẩn; Tầm đánh +1, Máu tối đa +45%, Công +90%, mỗi đòn đánh hồi phục 5% Máu cho bản thân và có 25% tỷ lệ khiến mục tiêu bị Choáng trong 4 giây",
-  "每秒流失100点生命，并使自身攻击过和攻击过自身的敌人每秒受到200点真实伤害；攻击距离+1，生命上限+60%，攻击力+120%，每次攻击回复自身5%的生命且有25%概率使目标晕眩5秒": "Mỗi giây mất 100 Máu, đồng thời khiến kẻ địch từng bị bản thân tấn công và từng tấn công bản thân mỗi giây chịu 200 Sát Thương Chuẩn; Tầm đánh +1, Máu tối đa +60%, Công +120%, mỗi đòn đánh hồi phục 5% Máu cho bản thân và có 25% tỷ lệ khiến mục tiêu bị Choáng trong 5 giây",
-  "每秒流失<@ba.vdown>100</>点生命，并使自身攻击过和攻击过自身的敌人每秒受到<@ba.vup>200</>点真实伤害；攻击距离<@ba.vup>+1</>，生命上限<@ba.vup>+45%</>，攻击力<@ba.vup>+90%</>，每次攻击回复自身<@ba.vup>5%</>的生命且有<@ba.vup>25%</>概率使目标<$ba.stun>晕眩</><@ba.vup>4</>秒": "Mỗi giây mất <@ba.vdown>100</> Máu, đồng thời khiến kẻ địch từng bị bản thân tấn công và từng tấn công bản thân mỗi giây chịu <@ba.vup>200</> Sát Thương Chuẩn; Tầm đánh <@ba.vup>+1</>, Máu tối đa <@ba.vup>+45%</>, Công <@ba.vup>+90%</>, mỗi đòn đánh hồi phục <@ba.vup>5%</> Máu cho bản thân và có <@ba.vup>25%</> tỷ lệ khiến mục tiêu bị <$ba.stun>Choáng</> trong <@ba.vup>4</> giây",
-  "每秒流失<@ba.vdown>100</>点生命，并使自身攻击过和攻击过自身的敌人每秒受到<@ba.vup>200</>点真实伤害；攻击距离<@ba.vup>+1</>，生命上限<@ba.vup>+60%</>，攻击力<@ba.vup>+120%</>，每次攻击回复自身<@ba.vup>5%</>的生命且有<@ba.vup>25%</>概率使目标<$ba.stun>晕眩</><@ba.vup>5</>秒": "Mỗi giây mất <@ba.vdown>100</> Máu, đồng thời khiến kẻ địch từng bị bản thân tấn công và từng tấn công bản thân mỗi giây chịu <@ba.vup>200</> Sát Thương Chuẩn; Tầm đánh <@ba.vup>+1</>, Máu tối đa <@ba.vup>+60%</>, Công <@ba.vup>+120%</>, mỗi đòn đánh hồi phục <@ba.vup>5%</> Máu cho bản thân và có <@ba.vup>25%</> tỷ lệ khiến mục tiêu bị <$ba.stun>Choáng</> trong <@ba.vup>5</> giây",
+  "每秒流失100点生命，并使自身攻击过和攻击过自身的敌人每秒受到200点真实伤害；攻击距离+1，生命上限+45%，攻击力+90%，每次攻击回复自身5%的生命且有25%概率使目标晕眩4秒": "Mỗi giây mất 100 Máu, đồng thời khiến kẻ địch từng bị bản thân tấn công và từng tấn công bản thân mỗi giây chịu 200 Sát Thương Chuẩn; Tầm đánh +1, Máu tối đa +45%, Công +90%, mỗi đòn đánh tự hồi 5% Máu và có 25% tỷ lệ khiến mục tiêu bị Choáng trong 4 giây",
+  "每秒流失100点生命，并使自身攻击过和攻击过自身的敌人每秒受到200点真实伤害；攻击距离+1，生命上限+60%，攻击力+120%，每次攻击回复自身5%的生命且有25%概率使目标晕眩5秒": "Mỗi giây mất 100 Máu, đồng thời khiến kẻ địch từng bị bản thân tấn công và từng tấn công bản thân mỗi giây chịu 200 Sát Thương Chuẩn; Tầm đánh +1, Máu tối đa +60%, Công +120%, mỗi đòn đánh tự hồi 5% Máu và có 25% tỷ lệ khiến mục tiêu bị Choáng trong 5 giây",
+  "每秒流失<@ba.vdown>100</>点生命，并使自身攻击过和攻击过自身的敌人每秒受到<@ba.vup>200</>点真实伤害；攻击距离<@ba.vup>+1</>，生命上限<@ba.vup>+45%</>，攻击力<@ba.vup>+90%</>，每次攻击回复自身<@ba.vup>5%</>的生命且有<@ba.vup>25%</>概率使目标<$ba.stun>晕眩</><@ba.vup>4</>秒": "Mỗi giây mất <@ba.vdown>100</> Máu, đồng thời khiến kẻ địch từng bị bản thân tấn công và từng tấn công bản thân mỗi giây chịu <@ba.vup>200</> Sát Thương Chuẩn; Tầm đánh <@ba.vup>+1</>, Máu tối đa <@ba.vup>+45%</>, Công <@ba.vup>+90%</>, mỗi đòn đánh tự hồi <@ba.vup>5%</> Máu và có <@ba.vup>25%</> tỷ lệ khiến mục tiêu bị <$ba.stun>Choáng</> trong <@ba.vup>4</> giây",
+  "每秒流失<@ba.vdown>100</>点生命，并使自身攻击过和攻击过自身的敌人每秒受到<@ba.vup>200</>点真实伤害；攻击距离<@ba.vup>+1</>，生命上限<@ba.vup>+60%</>，攻击力<@ba.vup>+120%</>，每次攻击回复自身<@ba.vup>5%</>的生命且有<@ba.vup>25%</>概率使目标<$ba.stun>晕眩</><@ba.vup>5</>秒": "Mỗi giây mất <@ba.vdown>100</> Máu, đồng thời khiến kẻ địch từng bị bản thân tấn công và từng tấn công bản thân mỗi giây chịu <@ba.vup>200</> Sát Thương Chuẩn; Tầm đánh <@ba.vup>+1</>, Máu tối đa <@ba.vup>+60%</>, Công <@ba.vup>+120%</>, mỗi đòn đánh tự hồi <@ba.vup>5%</> Máu và có <@ba.vup>25%</> tỷ lệ khiến mục tiêu bị <$ba.stun>Choáng</> trong <@ba.vup>5</> giây",
   "笔迹": "Chữ Viết Tay",
-  "被动效果：攻击力+28%\n主动触发可以在下列状态和初始状态间切换：\n攻击间隔略微增大，阻挡数+1，攻击使目标晕眩1秒": "Hiệu ứng bị động: Công +28%\nKích hoạt chủ động để chuyển đổi giữa trạng thái sau và trạng thái ban đầu:\nKhoảng thời gian giữa các đòn đánh tăng nhẹ, Chặn +1, đòn đánh khiến mục tiêu bị Choáng trong 1 giây",
-  "被动效果：攻击力+40%\n主动触发可以在下列状态和初始状态间切换：\n攻击间隔略微增大，阻挡数+1，攻击使目标晕眩1秒": "Hiệu ứng bị động: Công +40%\nKích hoạt chủ động để chuyển đổi giữa trạng thái sau và trạng thái ban đầu:\nKhoảng thời gian giữa các đòn đánh tăng nhẹ, Chặn +1, đòn đánh khiến mục tiêu bị Choáng trong 1 giây",
-  "被动效果：攻击力<@ba.vup>+28%</>\n<@ba.rem>主动触发可以在下列状态和初始状态间切换：</>\n攻击间隔<@ba.vdown>略微增大</>，阻挡数<@ba.vup>+1</>，攻击使目标<$ba.stun>晕眩</><@ba.vup>1</>秒": "Hiệu ứng bị động: Công <@ba.vup>+28%</>\n<@ba.rem>Kích hoạt chủ động để chuyển đổi giữa trạng thái sau và trạng thái ban đầu:</>\nKhoảng thời gian giữa các đòn đánh <@ba.vdown>tăng nhẹ</>, Chặn <@ba.vup>+1</>, đòn đánh khiến mục tiêu bị <$ba.stun>Choáng</> trong <@ba.vup>1</> giây",
-  "被动效果：攻击力<@ba.vup>+40%</>\n<@ba.rem>主动触发可以在下列状态和初始状态间切换：</>\n攻击间隔<@ba.vdown>略微增大</>，阻挡数<@ba.vup>+1</>，攻击使目标<$ba.stun>晕眩</><@ba.vup>1</>秒": "Hiệu ứng bị động: Công <@ba.vup>+40%</>\n<@ba.rem>Kích hoạt chủ động để chuyển đổi giữa trạng thái sau và trạng thái ban đầu:</>\nKhoảng thời gian giữa các đòn đánh <@ba.vdown>tăng nhẹ</>, Chặn <@ba.vup>+1</>, đòn đánh khiến mục tiêu bị <$ba.stun>Choáng</> trong <@ba.vup>1</> giây",
+  "被动效果：攻击力+28%\n主动触发可以在下列状态和初始状态间切换：\n攻击间隔略微增大，阻挡数+1，攻击使目标晕眩1秒": "Hiệu ứng bị động: Công +28%\nKích hoạt chủ động để chuyển đổi giữa trạng thái sau và trạng thái ban đầu:\nGiãn cách đánh tăng nhẹ, Chặn +1, đòn đánh khiến mục tiêu bị Choáng trong 1 giây",
+  "被动效果：攻击力+40%\n主动触发可以在下列状态和初始状态间切换：\n攻击间隔略微增大，阻挡数+1，攻击使目标晕眩1秒": "Hiệu ứng bị động: Công +40%\nKích hoạt chủ động để chuyển đổi giữa trạng thái sau và trạng thái ban đầu:\nGiãn cách đánh tăng nhẹ, Chặn +1, đòn đánh khiến mục tiêu bị Choáng trong 1 giây",
+  "被动效果：攻击力<@ba.vup>+28%</>\n<@ba.rem>主动触发可以在下列状态和初始状态间切换：</>\n攻击间隔<@ba.vdown>略微增大</>，阻挡数<@ba.vup>+1</>，攻击使目标<$ba.stun>晕眩</><@ba.vup>1</>秒": "Hiệu ứng bị động: Công <@ba.vup>+28%</>\n<@ba.rem>Kích hoạt chủ động để chuyển đổi giữa trạng thái sau và trạng thái ban đầu:</>\nGiãn cách đánh <@ba.vdown>tăng nhẹ</>, Chặn <@ba.vup>+1</>, đòn đánh khiến mục tiêu bị <$ba.stun>Choáng</> trong <@ba.vup>1</> giây",
+  "被动效果：攻击力<@ba.vup>+40%</>\n<@ba.rem>主动触发可以在下列状态和初始状态间切换：</>\n攻击间隔<@ba.vdown>略微增大</>，阻挡数<@ba.vup>+1</>，攻击使目标<$ba.stun>晕眩</><@ba.vup>1</>秒": "Hiệu ứng bị động: Công <@ba.vup>+40%</>\n<@ba.rem>Kích hoạt chủ động để chuyển đổi giữa trạng thái sau và trạng thái ban đầu:</>\nGiãn cách đánh <@ba.vdown>tăng nhẹ</>, Chặn <@ba.vup>+1</>, đòn đánh khiến mục tiêu bị <$ba.stun>Choáng</> trong <@ba.vup>1</> giây",
   "赫德雷": "Hoederer",
   "重剑手": "Kiếm sĩ hạng nặng",
   "重锋不熄": "Unquenchable Front",
@@ -1262,16 +1262,16 @@
   "<战斗中>开启技能时，使已激活的【Ursus】【迅捷】层数+2": "<Trong chiến đấu> Khi kích hoạt Kỹ Năng, +2 tầng cho Liên Minh [Ursus] và [Thần Tốc] đang hoạt động",
   "咬紧牙关": "Hàm Răng Khoẻ",
   "急速拳": "Soaring Fists",
-  "攻击相同目标时每次攻击可提高自身攻击力4%<@ba.talpu>（+1%）</>，最多可叠加5层。更换目标会失去之前叠加的效果": "Khi tấn công cùng một mục tiêu, mỗi đòn tấn công có thể tăng ATK4%<@ba.talpu>(+1%)</>của chính bạn, có thể cộng dồn tối đa 5 lần. Thay đổi mục tiêu sẽ mất hiệu ứng chồng trước đó",
-  "攻击相同目标时每次攻击可提高自身攻击力4%（+1%），最多可叠加5层。更换目标会失去之前叠加的效果": "Khi tấn công cùng một mục tiêu, mỗi đòn tấn công có thể tăng ATK4% (+1%) của bản thân và có thể chồng lên tới 5 lần. Thay đổi mục tiêu sẽ mất hiệu ứng chồng trước đó",
-  "攻击相同目标时每次攻击可提高自身攻击力6%<@ba.talpu>（+1%）</>，最多可叠加5层。更换目标会失去之前叠加的效果": "Khi tấn công cùng một mục tiêu, mỗi đòn tấn công có thể tăng ATK6%<@ba.talpu>(+1%)</>của chính mình và có thể chồng lên tới 5 lần. Thay đổi mục tiêu sẽ mất hiệu ứng chồng trước đó",
-  "攻击相同目标时每次攻击可提高自身攻击力6%（+1%），最多可叠加5层。更换目标会失去之前叠加的效果": "Khi tấn công cùng một mục tiêu, mỗi đòn tấn công có thể tăng ATK6% (+1%) của bản thân và có thể chồng lên tới 5 lần. Thay đổi mục tiêu sẽ mất hiệu ứng chồng trước đó",
-  "攻击相同目标时每次攻击可提高自身攻击力8%<@ba.talpu>（+1%）</>，最多可叠加5层。更换目标会失去之前叠加的效果": "Khi tấn công cùng một mục tiêu, mỗi đòn tấn công có thể tăng ATK8%<@ba.talpu>(+1%)</>của chính mình và có thể chồng lên tới 5 lần. Thay đổi mục tiêu sẽ mất hiệu ứng chồng trước đó",
-  "攻击相同目标时每次攻击可提高自身攻击力8%（+1%），最多可叠加5层。更换目标会失去之前叠加的效果": "Khi tấn công cùng một mục tiêu, mỗi đòn tấn công có thể tăng ATK8% (+1%) của bản thân và có thể chồng lên tới 5 lần. Thay đổi mục tiêu sẽ mất hiệu ứng chồng lên trước đó",
-  "攻击间隔<@ba.vup>大幅度减小</>": "Khoảng thời gian giữa các đòn đánh <@ba.vup>giảm mạnh</>",
-  "攻击间隔<@ba.vup>较大幅度减小</>": "Khoảng thời gian giữa các đòn đánh <@ba.vup>giảm đáng kể</>",
-  "攻击间隔大幅度减小": "Khoảng thời gian giữa các đòn đánh giảm mạnh",
-  "攻击间隔较大幅度减小": "Khoảng thời gian giữa các đòn đánh giảm đáng kể",
+  "攻击相同目标时每次攻击可提高自身攻击力4%<@ba.talpu>（+1%）</>，最多可叠加5层。更换目标会失去之前叠加的效果": "Khi tấn công cùng một mục tiêu, mỗi đòn đánh tăng Công thêm 4% <@ba.talpu>(+1%)</>, cộng dồn tối đa 5 tầng. Đổi mục tiêu sẽ mất hiệu ứng đã cộng dồn trước đó",
+  "攻击相同目标时每次攻击可提高自身攻击力4%（+1%），最多可叠加5层。更换目标会失去之前叠加的效果": "Khi tấn công cùng một mục tiêu, mỗi đòn đánh tăng Công thêm 4% (+1%), cộng dồn tối đa 5 tầng. Đổi mục tiêu sẽ mất hiệu ứng đã cộng dồn trước đó",
+  "攻击相同目标时每次攻击可提高自身攻击力6%<@ba.talpu>（+1%）</>，最多可叠加5层。更换目标会失去之前叠加的效果": "Khi tấn công cùng một mục tiêu, mỗi đòn đánh tăng Công thêm 6% <@ba.talpu>(+1%)</>, cộng dồn tối đa 5 tầng. Đổi mục tiêu sẽ mất hiệu ứng đã cộng dồn trước đó",
+  "攻击相同目标时每次攻击可提高自身攻击力6%（+1%），最多可叠加5层。更换目标会失去之前叠加的效果": "Khi tấn công cùng một mục tiêu, mỗi đòn đánh tăng Công thêm 6% (+1%), cộng dồn tối đa 5 tầng. Đổi mục tiêu sẽ mất hiệu ứng đã cộng dồn trước đó",
+  "攻击相同目标时每次攻击可提高自身攻击力8%<@ba.talpu>（+1%）</>，最多可叠加5层。更换目标会失去之前叠加的效果": "Khi tấn công cùng một mục tiêu, mỗi đòn đánh tăng Công thêm 8% <@ba.talpu>(+1%)</>, cộng dồn tối đa 5 tầng. Đổi mục tiêu sẽ mất hiệu ứng đã cộng dồn trước đó",
+  "攻击相同目标时每次攻击可提高自身攻击力8%（+1%），最多可叠加5层。更换目标会失去之前叠加的效果": "Khi tấn công cùng một mục tiêu, mỗi đòn đánh tăng Công thêm 8% (+1%), cộng dồn tối đa 5 tầng. Đổi mục tiêu sẽ mất hiệu ứng đã cộng dồn trước đó",
+  "攻击间隔<@ba.vup>大幅度减小</>": "Giãn cách đánh <@ba.vup>giảm mạnh</>",
+  "攻击间隔<@ba.vup>较大幅度减小</>": "Giãn cách đánh <@ba.vup>giảm đáng kể</>",
+  "攻击间隔大幅度减小": "Giãn cách đánh giảm mạnh",
+  "攻击间隔较大幅度减小": "Giãn cách đánh giảm đáng kể",
   "斗士": "Đấu sĩ",
   "猎蜂": "Beehunter",
   "竞技专注": "Boxer's Concentration",
@@ -1363,7 +1363,7 @@
   "下次攻击造成相当于攻击力280%的物理伤害，并获得3点部署费用": "Đòn đánh kế tiếp gây Sát Thương Vật Lý tương đương 280% Công và nhận 3 DP",
   "下次攻击造成相当于攻击力<@ba.vup>210%</>的物理伤害，并获得<@ba.vup>3</>点部署费用": "Đòn đánh kế tiếp gây Sát Thương Vật Lý tương đương <@ba.vup>210%</> Công và nhận <@ba.vup>3</> DP",
   "下次攻击造成相当于攻击力<@ba.vup>280%</>的物理伤害，并获得<@ba.vup>3</>点部署费用": "Đòn đánh kế tiếp gây Sát Thương Vật Lý tương đương <@ba.vup>280%</> Công và nhận <@ba.vup>3</> DP",
-  "不容易受到敌方攻击": "Không dễ bị tấn công đòn tấn công của kẻ thù",
+  "不容易受到敌方攻击": "Ít bị kẻ địch nhắm tới hơn",
   "再部署时间<@ba.kw>减少</>，可使用远程攻击": "Thời gian triển khai lại<@ba.kw>giảm</>, có thể tấn công tầm xa",
   "再部署时间减少，可使用远程攻击": "Thời gian triển khai lại giảm, có thể tấn công tầm xa",
   "冬时": "Snegurochka",
@@ -1429,10 +1429,10 @@
   "攻击速度+80，每次治疗的跳跃次数+1 ": "Tốc Đánh +80, số lần nảy mỗi lượt hồi máu +1",
   "攻击速度<@ba.vup>+55</>，每次治疗的跳跃次数<@ba.vup>+1</> ": "Tốc Đánh <@ba.vup>+55</>, số lần nảy mỗi lượt hồi máu <@ba.vup>+1</>",
   "攻击速度<@ba.vup>+80</>，每次治疗的跳跃次数<@ba.vup>+1</> ": "Tốc Đánh <@ba.vup>+80</>, số lần nảy mỗi lượt hồi máu <@ba.vup>+1</>",
-  "流失15%当前生命值，立即进行一次治疗，并使目标每秒受到治疗量为26%攻击力的增益治疗，治疗的所有目标获得迷彩，持续12秒": "Tiêu hao 15% Máu hiện tại, lập tức thực hiện một lần hồi máu, khiến mục tiêu nhận hồi phục liên tục bằng 26% Công mỗi giây; tất cả mục tiêu được hồi máu nhận Ngụy Trang trong 12 giây",
-  "流失15%当前生命值，立即进行一次治疗，并使目标每秒受到治疗量为35%攻击力的增益治疗，治疗的所有目标获得迷彩，持续12秒": "Tiêu hao 15% Máu hiện tại, lập tức thực hiện một lần hồi máu, khiến mục tiêu nhận hồi phục liên tục bằng 35% Công mỗi giây; tất cả mục tiêu được hồi máu nhận Ngụy Trang trong 12 giây",
-  "流失<@ba.vdown>15%</>当前生命值，立即进行一次治疗，并使目标每秒受到治疗量为<@ba.vup>26%</>攻击力的增益治疗，治疗的所有目标获得<$ba.camou>迷彩</>，持续<@ba.vup>12</>秒": "Tiêu hao <@ba.vdown>15%</> Máu hiện tại, lập tức thực hiện một lần hồi máu, khiến mục tiêu nhận hồi phục liên tục bằng <@ba.vup>26%</> Công mỗi giây; tất cả mục tiêu được hồi máu nhận <$ba.camou>Ngụy Trang</> trong <@ba.vup>12</> giây",
-  "流失<@ba.vdown>15%</>当前生命值，立即进行一次治疗，并使目标每秒受到治疗量为<@ba.vup>35%</>攻击力的增益治疗，治疗的所有目标获得<$ba.camou>迷彩</>，持续<@ba.vup>12</>秒": "Tiêu hao <@ba.vdown>15%</> Máu hiện tại, lập tức thực hiện một lần hồi máu, khiến mục tiêu nhận hồi phục liên tục bằng <@ba.vup>35%</> Công mỗi giây; tất cả mục tiêu được hồi máu nhận <$ba.camou>Ngụy Trang</> trong <@ba.vup>12</> giây",
+  "流失15%当前生命值，立即进行一次治疗，并使目标每秒受到治疗量为26%攻击力的增益治疗，治疗的所有目标获得迷彩，持续12秒": "Tiêu hao 15% Máu hiện tại, lập tức hồi máu một lần, khiến mục tiêu nhận hồi phục liên tục bằng 26% Công mỗi giây; tất cả mục tiêu được hồi máu nhận Ngụy Trang trong 12 giây",
+  "流失15%当前生命值，立即进行一次治疗，并使目标每秒受到治疗量为35%攻击力的增益治疗，治疗的所有目标获得迷彩，持续12秒": "Tiêu hao 15% Máu hiện tại, lập tức hồi máu một lần, khiến mục tiêu nhận hồi phục liên tục bằng 35% Công mỗi giây; tất cả mục tiêu được hồi máu nhận Ngụy Trang trong 12 giây",
+  "流失<@ba.vdown>15%</>当前生命值，立即进行一次治疗，并使目标每秒受到治疗量为<@ba.vup>26%</>攻击力的增益治疗，治疗的所有目标获得<$ba.camou>迷彩</>，持续<@ba.vup>12</>秒": "Tiêu hao <@ba.vdown>15%</> Máu hiện tại, lập tức hồi máu một lần, khiến mục tiêu nhận hồi phục liên tục bằng <@ba.vup>26%</> Công mỗi giây; tất cả mục tiêu được hồi máu nhận <$ba.camou>Ngụy Trang</> trong <@ba.vup>12</> giây",
+  "流失<@ba.vdown>15%</>当前生命值，立即进行一次治疗，并使目标每秒受到治疗量为<@ba.vup>35%</>攻击力的增益治疗，治疗的所有目标获得<$ba.camou>迷彩</>，持续<@ba.vup>12</>秒": "Tiêu hao <@ba.vdown>15%</> Máu hiện tại, lập tức hồi máu một lần, khiến mục tiêu nhận hồi phục liên tục bằng <@ba.vup>35%</> Công mỗi giây; tất cả mục tiêu được hồi máu nhận <$ba.camou>Ngụy Trang</> trong <@ba.vup>12</> giây",
   "火钳秘咒": "The Tong Song",
   "链愈师": "Chain Healer",
   "<@ba.rem>可以切换<@ba.vup>钢琴（初始）</>或<@ba.vup>风琴</>音色演奏：</>\n<@ba.vup>钢琴</>：攻击力<@ba.vup>+110%</>，音符飞行速度加快，命中目标后穿过敌人造成<@ba.vup>物理伤害</>\n<@ba.vup>风琴</>：攻击速度<@ba.vup>+140</>，音符造成<@ba.vup>法术伤害</>且飞行速度减缓 \n<@ba.rem><$ba.fever>Fever</>期间变为当前音色的二连击</>": "<@ba.rem>Có thể chuyển đổi giữa âm sắc <@ba.vup>Piano (mặc định)</> hoặc <@ba.vup>Organ</> để biểu diễn:</>\n<@ba.vup>Piano</>: Công <@ba.vup>+110%</>, nốt nhạc bay nhanh hơn, sau khi trúng mục tiêu sẽ xuyên qua kẻ địch và gây <@ba.vup>Sát Thương Vật Lý</>\n<@ba.vup>Organ</>: Tốc Đánh <@ba.vup>+140</>, nốt nhạc gây <@ba.vup>Sát Thương Phép</> và bay chậm hơn\n<@ba.rem>Trong thời gian <$ba.fever>Fever</>, đòn đánh trở thành hai lần đánh liên tiếp theo âm sắc hiện tại</>",
@@ -1447,12 +1447,12 @@
   "丰川祥子可以持续攻击且攻击会演奏追踪敌人的音符，音符飘出攻击范围一段时间后消失。每存在一个音符，Ave Mujica成员无视敌人5%的防御力和2.5%法术抗性（最多可叠加12层）；技能期间远程攻击不再降低攻击力": "Sakiko Togawa có thể tiếp tục tấn công và đòn tấn công sẽ phát ra một nốt nhạc theo dõi kẻ địch. Ghi chú sẽ trôi ra khỏi phạm vi tấn công và biến mất sau một khoảng thời gian. Với mỗi nốt nhạc hiện tại, các thành viên Ave Mujica bỏ qua 5% DEF của đối phương và 2,5% RES (có thể cộng dồn tối đa 12 lần); các đòn tấn công tầm xa không còn làm giảm ATK trong Kỹ năng",
   "可以切换钢琴（初始）或风琴音色演奏：\n钢琴：攻击力+110%，音符飞行速度加快，命中目标后穿过敌人造成物理伤害\n风琴：攻击速度+140，音符造成法术伤害且飞行速度减缓 \nFever期间变为当前音色的二连击": "Có thể chuyển đổi giữa âm sắc Piano (mặc định) hoặc Organ để biểu diễn:\nPiano: Công +110%, nốt nhạc bay nhanh hơn, sau khi trúng mục tiêu sẽ xuyên qua kẻ địch và gây Sát Thương Vật Lý\nOrgan: Tốc Đánh +140, nốt nhạc gây Sát Thương Phép và bay chậm hơn\nTrong thời gian Fever, đòn đánh trở thành hai lần đánh liên tiếp theo âm sắc hiện tại",
   "可以切换钢琴（初始）或风琴音色演奏：\n钢琴：攻击力+75%，音符飞行速度加快，命中目标后穿过敌人造成物理伤害\n风琴：攻击速度+110，音符造成法术伤害且飞行速度减缓 \nFever期间变为当前音色的二连击": "Có thể chuyển đổi giữa âm sắc Piano (mặc định) hoặc Organ để biểu diễn:\nPiano: Công +75%, nốt nhạc bay nhanh hơn, sau khi trúng mục tiêu sẽ xuyên qua kẻ địch và gây Sát Thương Vật Lý\nOrgan: Tốc Đánh +110, nốt nhạc gây Sát Thương Phép và bay chậm hơn\nTrong thời gian Fever, đòn đánh trở thành hai lần đánh liên tiếp theo âm sắc hiện tại",
-  "可以进行<@ba.kw>远程攻击</>，但此时攻击力降低至80%": "có thể thực hiện đòn tấn công tầm xa <@ba.kw></>, nhưng lúc này ATK giảm xuống 80%",
-  "可以进行远程攻击，但此时攻击力降低至80%": "có thể thực hiện đòn tấn công tầm xa, nhưng lúc này ATK bị giảm xuống 80%",
-  "对敌人造成伤害时使<$ba.fever>Fever</>+2；其他<$ba.mujica>Ave Mujica</>成员的攻击范围若与自身原本攻击范围重合，则将其视作攻击范围的延伸；攻击范围内干员攻击速度+9<@ba.talpu>（+4）</>": "đối với kẻ thù Khi một người gây sát thương sẽ gây ra <$ba.fever>Fever</>+2; nếu phạm vi tấn công của các thành viên <$ba.mujica>Ave Mujica</>khác trùng với phạm vi tấn công ban đầu của chính họ thì đó sẽ được coi là phần mở rộng của phạm vi tấn công; trong phạm vi tấn công Đặc vụASPD+9<@ba.talpu>(+4)</>",
-  "对敌人造成伤害时使<$ba.fever>Fever</>+3；其他<$ba.mujica>Ave Mujica</>成员的攻击范围若与自身原本攻击范围重合，则将其视作攻击范围的延伸；攻击范围内干员攻击速度+16<@ba.talpu>（+4）</>": "Khi gây sát thương cho kẻ địch, <$ba.fever>Fever</>+3; các thành viên <$ba.mujica>Ave Mujica</>khác Nếu phạm vi tấn công trùng với phạm vi tấn công ban đầu, nó sẽ được coi là phần mở rộng của phạm vi tấn công; trong phạm vi tấn công Đặc vụASPD+16<@ba.talpu>(+4)</>",
-  "对敌人造成伤害时使Fever+2；其他Ave Mujica成员的攻击范围若与自身原本攻击范围重合，则将其视作攻击范围的延伸；攻击范围内干员攻击速度+9（+4）": "gây Sốt+2 khi gây sát thương cho kẻ địch; khác A Nếu phạm vi tấn công của một thành viên Mujica trùng với phạm vi tấn công ban đầu của chính họ, nó sẽ được coi là phần mở rộng của phạm vi tấn công; Đặc vụASPD+9 (+4) trong phạm vi tấn công",
-  "对敌人造成伤害时使Fever+3；其他Ave Mujica成员的攻击范围若与自身原本攻击范围重合，则将其视作攻击范围的延伸；攻击范围内干员攻击速度+16（+4）": "Khi gây sát thương cho kẻ địch, Sốt+3 sẽ được áp dụng; khác. Nếu phạm vi tấn công của một thành viên Mujica trùng với phạm vi tấn công ban đầu của chính thành viên đó, thì phạm vi tấn công đó sẽ được coi là phần mở rộng của phạm vi tấn công; Đặc vụASPD+16 (+4) trong phạm vi tấn công",
+  "可以进行<@ba.kw>远程攻击</>，但此时攻击力降低至80%": "Có thể <@ba.kw>đánh tầm xa</>, nhưng lúc này Công giảm xuống còn 80%",
+  "可以进行远程攻击，但此时攻击力降低至80%": "Có thể đánh tầm xa, nhưng lúc này Công giảm xuống còn 80%",
+  "对敌人造成伤害时使<$ba.fever>Fever</>+2；其他<$ba.mujica>Ave Mujica</>成员的攻击范围若与自身原本攻击范围重合，则将其视作攻击范围的延伸；攻击范围内干员攻击速度+9<@ba.talpu>（+4）</>": "Khi gây sát thương lên kẻ địch, <$ba.fever>Fever</> +2; nếu phạm vi tấn công của thành viên <$ba.mujica>Ave Mujica</> khác giao với phạm vi tấn công ban đầu của bản thân, phạm vi đó được xem như phần mở rộng phạm vi tấn công của bản thân; Tốc Đánh của cán viên trong phạm vi tấn công +9<@ba.talpu> (+4)</>",
+  "对敌人造成伤害时使<$ba.fever>Fever</>+3；其他<$ba.mujica>Ave Mujica</>成员的攻击范围若与自身原本攻击范围重合，则将其视作攻击范围的延伸；攻击范围内干员攻击速度+16<@ba.talpu>（+4）</>": "Khi gây sát thương lên kẻ địch, <$ba.fever>Fever</> +3; nếu phạm vi tấn công của thành viên <$ba.mujica>Ave Mujica</> khác giao với phạm vi tấn công ban đầu của bản thân, phạm vi đó được xem như phần mở rộng phạm vi tấn công của bản thân; Tốc Đánh của cán viên trong phạm vi tấn công +16<@ba.talpu> (+4)</>",
+  "对敌人造成伤害时使Fever+2；其他Ave Mujica成员的攻击范围若与自身原本攻击范围重合，则将其视作攻击范围的延伸；攻击范围内干员攻击速度+9（+4）": "Khi gây sát thương lên kẻ địch, Fever +2; nếu phạm vi tấn công của thành viên Ave Mujica khác giao với phạm vi tấn công ban đầu của bản thân, phạm vi đó được xem như phần mở rộng phạm vi tấn công của bản thân; Tốc Đánh của cán viên trong phạm vi tấn công +9 (+4)",
+  "对敌人造成伤害时使Fever+3；其他Ave Mujica成员的攻击范围若与自身原本攻击范围重合，则将其视作攻击范围的延伸；攻击范围内干员攻击速度+16（+4）": "Khi gây sát thương lên kẻ địch, Fever +3; nếu phạm vi tấn công của thành viên Ave Mujica khác giao với phạm vi tấn công ban đầu của bản thân, phạm vi đó được xem như phần mở rộng phạm vi tấn công của bản thân; Tốc Đánh của cán viên trong phạm vi tấn công +16 (+4)",
   "攻击范围内存在2名及以上敌人时攻击速度+12": "Khi có 2 kẻ thù trở lên trong phạm vi tấn công ASPD +12",
   "攻击范围内存在2名及以上敌人时攻击速度<@ba.vup>+12</>": "Khi có 2 kẻ thù trở lên trong phạm vi tấn công ASPD<@ba.vup>+12</>",
   "攻击范围扩大，攻击同时使用<@ba.vup>钢琴</>和<@ba.vup>风琴</>音色演奏，各自演奏<@ba.vup>2</>个造成相当于攻击力<@ba.vup>180%</>物理和法术伤害的音符，且分别追踪法术抗性和防御力最高的敌人。\n<@ba.rem><$ba.fever>Fever</>期间<$ba.mujica>Ave Mujica</>成员受到致命伤害时不撤退，<$ba.fever>Fever</>结束后退场</>": "Phạm vi tấn công mở rộng, đòn đánh đồng thời sử dụng âm sắc <@ba.vup>Piano</> và <@ba.vup>Organ</> để biểu diễn, mỗi âm sắc tấu ra <@ba.vup>2</> nốt nhạc lần lượt gây Sát Thương Vật Lý và Sát Thương Phép tương đương <@ba.vup>180%</> Công, đồng thời lần lượt truy đuổi kẻ địch có Kháng Phép và Giáp cao nhất.\n<@ba.rem>Trong thời gian <$ba.fever>Fever</>, thành viên <$ba.mujica>Ave Mujica</> không rút lui khi chịu sát thương chí mạng và sẽ rời sân sau khi <$ba.fever>Fever</> kết thúc</>",
@@ -1504,11 +1504,11 @@
   "发动一次5连击，对攻击范围内的地面敌人每次造成相当于70%攻击力的法术伤害。\n其他Ave Mujica成员开启技能时，额外释放一次\n可充能2次": "Tung một đòn liên kích 5 lần, mỗi lần gây Sát Thương Phép bằng 70% Công lên kẻ địch mặt đất trong Phạm vi tấn công.\nKhi thành viên Ave Mujica khác kích hoạt Kỹ Năng, thi triển thêm một lần nữa\nCó thể tích trữ 2 lần",
   "发动一次<@ba.vup>5连击</>，对攻击范围内的地面敌人每次造成相当于<@ba.vup>65%</>攻击力的法术伤害。\n<@ba.rem>其他<$ba.mujica>Ave Mujica</>成员开启技能时，额外释放一次</>\n<@ba.rem>可充能2次</>": "Tung một đòn <@ba.vup>liên kích 5 lần</>, mỗi lần gây Sát Thương Phép bằng <@ba.vup>65%</> Công lên kẻ địch mặt đất trong Phạm vi tấn công.\n<@ba.rem>Khi thành viên <$ba.mujica>Ave Mujica</> khác kích hoạt Kỹ Năng, thi triển thêm một lần nữa</>\n<@ba.rem>Có thể tích trữ 2 lần</>",
   "发动一次<@ba.vup>5连击</>，对攻击范围内的地面敌人每次造成相当于<@ba.vup>70%</>攻击力的法术伤害。\n<@ba.rem>其他<$ba.mujica>Ave Mujica</>成员开启技能时，额外释放一次</>\n<@ba.rem>可充能2次</>": "Tung một đòn <@ba.vup>liên kích 5 lần</>, mỗi lần gây Sát Thương Phép bằng <@ba.vup>70%</> Công lên kẻ địch mặt đất trong Phạm vi tấn công.\n<@ba.rem>Khi thành viên <$ba.mujica>Ave Mujica</> khác kích hoạt Kỹ Năng, thi triển thêm một lần nữa</>\n<@ba.rem>Có thể tích trữ 2 lần</>",
-  "对攻击范围内<@ba.kw>所有敌人</>造成伤害\n拥有50%的物理和法术闪避且不容易成为敌人的<@ba.kw>攻击目标</>": "Gây sát thương cho tất cả kẻ địch <@ba.kw>trong phạm vi tấn công</><@ba.kw>có 50% né tránh vật lý và phép thuật và không dễ trở thành kẻ thù. Mục tiêu tấn công</>",
-  "对攻击范围内<@ba.kw>所有敌人</>造成伤害\n拥有65%的物理和法术闪避且不容易成为敌人的<@ba.kw>攻击目标</>": "Gây sát thương cho tất cả kẻ địch <@ba.kw>trong phạm vi tấn công</><@ba.kw>có 65% né tránh vật lý và phép thuật và không dễ dàng trở thành mục tiêu tấn công của kẻ thù</>",
-  "对攻击范围内<@ba.kw>所有敌人</>造成伤害\\n拥有50%的物理和法术闪避且不容易成为敌人的<@ba.kw>攻击目标</>": "Gây sát thương cho tất cả kẻ địch trong phạm vi tấn công<@ba.kw></>\\nCó 50% né tránh vật lý và phép thuật và không dễ dàng trở thành mục tiêu tấn công <@ba.kw>của kẻ thù</>",
-  "对攻击范围内所有敌人造成伤害\n拥有50%的物理和法术闪避且不容易成为敌人的攻击目标": "Gây sát thương cho tất cả kẻ thù trong phạm vi tấn công\nCó 50% né tránh vật lý và phép thuật và không dễ bị kẻ thù nhắm tới",
-  "对攻击范围内所有敌人造成伤害\n拥有65%的物理和法术闪避且不容易成为敌人的攻击目标": "Gây sát thương cho tất cả kẻ thù trong phạm vi tấn công\nCó 65% né tránh vật lý và phép thuật và không dễ bị kẻ thù nhắm tới",
+  "对攻击范围内<@ba.kw>所有敌人</>造成伤害\n拥有50%的物理和法术闪避且不容易成为敌人的<@ba.kw>攻击目标</>": "Gây sát thương lên <@ba.kw>toàn bộ kẻ địch</> trong Phạm vi tấn công\nCó 50% né tránh vật lý và phép thuật, đồng thời ít bị kẻ địch nhắm làm <@ba.kw>mục tiêu tấn công</>",
+  "对攻击范围内<@ba.kw>所有敌人</>造成伤害\n拥有65%的物理和法术闪避且不容易成为敌人的<@ba.kw>攻击目标</>": "Gây sát thương lên <@ba.kw>toàn bộ kẻ địch</> trong Phạm vi tấn công\nCó 65% né tránh vật lý và phép thuật, đồng thời ít bị kẻ địch nhắm làm <@ba.kw>mục tiêu tấn công</>",
+  "对攻击范围内<@ba.kw>所有敌人</>造成伤害\\n拥有50%的物理和法术闪避且不容易成为敌人的<@ba.kw>攻击目标</>": "Gây sát thương lên <@ba.kw>toàn bộ kẻ địch</> trong Phạm vi tấn công\\nCó 50% né tránh vật lý và phép thuật, đồng thời ít bị kẻ địch nhắm làm <@ba.kw>mục tiêu tấn công</>",
+  "对攻击范围内所有敌人造成伤害\n拥有50%的物理和法术闪避且不容易成为敌人的攻击目标": "Gây sát thương lên toàn bộ kẻ địch trong Phạm vi tấn công\nCó 50% né tránh vật lý và phép thuật, đồng thời ít bị kẻ địch nhắm làm mục tiêu tấn công",
+  "对攻击范围内所有敌人造成伤害\n拥有65%的物理和法术闪避且不容易成为敌人的攻击目标": "Gây sát thương lên toàn bộ kẻ địch trong Phạm vi tấn công\nCó 65% né tránh vật lý và phép thuật, đồng thời ít bị kẻ địch nhắm làm mục tiêu tấn công",
   "应召而至": "Professional",
   "无存之所": "Drifting Soul",
   "毋畏恐惧": "Do Not Fear Being Afraid",
@@ -1528,11 +1528,11 @@
   "造成停顿、恐惧时使Fever+2；\n在场时，Ave Mujica成员对处于停顿、恐惧的敌人造成的伤害增加8%（+5%）": "Khi gây ra tạm dừng hoặc sợ hãi, Sốt+2 sẽ được đưa ra;\nKhi có mặt, các thành viên Ave Mujica gây thêm 8% sát thương lên những kẻ địch bị tạm dừng, sợ hãi (+5%)",
   "额外训练": "Tập Luyện Thêm",
   "颤栗之弦": "Shuddering Strings",
-  "<战斗中>开启技能时，使已激活的【Ave Mujica】【灵巧】层数+2": "<In battle> Khi kích hoạt kỹ năng, +2 Tầng cho Liên minh [Ave Mujica], [Linh Hoạt] đang hoạt động",
+  "<战斗中>开启技能时，使已激活的【Ave Mujica】【灵巧】层数+2": "<Trong chiến đấu> Khi kích hoạt kỹ năng, số tầng của các Liên Minh [Ave Mujica] và [Linh Hoạt] đang kích hoạt +2",
   "三角初华": "Uika Misumi",
   "不攻击，持续恢复范围内所有友军<@ba.kw>生命</>（每秒恢复相当于自身攻击力10%的生命），自身不受<$ba.inspire>鼓舞</>影响": "Không tấn công, liên tục khôi phục sinh mệnh</>của tất cả lực lượng đồng minh <@ba.kw>trong phạm vi (hồi phục 10% sinh lực của bản thân ATK mỗi giây) và không bị ảnh hưởng bởi <$ba.inspire>Khuyến khích</>",
-  "不攻击，持续恢复范围内所有友军<@ba.kw>生命</>（每秒相当于自身攻击力<@ba.kw>10%</>的生命），自身不受<$ba.inspire>鼓舞</>影响": "Không tấn công, liên tục khôi phục ZzP của tất cả lực lượng đồng minh trong phạm vi <@ba.kw>sinh mệnh</>(tương đương sở hữu ATK<@ba.kw>10%</>sinh mệnh mỗi giây), bản thân không bị ảnh hưởng bởi <$ba.inspire>khuyến khích</>",
-  "不攻击，持续恢复范围内所有友军生命（每秒相当于自身攻击力10%的生命），自身不受鼓舞影响": "Không tấn công, liên tục hồi phục sinh mệnh cho toàn bộ lực lượng đồng minh trong phạm vi (tương đương với ATK10 mỗi giây) % sinh mệnh), không bị ảnh hưởng bởi cảm hứng",
+  "不攻击，持续恢复范围内所有友军<@ba.kw>生命</>（每秒相当于自身攻击力<@ba.kw>10%</>的生命），自身不受<$ba.inspire>鼓舞</>影响": "Không tấn công, liên tục hồi <@ba.kw>Máu</> cho toàn bộ đồng minh trong phạm vi (mỗi giây bằng <@ba.kw>10%</> Công), bản thân không chịu ảnh hưởng của <$ba.inspire>Cổ Vũ</>",
+  "不攻击，持续恢复范围内所有友军生命（每秒相当于自身攻击力10%的生命），自身不受鼓舞影响": "Không tấn công, liên tục hồi Máu cho toàn bộ đồng minh trong phạm vi (mỗi giây bằng 10% Công), bản thân không chịu ảnh hưởng của Cổ Vũ",
   "占卜的意义": "Nghĩa Từ \"Bói Toán\"",
   "吟游者": "Bard",
   "我思念的": "Cogito Ergo",
@@ -1553,10 +1553,10 @@
   "攻击范围扩大，攻击范围内所有友方单位获得相当于三角初华<@ba.vup>40%</>攻击力与防御力的<$ba.inspire>鼓舞</>效果，目标受到伤害时三角初华会为其治疗<@ba.vup>80</>点生命": "Mở rộng Phạm vi tấn công, toàn bộ đơn vị đồng minh trong Phạm vi tấn công nhận hiệu ứng <$ba.inspire>Cổ Vũ</> bằng <@ba.vup>40%</> Công và Giáp của Uika Misumi; khi mục tiêu chịu sát thương, Uika Misumi sẽ hồi cho mục tiêu đó <@ba.vup>80</> Máu",
   "攻击范围扩大，攻击范围内所有友方单位获得相当于三角初华<@ba.vup>55%</>攻击力与防御力的<$ba.inspire>鼓舞</>效果，目标受到伤害时三角初华会为其治疗<@ba.vup>100</>点生命": "Mở rộng Phạm vi tấn công, toàn bộ đơn vị đồng minh trong Phạm vi tấn công nhận hiệu ứng <$ba.inspire>Cổ Vũ</> bằng <@ba.vup>55%</> Công và Giáp của Uika Misumi; khi mục tiêu chịu sát thương, Uika Misumi sẽ hồi cho mục tiêu đó <@ba.vup>100</> Máu",
   "毋畏悲伤": "Do Not Fear Sorrow",
-  "治疗<$ba.mujica>Ave Mujica</>成员时使<$ba.fever>Fever</>+3；攻击范围内<$ba.mujica>Ave Mujica</>成员攻击时，附带三角初华攻击力15%的法术伤害": "Khi chữa lành vết thương cho các thành viên của <$ba.mujica>Ave Mujica</>, <$ba.fever>Fever</>+3 sẽ được cấp; khi các thành viên của <$ba.mujica>Ave Mujica</>trong phạm vi tấn công, nó cũng sẽ thêm Uika Misumi ATK15% của sát thương phép",
-  "治疗<$ba.mujica>Ave Mujica</>成员时使<$ba.fever>Fever</>+5；攻击范围内<$ba.mujica>Ave Mujica</>成员攻击时，附带三角初华攻击力30%的法术伤害": "Khi chữa lành cho các thành viên <$ba.mujica>Ave Mujica</>, hãy tặng <$ba.fever>Fever</>+5; trong phạm vi tấn công <$ba.mujica>Ave MujicaZzP Khi thành viên 5Zz tấn công, sát thương phép với 30% Uika Misumi ATK",
-  "治疗Ave Mujica成员时使Fever+3；攻击范围内Ave Mujica成员攻击时，附带三角初华攻击力15%的法术伤害": "Khi chữa lành vết thương cho thành viên Ave Mujica, tăng Sốt +3; khi một thành viên Ave Mujica trong phạm vi tấn công tấn công, nó sẽ thêm Uika Misumi ATK15% của sát thương phép",
-  "治疗Ave Mujica成员时使Fever+5；攻击范围内Ave Mujica成员攻击时，附带三角初华攻击力30%的法术伤害": "cho Sốt +5 khi chữa lành vết thương cho thành viên Ave Mujica; khi tấn công một thành viên Ave Mujica trong phạm vi tấn công, nó sẽ tăng thêm sát thương phép bằng 30% ATK của Uika Misumi",
+  "治疗<$ba.mujica>Ave Mujica</>成员时使<$ba.fever>Fever</>+3；攻击范围内<$ba.mujica>Ave Mujica</>成员攻击时，附带三角初华攻击力15%的法术伤害": "Khi hồi Máu cho thành viên <$ba.mujica>Ave Mujica</>, tăng <$ba.fever>Fever</> +3; khi thành viên <$ba.mujica>Ave Mujica</> trong Phạm vi tấn công tấn công, gây kèm Sát Thương Phép bằng 15% Công của Uika Misumi",
+  "治疗<$ba.mujica>Ave Mujica</>成员时使<$ba.fever>Fever</>+5；攻击范围内<$ba.mujica>Ave Mujica</>成员攻击时，附带三角初华攻击力30%的法术伤害": "Khi hồi Máu cho thành viên <$ba.mujica>Ave Mujica</>, tăng <$ba.fever>Fever</> +5; khi thành viên <$ba.mujica>Ave Mujica</> trong Phạm vi tấn công tấn công, gây kèm Sát Thương Phép bằng 30% Công của Uika Misumi",
+  "治疗Ave Mujica成员时使Fever+3；攻击范围内Ave Mujica成员攻击时，附带三角初华攻击力15%的法术伤害": "Khi hồi Máu cho thành viên Ave Mujica, tăng Fever +3; khi thành viên Ave Mujica trong Phạm vi tấn công tấn công, gây kèm Sát Thương Phép bằng 15% Công của Uika Misumi",
+  "治疗Ave Mujica成员时使Fever+5；攻击范围内Ave Mujica成员攻击时，附带三角初华攻击力30%的法术伤害": "Khi hồi Máu cho thành viên Ave Mujica, tăng Fever +5; khi thành viên Ave Mujica trong Phạm vi tấn công tấn công, gây kèm Sát Thương Phép bằng 30% Công của Uika Misumi",
   "谎言的假面": "Mask of Lies",
   "<战斗中>【Ave Mujica】每叠加10层，本干员攻击速度+4": "Cứ mỗi 10 tầng Liên minh [Ave Mujica], Đặc vụ này nhận +2% ATK và 4 ASPD",
   "无畏者": "Vô Úy",
@@ -6631,8 +6631,8 @@
         "desc": "Bạn có thể chọn một điểm chiến thuật ZzP trong phạm vi tấn công. 1Zz để triệu tập quân tiếp viện. Khi tấn công kẻ địch bị quân tiếp viện chặn lại, ATK được tăng lên 150%."
        },
        "skill": {
-        "descRaw": "Trong thời gian duy trì Kỹ Năng nhận dần <@ba.vup>18</> DP, khoảng thời gian giữa các đòn đánh rút ngắn; khóa và tấn công kẻ địch trong phạm vi tấn công ban đầu của bản thân và Viện Quân, gây Sát Thương Vật Lý bằng <@ba.vup>190%</> Công của Closure kèm hiệu ứng <$ba.slowdown>Trì Trệ</> <@ba.vup>5%</> kéo dài <@ba.vup>3</> giây (có thể cộng dồn, tối đa <@ba.vup>50%</>); sau mỗi <@ba.vup>9</> đòn đánh, số mục tiêu tấn công +1 (kích hoạt tối đa <@ba.vup>6</> lần)",
-        "desc": "Trong thời gian duy trì Kỹ Năng nhận dần 18 DP, khoảng thời gian giữa các đòn đánh rút ngắn; khóa và tấn công kẻ địch trong phạm vi tấn công ban đầu của bản thân và Viện Quân, gây Sát Thương Vật Lý bằng 190% Công của Closure kèm hiệu ứng Trì Trệ 5% kéo dài 3 giây (có thể cộng dồn, tối đa 50%); sau mỗi 9 đòn đánh, số mục tiêu tấn công +1 (kích hoạt tối đa 6 lần)"
+        "descRaw": "Trong thời gian duy trì Kỹ Năng nhận dần <@ba.vup>18</> DP, giãn cách đánh rút ngắn; khóa và tấn công kẻ địch trong phạm vi tấn công ban đầu của bản thân và Viện Quân, gây Sát Thương Vật Lý bằng <@ba.vup>190%</> Công của Closure kèm hiệu ứng <$ba.slowdown>Trì Trệ</> <@ba.vup>5%</> kéo dài <@ba.vup>3</> giây (có thể cộng dồn, tối đa <@ba.vup>50%</>); sau mỗi <@ba.vup>9</> đòn đánh, số mục tiêu tấn công +1 (kích hoạt tối đa <@ba.vup>6</> lần)",
+        "desc": "Trong thời gian duy trì Kỹ Năng nhận dần 18 DP, giãn cách đánh rút ngắn; khóa và tấn công kẻ địch trong phạm vi tấn công ban đầu của bản thân và Viện Quân, gây Sát Thương Vật Lý bằng 190% Công của Closure kèm hiệu ứng Trì Trệ 5% kéo dài 3 giây (có thể cộng dồn, tối đa 50%); sau mỗi 9 đòn đánh, số mục tiêu tấn công +1 (kích hoạt tối đa 6 lần)"
        },
        "talents": [
         {
@@ -6646,9 +6646,9 @@
        },
        "skills": [
         {
-         "descRaw": "Lập tức giúp Viện Quân của bản thân nhận <@ba.vup>1</> lớp <$ba.shield>Miễn Sát Thương</> (không cộng dồn), trong thời gian duy trì Kỹ Năng nhận dần <@ba.vup>3</> DP; sau khi triển khai, mỗi lần đã sử dụng Kỹ Năng sẽ giúp DP nhận được <@ba.vup>+1</> (tăng tối đa lên <@ba.vup>7</>)",
+         "descRaw": "Lập tức giúp Viện Quân của bản thân nhận <@ba.vup>1</> lớp <$ba.shield>Miễn Sát Thương</> (không cộng dồn), trong thời gian duy trì Kỹ Năng nhận dần <@ba.vup>3</> DP; sau khi triển khai, mỗi lần đã sử dụng Kỹ Năng sẽ giúp DP nhận <@ba.vup>+1</> (tăng tối đa lên <@ba.vup>7</>)",
          "name": "Recursive Tactics",
-         "desc": "Lập tức giúp Viện Quân của bản thân nhận 1 lớp Miễn Sát Thương (không cộng dồn), trong thời gian duy trì Kỹ Năng nhận dần 3 DP; sau khi triển khai, mỗi lần đã sử dụng Kỹ Năng sẽ giúp DP nhận được +1 (tăng tối đa lên 7)"
+         "desc": "Lập tức giúp Viện Quân của bản thân nhận 1 lớp Miễn Sát Thương (không cộng dồn), trong thời gian duy trì Kỹ Năng nhận dần 3 DP; sau khi triển khai, mỗi lần đã sử dụng Kỹ Năng sẽ giúp DP nhận +1 (tăng tối đa lên 7)"
         },
         {
          "descRaw": "Nhận ngay <@ba.vup>7</> DP, nhận dần <@ba.vup>15</> DP trong thời gian duy trì; Giáp của Viện Quân bản thân <@ba.vup>+45%</>, số mục tiêu Chặn <@ba.vup>+1</>, Công bản thân <@ba.vup>+55%</>, tấn công đồng thời <@ba.vup>2</> mục tiêu và có thể tấn công kẻ địch bị Viện Quân của bản thân Chặn; khi triển khai cán viên trong phạm vi hiệu ứng của Điểm Chiến Thuật, lập tức hoàn lại <@ba.vup>40%</> DP",
@@ -6656,8 +6656,8 @@
          "desc": "Nhận ngay 7 DP, nhận dần 15 DP trong thời gian duy trì; Giáp của Viện Quân bản thân +45%, số mục tiêu Chặn +1, Công bản thân +55%, tấn công đồng thời 2 mục tiêu và có thể tấn công kẻ địch bị Viện Quân của bản thân Chặn; khi triển khai cán viên trong phạm vi hiệu ứng của Điểm Chiến Thuật, lập tức hoàn lại 40% DP"
         },
         {
-         "descRaw": "Trong thời gian duy trì Kỹ Năng nhận dần <@ba.vup>18</> DP, khoảng thời gian giữa các đòn đánh rút ngắn; khóa và tấn công kẻ địch trong phạm vi tấn công ban đầu của bản thân và Viện Quân, gây Sát Thương Vật Lý bằng <@ba.vup>190%</> Công của Closure kèm hiệu ứng <$ba.slowdown>Trì Trệ</> <@ba.vup>5%</> kéo dài <@ba.vup>3</> giây (có thể cộng dồn, tối đa <@ba.vup>50%</>); sau mỗi <@ba.vup>9</> đòn đánh, số mục tiêu tấn công +1 (kích hoạt tối đa <@ba.vup>6</> lần)",
-         "desc": "Trong thời gian duy trì Kỹ Năng nhận dần 18 DP, khoảng thời gian giữa các đòn đánh rút ngắn; khóa và tấn công kẻ địch trong phạm vi tấn công ban đầu của bản thân và Viện Quân, gây Sát Thương Vật Lý bằng 190% Công của Closure kèm hiệu ứng Trì Trệ 5% kéo dài 3 giây (có thể cộng dồn, tối đa 50%); sau mỗi 9 đòn đánh, số mục tiêu tấn công +1 (kích hoạt tối đa 6 lần)"
+         "descRaw": "Trong thời gian duy trì Kỹ Năng nhận dần <@ba.vup>18</> DP, giãn cách đánh rút ngắn; khóa và tấn công kẻ địch trong phạm vi tấn công ban đầu của bản thân và Viện Quân, gây Sát Thương Vật Lý bằng <@ba.vup>190%</> Công của Closure kèm hiệu ứng <$ba.slowdown>Trì Trệ</> <@ba.vup>5%</> kéo dài <@ba.vup>3</> giây (có thể cộng dồn, tối đa <@ba.vup>50%</>); sau mỗi <@ba.vup>9</> đòn đánh, số mục tiêu tấn công +1 (kích hoạt tối đa <@ba.vup>6</> lần)",
+         "desc": "Trong thời gian duy trì Kỹ Năng nhận dần 18 DP, giãn cách đánh rút ngắn; khóa và tấn công kẻ địch trong phạm vi tấn công ban đầu của bản thân và Viện Quân, gây Sát Thương Vật Lý bằng 190% Công của Closure kèm hiệu ứng Trì Trệ 5% kéo dài 3 giây (có thể cộng dồn, tối đa 50%); sau mỗi 9 đòn đánh, số mục tiêu tấn công +1 (kích hoạt tối đa 6 lần)"
         }
        ],
        "sourceName": "Closure",
@@ -6670,8 +6670,8 @@
         "desc": "Có thể nằm trong phạm vi tấn công Chọn một điểm chiến thuật để triệu tập quân tiếp viện. Sát thương mà quân tiếp viện nhận từ các đơn vị bị chính nó chặn sẽ giảm 15%. Khi tấn công kẻ địch bị chặn bởi quân tiếp viện, ATK được tăng lên 150%"
        },
        "skill": {
-        "descRaw": "Trong thời gian duy trì Kỹ Năng nhận dần <@ba.vup>18</> DP, khoảng thời gian giữa các đòn đánh rút ngắn; khóa và tấn công kẻ địch trong phạm vi tấn công ban đầu của bản thân và Viện Quân, gây Sát Thương Vật Lý bằng <@ba.vup>250%</> Công của Closure kèm hiệu ứng <$ba.slowdown>Trì Trệ</> <@ba.vup>6%</> kéo dài <@ba.vup>3</> giây (có thể cộng dồn, tối đa <@ba.vup>60%</>); sau mỗi <@ba.vup>9</> đòn đánh, số mục tiêu tấn công +1 (kích hoạt tối đa <@ba.vup>6</> lần)",
-        "desc": "Trong thời gian duy trì Kỹ Năng nhận dần 18 DP, khoảng thời gian giữa các đòn đánh rút ngắn; khóa và tấn công kẻ địch trong phạm vi tấn công ban đầu của bản thân và Viện Quân, gây Sát Thương Vật Lý bằng 250% Công của Closure kèm hiệu ứng Trì Trệ 6% kéo dài 3 giây (có thể cộng dồn, tối đa 60%); sau mỗi 9 đòn đánh, số mục tiêu tấn công +1 (kích hoạt tối đa 6 lần)"
+        "descRaw": "Trong thời gian duy trì Kỹ Năng nhận dần <@ba.vup>18</> DP, giãn cách đánh rút ngắn; khóa và tấn công kẻ địch trong phạm vi tấn công ban đầu của bản thân và Viện Quân, gây Sát Thương Vật Lý bằng <@ba.vup>250%</> Công của Closure kèm hiệu ứng <$ba.slowdown>Trì Trệ</> <@ba.vup>6%</> kéo dài <@ba.vup>3</> giây (có thể cộng dồn, tối đa <@ba.vup>60%</>); sau mỗi <@ba.vup>9</> đòn đánh, số mục tiêu tấn công +1 (kích hoạt tối đa <@ba.vup>6</> lần)",
+        "desc": "Trong thời gian duy trì Kỹ Năng nhận dần 18 DP, giãn cách đánh rút ngắn; khóa và tấn công kẻ địch trong phạm vi tấn công ban đầu của bản thân và Viện Quân, gây Sát Thương Vật Lý bằng 250% Công của Closure kèm hiệu ứng Trì Trệ 6% kéo dài 3 giây (có thể cộng dồn, tối đa 60%); sau mỗi 9 đòn đánh, số mục tiêu tấn công +1 (kích hoạt tối đa 6 lần)"
        },
        "talents": [
         {
@@ -6690,9 +6690,9 @@
        },
        "skills": [
         {
-         "descRaw": "Lập tức giúp Viện Quân của bản thân nhận <@ba.vup>1</> lớp <$ba.shield>Miễn Sát Thương</> (không cộng dồn), trong thời gian duy trì Kỹ Năng nhận dần <@ba.vup>3</> DP; sau khi triển khai, mỗi lần đã sử dụng Kỹ Năng sẽ giúp DP nhận được <@ba.vup>+1</> (tăng tối đa lên <@ba.vup>7</>)",
+         "descRaw": "Lập tức giúp Viện Quân của bản thân nhận <@ba.vup>1</> lớp <$ba.shield>Miễn Sát Thương</> (không cộng dồn), trong thời gian duy trì Kỹ Năng nhận dần <@ba.vup>3</> DP; sau khi triển khai, mỗi lần đã sử dụng Kỹ Năng sẽ giúp DP nhận <@ba.vup>+1</> (tăng tối đa lên <@ba.vup>7</>)",
          "name": "Recursive Tactics",
-         "desc": "Lập tức giúp Viện Quân của bản thân nhận 1 lớp Miễn Sát Thương (không cộng dồn), trong thời gian duy trì Kỹ Năng nhận dần 3 DP; sau khi triển khai, mỗi lần đã sử dụng Kỹ Năng sẽ giúp DP nhận được +1 (tăng tối đa lên 7)"
+         "desc": "Lập tức giúp Viện Quân của bản thân nhận 1 lớp Miễn Sát Thương (không cộng dồn), trong thời gian duy trì Kỹ Năng nhận dần 3 DP; sau khi triển khai, mỗi lần đã sử dụng Kỹ Năng sẽ giúp DP nhận +1 (tăng tối đa lên 7)"
         },
         {
          "descRaw": "Nhận ngay <@ba.vup>10</> DP, nhận dần <@ba.vup>15</> DP trong thời gian duy trì; Giáp của Viện Quân bản thân <@ba.vup>+60%</>, số mục tiêu Chặn <@ba.vup>+1</>, Công bản thân <@ba.vup>+80%</>, tấn công đồng thời <@ba.vup>2</> mục tiêu và có thể tấn công kẻ địch bị Viện Quân của bản thân Chặn; khi triển khai cán viên trong phạm vi hiệu ứng của Điểm Chiến Thuật, lập tức hoàn lại <@ba.vup>40%</> DP",
@@ -6700,8 +6700,8 @@
          "desc": "Nhận ngay 10 DP, nhận dần 15 DP trong thời gian duy trì; Giáp của Viện Quân bản thân +60%, số mục tiêu Chặn +1, Công bản thân +80%, tấn công đồng thời 2 mục tiêu và có thể tấn công kẻ địch bị Viện Quân của bản thân Chặn; khi triển khai cán viên trong phạm vi hiệu ứng của Điểm Chiến Thuật, lập tức hoàn lại 40% DP"
         },
         {
-         "descRaw": "Trong thời gian duy trì Kỹ Năng nhận dần <@ba.vup>18</> DP, khoảng thời gian giữa các đòn đánh rút ngắn; khóa và tấn công kẻ địch trong phạm vi tấn công ban đầu của bản thân và Viện Quân, gây Sát Thương Vật Lý bằng <@ba.vup>250%</> Công của Closure kèm hiệu ứng <$ba.slowdown>Trì Trệ</> <@ba.vup>6%</> kéo dài <@ba.vup>3</> giây (có thể cộng dồn, tối đa <@ba.vup>60%</>); sau mỗi <@ba.vup>9</> đòn đánh, số mục tiêu tấn công +1 (kích hoạt tối đa <@ba.vup>6</> lần)",
-         "desc": "Trong thời gian duy trì Kỹ Năng nhận dần 18 DP, khoảng thời gian giữa các đòn đánh rút ngắn; khóa và tấn công kẻ địch trong phạm vi tấn công ban đầu của bản thân và Viện Quân, gây Sát Thương Vật Lý bằng 250% Công của Closure kèm hiệu ứng Trì Trệ 6% kéo dài 3 giây (có thể cộng dồn, tối đa 60%); sau mỗi 9 đòn đánh, số mục tiêu tấn công +1 (kích hoạt tối đa 6 lần)"
+         "descRaw": "Trong thời gian duy trì Kỹ Năng nhận dần <@ba.vup>18</> DP, giãn cách đánh rút ngắn; khóa và tấn công kẻ địch trong phạm vi tấn công ban đầu của bản thân và Viện Quân, gây Sát Thương Vật Lý bằng <@ba.vup>250%</> Công của Closure kèm hiệu ứng <$ba.slowdown>Trì Trệ</> <@ba.vup>6%</> kéo dài <@ba.vup>3</> giây (có thể cộng dồn, tối đa <@ba.vup>60%</>); sau mỗi <@ba.vup>9</> đòn đánh, số mục tiêu tấn công +1 (kích hoạt tối đa <@ba.vup>6</> lần)",
+         "desc": "Trong thời gian duy trì Kỹ Năng nhận dần 18 DP, giãn cách đánh rút ngắn; khóa và tấn công kẻ địch trong phạm vi tấn công ban đầu của bản thân và Viện Quân, gây Sát Thương Vật Lý bằng 250% Công của Closure kèm hiệu ứng Trì Trệ 6% kéo dài 3 giây (có thể cộng dồn, tối đa 60%); sau mỗi 9 đòn đánh, số mục tiêu tấn công +1 (kích hoạt tối đa 6 lần)"
         }
        ],
        "traitBase": {
@@ -7676,9 +7676,9 @@
         "desc": "Tấn công tất cả kẻ địch bị chặn cùng lúc"
        },
        "skill": {
-        "descRaw": "Mỗi giây mất <@ba.vdown>100</> Máu, đồng thời khiến kẻ địch từng bị bản thân tấn công và từng tấn công bản thân mỗi giây chịu <@ba.vup>200</> Sát Thương Chuẩn; Tầm đánh <@ba.vup>+1</>, Máu tối đa <@ba.vup>+45%</>, Công <@ba.vup>+90%</>, mỗi đòn đánh hồi phục <@ba.vup>5%</> Máu cho bản thân và có <@ba.vup>25%</> tỷ lệ khiến mục tiêu bị <$ba.stun>Choáng</> trong <@ba.vup>4</> giây",
+        "descRaw": "Mỗi giây mất <@ba.vdown>100</> Máu, đồng thời khiến kẻ địch từng bị bản thân tấn công và từng tấn công bản thân mỗi giây chịu <@ba.vup>200</> Sát Thương Chuẩn; Tầm đánh <@ba.vup>+1</>, Máu tối đa <@ba.vup>+45%</>, Công <@ba.vup>+90%</>, mỗi đòn đánh tự hồi <@ba.vup>5%</> Máu và có <@ba.vup>25%</> tỷ lệ khiến mục tiêu bị <$ba.stun>Choáng</> trong <@ba.vup>4</> giây",
         "name": "Fog of War Upon Death's Door",
-        "desc": "Mỗi giây mất 100 Máu, đồng thời khiến kẻ địch từng bị bản thân tấn công và từng tấn công bản thân mỗi giây chịu 200 Sát Thương Chuẩn; Tầm đánh +1, Máu tối đa +45%, Công +90%, mỗi đòn đánh hồi phục 5% Máu cho bản thân và có 25% tỷ lệ khiến mục tiêu bị Choáng trong 4 giây"
+        "desc": "Mỗi giây mất 100 Máu, đồng thời khiến kẻ địch từng bị bản thân tấn công và từng tấn công bản thân mỗi giây chịu 200 Sát Thương Chuẩn; Tầm đánh +1, Máu tối đa +45%, Công +90%, mỗi đòn đánh tự hồi 5% Máu và có 25% tỷ lệ khiến mục tiêu bị Choáng trong 4 giây"
        },
        "talents": [
         {
@@ -7692,19 +7692,19 @@
        },
        "skills": [
         {
-         "descRaw": "Đòn đánh tiếp theo gây Sát Thương Vật Lý tương đương <@ba.vup>200%</> Công và hồi phục <@ba.vup>20%</> Máu cho bản thân",
+         "descRaw": "Đòn đánh tiếp theo gây Sát Thương Vật Lý tương đương <@ba.vup>200%</> Công và tự hồi <@ba.vup>20%</> Máu",
          "name": "Unquenchable Front",
-         "desc": "Đòn đánh tiếp theo gây Sát Thương Vật Lý tương đương 200% Công và hồi phục 20% Máu cho bản thân"
+         "desc": "Đòn đánh tiếp theo gây Sát Thương Vật Lý tương đương 200% Công và tự hồi 20% Máu"
         },
         {
-         "descRaw": "Hiệu ứng bị động: Công <@ba.vup>+28%</>\n<@ba.rem>Kích hoạt chủ động để chuyển đổi giữa trạng thái sau và trạng thái ban đầu:</>\nKhoảng thời gian giữa các đòn đánh <@ba.vdown>tăng nhẹ</>, Chặn <@ba.vup>+1</>, đòn đánh khiến mục tiêu bị <$ba.stun>Choáng</> trong <@ba.vup>1</> giây",
+         "descRaw": "Hiệu ứng bị động: Công <@ba.vup>+28%</>\n<@ba.rem>Kích hoạt chủ động để chuyển đổi giữa trạng thái sau và trạng thái ban đầu:</>\nGiãn cách đánh <@ba.vdown>tăng nhẹ</>, Chặn <@ba.vup>+1</>, đòn đánh khiến mục tiêu bị <$ba.stun>Choáng</> trong <@ba.vup>1</> giây",
          "name": "Burden of Cinder and Ash",
-         "desc": "Hiệu ứng bị động: Công +28%\nKích hoạt chủ động để chuyển đổi giữa trạng thái sau và trạng thái ban đầu:\nKhoảng thời gian giữa các đòn đánh tăng nhẹ, Chặn +1, đòn đánh khiến mục tiêu bị Choáng trong 1 giây"
+         "desc": "Hiệu ứng bị động: Công +28%\nKích hoạt chủ động để chuyển đổi giữa trạng thái sau và trạng thái ban đầu:\nGiãn cách đánh tăng nhẹ, Chặn +1, đòn đánh khiến mục tiêu bị Choáng trong 1 giây"
         },
         {
-         "descRaw": "Mỗi giây mất <@ba.vdown>100</> Máu, đồng thời khiến kẻ địch từng bị bản thân tấn công và từng tấn công bản thân mỗi giây chịu <@ba.vup>200</> Sát Thương Chuẩn; Tầm đánh <@ba.vup>+1</>, Máu tối đa <@ba.vup>+45%</>, Công <@ba.vup>+90%</>, mỗi đòn đánh hồi phục <@ba.vup>5%</> Máu cho bản thân và có <@ba.vup>25%</> tỷ lệ khiến mục tiêu bị <$ba.stun>Choáng</> trong <@ba.vup>4</> giây",
+         "descRaw": "Mỗi giây mất <@ba.vdown>100</> Máu, đồng thời khiến kẻ địch từng bị bản thân tấn công và từng tấn công bản thân mỗi giây chịu <@ba.vup>200</> Sát Thương Chuẩn; Tầm đánh <@ba.vup>+1</>, Máu tối đa <@ba.vup>+45%</>, Công <@ba.vup>+90%</>, mỗi đòn đánh tự hồi <@ba.vup>5%</> Máu và có <@ba.vup>25%</> tỷ lệ khiến mục tiêu bị <$ba.stun>Choáng</> trong <@ba.vup>4</> giây",
          "name": "Fog of War Upon Death's Door",
-         "desc": "Mỗi giây mất 100 Máu, đồng thời khiến kẻ địch từng bị bản thân tấn công và từng tấn công bản thân mỗi giây chịu 200 Sát Thương Chuẩn; Tầm đánh +1, Máu tối đa +45%, Công +90%, mỗi đòn đánh hồi phục 5% Máu cho bản thân và có 25% tỷ lệ khiến mục tiêu bị Choáng trong 4 giây"
+         "desc": "Mỗi giây mất 100 Máu, đồng thời khiến kẻ địch từng bị bản thân tấn công và từng tấn công bản thân mỗi giây chịu 200 Sát Thương Chuẩn; Tầm đánh +1, Máu tối đa +45%, Công +90%, mỗi đòn đánh tự hồi 5% Máu và có 25% tỷ lệ khiến mục tiêu bị Choáng trong 4 giây"
         }
        ],
        "sourceName": "Hoederer",
@@ -7719,9 +7719,9 @@
         "moduleDesc": "Sát thương lên kẻ thù bị chặn tăng lên 110%"
        },
        "skill": {
-        "descRaw": "Mỗi giây mất <@ba.vdown>100</> Máu, đồng thời khiến kẻ địch từng bị bản thân tấn công và từng tấn công bản thân mỗi giây chịu <@ba.vup>200</> Sát Thương Chuẩn; Tầm đánh <@ba.vup>+1</>, Máu tối đa <@ba.vup>+60%</>, Công <@ba.vup>+120%</>, mỗi đòn đánh hồi phục <@ba.vup>5%</> Máu cho bản thân và có <@ba.vup>25%</> tỷ lệ khiến mục tiêu bị <$ba.stun>Choáng</> trong <@ba.vup>5</> giây",
+        "descRaw": "Mỗi giây mất <@ba.vdown>100</> Máu, đồng thời khiến kẻ địch từng bị bản thân tấn công và từng tấn công bản thân mỗi giây chịu <@ba.vup>200</> Sát Thương Chuẩn; Tầm đánh <@ba.vup>+1</>, Máu tối đa <@ba.vup>+60%</>, Công <@ba.vup>+120%</>, mỗi đòn đánh tự hồi <@ba.vup>5%</> Máu và có <@ba.vup>25%</> tỷ lệ khiến mục tiêu bị <$ba.stun>Choáng</> trong <@ba.vup>5</> giây",
         "name": "Fog of War Upon Death's Door",
-        "desc": "Mỗi giây mất 100 Máu, đồng thời khiến kẻ địch từng bị bản thân tấn công và từng tấn công bản thân mỗi giây chịu 200 Sát Thương Chuẩn; Tầm đánh +1, Máu tối đa +60%, Công +120%, mỗi đòn đánh hồi phục 5% Máu cho bản thân và có 25% tỷ lệ khiến mục tiêu bị Choáng trong 5 giây"
+        "desc": "Mỗi giây mất 100 Máu, đồng thời khiến kẻ địch từng bị bản thân tấn công và từng tấn công bản thân mỗi giây chịu 200 Sát Thương Chuẩn; Tầm đánh +1, Máu tối đa +60%, Công +120%, mỗi đòn đánh tự hồi 5% Máu và có 25% tỷ lệ khiến mục tiêu bị Choáng trong 5 giây"
        },
        "talents": [
         {
@@ -7740,19 +7740,19 @@
        },
        "skills": [
         {
-         "descRaw": "Đòn đánh tiếp theo gây Sát Thương Vật Lý tương đương <@ba.vup>260%</> Công và hồi phục <@ba.vup>25%</> Máu cho bản thân",
+         "descRaw": "Đòn đánh tiếp theo gây Sát Thương Vật Lý tương đương <@ba.vup>260%</> Công và tự hồi <@ba.vup>25%</> Máu",
          "name": "Unquenchable Front",
-         "desc": "Đòn đánh tiếp theo gây Sát Thương Vật Lý tương đương 260% Công và hồi phục 25% Máu cho bản thân"
+         "desc": "Đòn đánh tiếp theo gây Sát Thương Vật Lý tương đương 260% Công và tự hồi 25% Máu"
         },
         {
-         "descRaw": "Hiệu ứng bị động: Công <@ba.vup>+40%</>\n<@ba.rem>Kích hoạt chủ động để chuyển đổi giữa trạng thái sau và trạng thái ban đầu:</>\nKhoảng thời gian giữa các đòn đánh <@ba.vdown>tăng nhẹ</>, Chặn <@ba.vup>+1</>, đòn đánh khiến mục tiêu bị <$ba.stun>Choáng</> trong <@ba.vup>1</> giây",
+         "descRaw": "Hiệu ứng bị động: Công <@ba.vup>+40%</>\n<@ba.rem>Kích hoạt chủ động để chuyển đổi giữa trạng thái sau và trạng thái ban đầu:</>\nGiãn cách đánh <@ba.vdown>tăng nhẹ</>, Chặn <@ba.vup>+1</>, đòn đánh khiến mục tiêu bị <$ba.stun>Choáng</> trong <@ba.vup>1</> giây",
          "name": "Burden of Cinder and Ash",
-         "desc": "Hiệu ứng bị động: Công +40%\nKích hoạt chủ động để chuyển đổi giữa trạng thái sau và trạng thái ban đầu:\nKhoảng thời gian giữa các đòn đánh tăng nhẹ, Chặn +1, đòn đánh khiến mục tiêu bị Choáng trong 1 giây"
+         "desc": "Hiệu ứng bị động: Công +40%\nKích hoạt chủ động để chuyển đổi giữa trạng thái sau và trạng thái ban đầu:\nGiãn cách đánh tăng nhẹ, Chặn +1, đòn đánh khiến mục tiêu bị Choáng trong 1 giây"
         },
         {
-         "descRaw": "Mỗi giây mất <@ba.vdown>100</> Máu, đồng thời khiến kẻ địch từng bị bản thân tấn công và từng tấn công bản thân mỗi giây chịu <@ba.vup>200</> Sát Thương Chuẩn; Tầm đánh <@ba.vup>+1</>, Máu tối đa <@ba.vup>+60%</>, Công <@ba.vup>+120%</>, mỗi đòn đánh hồi phục <@ba.vup>5%</> Máu cho bản thân và có <@ba.vup>25%</> tỷ lệ khiến mục tiêu bị <$ba.stun>Choáng</> trong <@ba.vup>5</> giây",
+         "descRaw": "Mỗi giây mất <@ba.vdown>100</> Máu, đồng thời khiến kẻ địch từng bị bản thân tấn công và từng tấn công bản thân mỗi giây chịu <@ba.vup>200</> Sát Thương Chuẩn; Tầm đánh <@ba.vup>+1</>, Máu tối đa <@ba.vup>+60%</>, Công <@ba.vup>+120%</>, mỗi đòn đánh tự hồi <@ba.vup>5%</> Máu và có <@ba.vup>25%</> tỷ lệ khiến mục tiêu bị <$ba.stun>Choáng</> trong <@ba.vup>5</> giây",
          "name": "Fog of War Upon Death's Door",
-         "desc": "Mỗi giây mất 100 Máu, đồng thời khiến kẻ địch từng bị bản thân tấn công và từng tấn công bản thân mỗi giây chịu 200 Sát Thương Chuẩn; Tầm đánh +1, Máu tối đa +60%, Công +120%, mỗi đòn đánh hồi phục 5% Máu cho bản thân và có 25% tỷ lệ khiến mục tiêu bị Choáng trong 5 giây"
+         "desc": "Mỗi giây mất 100 Máu, đồng thời khiến kẻ địch từng bị bản thân tấn công và từng tấn công bản thân mỗi giây chịu 200 Sát Thương Chuẩn; Tầm đánh +1, Máu tối đa +60%, Công +120%, mỗi đòn đánh tự hồi 5% Máu và có 25% tỷ lệ khiến mục tiêu bị Choáng trong 5 giây"
         }
        ],
        "traitBase": {
@@ -10570,15 +10570,15 @@
         "desc": "Có thể chặn kẻ thù"
        },
        "skill": {
-        "descRaw": "Khoảng thời gian giữa các đòn đánh <@ba.vup>giảm đáng kể</>",
+        "descRaw": "Giãn cách đánh <@ba.vup>giảm đáng kể</>",
         "name": "Soaring Fists",
-        "desc": "Khoảng thời gian giữa các đòn đánh giảm đáng kể"
+        "desc": "Giãn cách đánh giảm đáng kể"
        },
        "talents": [
         {
-         "descRaw": "Khi tấn công cùng một mục tiêu, mỗi đòn tấn công có thể tăng ATK4%<@ba.talpu>(+1%)</>của chính bạn, có thể cộng dồn tối đa 5 lần. Thay đổi mục tiêu sẽ mất hiệu ứng chồng trước đó",
+         "descRaw": "Khi tấn công cùng một mục tiêu, mỗi đòn đánh tăng Công thêm 4% <@ba.talpu>(+1%)</>, cộng dồn tối đa 5 tầng. Đổi mục tiêu sẽ mất hiệu ứng đã cộng dồn trước đó",
          "name": "Boxer's Concentration",
-         "desc": "Khi tấn công cùng một mục tiêu, mỗi đòn tấn công có thể tăng ATK4%(+1%)của chính bạn, có thể cộng dồn tối đa 5 lần. Thay đổi mục tiêu sẽ mất hiệu ứng chồng trước đó"
+         "desc": "Khi tấn công cùng một mục tiêu, mỗi đòn đánh tăng Công thêm 4% (+1%), cộng dồn tối đa 5 tầng. Đổi mục tiêu sẽ mất hiệu ứng đã cộng dồn trước đó"
         }
        ],
        "module": {
@@ -10591,9 +10591,9 @@
          "desc": "Nhận 40% Né Tránh Vật Lý"
         },
         {
-         "descRaw": "Khoảng thời gian giữa các đòn đánh <@ba.vup>giảm đáng kể</>",
+         "descRaw": "Giãn cách đánh <@ba.vup>giảm đáng kể</>",
          "name": "Soaring Fists",
-         "desc": "Khoảng thời gian giữa các đòn đánh giảm đáng kể"
+         "desc": "Giãn cách đánh giảm đáng kể"
         }
        ],
        "sourceName": "Beehunter",
@@ -10606,15 +10606,15 @@
         "desc": "Có thể chặn kẻ địch khi HP cao hơn 50% ASPD+10"
        },
        "skill": {
-        "descRaw": "Khoảng thời gian giữa các đòn đánh <@ba.vup>giảm mạnh</>",
+        "descRaw": "Giãn cách đánh <@ba.vup>giảm mạnh</>",
         "name": "Soaring Fists",
-        "desc": "Khoảng thời gian giữa các đòn đánh giảm mạnh"
+        "desc": "Giãn cách đánh giảm mạnh"
        },
        "talents": [
         {
-         "descRaw": "Khi tấn công cùng một mục tiêu, mỗi đòn tấn công có thể tăng ATK8%<@ba.talpu>(+1%)</>của chính mình và có thể chồng lên tới 5 lần. Thay đổi mục tiêu sẽ mất hiệu ứng chồng trước đó",
+         "descRaw": "Khi tấn công cùng một mục tiêu, mỗi đòn đánh tăng Công thêm 8% <@ba.talpu>(+1%)</>, cộng dồn tối đa 5 tầng. Đổi mục tiêu sẽ mất hiệu ứng đã cộng dồn trước đó",
          "name": "Boxer's Concentration",
-         "desc": "Khi tấn công cùng một mục tiêu, mỗi đòn tấn công có thể tăng ATK8%(+1%)của chính mình và có thể chồng lên tới 5 lần. Thay đổi mục tiêu sẽ mất hiệu ứng chồng trước đó"
+         "desc": "Khi tấn công cùng một mục tiêu, mỗi đòn đánh tăng Công thêm 8% (+1%), cộng dồn tối đa 5 tầng. Đổi mục tiêu sẽ mất hiệu ứng đã cộng dồn trước đó"
         }
        ],
        "module": {
@@ -10627,9 +10627,9 @@
          "desc": "Nhận 60% Né Tránh Vật Lý"
         },
         {
-         "descRaw": "Khoảng thời gian giữa các đòn đánh <@ba.vup>giảm mạnh</>",
+         "descRaw": "Giãn cách đánh <@ba.vup>giảm mạnh</>",
          "name": "Soaring Fists",
-         "desc": "Khoảng thời gian giữa các đòn đánh giảm mạnh"
+         "desc": "Giãn cách đánh giảm mạnh"
         }
        ],
        "traitBase": {
@@ -10638,9 +10638,9 @@
        },
        "talentsBase": [
         {
-         "descRaw": "Khi tấn công cùng một mục tiêu, mỗi đòn tấn công có thể tăng ATK6%<@ba.talpu>(+1%)</>của chính mình và có thể chồng lên tới 5 lần. Thay đổi mục tiêu sẽ mất hiệu ứng chồng trước đó",
+         "descRaw": "Khi tấn công cùng một mục tiêu, mỗi đòn đánh tăng Công thêm 6% <@ba.talpu>(+1%)</>, cộng dồn tối đa 5 tầng. Đổi mục tiêu sẽ mất hiệu ứng đã cộng dồn trước đó",
          "name": "Boxer's Concentration",
-         "desc": "Khi tấn công cùng một mục tiêu, mỗi đòn tấn công có thể tăng ATK6%(+1%)của chính mình và có thể chồng lên tới 5 lần. Thay đổi mục tiêu sẽ mất hiệu ứng chồng trước đó"
+         "desc": "Khi tấn công cùng một mục tiêu, mỗi đòn đánh tăng Công thêm 6% (+1%), cộng dồn tối đa 5 tầng. Đổi mục tiêu sẽ mất hiệu ứng đã cộng dồn trước đó"
         }
        ],
        "modules": [
@@ -10652,9 +10652,9 @@
          },
          "talentChanges": [
           {
-           "descRaw": "Khi tấn công cùng một mục tiêu, mỗi đòn tấn công có thể tăng ATK8%<@ba.talpu>(+1%)</>của chính mình và có thể chồng lên tới 5 lần. Thay đổi mục tiêu sẽ mất hiệu ứng chồng trước đó",
+           "descRaw": "Khi tấn công cùng một mục tiêu, mỗi đòn đánh tăng Công thêm 8% <@ba.talpu>(+1%)</>, cộng dồn tối đa 5 tầng. Đổi mục tiêu sẽ mất hiệu ứng đã cộng dồn trước đó",
            "name": "Boxer's Concentration",
-           "desc": "Khi tấn công cùng một mục tiêu, mỗi đòn tấn công có thể tăng ATK8%(+1%)của chính mình và có thể chồng lên tới 5 lần. Thay đổi mục tiêu sẽ mất hiệu ứng chồng trước đó"
+           "desc": "Khi tấn công cùng một mục tiêu, mỗi đòn đánh tăng Công thêm 8% (+1%), cộng dồn tối đa 5 tầng. Đổi mục tiêu sẽ mất hiệu ứng đã cộng dồn trước đó"
           }
          ]
         }
@@ -13159,9 +13159,9 @@
        "subProfessionName": "Sĩ quan tình báo",
        "trait": {
         "descRaw": "Thời gian triển khai lại<@ba.kw>giảm</>, có thể tấn công tầm xa",
-        "moduleDescRaw": "Không dễ bị tấn công đòn tấn công của kẻ thù",
+        "moduleDescRaw": "Ít bị kẻ địch nhắm tới hơn",
         "desc": "Thời gian triển khai lạigiảm, có thể tấn công tầm xa",
-        "moduleDesc": "Không dễ bị tấn công đòn tấn công của kẻ thù"
+        "moduleDesc": "Ít bị kẻ địch nhắm tới hơn"
        },
        "skill": {
         "descRaw": "Tốc Đánh <@ba.vup>+40</>, mỗi đòn đánh nhận <@ba.vup>1</> DP và khiến mục tiêu chịu <$ba.sluggish>Đình Trệ</> trong <@ba.vup>1</> giây",
@@ -13206,9 +13206,9 @@
          "name": "Thẻ Truy Cập Hết Hạn",
          "traitOverride": {
           "descRaw": "Thời gian triển khai lại<@ba.kw>giảm</>, có thể tấn công tầm xa",
-          "moduleDescRaw": "Không dễ bị tấn công đòn tấn công của kẻ thù",
+          "moduleDescRaw": "Ít bị kẻ địch nhắm tới hơn",
           "desc": "Thời gian triển khai lạigiảm, có thể tấn công tầm xa",
-          "moduleDesc": "Không dễ bị tấn công đòn tấn công của kẻ thù"
+          "moduleDesc": "Ít bị kẻ địch nhắm tới hơn"
          },
          "talentChanges": [
           {
@@ -14254,9 +14254,9 @@
         "desc": "Phục hồi tuổi thọ của các đơn vị đồng minh và sẽ nhảy giữa các đơn vị đồng minh 3. Số lần hồi máu mỗi lần nhảy giảm 25%"
        },
        "skill": {
-        "descRaw": "Tiêu hao <@ba.vdown>15%</> Máu hiện tại, lập tức thực hiện một lần hồi máu, khiến mục tiêu nhận hồi phục liên tục bằng <@ba.vup>26%</> Công mỗi giây; tất cả mục tiêu được hồi máu nhận <$ba.camou>Ngụy Trang</> trong <@ba.vup>12</> giây",
+        "descRaw": "Tiêu hao <@ba.vdown>15%</> Máu hiện tại, lập tức hồi máu một lần, khiến mục tiêu nhận hồi phục liên tục bằng <@ba.vup>26%</> Công mỗi giây; tất cả mục tiêu được hồi máu nhận <$ba.camou>Ngụy Trang</> trong <@ba.vup>12</> giây",
         "name": "'Peekaboo!'",
-        "desc": "Tiêu hao 15% Máu hiện tại, lập tức thực hiện một lần hồi máu, khiến mục tiêu nhận hồi phục liên tục bằng 26% Công mỗi giây; tất cả mục tiêu được hồi máu nhận Ngụy Trang trong 12 giây"
+        "desc": "Tiêu hao 15% Máu hiện tại, lập tức hồi máu một lần, khiến mục tiêu nhận hồi phục liên tục bằng 26% Công mỗi giây; tất cả mục tiêu được hồi máu nhận Ngụy Trang trong 12 giây"
        },
        "talents": [
         {
@@ -14275,9 +14275,9 @@
          "desc": "Tốc Đánh +55, số lần nảy mỗi lượt hồi máu +1"
         },
         {
-         "descRaw": "Tiêu hao <@ba.vdown>15%</> Máu hiện tại, lập tức thực hiện một lần hồi máu, khiến mục tiêu nhận hồi phục liên tục bằng <@ba.vup>26%</> Công mỗi giây; tất cả mục tiêu được hồi máu nhận <$ba.camou>Ngụy Trang</> trong <@ba.vup>12</> giây",
+         "descRaw": "Tiêu hao <@ba.vdown>15%</> Máu hiện tại, lập tức hồi máu một lần, khiến mục tiêu nhận hồi phục liên tục bằng <@ba.vup>26%</> Công mỗi giây; tất cả mục tiêu được hồi máu nhận <$ba.camou>Ngụy Trang</> trong <@ba.vup>12</> giây",
          "name": "'Peekaboo!'",
-         "desc": "Tiêu hao 15% Máu hiện tại, lập tức thực hiện một lần hồi máu, khiến mục tiêu nhận hồi phục liên tục bằng 26% Công mỗi giây; tất cả mục tiêu được hồi máu nhận Ngụy Trang trong 12 giây"
+         "desc": "Tiêu hao 15% Máu hiện tại, lập tức hồi máu một lần, khiến mục tiêu nhận hồi phục liên tục bằng 26% Công mỗi giây; tất cả mục tiêu được hồi máu nhận Ngụy Trang trong 12 giây"
         }
        ],
        "sourceName": "Ukusik",
@@ -14290,9 +14290,9 @@
         "desc": "Phục hồi sức khỏe của các đơn vị đồng minh và sẽ nhảy giữa các đơn vị đồng minh 3. Số lượng hồi máu mỗi lần nhảy giảm đi 15%"
        },
        "skill": {
-        "descRaw": "Tiêu hao <@ba.vdown>15%</> Máu hiện tại, lập tức thực hiện một lần hồi máu, khiến mục tiêu nhận hồi phục liên tục bằng <@ba.vup>35%</> Công mỗi giây; tất cả mục tiêu được hồi máu nhận <$ba.camou>Ngụy Trang</> trong <@ba.vup>12</> giây",
+        "descRaw": "Tiêu hao <@ba.vdown>15%</> Máu hiện tại, lập tức hồi máu một lần, khiến mục tiêu nhận hồi phục liên tục bằng <@ba.vup>35%</> Công mỗi giây; tất cả mục tiêu được hồi máu nhận <$ba.camou>Ngụy Trang</> trong <@ba.vup>12</> giây",
         "name": "'Peekaboo!'",
-        "desc": "Tiêu hao 15% Máu hiện tại, lập tức thực hiện một lần hồi máu, khiến mục tiêu nhận hồi phục liên tục bằng 35% Công mỗi giây; tất cả mục tiêu được hồi máu nhận Ngụy Trang trong 12 giây"
+        "desc": "Tiêu hao 15% Máu hiện tại, lập tức hồi máu một lần, khiến mục tiêu nhận hồi phục liên tục bằng 35% Công mỗi giây; tất cả mục tiêu được hồi máu nhận Ngụy Trang trong 12 giây"
        },
        "talents": [
         {
@@ -14311,9 +14311,9 @@
          "desc": "Tốc Đánh +80, số lần nảy mỗi lượt hồi máu +1"
         },
         {
-         "descRaw": "Tiêu hao <@ba.vdown>15%</> Máu hiện tại, lập tức thực hiện một lần hồi máu, khiến mục tiêu nhận hồi phục liên tục bằng <@ba.vup>35%</> Công mỗi giây; tất cả mục tiêu được hồi máu nhận <$ba.camou>Ngụy Trang</> trong <@ba.vup>12</> giây",
+         "descRaw": "Tiêu hao <@ba.vdown>15%</> Máu hiện tại, lập tức hồi máu một lần, khiến mục tiêu nhận hồi phục liên tục bằng <@ba.vup>35%</> Công mỗi giây; tất cả mục tiêu được hồi máu nhận <$ba.camou>Ngụy Trang</> trong <@ba.vup>12</> giây",
          "name": "'Peekaboo!'",
-         "desc": "Tiêu hao 15% Máu hiện tại, lập tức thực hiện một lần hồi máu, khiến mục tiêu nhận hồi phục liên tục bằng 35% Công mỗi giây; tất cả mục tiêu được hồi máu nhận Ngụy Trang trong 12 giây"
+         "desc": "Tiêu hao 15% Máu hiện tại, lập tức hồi máu một lần, khiến mục tiêu nhận hồi phục liên tục bằng 35% Công mỗi giây; tất cả mục tiêu được hồi máu nhận Ngụy Trang trong 12 giây"
         }
        ],
        "traitBase": {
@@ -14880,8 +14880,8 @@
       "chess_char_6_30_a": {
        "subProfessionName": "chúa tể",
        "trait": {
-        "descRaw": "có thể thực hiện đòn tấn công tầm xa <@ba.kw></>, nhưng lúc này ATK giảm xuống 80%",
-        "desc": "có thể thực hiện đòn tấn công tầm xa , nhưng lúc này ATK giảm xuống 80%"
+        "descRaw": "Có thể <@ba.kw>đánh tầm xa</>, nhưng lúc này Công giảm xuống còn 80%",
+        "desc": "Có thể đánh tầm xa, nhưng lúc này Công giảm xuống còn 80%"
        },
        "skill": {
         "descRaw": "Phạm vi tấn công mở rộng, đòn đánh đồng thời sử dụng âm sắc <@ba.vup>Piano</> và <@ba.vup>Organ</> để biểu diễn, mỗi âm sắc tấu ra <@ba.vup>2</> nốt nhạc lần lượt gây Sát Thương Vật Lý và Sát Thương Phép tương đương <@ba.vup>180%</> Công, đồng thời lần lượt truy đuổi kẻ địch có Kháng Phép và Giáp cao nhất.\n<@ba.rem>Trong thời gian <$ba.fever>Fever</>, thành viên <$ba.mujica>Ave Mujica</> không rút lui khi chịu sát thương chí mạng và sẽ rời sân sau khi <$ba.fever>Fever</> kết thúc</>",
@@ -14895,9 +14895,9 @@
          "desc": "Sakiko Togawa có thể tấn công liên tục, và đòn tấn công sẽ phát ra một nốt nhạc theo dõi kẻ địch. Ghi chú sẽ trôi ra khỏi phạm vi tấn công và biến mất sau một khoảng thời gian. Đối với mỗi ghi chú tồn tại, các thành viên Ave Mujicabỏ qua 2,5% DEF của đối phương và 1,5% RES (tối đa 10 lớp)"
         },
         {
-         "descRaw": "đối với kẻ thù Khi một người gây sát thương sẽ gây ra <$ba.fever>Fever</>+2; nếu phạm vi tấn công của các thành viên <$ba.mujica>Ave Mujica</>khác trùng với phạm vi tấn công ban đầu của chính họ thì đó sẽ được coi là phần mở rộng của phạm vi tấn công; trong phạm vi tấn công Đặc vụASPD+9<@ba.talpu>(+4)</>",
+         "descRaw": "Khi gây sát thương lên kẻ địch, <$ba.fever>Fever</> +2; nếu phạm vi tấn công của thành viên <$ba.mujica>Ave Mujica</> khác giao với phạm vi tấn công ban đầu của bản thân, phạm vi đó được xem như phần mở rộng phạm vi tấn công của bản thân; Tốc Đánh của cán viên trong phạm vi tấn công +9<@ba.talpu> (+4)</>",
          "name": "Do Not Fear Forgetting",
-         "desc": "đối với kẻ thù Khi một người gây sát thương sẽ gây ra Fever+2; nếu phạm vi tấn công của các thành viên Ave Mujicakhác trùng với phạm vi tấn công ban đầu của chính họ thì đó sẽ được coi là phần mở rộng của phạm vi tấn công; trong phạm vi tấn công Đặc vụASPD+9(+4)"
+         "desc": "Khi gây sát thương lên kẻ địch, Fever +2; nếu phạm vi tấn công của thành viên Ave Mujica khác giao với phạm vi tấn công ban đầu của bản thân, phạm vi đó được xem như phần mở rộng phạm vi tấn công của bản thân; Tốc Đánh của cán viên trong phạm vi tấn công +9 (+4)"
         }
        ],
        "module": {
@@ -14926,9 +14926,9 @@
       "chess_char_6_30_b": {
        "subProfessionName": "chúa tể",
        "trait": {
-        "descRaw": "có thể thực hiện đòn tấn công tầm xa <@ba.kw></>, nhưng lúc này ATK giảm xuống 80%",
+        "descRaw": "Có thể <@ba.kw>đánh tầm xa</>, nhưng lúc này Công giảm xuống còn 80%",
         "moduleDescRaw": "Khi có 2 kẻ thù trở lên trong phạm vi tấn công ASPD<@ba.vup>+12</>",
-        "desc": "có thể thực hiện đòn tấn công tầm xa , nhưng lúc này ATK giảm xuống 80%",
+        "desc": "Có thể đánh tầm xa, nhưng lúc này Công giảm xuống còn 80%",
         "moduleDesc": "Khi có 2 kẻ thù trở lên trong phạm vi tấn công ASPD+12"
        },
        "skill": {
@@ -14943,9 +14943,9 @@
          "desc": "Sakiko Togawa có thể tấn công liên tụcvà đòn tấn công sẽ phát ra một nốt nhạc theo dõi kẻ địch. Ghi chú sẽ trôi ra khỏi phạm vi tấn công và biến mất sau một khoảng thời gian. Đối với mỗi ghi chú tồn tại, các thành viên Ave Mujicabỏ qua 5% DEF của đối phương và 2,5% RES (có thể cộng dồn tối đa 12 lần); trong khi sử dụng Kỹ năng, các đòn tấn công tầm xa không còn làm giảm ATK"
         },
         {
-         "descRaw": "Khi gây sát thương cho kẻ địch, <$ba.fever>Fever</>+3; các thành viên <$ba.mujica>Ave Mujica</>khác Nếu phạm vi tấn công trùng với phạm vi tấn công ban đầu, nó sẽ được coi là phần mở rộng của phạm vi tấn công; trong phạm vi tấn công Đặc vụASPD+16<@ba.talpu>(+4)</>",
+         "descRaw": "Khi gây sát thương lên kẻ địch, <$ba.fever>Fever</> +3; nếu phạm vi tấn công của thành viên <$ba.mujica>Ave Mujica</> khác giao với phạm vi tấn công ban đầu của bản thân, phạm vi đó được xem như phần mở rộng phạm vi tấn công của bản thân; Tốc Đánh của cán viên trong phạm vi tấn công +16<@ba.talpu> (+4)</>",
          "name": "Do Not Fear Forgetting",
-         "desc": "Khi gây sát thương cho kẻ địch, Fever+3; các thành viên Ave Mujicakhác Nếu phạm vi tấn công trùng với phạm vi tấn công ban đầu, nó sẽ được coi là phần mở rộng của phạm vi tấn công; trong phạm vi tấn công Đặc vụASPD+16(+4)"
+         "desc": "Khi gây sát thương lên kẻ địch, Fever +3; nếu phạm vi tấn công của thành viên Ave Mujica khác giao với phạm vi tấn công ban đầu của bản thân, phạm vi đó được xem như phần mở rộng phạm vi tấn công của bản thân; Tốc Đánh của cán viên trong phạm vi tấn công +16 (+4)"
         }
        ],
        "module": {
@@ -14969,8 +14969,8 @@
         }
        ],
        "traitBase": {
-        "descRaw": "có thể thực hiện đòn tấn công tầm xa <@ba.kw></>, nhưng lúc này ATK giảm xuống 80%",
-        "desc": "có thể thực hiện đòn tấn công tầm xa , nhưng lúc này ATK giảm xuống 80%"
+        "descRaw": "Có thể <@ba.kw>đánh tầm xa</>, nhưng lúc này Công giảm xuống còn 80%",
+        "desc": "Có thể đánh tầm xa, nhưng lúc này Công giảm xuống còn 80%"
        },
        "talentsBase": [
         {
@@ -14979,18 +14979,18 @@
          "desc": "Sakiko Togawa có thể tấn công liên tục, đồng thời đòn tấn công sẽ phát ra một nốt nhạc theo dõi kẻ địch. Ghi chú sẽ trôi ra khỏi phạm vi tấn công và biến mất sau một khoảng thời gian. Đối với mỗi ghi chú tồn tại, các thành viên Ave Mujicabỏ qua 3% DEF của đối phương và 2% RES (tối đa 10 lớp)"
         },
         {
-         "descRaw": "Khi gây sát thương cho kẻ địch, <$ba.fever>Fever</>+3; các thành viên <$ba.mujica>Ave Mujica</>khác Nếu phạm vi tấn công trùng với phạm vi tấn công ban đầu, nó sẽ được coi là phần mở rộng của phạm vi tấn công; trong phạm vi tấn công Đặc vụASPD+16<@ba.talpu>(+4)</>",
+         "descRaw": "Khi gây sát thương lên kẻ địch, <$ba.fever>Fever</> +3; nếu phạm vi tấn công của thành viên <$ba.mujica>Ave Mujica</> khác giao với phạm vi tấn công ban đầu của bản thân, phạm vi đó được xem như phần mở rộng phạm vi tấn công của bản thân; Tốc Đánh của cán viên trong phạm vi tấn công +16<@ba.talpu> (+4)</>",
          "name": "Do Not Fear Forgetting",
-         "desc": "Khi gây sát thương cho kẻ địch, Fever+3; các thành viên Ave Mujicakhác Nếu phạm vi tấn công trùng với phạm vi tấn công ban đầu, nó sẽ được coi là phần mở rộng của phạm vi tấn công; trong phạm vi tấn công Đặc vụASPD+16(+4)"
+         "desc": "Khi gây sát thương lên kẻ địch, Fever +3; nếu phạm vi tấn công của thành viên Ave Mujica khác giao với phạm vi tấn công ban đầu của bản thân, phạm vi đó được xem như phần mở rộng phạm vi tấn công của bản thân; Tốc Đánh của cán viên trong phạm vi tấn công +16 (+4)"
         }
        ],
        "modules": [
         {
          "name": "Kế Ước Không Lời",
          "traitOverride": {
-          "descRaw": "có thể thực hiện đòn tấn công tầm xa <@ba.kw></>, nhưng lúc này ATK giảm xuống 80%",
+          "descRaw": "Có thể <@ba.kw>đánh tầm xa</>, nhưng lúc này Công giảm xuống còn 80%",
           "moduleDescRaw": "Khi có 2 kẻ thù trở lên trong phạm vi tấn công ASPD<@ba.vup>+12</>",
-          "desc": "có thể thực hiện đòn tấn công tầm xa , nhưng lúc này ATK giảm xuống 80%",
+          "desc": "Có thể đánh tầm xa, nhưng lúc này Công giảm xuống còn 80%",
           "moduleDesc": "Khi có 2 kẻ thù trở lên trong phạm vi tấn công ASPD+12"
          },
          "talentChanges": [
@@ -16288,8 +16288,8 @@
       "chess_char_2_29_a": {
        "subProfessionName": "Kẻ Phục Kích",
        "trait": {
-        "descRaw": "Gây sát thương cho tất cả kẻ địch <@ba.kw>trong phạm vi tấn công</><@ba.kw>có 50% né tránh vật lý và phép thuật và không dễ trở thành kẻ thù. Mục tiêu tấn công</>",
-        "desc": "Gây sát thương cho tất cả kẻ địch trong phạm vi tấn côngcó 50% né tránh vật lý và phép thuật và không dễ trở thành kẻ thù. Mục tiêu tấn công"
+        "descRaw": "Gây sát thương lên <@ba.kw>toàn bộ kẻ địch</> trong Phạm vi tấn công\nCó 50% né tránh vật lý và phép thuật, đồng thời ít bị kẻ địch nhắm làm <@ba.kw>mục tiêu tấn công</>",
+        "desc": "Gây sát thương lên toàn bộ kẻ địch trong Phạm vi tấn công\nCó 50% né tránh vật lý và phép thuật, đồng thời ít bị kẻ địch nhắm làm mục tiêu tấn công"
        },
        "skill": {
         "descRaw": "Lập tức khiến kẻ địch trong Phạm vi tấn công bị <$ba.fear>Sợ Hãi</> trong 1.5 giây; mỗi giây gây Sát Thương Phép bằng <@ba.vup>88%</> Công lên kẻ địch trong Phạm vi tấn công; xác suất gây <$ba.sluggish>Đình Trệ</> của Thiên Phú 1 tăng lên <@ba.vup>2</> lần",
@@ -16329,8 +16329,8 @@
       "chess_char_2_29_b": {
        "subProfessionName": "Kẻ Phục Kích",
        "trait": {
-        "descRaw": "Gây sát thương cho tất cả kẻ địch <@ba.kw>trong phạm vi tấn công</><@ba.kw>có 65% né tránh vật lý và phép thuật và không dễ dàng trở thành mục tiêu tấn công của kẻ thù</>",
-        "desc": "Gây sát thương cho tất cả kẻ địch trong phạm vi tấn côngcó 65% né tránh vật lý và phép thuật và không dễ dàng trở thành mục tiêu tấn công của kẻ thù"
+        "descRaw": "Gây sát thương lên <@ba.kw>toàn bộ kẻ địch</> trong Phạm vi tấn công\nCó 65% né tránh vật lý và phép thuật, đồng thời ít bị kẻ địch nhắm làm <@ba.kw>mục tiêu tấn công</>",
+        "desc": "Gây sát thương lên toàn bộ kẻ địch trong Phạm vi tấn công\nCó 65% né tránh vật lý và phép thuật, đồng thời ít bị kẻ địch nhắm làm mục tiêu tấn công"
        },
        "skill": {
         "descRaw": "Lập tức khiến kẻ địch trong Phạm vi tấn công bị <$ba.fear>Sợ Hãi</> trong 1.5 giây; mỗi giây gây Sát Thương Phép bằng <@ba.vup>100%</> Công lên kẻ địch trong Phạm vi tấn công; xác suất gây <$ba.sluggish>Đình Trệ</> của Thiên Phú 1 tăng lên <@ba.vup>2.2</> lần",
@@ -16365,8 +16365,8 @@
         }
        ],
        "traitBase": {
-        "descRaw": "Gây sát thương cho tất cả kẻ địch <@ba.kw>trong phạm vi tấn công</><@ba.kw>có 50% né tránh vật lý và phép thuật và không dễ trở thành kẻ thù. Mục tiêu tấn công</>",
-        "desc": "Gây sát thương cho tất cả kẻ địch trong phạm vi tấn côngcó 50% né tránh vật lý và phép thuật và không dễ trở thành kẻ thù. Mục tiêu tấn công"
+        "descRaw": "Gây sát thương lên <@ba.kw>toàn bộ kẻ địch</> trong Phạm vi tấn công\nCó 50% né tránh vật lý và phép thuật, đồng thời ít bị kẻ địch nhắm làm <@ba.kw>mục tiêu tấn công</>",
+        "desc": "Gây sát thương lên toàn bộ kẻ địch trong Phạm vi tấn công\nCó 50% né tránh vật lý và phép thuật, đồng thời ít bị kẻ địch nhắm làm mục tiêu tấn công"
        },
        "talentsBase": [
         {
@@ -16384,8 +16384,8 @@
         {
          "name": "Tập Luyện Thêm",
          "traitOverride": {
-          "descRaw": "Gây sát thương cho tất cả kẻ địch <@ba.kw>trong phạm vi tấn công</><@ba.kw>có 65% né tránh vật lý và phép thuật và không dễ dàng trở thành mục tiêu tấn công của kẻ thù</>",
-          "desc": "Gây sát thương cho tất cả kẻ địch trong phạm vi tấn côngcó 65% né tránh vật lý và phép thuật và không dễ dàng trở thành mục tiêu tấn công của kẻ thù"
+          "descRaw": "Gây sát thương lên <@ba.kw>toàn bộ kẻ địch</> trong Phạm vi tấn công\nCó 65% né tránh vật lý và phép thuật, đồng thời ít bị kẻ địch nhắm làm <@ba.kw>mục tiêu tấn công</>",
+          "desc": "Gây sát thương lên toàn bộ kẻ địch trong Phạm vi tấn công\nCó 65% né tránh vật lý và phép thuật, đồng thời ít bị kẻ địch nhắm làm mục tiêu tấn công"
          },
          "talentChanges": [
           {
@@ -16969,8 +16969,8 @@
       "chess_char_3_31_a": {
        "subProfessionName": "Bard",
        "trait": {
-        "descRaw": "Không tấn công, liên tục khôi phục ZzP của tất cả lực lượng đồng minh trong phạm vi <@ba.kw>sinh mệnh</>(tương đương sở hữu ATK<@ba.kw>10%</>sinh mệnh mỗi giây), bản thân không bị ảnh hưởng bởi <$ba.inspire>khuyến khích</>",
-        "desc": "Không tấn công, liên tục khôi phục ZzP của tất cả lực lượng đồng minh trong phạm vi sinh mệnh(tương đương sở hữu ATK10%sinh mệnh mỗi giây), bản thân không bị ảnh hưởng bởi khuyến khích"
+        "descRaw": "Không tấn công, liên tục hồi <@ba.kw>Máu</> cho toàn bộ đồng minh trong phạm vi (mỗi giây bằng <@ba.kw>10%</> Công), bản thân không chịu ảnh hưởng của <$ba.inspire>Cổ Vũ</>",
+        "desc": "Không tấn công, liên tục hồi Máu cho toàn bộ đồng minh trong phạm vi (mỗi giây bằng 10% Công), bản thân không chịu ảnh hưởng của Cổ Vũ"
        },
        "skill": {
         "descRaw": "Trong thời gian Kỹ Năng, Đặc Tính không còn hồi Máu; mỗi 0.3 giây gây Sát Thương Phép bằng <@ba.vup>80%</> Công lên một kẻ địch ngẫu nhiên trong Phạm vi tấn công và hồi lượng Máu bằng <@ba.vup>20%</> Công cho một đơn vị đồng minh; toàn bộ đơn vị đồng minh khác trong Phạm vi tấn công nhận hiệu ứng Cổ Vũ bằng <@ba.vup>90%</> Công của Uika Misumi",
@@ -16984,9 +16984,9 @@
          "desc": "Khi Kỹ năng không được bật, đơn vị đồng minh có lượng máu thấp nhất trong phạm vi tấn công sẽ được hồi máu cứ sau 4 giây bằng ATK25%(+5%)Sinh mệnh của; trong thời gian Kỹ năng, Sakiko Togawa được ưu tiên làm mục tiêu điều trị"
         },
         {
-         "descRaw": "Khi chữa lành vết thương cho các thành viên của <$ba.mujica>Ave Mujica</>, <$ba.fever>Fever</>+3 sẽ được cấp; khi các thành viên của <$ba.mujica>Ave Mujica</>trong phạm vi tấn công, nó cũng sẽ thêm Uika Misumi ATK15% của sát thương phép",
+         "descRaw": "Khi hồi Máu cho thành viên <$ba.mujica>Ave Mujica</>, tăng <$ba.fever>Fever</> +3; khi thành viên <$ba.mujica>Ave Mujica</> trong Phạm vi tấn công tấn công, gây kèm Sát Thương Phép bằng 15% Công của Uika Misumi",
          "name": "Do Not Fear Sorrow",
-         "desc": "Khi chữa lành vết thương cho các thành viên của Ave Mujica, Fever+3 sẽ được cấp; khi các thành viên của Ave Mujicatrong phạm vi tấn công, nó cũng sẽ thêm Uika Misumi ATK15% của sát thương phép"
+         "desc": "Khi hồi Máu cho thành viên Ave Mujica, tăng Fever +3; khi thành viên Ave Mujica trong Phạm vi tấn công tấn công, gây kèm Sát Thương Phép bằng 15% Công của Uika Misumi"
         }
        ],
        "module": {
@@ -17010,9 +17010,9 @@
       "chess_char_3_31_b": {
        "subProfessionName": "Bard",
        "trait": {
-        "descRaw": "Không tấn công, liên tục khôi phục ZzP của tất cả lực lượng đồng minh trong phạm vi <@ba.kw>sinh mệnh</>(tương đương sở hữu ATK<@ba.kw>10%</>sinh mệnh mỗi giây), bản thân không bị ảnh hưởng bởi <$ba.inspire>khuyến khích</>",
+        "descRaw": "Không tấn công, liên tục hồi <@ba.kw>Máu</> cho toàn bộ đồng minh trong phạm vi (mỗi giây bằng <@ba.kw>10%</> Công), bản thân không chịu ảnh hưởng của <$ba.inspire>Cổ Vũ</>",
         "moduleDescRaw": "Khi có 2 Đặc vụ khác trở lên trong phạm vi tấn công, ATK+8% (không bị ảnh hưởng bởi Kỹ năng)",
-        "desc": "Không tấn công, liên tục khôi phục ZzP của tất cả lực lượng đồng minh trong phạm vi sinh mệnh(tương đương sở hữu ATK10%sinh mệnh mỗi giây), bản thân không bị ảnh hưởng bởi khuyến khích",
+        "desc": "Không tấn công, liên tục hồi Máu cho toàn bộ đồng minh trong phạm vi (mỗi giây bằng 10% Công), bản thân không chịu ảnh hưởng của Cổ Vũ",
         "moduleDesc": "Khi có 2 Đặc vụ khác trở lên trong phạm vi tấn công, ATK+8% (không bị ảnh hưởng bởi Kỹ năng)"
        },
        "skill": {
@@ -17027,9 +17027,9 @@
          "desc": "Kỹ năng không được bật. Hồi máu cho đơn vị đồng minh có lượng máu thấp nhất trong phạm vi tấn công cứ sau 3 giây tương đương với ATK z35%(+5%) sinh mạng của; trong thời gian Kỹ năng, Sakiko Togawa được ưu tiên làm mục tiêu điều trị"
         },
         {
-         "descRaw": "Khi chữa lành cho các thành viên <$ba.mujica>Ave Mujica</>, hãy tặng <$ba.fever>Fever</>+5; trong phạm vi tấn công <$ba.mujica>Ave MujicaZzP Khi thành viên 5Zz tấn công, sát thương phép với 30% Uika Misumi ATK",
+         "descRaw": "Khi hồi Máu cho thành viên <$ba.mujica>Ave Mujica</>, tăng <$ba.fever>Fever</> +5; khi thành viên <$ba.mujica>Ave Mujica</> trong Phạm vi tấn công tấn công, gây kèm Sát Thương Phép bằng 30% Công của Uika Misumi",
          "name": "Do Not Fear Sorrow",
-         "desc": "Khi chữa lành cho các thành viên Ave Mujica, hãy tặng Fever+5; trong phạm vi tấn công Ave MujicaZzP Khi thành viên 5Zz tấn công, sát thương phép với 30% Uika Misumi ATK"
+         "desc": "Khi hồi Máu cho thành viên Ave Mujica, tăng Fever +5; khi thành viên Ave Mujica trong Phạm vi tấn công tấn công, gây kèm Sát Thương Phép bằng 30% Công của Uika Misumi"
         }
        ],
        "module": {
@@ -17048,8 +17048,8 @@
         }
        ],
        "traitBase": {
-        "descRaw": "Không tấn công, liên tục khôi phục ZzP của tất cả lực lượng đồng minh trong phạm vi <@ba.kw>sinh mệnh</>(tương đương sở hữu ATK<@ba.kw>10%</>sinh mệnh mỗi giây), bản thân không bị ảnh hưởng bởi <$ba.inspire>khuyến khích</>",
-        "desc": "Không tấn công, liên tục khôi phục ZzP của tất cả lực lượng đồng minh trong phạm vi sinh mệnh(tương đương sở hữu ATK10%sinh mệnh mỗi giây), bản thân không bị ảnh hưởng bởi khuyến khích"
+        "descRaw": "Không tấn công, liên tục hồi <@ba.kw>Máu</> cho toàn bộ đồng minh trong phạm vi (mỗi giây bằng <@ba.kw>10%</> Công), bản thân không chịu ảnh hưởng của <$ba.inspire>Cổ Vũ</>",
+        "desc": "Không tấn công, liên tục hồi Máu cho toàn bộ đồng minh trong phạm vi (mỗi giây bằng 10% Công), bản thân không chịu ảnh hưởng của Cổ Vũ"
        },
        "talentsBase": [
         {
@@ -17058,18 +17058,18 @@
          "desc": "Khi Kỹ năng không được bật, đơn vị đồng minh có lượng máu thấp nhất trong phạm vi tấn công sẽ được hồi máu cứ sau 4 giây tương đương với ATK35%(+5%) mạng sống của; trong Kỹ năng, Sakiko Togawa được ưu tiên làm mục tiêu điều trị"
         },
         {
-         "descRaw": "Khi chữa lành cho các thành viên <$ba.mujica>Ave Mujica</>, hãy tặng <$ba.fever>Fever</>+5; trong phạm vi tấn công <$ba.mujica>Ave MujicaZzP Khi thành viên 5Zz tấn công, sát thương phép với 30% Uika Misumi ATK",
+         "descRaw": "Khi hồi Máu cho thành viên <$ba.mujica>Ave Mujica</>, tăng <$ba.fever>Fever</> +5; khi thành viên <$ba.mujica>Ave Mujica</> trong Phạm vi tấn công tấn công, gây kèm Sát Thương Phép bằng 30% Công của Uika Misumi",
          "name": "Do Not Fear Sorrow",
-         "desc": "Khi chữa lành cho các thành viên Ave Mujica, hãy tặng Fever+5; trong phạm vi tấn công Ave MujicaZzP Khi thành viên 5Zz tấn công, sát thương phép với 30% Uika Misumi ATK"
+         "desc": "Khi hồi Máu cho thành viên Ave Mujica, tăng Fever +5; khi thành viên Ave Mujica trong Phạm vi tấn công tấn công, gây kèm Sát Thương Phép bằng 30% Công của Uika Misumi"
         }
        ],
        "modules": [
         {
          "name": "Nghĩa Từ \"Bói Toán\"",
          "traitOverride": {
-          "descRaw": "Không tấn công, liên tục khôi phục ZzP của tất cả lực lượng đồng minh trong phạm vi <@ba.kw>sinh mệnh</>(tương đương sở hữu ATK<@ba.kw>10%</>sinh mệnh mỗi giây), bản thân không bị ảnh hưởng bởi <$ba.inspire>khuyến khích</>",
+          "descRaw": "Không tấn công, liên tục hồi <@ba.kw>Máu</> cho toàn bộ đồng minh trong phạm vi (mỗi giây bằng <@ba.kw>10%</> Công), bản thân không chịu ảnh hưởng của <$ba.inspire>Cổ Vũ</>",
           "moduleDescRaw": "Khi có 2 Đặc vụ khác trở lên trong phạm vi tấn công, ATK+8% (không bị ảnh hưởng bởi Kỹ năng)",
-          "desc": "Không tấn công, liên tục khôi phục ZzP của tất cả lực lượng đồng minh trong phạm vi sinh mệnh(tương đương sở hữu ATK10%sinh mệnh mỗi giây), bản thân không bị ảnh hưởng bởi khuyến khích",
+          "desc": "Không tấn công, liên tục hồi Máu cho toàn bộ đồng minh trong phạm vi (mỗi giây bằng 10% Công), bản thân không chịu ảnh hưởng của Cổ Vũ",
           "moduleDesc": "Khi có 2 Đặc vụ khác trở lên trong phạm vi tấn công, ATK+8% (không bị ảnh hưởng bởi Kỹ năng)"
          },
          "talentChanges": [
@@ -17088,8 +17088,8 @@
      },
      "garrisons": {
       "garrison_x_bf_char_4184_dolris_01": {
-       "descRaw": "<In battle> Khi kích hoạt kỹ năng, +2 Tầng cho Liên minh [Ave Mujica], [Agile] đang hoạt động",
-       "desc": "<In battle> Khi kích hoạt kỹ năng, +2 Tầng cho Liên minh [Ave Mujica], [Agile] đang hoạt động",
+       "descRaw": "<Trong chiến đấu> Khi kích hoạt kỹ năng, số tầng của các Liên Minh [Ave Mujica] và [Linh Hoạt] đang kích hoạt +2",
+       "desc": "<Trong chiến đấu> Khi kích hoạt kỹ năng, số tầng của các Liên Minh [Ave Mujica] và [Linh Hoạt] đang kích hoạt +2",
        "eventTypeDesc": "Xếp chồng liên tục",
        "_h": "8f8fmz"
       }
