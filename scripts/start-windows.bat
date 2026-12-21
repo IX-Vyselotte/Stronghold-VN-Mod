@@ -19,7 +19,7 @@ if not exist "node_modules\ws\package.json" (
   if errorlevel 1 goto :fail
 )
 
-node scripts\launch.mjs %*
+node scripts\launch.mjs --scenes %*
 if errorlevel 1 goto :fail
 exit /b 0
 

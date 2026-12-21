@@ -20,18 +20,26 @@ Yêu cầu **Node.js 22 hoặc 24 (LTS)** (<https://nodejs.org/>).
 git clone https://github.com/IX-Vyselotte/Stronghold-VN-Mod.git
 cd Stronghold-VN-Mod
 npm install
-npm run setup
+npm run setup -- --scenes
 npm start
 ```
 
-Hoặc chạy `./scripts/start.sh` trên macOS / Linux, rồi mở `http://localhost:3000/?lang=vi`.
+Hoặc chạy `./scripts/start.sh` trên macOS / Linux (tự cài đặt và tải tài nguyên, bao gồm scene chiến trường nếu máy có Python 3), rồi mở `http://localhost:3000/?lang=vi`.
 
 ### Cách 2: Tải ZIP trên Windows (không cần dùng lệnh)
 
-1. Cài **Node.js LTS** tại <https://nodejs.org/> (chỉ cần làm 1 lần).
-2. Bấm **`<> Code`** → **`Download ZIP`**, sau đó giải nén ra một thư mục (ví dụ `D:\Stronghold-VN-Mod`).
-3. Mở thư mục **`scripts`** bên trong và chạy **`start-windows.bat`** (lần đầu sẽ tự cài đặt và tải tài nguyên).
+1. Cài **Node.js LTS** tại <https://nodejs.org/> (chỉ cần làm 1 lần). Nên có thêm **Python 3** nếu muốn tự tải và trích xuất scene chiến trường (thiếu vẫn chơi bình thường với bàn cờ mặc định).
+2. Bấm **`<> Code`** → **`Download ZIP`**, sau đó giải nén ra một thư mục có quyền ghi (ví dụ `D:\Stronghold-VN-Mod`).
+3. Mở thư mục **`scripts`** bên trong và chạy **`start-windows.bat`** (lần đầu sẽ tự cài đặt, tải tài nguyên cơ bản và tự trích xuất scene chiến trường nếu có Python 3; muốn bỏ qua bước tải scene thì thêm `--no-scenes`).
 4. Mở trình duyệt tại **`http://localhost:3000/?lang=vi`** nếu trang chưa tự mở. Đóng cửa sổ terminal để dừng máy chủ.
+
+### Cách 3: Chạy trên Mobile (Android, không cần PC)
+
+1. Mở mục **Releases** trên GitHub của dự án và tải file **`.apk`** mới nhất (chọn bản **Full** nếu muốn đầy đủ trang phục và giọng nói, hoặc bản **Lite** nếu muốn nhẹ máy).
+2. Mở file `.apk` vừa tải trên điện thoại và cho phép cài đặt ứng dụng từ nguồn không xác định (chỉ cần bật 1 lần).
+3. Mở game và chơi trực tiếp offline, không cần kết nối PC.
+
+*(Nếu chơi qua mạng LAN hoặc bản web đang mở sẵn, có thể vào thẳng địa chỉ đó trên trình duyệt điện thoại mà không cần cài APK.)*
 
 ## Tài liệu & Đóng góp
 

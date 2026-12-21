@@ -24,4 +24,4 @@ if [ ! -f node_modules/ws/package.json ]; then
   npm ci --no-audit --no-fund || npm install --no-audit --no-fund
 fi
 
-exec node scripts/launch.mjs "$@"
+exec node scripts/launch.mjs --scenes "$@"
